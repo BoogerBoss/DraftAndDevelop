@@ -1,6 +1,6 @@
 # Tackling and contact · Schemes and play-calling — research for bible [Proposed]
 Researched 2026-12-11. Two parts in one file.
-Counts: **Part A** Tackle types 12 · Tackling technique 7 · Ball-carrier states 6 (A total 25). **Part B** Offensive scheme families 13 · Defensive scheme families 9 · Play kinds 15 · Down-and-distance situations 11 · Fourth-down decisions 4 (B total 52). Nonstandard game names 9 notes · Uncertain 11 notes.
+Counts: **Part A** Tackle types 12 · Tackling technique 7 · Ball-carrier states 7 (A total 26). **Part B** Offensive scheme families 13 · Defensive scheme families 9 · Play kinds 15 · Down-and-distance situations 11 · Fourth-down decisions 4 (B total 52). Nonstandard game names 9 notes · Uncertain 11 notes. Second round (gap fill) 2026-12-11: changed or new entries end their heading with "(filled 2026-12-11)"; the 2026 NFL rulebook PDF (Rules 1–5 and start of 6) and NFL Video Rulebook were read this round.
 
 Notes on sources: every URL below was fetched and read for this file. Several Wikipedia URLs are redirect names and were read as the article they point to: `Hut!` = Glossary of American football terms, `4th-and-1` = Down (gridiron football), `Run_defense` = Strategy of American football, `Illegal_contact` = Penalty (gridiron football), `Pro_Style` = Pro-style offense, `Play-calling` = Play calling system, `Football_play` = Play from scrimmage, `3-4` / `4-3` = the 3–4 / 4–3 defense pages. Tackling technique comes from coaching sources (USA Football, Glazier Clinics, AFCA, X&O Labs, Hudl, Human Kinetics, FootballScoop's Seahawks write-up). Their words differ for the same ideas, so aliases are listed. X&O Labs and MatchQuarters were paywalled past the intro; only the free text was used. The web-search budget ran out near the end, so a few items rest on pages already in hand (see Uncertain).
 
@@ -52,12 +52,12 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 - Sources: https://www.pff.com/news/running-back-breakdown-forcing-missed-tackles, https://www.nfl.com/news/five-drills-for-textbook-tackling-0ap2000000280824, https://en.wikipedia.org/wiki/Tackle_(football_move)
 - In game: ArmTackle
 
-### Ankle tap (diving low tackle) [Proposed — new]
-- Aliases: tap-tackle, ankle tackle. "Shoestring tackle" is a common name but no page read defined it (see Uncertain).
+### Ankle tap (diving low tackle) [Proposed — new] (filled 2026-12-11)
+- Aliases: tap-tackle, ankle tackle, "cheetah tackle" (STACK). "Shoestring tackle" is a common name but no page read defined it (see Uncertain).
 - Definition: A trailing defender who can't get close enough to wrap dives and hooks or taps the runner's ankle or foot so he trips.
-- Components: Wikipedia says it is used in rugby and gridiron football. Jets X-Factor lists "go low and try to cut him down at his ankles" as one of a tackler's choices.
+- Components: Wikipedia says it is used in rugby and gridiron football. Jets X-Factor lists "go low and try to cut him down at his ankles" as one of a tackler's choices. STACK: a last-ditch play when angle and distance rule out a normal tackle; reach for the trailing (airborne) leg, grab the shoe or ankle rather than swat, and push that leg across the body so the runner trips on it.
 - Beats / weak against: Last-chance tackle on a fast runner from behind. It doesn't stop a runner who keeps balance.
-- Sources: https://en.wikipedia.org/wiki/Ankle_tap, https://jetsxfactor.com/2020/05/26/the-five-key-traits-that-make-up-a-strong-tackler-on-defense
+- Sources: https://en.wikipedia.org/wiki/Ankle_tap, https://jetsxfactor.com/2020/05/26/the-five-key-traits-that-make-up-a-strong-tackler-on-defense, https://www.stack.com/?p=300179
 - In game: new
 
 ### Gang tackle (swarm, assist) [Proposed — new]
@@ -192,12 +192,12 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 - Sources: https://operations.nfl.com/football-101/terms-glossary/glossary-terms-list/down-by-contact, https://operations.nfl.com/the-rules/nfl-video-rulebook/down-by-contact, https://en.wikipedia.org/wiki/Hut!
 - In game: close to Fallen / Fell (fallen is a posture; down by contact is the ruling)
 
-### Untouched runner gets up (NFL) [Proposed — In game: "GotUp"]
+### Untouched runner gets up (NFL) [Proposed — In game: "GotUp"] (filled 2026-12-11)
 - Aliases: not down, "get up and go"
-- Definition: In the NFL, a runner who touches the ground without being contacted may get up and keep advancing, unless he intentionally kneels or gives himself up.
-- Components: NFL glossary, down-by-contact entry. (College rules differ; not read here, see Uncertain.)
-- Purpose / weak against: The rule that makes a GotUp event meaningful.
-- Sources: https://operations.nfl.com/football-101/terms-glossary/glossary-terms-list/down-by-contact
+- Definition: In the NFL, a runner who touches the ground without being contacted may get up and keep advancing, unless he intentionally kneels or gives himself up. In college, the runner is down as soon as a knee or elbow touches, contact or not.
+- Components: NFL glossary, down-by-contact entry. NFL.com's college-vs-NFL rules piece: in college "once the player's knee or elbow hits the turf, they are down and the play is over"; in the NFL backs get up and keep running because "they weren't touched".
+- Purpose / weak against: The rule that makes a GotUp event meaningful. GotUp should be NFL-ruleset only; under college rules the play ends.
+- Sources: https://operations.nfl.com/football-101/terms-glossary/glossary-terms-list/down-by-contact, https://www.nfl.com/_amp/football-rules-aren-t-the-same-college-vs-nfl-0ap3000000853631
 - In game: GotUp (close; the game's event doesn't say whether contact occurred)
 
 ### Forward progress [Proposed — new]
@@ -207,6 +207,14 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 - Purpose / weak against: Sets the spot for a stood-up or driven-back runner.
 - Sources: https://operations.nfl.com/football-101/terms-glossary/glossary-terms-list/forward-progress, https://playfootball.nfl.com/tackle/youth-and-high-school-tackle-football-glossary/, https://en.wikipedia.org/wiki/Tackle_(football_move)
 - In game: new
+
+### Fall forward (vs knock-back) [Proposed — new] (filled 2026-12-11)
+- Aliases: falling forward, fall-forward tackle; opposite: knock-back tackle, drive finish
+- Definition: A tackle where the runner goes down moving forward and gains extra yards after contact, versus a tackle that knocks the runner backward.
+- Components: USA Football coaching podcast (Five Fights series): the outcome is "the ball carrier falling forward, potentially gaining more yards, or a strong knock-back tackle"; a "drive finish with Cleats in the Ground" beats a "drag finish". It notes that if every tackle lets the runner fall forward, a defense gives up about 60 more yards after contact, but "a fall-forward tackle is a tackle".
+- Purpose / weak against: A tackle-result split for yards after contact. Forward progress decides the spot either way.
+- Sources: https://blogs.usafootball.com/blog/7366/part-4-of-the-five-fights-film-to-field-series-on-usa-football-s-coach-and-coordinator-podcast-features-coach-jacob-lord
+- In game: new (could be a tackle outcome beside Fell)
 
 ### Regained balance [Proposed — In game: "Recovered"]
 - Aliases: none sourced
@@ -442,20 +450,20 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 - Sources: https://en.wikipedia.org/wiki/Quarterback_kneel, https://en.wikipedia.org/wiki/Hut!
 - In game: kneel
 
-### Spike [Proposed — In game: "spike"]
+### Spike [Proposed — In game: "spike"] (filled 2026-12-11)
 - Aliases: clock-stop spike
 - Definition: The QB throws the ball straight into the ground to stop the clock.
-- Components: Costs a down. A spike after a delayed passing action is intentional grounding (10 yards and a 10-second runoff). Fake spike is a trick-play variant.
+- Components: Costs a down. NFL Rule 8-2-1 (Video Rulebook): grounding is not called when a T-formation QB, "immediately upon receiving the snap, he begins a continuous throwing motion" and throws directly into the ground to conserve time. A passer who delays his passing action may not throw into the ground, even unpressured: that is intentional grounding (10 yards and a 10-second runoff). Fake spike is a trick-play variant.
 - Purpose / weak against: Two-minute clock management.
-- Sources: https://en.wikipedia.org/wiki/Hut!, https://en.wikipedia.org/wiki/Two-minute_drill, https://en.wikipedia.org/wiki/Fake_spike
+- Sources: https://operations.nfl.com/the-rules/nfl-video-rulebook/intentional-grounding, https://en.wikipedia.org/wiki/Hut!, https://en.wikipedia.org/wiki/Two-minute_drill, https://en.wikipedia.org/wiki/Fake_spike
 - In game: spike
 
-### Punt [Proposed — In game: "punt"]
+### Punt [Proposed — In game: "punt"] (filled 2026-12-11)
 - Aliases: punt play
 - Definition: The punter catches a long snap and kicks the ball away, giving possession to the other team.
-- Components: Used when a first down is unlikely and a field goal is out of range.
+- Components: NFL glossary: "Almost always occurring on fourth down, a punt takes place when an offense is not likely to score or earn a first down." Wikipedia (punt): the ball is dropped from the hands and kicked before it lands; the punter lines up about 15 yards behind the center. Variants: coffin-corner (end-over-end to avoid touchbacks), pooch punt or quick kick by the QB, rugby punt. Net punting subtracts returns and 20 yards per touchback.
 - Purpose / weak against: Trades possession for field position. Kick detail goes to section 14.
-- Sources: https://operations.nfl.com/learn-the-game/nfl-basics/terms-glossary/, https://en.wikipedia.org/wiki/Football_play, https://en.wikipedia.org/wiki/Run_defense
+- Sources: https://en.wikipedia.org/wiki/Punt_(gridiron_football), https://operations.nfl.com/learn-the-game/nfl-basics/terms-glossary/, https://en.wikipedia.org/wiki/Football_play, https://en.wikipedia.org/wiki/Run_defense
 - In game: punt
 
 ### Field goal [Proposed — In game: "field goal"]
@@ -490,12 +498,12 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 - Sources: https://operations.nfl.com/learn-the-game/nfl-basics/terms-glossary/, https://en.wikipedia.org/wiki/Run_defense, https://en.wikipedia.org/wiki/Football_play
 - In game: kickoff
 
-### Onside kick [Proposed — In game: "onside kick"]
-- Aliases: onside
+### Onside kick [Proposed — In game: "onside kick"] (filled 2026-12-11)
+- Aliases: onside, declared onside kick
 - Definition: A short kickoff the kicking team tries to recover itself.
-- Components: Used mainly in the closing minutes when a quick score is needed.
-- Purpose / weak against: Gives great field position if it fails. Current NFL eligibility rules go to section 14.
-- Sources: https://en.wikipedia.org/wiki/Hut!, https://en.wikipedia.org/wiki/Run_defense
+- Components: Used mainly in the closing minutes when a quick score is needed. 2026 NFL rulebook: Rule 3-17-5 "An onside kick is a free kick that the kicking team attempts to legally recover", within the onside setup zone; Rule 6-1-1: the kicking team "must declare that form of a free kick to the officials", may use a holder, and may lean the ball against the tee. The 2026 change list "Permits the kicking team to declare an onside kick at any time during the game."
+- Purpose / weak against: Gives great field position if it fails; declaring it removes surprise. Setup-zone alignment detail goes to section 14.
+- Sources: https://static.www.nfl.com/image/upload/fl_attachment/league/tqivdkzt9mu6wdgsh1ku.pdf, https://operations.nfl.com/the-rules/nfl-rulebook/index.html, https://en.wikipedia.org/wiki/Hut!, https://en.wikipedia.org/wiki/Run_defense
 - In game: onside kick
 
 ### Fake punt [Proposed — In game: "fake" / fourth-down "fake punt"]
@@ -514,12 +522,12 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 - Sources: https://en.wikipedia.org/wiki/Fake_field_goal, https://en.wikipedia.org/wiki/Run_defense
 - In game: fake, fake FG
 
-### No play (replayed down) [Proposed — In game: "no play"]
+### No play (replayed down) [Proposed — In game: "no play"] (filled 2026-12-11)
 - Aliases: down replayed, dead-ball foul, offsetting fouls
 - Definition: A snap that doesn't count as a down: the down is replayed after a pre-snap dead-ball foul or offsetting fouls.
 - Components: False start: "Since the ball is dead, the down does not begin." Offsetting fouls during a play replay the down (except 15 vs 5 yards). Declined penalties keep the play's result.
-- Purpose / weak against: "No play" is the officials' spoken phrase; the page read doesn't use it (see Uncertain).
-- Sources: https://en.wikipedia.org/wiki/Illegal_contact
+- Purpose / weak against: 2026 NFL rulebook: its penalty tables list "Replay Penalties" (double foul without change of possession, 14-5-1; defensive foul on an unsuccessful try, 11-3-3), and Rules 5-2-9/5-2-10 say a too-many-men foul caused by a quick snap before the defense can match is not enforced "and the down will be replayed" (warning, then 15 yards). The phrase "no play" itself appears in none of the rule text read (see Uncertain).
+- Sources: https://en.wikipedia.org/wiki/Illegal_contact, https://static.www.nfl.com/image/upload/fl_attachment/league/tqivdkzt9mu6wdgsh1ku.pdf, https://operations.nfl.com/the-rules/nfl-rulebook/index.html
 - In game: no play
 
 ## Down-and-distance situations
@@ -596,12 +604,12 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 - Sources: https://bleacherreport.com/articles/2512405-nfl-101-introducing-the-basics-of-the-four-minute-offense
 - In game: new (pairs with the game's "burn / milk" pace mode in 08)
 
-### Backed up (coming out) [Proposed — In game: "backed_up"]
+### Backed up (coming out) [Proposed — In game: "backed_up"] (filled 2026-12-11)
 - Aliases: backed up, backed-up offense. "Coming out" wasn't used in the page read.
 - Definition: Offense starting near its own goal line, where a safety or a punt from the end zone is the risk.
 - Components: Coaching article: plan a script; defense expects a run; avoid sweeps, off-tackle, screens and crossers that let many defenders tackle in the end zone; goal is reaching 4th down with room for the punter.
-- Purpose / weak against: Single coaching source (see Uncertain).
-- Sources: https://www.americanfootball.ie/?p=257
+- Purpose / weak against: Second source is indoor (IFL) coach Shawn Liotta on SI: his "Coming Off" zone (own 5 to goal line), where the offense "is backed up and feeling the pressure to move the ball out"; any offensive foul in the end zone is a safety; he calls quick rhythm passes, screens and a first-down "drive starter" run or quick pass. Indoor rules differ.
+- Sources: https://www.americanfootball.ie/?p=257, https://www.si.com/ifl/2017/03/24/salt-lake-screaming-eagles-playcalling-goalpost
 - In game: backed_up
 
 ### Any (no situation filter) [Proposed — In game: "any"]
@@ -662,14 +670,14 @@ Cross-references: coverages as shells (Cover 3, Tampa 2, Quarters) are in 02-cov
 
 ## Uncertain
 
-1. **Shoestring tackle:** no page read defined it (Football Archaeology's "shoestring" is a trick play). Ankle tap is the sourced equivalent.
+1. **Shoestring tackle:** still no page read defines it (still unsourced after a second search; Wikipedia's tackle page and STACK's ankle-tap piece don't use the word). Ankle tap is the sourced equivalent.
 2. **Hit stick / big hit:** only EA Madden pages turned up; no real-football page defines it. Left out per the brief. Jets X-Factor mentions "landing a hit with authority" but names no technique.
-3. **Far shoulder:** "near shoulder" is well sourced; no page read defined a "far shoulder" tackle or near-far shoulder pairing.
-4. **Fall forward:** no page read defined it. Forward progress (credited farthest spot) covers the ruling side.
+3. **Far shoulder:** still unsourced after a second search. Human Kinetics' youth book says only to use "the shoulder pad and foot on the same side"; no page defines a far-shoulder tackle or a near-far pairing.
+4. **Fall forward:** filled (USA Football coaching podcast). It's a coaching outcome, not a rule.
 5. **Broken vs missed tackle split:** PFF folds broken tackles into missed tackles forced. Other stat providers separate them, but no page read defined "broken tackle" formally.
-6. **College "down when touched by ground":** NCAA rules (runner down when knee touches, contacted or not) weren't read. The GotUp entry is NFL-only.
+6. **College "down when touched by ground":** filled from NFL.com's college-vs-NFL article; the NCAA rulebook text itself wasn't read.
 7. **Third-down bands conflict:** PFF uses 0–3 / 4–6 / 7+; Sharp uses 1–3 / 4–7 / 8–12 / 13+. Pick one for the game.
-8. **"No play":** the Wikipedia penalty page covers replayed downs but not the phrase. The NFL rulebook PDF wasn't read.
-9. **Backed up:** single coaching source (Irish federation coach). "Coming out" offense wasn't sourced.
+8. **"No play":** replayed downs are now sourced to the 2026 NFL rulebook, but the phrase "no play" itself is still unsourced after a second search (the officials' signal captions on operations.nfl.com are images only).
+9. **Backed up:** now two sources, one indoor. "Coming out" as a term is still unsourced after a second search (closest: the IFL coach's "Coming Off" zone).
 10. **Air Raid weaknesses and Fangio light boxes:** Wikipedia gives no Air Raid weaknesses; MatchQuarters' free text didn't cover light boxes (PFF's Fangio-tree page did, for Staley).
-11. **Search budget:** web search ran out before dedicated pages for punt strategy, onside rules and the spike rule could be found; those entries rest on glossary and Wikipedia pages already read.
+11. **Punt, onside kick, spike:** filled with dedicated sources (Wikipedia punt article; 2026 NFL rulebook Rules 3 and 6; NFL Video Rulebook intentional grounding). Onside setup-zone alignment wasn't in the part of the PDF the tool could read.

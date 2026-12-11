@@ -1,5 +1,5 @@
 # Run game details — research for bible [Proposed]
-Researched 2026-12-11. Counts: Option plays and RPO structure 10 · Run checks 7 · Defensive run fits 16 · Pulling techniques 8 · Gap-scheme and run block types 21 · Total 62 entries (23 matched to a game member, 39 new). Plus a cross-reference table to 03-run-schemes.md, a Nonstandard game names section and an Uncertain section.
+Researched 2026-12-11. Counts: Option plays and RPO structure 10 · Run checks 7 · Defensive run fits 18 · Pulling techniques 9 · Gap-scheme and run block types 23 (crack-and-replace sits next to Crack block) · Total 67 entries (23 matched to a game member, 44 new). Round 2 gap fill 2026-12-11: entries marked "(filled 2026-12-11)". Plus a cross-reference table to 03-run-schemes.md, a Nonstandard game names section and an Uncertain section.
 
 Notes on sources: every URL below was fetched and read for this file. Wording is paraphrased. Run schemes (inside zone, outside zone, power, counter, duo, trap, zone read, the RPO concepts, triple option, speed option, midline, veer, power read, arc read, QB power, pin and pull) are already in 03-run-schemes.md, so this file only cross-references them and covers the parts underneath: reads, checks, fits, pulls and blocks. Pass sets and RB moves (chip, cutback) also appear in 06-rush-blocker-carrier-moves.md from the pass-protection and ball-carrier side. Many sources are coaching sites (Throw Deep Publishing, Viqtory Sports, AFCA, USA Football blogs, Inside the Pylon glossary on scoutingacademy.com, MGoBlog, Steelers Depot). One run-fit source (jonsvec.substack.com) and one combo source (thelastfullback.substack.com, paywalled preview, only the visible part used) are Substack coaching blogs. Abbreviations: OL offensive line, DL defensive line, LB linebacker, DE defensive end, PS playside, BS backside, EMLOS end man on the line of scrimmage, A/B/C/D gap = gaps counted out from the center.
 
@@ -32,12 +32,13 @@ These game members and option families are full entries in 03. They are not repe
 - Sources: https://en.wikipedia.org/wiki/Quarterback_sneak, https://operations.nfl.com/gameday/analytics/stats-articles/what-we-learned-about-quarterback-push-sneaks-during-the-2022-nfl-season, https://s3.amazonaws.com/footballtutorials/concepts/terminology.pdf
 - In game: "QB sneak"
 
-### Push sneak ("Tush Push") [Proposed — new]
+### Push sneak ("Tush Push") [Proposed — new] (filled 2026-12-11)
 - Aliases: Tush Push, Brotherly Shove, direct / indirect push
 - Definition: A QB sneak where teammates line up behind the QB and push him forward.
 - Components: The NFL's review splits sneaks into direct push (immediate, intentional push by a non-OL player), indirect push, and traditional (no help). Pushers in 2022 were about 45% RBs, 25% TEs, 15% WRs, 11% FBs; up to three can push.
-- Beats / weak against: Push and traditional sneaks had similar overall success in 2022, with push sneaks slightly better near the offense's own goal line. Critics call it unfair and unsafe; Wikipedia cites a 2025 report of a proposal to ban it, so its legal status may vary by ruleset.
-- Sources: https://operations.nfl.com/gameday/analytics/stats-articles/what-we-learned-about-quarterback-push-sneaks-during-the-2022-nfl-season, https://en.wikipedia.org/wiki/Quarterback_sneak
+- Beats / weak against: Push and traditional sneaks had similar overall success in 2022, with push sneaks slightly better near the offense's own goal line. Critics call it unfair and unsafe.
+- Rules: NFL: legal. On May 21, 2025 owners voted 22–10 for the Packers' proposal, which "would have banned all pushing of all ball carriers", but rule changes need 24 votes, so it failed (PFT). The updated proposal would also have barred pulling a runner or lifting him to his feet (NPR). In March 2026 no ban was put to a vote at the Annual Meeting, so the play stays for 2026 (Fox Sports). The NFL foul list still has "Assisting the runner" (Rule 12-1-4, 10 yards). NCAA: Rule 9-3-2 lets a teammate push the ball carrier from behind or push the pile, but no teammate may grasp, pull or lift the ball carrier (5 yards), and interlocked interference is illegal.
+- Sources: https://operations.nfl.com/gameday/analytics/stats-articles/what-we-learned-about-quarterback-push-sneaks-during-the-2022-nfl-season, https://en.wikipedia.org/wiki/Quarterback_sneak, https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/tush-push-remains-legal-ban-on-pushing-ball-carriers-fails, https://www.npr.org/2025/05/21/nx-s1-5406206/nfl-tush-push-ban-owners-vote-football, https://www.foxsports.com/stories/nfl/2026-nfl-rule-changes-tush-push-stay-5-proposals-voted, https://operations.nfl.com/rules-officiating/2026-nfl-rulebook, https://www.sdcfoa.org/ncaa/rule-9-conduct-of-players-and-others-subject-to-the-rules/college-9-3-2
 - In game: new
 
 ### Pre-snap RPO [Proposed — new]
@@ -192,13 +193,29 @@ These game members and option families are full entries in 03. They are not repe
 - Sources: https://mgoblog.com/comment/4066464, https://steelersdepot.com/2013/09/kozora-football-terminology-glossary
 - In game: new
 
-### Force / contain player [Proposed — In game: "force"]
+### Force / contain player [Proposed — In game: "force"] (filled 2026-12-11)
 - Aliases: force defender, contain, setting the edge, sealing the edge, edge player
 - Definition: The defender who owns the outside of a run and turns the ball back inside.
-- Components: Usually one per side, aligned just outside the formation's core. A job, not a position: DE, OLB, safety or corner can hold it. AFCA: the widest underneath defender, keeping near-shoulder leverage, and on runs away he also has cutback, reverse and trick plays.
+- Components: Usually one per side, aligned just outside the formation's core. A job, not a position: DE, OLB, safety or corner can hold it. AFCA: the widest underneath defender, keeping near-shoulder leverage, and on runs away he also has cutback, reverse and trick plays. USA Football: one force player on each side; he aims at the runner's outside shoulder and, if he doesn't make the tackle, must "force the football inside of me"; everyone else plays cutback (tracking the runner's backside hip). Force calls name who has it: Sky = safety, Cloud = corner, Bronco = linebacker, Echo = defensive end (blitz packages).
 - Beats / weak against: Stops sweeps, tosses and bounces. If force is lost, the runner gets the sideline; crack and kick-out blocks target the force player.
-- Sources: https://www.elevenwarriors.com/ohio-state-football/film-study/2015/12/65174/film-study-setting-the-edge-in-the-run-game, https://www.footballnationusa.com/post/what-is-a-force-defender-in-football-force-spill-and-alley-explained, https://www.afca.com/simplifying-your-2nd-level-run-fits/
+- Sources: https://www.elevenwarriors.com/ohio-state-football/film-study/2015/12/65174/film-study-setting-the-edge-in-the-run-game, https://www.footballnationusa.com/post/what-is-a-force-defender-in-football-force-spill-and-alley-explained, https://www.afca.com/simplifying-your-2nd-level-run-fits/, https://blogs.usafootball.com/blog/866/use-these-drills-to-apply-force-and-cutback-rules-to-fit-any-defense
 - In game: "force"
+
+### Sky / cloud force (force calls) [Proposed — new] (filled 2026-12-11)
+- Aliases: sky, cloud, bronco, echo (force calls); safety force, corner force
+- Definition: Calls that say which defender is the force player on a side. Sky: the safety forces. Cloud: the corner forces.
+- Components: USA Football adds Bronco (linebacker forces) and Echo (defensive end forces, used in blitz packages); safeties communicate the force calls from the formation. Match Quarters: in Sky the safety fills against the run while the corner plays his man; in Cloud the corner provides the outside force and the DE's technique changes with the call; the RB's alignment is the key to which call to use against trips/nub sets.
+- Purpose / weak against: Lets a defense change who sets the edge without changing the front. The written Match Quarters summary doesn't give weaknesses (detail is in its video).
+- Sources: https://blogs.usafootball.com/blog/866/use-these-drills-to-apply-force-and-cutback-rules-to-fit-any-defense, https://www.matchquarters.com/p/how-to-defend-trips-nub-set-sky-vs-cloud-force
+- In game: close to "force" (a sub-type of who forces)
+
+### Squeeze (squeeze technique) [Proposed — new] (filled 2026-12-11)
+- Aliases: squeeze, block-down step-down
+- Definition: A defensive lineman's answer to a down block, trap or kick-out: step down hard behind the down block and close the gap while staying able to make the play.
+- Components: Follow the hands inside, stay low, hit with the inside shoulder, use the inside arm as a flipper to get the blocker high, anchor the outside foot so the blocker can't push him wider, and keep the outside arm free. Contrast with the wrong-arm: squeeze closes the gap under control; wrong-arm builds a pile to disrupt.
+- Beats / weak against: Keeps the edge player in position, so it suits the outside-leverage defender; the source warns never to wrong-arm as the outside-leverage defender because the play can bounce wide.
+- Sources: https://breakdownsports.blogspot.com/2014/10/lets-speak-technique-defending-trap-kick-block-squeeze-wrong-arm-defensive-line-end-tackle.html
+- In game: new (a box/spill alternative; the game pairs "spill / box")
 
 ### Alley player [Proposed — In game: "alley"]
 - Aliases: alley fitter, alley defender
@@ -332,6 +349,14 @@ These game members and option families are full entries in 03. They are not repe
 - Sources: https://throwdeeppublishing.com/blogs/football-glossary/the-types-of-blocks-in-football-the-complete-list, https://en.wikipedia.org/wiki/Pulling_(American_football)
 - In game: "trap"
 
+### Square pull [Proposed — new] (filled 2026-12-11)
+- Aliases: trap pull footwork, classic trap pull
+- Definition: The classic trap-style pull: the puller opens his playside foot away from the line, setting his hips at about 45 degrees toward the defender he must block.
+- Components: Playside arm rips back with the first step. The puller works back into the line to keep inside position. If the defender comes upfield the puller turns out on him; if he sits, the puller drives a shoulder into his inside number, running his feet and rolling his hips. Hitting with the shoulder keeps the eyes up and the head out of the block.
+- Purpose / weak against: Used on counter and trap plays where the puller's target is on the line of scrimmage. The source gives no weaknesses.
+- Sources: https://blogs.usafootball.com/blog/1630/building-an-offensive-line-teaching-the-square-pull
+- In game: close to "trap" / "kick" (footwork for those pulls)
+
 ### Lead pull [Proposed — new]
 - Aliases: lead, G lead puller
 - Definition: A pulling guard leads ahead of the ball carrier on an outside run, blocking the first defender outside.
@@ -424,12 +449,12 @@ These game members and option families are full entries in 03. They are not repe
 - Sources: https://throwdeeppublishing.com/blogs/football-glossary/the-types-of-blocks-in-football-the-complete-list, https://grantland.com/the-triangle/2015-nfl-college-football-power-running-counter-running/, https://steelersdepot.com/2013/09/kozora-football-terminology-glossary
 - In game: new
 
-### Deuce / Ace (combo names) [Proposed — new]
+### Deuce / Ace (combo names) [Proposed — new] (filled 2026-12-11)
 - Aliases: deuce, ace, reverse ace
 - Definition: Names for combos by which linemen pair up. Deuce = guard and tackle on the 3-technique; Ace = center and guard on the 1 / 2i / 2.
-- Components: Triple-option glossary adds Reverse Ace (center and backside guard on a 0 or backside shade). Prep Redzone uses Deuce for the PS guard-tackle double on a 3-tech in power.
+- Components: Triple-option glossary adds Reverse Ace (center and backside guard on a 0 or backside shade). Prep Redzone uses Deuce for the PS guard-tackle double on a 3-tech in power. Glazier Clinics also calls the center / playside-guard double the "Ace" block (post player sets the lineman, lead player joins, then climbs to the backside LB). Other staffs use other names: USA Football (Mike Kuchar, 2015) lists Ted (TE-tackle), Tag (tackle-guard) and Cage (center-guard) zone combos, while Glazier uses "Tag" for a tackle-guard fold.
 - Purpose / weak against: Fast line calls. Terms vary by team.
-- Sources: https://tripleoptionfootball.com/2015/01/20/glossary-of-triple-option-offense-blocking-terms/, https://prepredzone.com/2022/01/oline-pride-weekly-gap-scheme/, https://thelastfullback.substack.com/p/zone-combo-blocks
+- Sources: https://tripleoptionfootball.com/2015/01/20/glossary-of-triple-option-offense-blocking-terms/, https://prepredzone.com/2022/01/oline-pride-weekly-gap-scheme/, https://thelastfullback.substack.com/p/zone-combo-blocks, https://glazierclinics.com/football-coach-resources/helpful-offensive-line-blocking-schemes, https://blogs.usafootball.com/blog/1344/answering-the-5-most-common-questions-in-zone-combinations
 - In game: new
 
 ### Climb (second-level block) [Proposed — In game: "climb"]
@@ -464,21 +489,37 @@ These game members and option families are full entries in 03. They are not repe
 - Sources: https://throwdeeppublishing.com/blogs/football-glossary/the-types-of-blocks-in-football-the-complete-list, https://tripleoptionfootball.com/2015/01/20/glossary-of-triple-option-offense-blocking-terms/, https://steelersdepot.com/2013/09/kozora-football-terminology-glossary
 - In game: new
 
-### Cut block [Proposed — In game: "cut"]
+### Cut block [Proposed — In game: "cut"] (filled 2026-12-11)
 - Aliases: cut, cut down
 - Definition: Diving at a defender's legs or thighs to put him on the ground.
-- Components: Used to get DL hands down on quick throws, stop backside pursuit (the BS tackle may cut the BS end on zone), or save a lost block. NFL rule: low blocks during a scrimmage down are legal inside the tight end box but not initiated outside it; illegal after a change of possession and on kicks. A cut is illegal if the defender is already engaged by another blocker (that is the chop block).
+- Components: Used to get DL hands down on quick throws, stop backside pursuit (the BS tackle may cut the BS end on zone), or save a lost block. NFL rule: low blocks during a scrimmage down are legal inside the tight end box but not initiated outside it; illegal after a change of possession and on kicks. A cut is illegal if the defender is already engaged by another blocker (that is the chop block). NCAA Rule 9-1-6: before a change of possession, offensive linemen lined up completely inside the tackle box, and stationary backs with any part of the body inside it, may block below the waist inside the box (which extends 1 yard past the neutral zone) until the ball leaves the box, and only if the block comes from the front (between "10 o'clock and 2 o'clock" of the defender), except a lineman's legal initial charge. All other offensive players may not block below the waist. A player who leaves the box is outside it for the rest of the down. On kicks and after a change of possession, no blocks below the waist except against the ball carrier. Penalty: 15 yards.
 - Beats / weak against: Stops pursuit cheaply. Injury criticism, rule limits, and defenders who keep their hands on the blocker.
-- Sources: https://throwdeeppublishing.com/blogs/football-glossary/the-types-of-blocks-in-football-the-complete-list, https://en.wikipedia.org/wiki/Blocking_(American_football), https://operations.nfl.com/the-rules/nfl-video-rulebook/low-block
+- Sources: https://throwdeeppublishing.com/blogs/football-glossary/the-types-of-blocks-in-football-the-complete-list, https://en.wikipedia.org/wiki/Blocking_(American_football), https://operations.nfl.com/the-rules/nfl-video-rulebook/low-block, https://www.sdcfoa.org/ncaa/rule-9-conduct-of-players-and-others-subject-to-the-rules/college-9-1-6
 - In game: "cut"
 
-### Crack block [Proposed — new]
-- Aliases: crack, crackback, crack-and-replace (not sourced)
+### Crack block [Proposed — new] (filled 2026-12-11)
+- Aliases: crack, crackback
 - Definition: A perimeter player comes back toward the formation to block an inside defender such as a LB or end.
 - Components: Aim at the LB's upfield shoulder to stop pursuit over the top. Used on perimeter runs and quick screens (crack toss, shotgun buck sweep). AFCA's G Lead: "Pin the End; Crack the Mike."
-- Beats / weak against: Seals an inside defender from an angle he can't see. Crackbacks below the waist are illegal; the corner must replace the cracked player's force job.
-- Sources: https://throwdeeppublishing.com/blogs/football-glossary/the-types-of-blocks-in-football-the-complete-list, https://www.afca.com/using-pullers-to-control-space-and-create-running-lanes/, https://en.wikipedia.org/wiki/Blocking_below_the_waist
+- Beats / weak against: Seals an inside defender from an angle he can't see. Crackbacks below the waist are illegal; the defense answers with crack-and-replace (next entry). Footballnationusa: coaches call any legal inside block by a receiver a "crack", but the NFL crackback foul (Rule 12, 15 yards) is defined more narrowly. A missed crack forces the puller to adjust; a receiver can show a crack path and release into the flat to punish an aggressive replace.
+- Sources: https://throwdeeppublishing.com/blogs/football-glossary/the-types-of-blocks-in-football-the-complete-list, https://www.afca.com/using-pullers-to-control-space-and-create-running-lanes/, https://en.wikipedia.org/wiki/Blocking_below_the_waist, https://www.footballnationusa.com/post/what-is-crack-replace-how-corners-restore-the-edge
 - In game: new
+
+### Crack-and-replace [Proposed — new] (filled 2026-12-11)
+- Aliases: crack replace, crack exchange
+- Definition: A defensive exchange on a perimeter run: when a receiver cracks inside on the force defender, the corner behind him becomes the new force player.
+- Components: Usually called by whoever first sees the receiver's inside block (the word varies by team). Corner: trigger outside-in, become force and keep the runner inside; racing straight upfield lets the back cut under, waiting behind the crack lets him reach the sideline. Cracked defender: alert the secondary, absorb the block and keep the ball from cutting through cleanly.
+- Beats / weak against: Restores the edge against crack toss, pin and pull, fly sweep and orbit action. A late exchange leaves no force player; motion or a quick receiver step hides the crack; and a fake crack into a flat release or an RPO can catch the replacing corner.
+- Sources: https://www.footballnationusa.com/post/what-is-crack-replace-how-corners-restore-the-edge
+- In game: new (a defensive run-fit exchange; close to "force")
+
+### Peel-back block [Proposed — new] (filled 2026-12-11)
+- Aliases: peel back, illegal peel back block
+- Definition: A block by an offensive player moving toward his own end line who approaches an opponent from behind or the side and hits him on the side and below the waist. Illegal in the NFL.
+- Components: NFL Rule 12-2-2: "An offensive player cannot initiate contact on the side and below the waist against an opponent" under the listed conditions (the video-rulebook page didn't show the list). The rule once covered only players lined up in the tackle box; an Annual Meeting change (year not shown on the page read) made it apply to all offensive players, on all offensive plays and after the defense gains possession. Penalty: 15 yards. Coaching use: X&O Labs names "peel-back" blocks (with flat and alley blocks) on delay screens without defining them.
+- Purpose / weak against: Rule exists for player safety. A legal peel block above the waist can still help a runner who has passed the defender (inferred).
+- Sources: https://edge-operations.nfl.com/the-rules/nfl-video-rulebook/peel-back-block, https://nfl.com/news/new-safety-rules-peel-back-block-now-applies-to-all-offensive-p-0ap3000000482998, https://www.xandolabs.com/?p=16304
+- In game: new (a rule limit on blocks)
 
 ### Stalk block [Proposed — In game: "stalk"]
 - Aliases: stalk, WR block, perimeter block
@@ -496,12 +537,12 @@ These game members and option families are full entries in 03. They are not repe
 - Sources: https://scoutingacademy.com/itp-glossary-chip-block/, https://bleacherreport.com/articles/2064621-nfl-101-introducing-the-power-running-game
 - In game: "chip"
 
-### Release (slam release / release into route) [Proposed — In game: "release"]
-- Aliases: release, slam release
+### Release (slam release / release into route) [Proposed — In game: "release"] (filled 2026-12-11)
+- Aliases: release, slam release, screen release (OL)
 - Definition: A TE or back leaving a block (or a fake block) to run a route.
-- Components: Slam release: on play action the TE blocks as if for a zone run, stops, pivots, and releases the other way, usually to the flat. Chip-and-release ends with a release.
-- Beats / weak against: Sells the run fake so the route comes open. The delay makes the route late.
-- Sources: https://scoutingacademy.com/itp-glossary-slam-release/, https://scoutingacademy.com/itp-glossary-chip-block/
+- Components: Slam release: on play action the TE blocks as if for a zone run, stops, pivots, and releases the other way, usually to the flat. Chip-and-release ends with a release. OL screen release (X&O Labs, Dartmouth): linemen pass set to the nearest defender ("stab and grab" with the hand on his rush side), keep a two-count clock ("1,001 and 1,002"), then yank the rusher past the hip, kick back with the same-side leg and release onto the screen path; on kick-outs stay flat down the line and don't cross a lineman's face. Releasing too soon throws off the timing.
+- Beats / weak against: Sells the run fake (or the pass set) so the route or screen comes open. The delay makes the route late; an early OL release tips the screen.
+- Sources: https://scoutingacademy.com/itp-glossary-slam-release/, https://scoutingacademy.com/itp-glossary-chip-block/, https://www.xandolabs.com/?p=16304
 - In game: "release" (exact game meaning unknown; see Uncertain)
 
 ### Wedge block [Proposed — new]
@@ -554,11 +595,11 @@ These game members and option families are full entries in 03. They are not repe
 ## Uncertain
 
 1. **Game member coverage check:** "RPO (bubble)" and "zone read" are full entries in 03 (cross-reference table above). "QB sneak", "flip", "bounce", "pass", "gap", "force", "alley", "spill", "box", "wrap", "kick", "trap", "base", "down", "block back", "hinge", "climb", "log", "pull", "chip", "release", "cut", "stalk" are entries here. "pass_set" and "run_scheme" are in Nonstandard names only.
-2. **"release" meaning:** The game's member list doesn't say whose release it means: a TE/RB releasing into a route (entry used), an OL releasing to the second level on a screen, or a release against press coverage (05 covers route releases). No source read defined a general OL "release" block.
-3. **Not sourced, so left out or only named:** squeeze technique (as a named spill variant), primary vs secondary force, cloud vs sky force (Throw Deep only mentions "sky force" as a safety role in 9-man spacing), "spill" vs "squeeze-and-spill" naming, square pull as a distinct technique (USA Football page found in search but not read), crack-and-replace, push crack, peel-back as a block type (named only as a rule term), "Omaha"-style dummy and live calls beyond what the Buccaneers page says.
+2. **"release" meaning:** partly filled. The game doesn't say whose release it means. The Release entry now covers TE/RB releases and the OL screen release (X&O Labs). A general OL "release to the second level" block on runs is still unsourced (still unsourced after a second search).
+3. **Round 2 fills:** squeeze technique, sky / cloud force (plus bronco and echo), square pull, crack-and-replace and peel-back now have entries. Still unsourced after a second search: primary vs secondary force as named terms (Match Quarters says "primary" force/gap but never defines a primary/secondary split), "spill" vs "squeeze-and-spill" naming, push crack, and "Omaha"-style dummy and live calls beyond what the Buccaneers page says.
 4. **Inverted veer:** Treated as the same play as 03's Power Read, per MGoBlog. A reader comment there separates "gun veer" (QB keeps when the read goes wide) from older split-back veer, so naming may vary.
-5. **Flip criteria:** The only real-football source for flip rules (Triple Option Football) is a short video summary for flexbone teams. A second page found (an NCAA video-game rushing blog) was read but not used because it is about the video game.
-6. **Deuce / Ace:** The Last Fullback page is a paywalled preview; only its visible definitions were used. Names vary between staffs.
+5. **Flip criteria** (still unsourced after a second search): the only real-football source for flip rules (Triple Option Football) is a short video summary for flexbone teams. A second search found box-count run/pass rules (X&O Labs: run against even or fewer numbers, throw against more) but no page describing a flip-direction check.
+6. ~~Deuce / Ace~~: filled. Glazier Clinics confirms "Ace" as the center / playside-guard double; USA Football shows other staffs use different names (Ted, Tag, Cage). The Last Fullback page is still a paywalled preview.
 7. **"Base" double meaning:** Base block (OL one-on-one) vs the triple-option glossary's "base" (a LB head-up inside the tackle box). The game's "base" is under gap-run blocks, so it's matched to the block.
-8. **Cut / chop legality:** NFL low-block rule text was read from the NFL video rulebook (tight end box exception). NCAA and high-school details (tackle box, when the ball leaves it) were not in any page read and aren't stated.
-9. **Push sneak legality:** Wikipedia cites a 2025 ban proposal; this file does not state the current NFL or NCAA ruling because no page read gave it.
+8. ~~Cut / chop legality~~: filled for NCAA (Rule 9-1-6 tackle box, from-the-front rule, until the ball leaves the box). High-school (NFHS) rules were not read.
+9. ~~Push sneak legality~~: filled. NFL ban vote failed 22–10 on May 21, 2025 (24 needed), and no ban was voted on in 2026; NCAA Rule 9-3-2 allows pushing the runner but not pulling or lifting him.

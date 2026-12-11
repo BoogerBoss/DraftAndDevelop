@@ -1,5 +1,5 @@
 # Play results and stats — research for bible [Proposed]
-Researched 2026-12-11. Counts: Pass outcomes 10 · Play events 26 · Ball-in-air contests 8 · Official box score categories 23 · Advanced and charting stats 13 · Nonstandard game names 13 notes · Uncertain section 11 notes. Player archetypes are in 16b-player-archetypes.md.
+Researched 2026-12-11. Counts: Pass outcomes 10 · Play events 26 · Ball-in-air contests 8 · Official box score categories 23 · Advanced and charting stats 14 · Nonstandard game names 13 notes · Uncertain section 11 notes. Second round (gap fill) 2026-12-11: changed or new entries end their heading with "(filled 2026-12-11)". Player archetypes are in 16b-player-archetypes.md.
 Scope: what can happen on a play, how it's recorded, and the stat lines built from it. Play kinds (pass, run, punt, kneel, spike as calls) are in category 13; kick results (touchback, fair catch, muff on kicks) also appear in category 14.
 
 Notes on sources: every URL below was fetched and read for this file. The two most official sources are the NCAA Football Statisticians' Manual (ncaa.org PDF) and an NFL club stats package from static.clubs.nfl.com (Saints), plus the 2024 NFL Rulebook and NFL Football Operations glossary. Pro Football Reference (stats from official NFL Gamebooks and Sportradar charting), ESPN's stat glossary, PFF, NFL Next Gen Stats and SumerSports cover charting stats. Charting stats (pressures, missed tackles, drops, etc.) are not official: each charting company defines them its own way, and that's flagged. The NCAA manual PDF was read in parts; a few NCAA items (QB hurry, passes defended) weren't in the readable parts and are flagged. NFL and NCAA differ on sacks: NFL counts sack yards against team passing, NCAA charges them to the passer's rushing. Coaching sources write about players as "he"; this file uses "the player".
@@ -40,12 +40,12 @@ Notes on sources: every URL below was fetched and read for this file. The two mo
 - Sources: https://en.wikipedia.org/wiki/Sack_(American_football), https://www.pro-football-reference.com/about/glossary.htm, https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf
 - In game: Sack
 
-### Coverage sack [Proposed — In game: "coverage sack"]
+### Coverage sack [Proposed — In game: "coverage sack"] (filled 2026-12-11)
 - Aliases: none found in an official source (informal broadcast and analyst term)
 - Definition: A sack that comes because the QB can't find an open receiver and holds the ball, rather than because a rusher beat a blocker quickly. Officially it is just a sack.
 - Components: Analysts tie it to time in the pocket. PFF: coverage's job is to make the QB hold the ball longer, and holding it longer raises sack risk. PFF also counts some pressures as the QB's own fault "through holding on for the ball too long, hesitating on his first read". PFR charts "pocket time" (seconds from snap to throw or pocket collapse).
-- Purpose / weak against: Credits coverage, not the rush. No league threshold separates it from a "pressure sack".
-- Sources: https://www.pff.com/news/pro-pff-data-study-coverage-vs-pass-rush-revisited, https://www.pff.com/news/nfl-pff-signature-stat-spotlight-quarterback-pressures, https://www.pro-football-reference.com/about/advanced_stats.htm
+- Purpose / weak against: Credits coverage, not the rush. No league threshold separates it from a "pressure sack". PFF's "The Overrated Sack": its grading rewards "sacks that come under three seconds" more, because a slow sack is "not entirely down to the pass rusher" and may come from the passer holding the ball or from coverage leaving no one open; it also discounts "handed-out" sacks (unblocked, flushed into a rusher, chase-downs). PFF titles a data study "coverage sacks" but defines no cutoff.
+- Sources: https://pff.com/news/the-overrated-sack, https://www.pff.com/news/nfl-pff-data-study-how-hits-coverage-sacks-and-other-pressure-affect-nfl-offenses, https://www.pff.com/news/pro-pff-data-study-coverage-vs-pass-rush-revisited, https://www.pff.com/news/nfl-pff-signature-stat-spotlight-quarterback-pressures, https://www.pro-football-reference.com/about/advanced_stats.htm
 - In game: coverage sack (nonstandard as a stat; see Nonstandard and Uncertain)
 
 ### Throwaway [Proposed — In game: "Throwaway" (play event)]
@@ -284,12 +284,12 @@ Notes on sources: every URL below was fetched and read for this file. The two mo
 - Sources: https://operations.nfl.com/learn-the-game/nfl-basics/terms-glossary, https://static.clubs.nfl.com/image/upload/saints/opognabvudlvnnaowrxx.pdf, https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf
 - In game: FirstDown
 
-### Red zone trip [Proposed — new (situation "red_zone" is in category 13)]
+### Red zone trip [Proposed — new (situation "red_zone" is in category 13)] (filled 2026-12-11)
 - Aliases: red zone possession, red zone attempt
 - Definition: A possession that reaches the opponent's 20-yard line or closer.
 - Components: NCAA: the red zone is the 20 yards between goal line and 20; once an offense reaches the 20 it counts as a red zone possession even for one play, including overtime. Red zone TD% = TDs / trips.
-- Purpose / weak against: Measures finishing drives. Not in the NFL club stats package read for this file.
-- Sources: https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf, https://en.wikipedia.org/wiki/Glossary_of_American_football_terms
+- Purpose / weak against: Measures finishing drives. Not in the NFL club stats package read for this file. Wikipedia's red zone article: "the area of the field between the 20-yard line and the goal line", applied the same way in the NFL and NCAA; how the NFL counts an attempt wasn't found.
+- Sources: https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf, https://en.wikipedia.org/wiki/Glossary_of_American_football_terms, https://en.wikipedia.org/wiki/Red_zone_(gridiron_football)
 - In game: new as a stat
 
 ### Turnover on downs [Proposed — new]
@@ -312,12 +312,12 @@ Notes on sources: every URL below was fetched and read for this file. The two mo
 - Sources: https://www.pff.com/news/pro-ranking-the-nfls-top-receivers-in-contested-catch-situations, https://en.wikipedia.org/wiki/Wide_receiver
 - In game: contested catch
 
-### 50-50 ball / jump ball [Proposed — new]
+### 50-50 ball / jump ball [Proposed — new] (filled 2026-12-11)
 - Aliases: 50-50 ball, jump ball, Hail Mary (end-of-half version)
 - Definition: A throw that receiver and defender have an even chance to catch, usually a high or deep ball both go up for.
-- Components: PFF calls them "those proverbial '50-50' balls" when introducing contested catches. A Hail Mary is a long throw to a group of receivers near the end zone. DBs in phase are coached to high-point the ball.
-- Purpose / weak against: Favours the bigger, better-timed jumper.
-- Sources: https://www.pff.com/news/pro-ranking-the-nfls-top-receivers-in-contested-catch-situations, https://en.wikipedia.org/wiki/Glossary_of_American_football_terms, https://blogs.usafootball.com/blog/5006/how-to-coach-defensive-backs-to-play-the-deep-ball
+- Components: PFF calls them "those proverbial '50-50' balls" when introducing contested catches. A Hail Mary is a long throw to a group of receivers near the end zone. DBs in phase are coached to high-point the ball. STACK's receiver piece calls the jump ball "one of the biggest weapons in an elite wide receiver's repertoire" that can "result in a big play or draw a defensive pass interference penalty"; the receiver must time the jump to catch it "at its highest point", or the defender tips or picks it.
+- Purpose / weak against: Favours the bigger, better-timed jumper. No rulebook or stat definition exists; it is coaching and broadcast language.
+- Sources: https://www.pff.com/news/pro-ranking-the-nfls-top-receivers-in-contested-catch-situations, https://en.wikipedia.org/wiki/Glossary_of_American_football_terms, https://blogs.usafootball.com/blog/5006/how-to-coach-defensive-backs-to-play-the-deep-ball, https://www.stack.com/?p=183942
 - In game: new (close to "contested catch")
 
 ### Jumped route [Proposed — In game: "jumped route"]
@@ -428,12 +428,12 @@ Notes on sources: every URL below was fetched and read for this file. The two mo
 - Sources: https://www.espn.com/nfl/statistics/glossary.html, https://sports-reference.com/blog/2018/10/new-defensive-stats-added-to-pro-football-reference, https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf
 - In game: tackles, assists
 
-### Tackle for loss [Proposed — new]
+### Tackle for loss [Proposed — new] (filled 2026-12-11)
 - Aliases: TFL, TLOSS, stuff
 - Definition: A tackle behind the line of scrimmage that loses yards. A stop exactly at the line is not a TFL.
-- Components: NCAA total TFL = solo TFL + ½ assisted TFL, with yards split on assisted. ESPN's TLOSS excludes sacks; NCAA and the Wikipedia glossary include sacks.
+- Components: NCAA total TFL = solo TFL + ½ assisted TFL, with yards split on assisted. NCAA manual, Section 16 Art. 3: "Tackles behind the line of scrimmage resulting in lost yardage". NCAA counts a sack as a TFL too: its worked example credits one play as "a solo pass sack, a solo tackle, and a solo tackle for loss of eight yards", and an NCAA clarification quoted by SIS says "There can be no pass sack (or tackle for loss) without loss of yardage." ESPN's TLOSS excludes sacks. So: NCAA rule = sacks included; ESPN's NFL listing = excluded.
 - Purpose / weak against: Rewards backfield disruption.
-- Sources: https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf, https://www.espn.com/nfl/statistics/glossary.html, https://en.wikipedia.org/wiki/Glossary_of_American_football_terms
+- Sources: https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf, https://www.sportsinfosolutions.com/2023/08/07/when-a-sack-isnt-a-sack-revisited, https://www.espn.com/nfl/statistics/glossary.html, https://en.wikipedia.org/wiki/Glossary_of_American_football_terms
 - In game: new (not in game's box score list)
 
 ### Sacks (defense) [Proposed — In game: "sacks" (box score)]
@@ -444,12 +444,12 @@ Notes on sources: every URL below was fetched and read for this file. The two mo
 - Sources: https://www.pro-football-reference.com/about/glossary.htm, https://s3.amazonaws.com/fs.ncaa.org/Docs/stats/Stats_Manuals/Football.pdf, https://en.wikipedia.org/wiki/Sack_(American_football)
 - In game: sacks
 
-### QB hits [Proposed — new]
+### QB hits [Proposed — new] (filled 2026-12-11)
 - Aliases: QBH, hits, knockdowns
-- Definition: Times a defender hits the passer, not counting sacks.
-- Components: In NFL Gamebooks (PFR carries them from 2006). PFR/Sportradar: QB hits the ground after the throw.
-- Purpose / weak against: Pressure that doesn't reach a sack.
-- Sources: https://sports-reference.com/blog/2018/10/new-defensive-stats-added-to-pro-football-reference, https://www.pro-football-reference.com/about/advanced_stats.htm
+- Definition: Times a defender knocks the passer to the ground on a pass play, not counting sacks.
+- Components: In NFL Gamebooks (PFR carries them from 2006). PFR/Sportradar: QB hits the ground after the throw. PFF: "'Hits' in official parlance are something of a misnomer — they actually mean 'knockdowns'", and its own rule is "A hit is recorded when the quarterback is knocked to the ground." PFF also charts a "hit-as-thrown": contact as the ball is released that disrupts the throw, which need not put the QB down.
+- Purpose / weak against: Pressure that doesn't reach a sack. Contact that doesn't floor the QB isn't a hit.
+- Sources: https://sports-reference.com/blog/2018/10/new-defensive-stats-added-to-pro-football-reference, https://www.pro-football-reference.com/about/advanced_stats.htm, https://www.pff.com/news/nfl-pff-data-study-how-hits-coverage-sacks-and-other-pressure-affect-nfl-offenses, https://pff.com/news/nfl-quarterback-hits-contact-data
 - In game: new (close to "pressures")
 
 ### Passes defended [Proposed — In game: "PBUs"]
@@ -664,6 +664,14 @@ Notes on sources: every URL below was fetched and read for this file. The two mo
 - Sources: https://www.patriots.com/news/a-guide-to-modern-football-analytics-for-beginners
 - In game: new
 
+### Snap counts [Proposed — In game: "snaps" (box score)] (filled 2026-12-11)
+- Aliases: snaps, snap share, Off./Def./ST snaps, snap %
+- Definition: How many plays a player was on the field for, split into offensive, defensive and special teams snaps, each with a percentage.
+- Components: Sports Reference: snap counts "are broken out into offensive, defensive, and special teams snaps"; the percentage uses only games the player appeared in on player pages, and all team snaps for the season on team pages. PFR's team table columns: Off. Num / Off. Pct / Def. Num / Def. Pct / ST Num / ST Pct (e.g. a starting QB at 1099 offensive snaps, 96.91%). PFR carries them from 2012 and labels them "unofficial".
+- Purpose / weak against: Shows playing time and role (starter, rotation, special-teamer). Neither page says whether snaps on penalty-nullified plays count.
+- Sources: https://faq.sports-reference.com/portal/en/kb/articles/player-snap-counts, https://www.pro-football-reference.com/teams/tam/2025-snap-counts.htm
+- In game: snaps (charting-style stat; not in the official club stats package)
+
 ---
 
 ## Nonstandard game names
@@ -678,20 +686,20 @@ Notes on sources: every URL below was fetched and read for this file. The two mo
 - **hit knocked loose.** Real wording is "jarred loose" / "dislodged"; stat is a pass breakup if no catch was made, a forced fumble if it was.
 - **assists.** Standard as "AST"; full term "assisted tackles".
 - **pressures, missed tackles.** Real stats but charting-only (PFR/Sportradar, PFF, NGS), not official box score.
-- **snaps.** Snap counts are not in the official NFL club stats package read for this file (see Uncertain).
+- **snaps.** Standard as "snap counts" (Off./Def./ST, number and %). PFR calls them unofficial; they're not in the official NFL club stats package read for this file.
 - **FG by distance.** NFL's lowest band is printed "<20" (the brief's "0–19").
 - **OutOfBounds, FirstDown, PlayFake.** Standard ("out of bounds", "first down", "play fake/play-action").
 
 ## Uncertain
 
-- **Snap counts** (game box score "snaps"): no fetched source defined them (a PFR snap-count page failed to load and the search budget ran out). Commonly offense/defense/special teams snaps and %, but unsourced here.
-- **Coverage sack** has no official or charting definition in fetched sources; the entry rests on PFF time-in-pocket and pressure articles.
-- **NCAA QB hurries and passes defended** were not in the readable parts of the NCAA manual. NCAA pass breakups are confirmed.
-- **TFL and sacks:** ESPN's TLOSS excludes sacks; NCAA and Wikipedia count sacks as TFLs. Pick one rule per ruleset.
-- **Interception counted in passes defended:** commonly true in NFL Gamebooks but not stated in a fetched source.
-- **NFL red zone and goal-to-go lines** weren't in the club stats package read; the red zone definition is NCAA's.
+- **Coverage sack** still has no charting definition or time cutoff (still unsourced after a second search). PFF's sack-grading article and a PFF study title are the closest; SIS's sack article doesn't use the term.
+- **NCAA QB hurries and passes defended** still weren't in the readable parts of the NCAA manual (still unsourced after a second search): the fetch tool reads only its first ~120,000 characters, which end inside Section 16 (defensive stats). NCAA pass breakups are confirmed.
+- **TFL and sacks:** settled for NCAA (sacks count as TFLs). ESPN's NFL TLOSS excludes them. Pick one rule per ruleset.
+- **Interception counted in passes defended:** still not stated in a fetched source (still unsourced after a second search); PFR's PD leader page and glossary don't define PD.
+- **NFL red zone and goal-to-go:** the 2026 NFL rulebook text read (Rules 1–5 and start of 6) uses neither term. Wikipedia says the red zone is the same in NFL and NCAA; the NFL's own attempt-counting rule is still unsourced after a second search. Goal-to-go is in 12-tackling-schemes-playcalling.md.
 - **Pressure definitions differ** by charter (PFR/Sportradar sum, NGS probability > 75%, PFF charting). No single standard.
 - **Success rate** has two definitions (yard thresholds vs. EPA > 0).
-- **Swipe / rake** weren't found as terms; "50-50 ball" was found only in PFF's intro wording, and no source defines "jump ball" formally beyond Hail Mary.
+- **Swipe / rake** weren't found as terms. "50-50 ball" and "jump ball" are now sourced only as coaching language (PFF, STACK); no formal definition exists.
 - **Batted-pass rules** (eligibility after a touch, illegal bat penalty) are in category 15; only the Rule 3-3 definition was read here.
-- **NFL hit / QB hit official definition**: PFR's charting version is "QB hits the ground after the throw"; the NFL Gamebook's own definition wasn't read.
+- **NFL QB hit:** the Gamebook's own written definition still wasn't read (still unsourced after a second search). PFF says official "hits" mean knockdowns, which matches PFR's charting.
+- **Snap counts** on penalty plays: neither PFR page says whether they count.

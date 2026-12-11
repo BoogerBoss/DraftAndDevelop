@@ -1,9 +1,11 @@
 # Rules part B: enforcement, ejections, overtime, replay, coin toss, clock — research for bible [Proposed]
-Researched 2026-12-11. Part B of 2 (split for size; part A is 15a-fouls.md). Counts: Enforcement 14 · Ejections 3 · Overtime 6 · Instant replay 7 · Coin toss 5 · Clock rules 6 · Nonstandard game names 8 notes · Uncertain 7 notes.
+Researched 2026-12-11. Part B of 2 (split for size; part A is 15a-fouls.md). Counts: Enforcement 14 · Ejections 3 · Overtime 6 · Instant replay 7 · Coin toss 5 · Clock rules 6 · Nonstandard game names 8 notes · Uncertain 8 notes.
 
 Game match: the game's 60 fouls (rules/classic-pro.json:182-247) were not printed. Only `false_start`, `hip_drop_tackle` and `clock_manipulation` are known by exact string. The assignment also names offside, offensive holding, defensive holding, illegal contact, DPI, OPI, intentional grounding, block in the back and holding on returns as fouls on the game list, so those entries say "named in game list, exact string not printed". Every other foul says "game list not printed — needs a re-read". The enforcement, overtime, replay, coin toss and runoff member names were printed and are matched exactly.
 
 Notes on sources: every URL below was fetched and read for this file. The NFL baseline is the 2025 penalty summary tables on NFL.com (yardage plus rule numbers for every foul, and the NFL foul-code table), the 2026 rulebook landing page and 2026 rulebook PDF on operations.nfl.com, the 2024 NFL rulebook PDF (only Rules 1–5 could be read: periods, coin toss, clock, timeouts, play clock, runoff, substitution, definitions), and the NFL Video Rulebook pages for single fouls. NCAA and high-school differences come mainly from Wikipedia's "Penalty (gridiron football)" table, which compares NFL, NCAA, NFHS and CFL side by side. The NFL rulebook PDFs cut off after Rule 5 when fetched, so NFL Rules 12, 14, 15 and 16 text was never read directly. For those, the file uses the NFL.com penalty tables, Video Rulebook pages, ESPN, NBC Sports (PFT), Fox Sports and Wikipedia. The "three-and-one" and "end of kick" enforcement entries lean on two high-school officiating sources (a Louisiana HSAA PDF and an SCFOA training deck); NFL and NCAA use the same idea in their own words, but no NFL or NCAA page read spelled it out. This is flagged in each entry. The web-search budget ran out partway through, so a few gaps could not be chased (see Uncertain).
+
+Second pass (2026-12-11): every NFL rulebook PDF tried (2014, 2023, 2024, 2026) is cut by the fetcher at 120,000 characters, inside Rule 5, and operations.nfl.com has no per-rule HTML pages, so NFL Rules 14–16 text is still unread. The pass re-read Rule 4 in the 2024 PDF (coin toss 4-2, runoff 4-7), and read the 2026 rulebook page's penalty tables (https://operations.nfl.com/the-rules/nfl-rulebook/index.html), the NFL Video Rulebook's unsportsmanlike-conduct page (12-3-1 with its disqualification clauses), Pro Football Talk on the 2026 overtime coin toss, and a rule explainer citing NFL 14-5 on double fouls. NCAA side: the 2026 NCAA Football Rules and Interpretations book (Rules 1–2 only: its definitions name the Three-and-One Principle, basic spot, postscrimmage kick spot and extra periods), the NCAA's 2026 rule changes, the SDCFOA's NCAA rule pages (3-1-1 coin toss, 3-2-3 extension of periods) and ESPN on NCAA ejections. Entries changed in this pass end in "(filled 2026-12-11)".
 
 Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualification. "NFL" is the default; NCAA differences follow.
 
@@ -35,28 +37,28 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 - Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.lhsaa.org/siteuploads/editorimg/file/Officiating/FBPenaltyBasicsRevised8_7_23.pdf
 - In game: `succeeding` (exact match)
 
-### Basic spot and end of run [Proposed — new]
+### Basic spot and end of run [Proposed — new] (filled 2026-12-11)
 - Aliases: basic enforcement spot
 - Definition: The NFL's reference point, by play type, for deciding where a foul is enforced.
 - Components: NFL: "a reference point for specific types of plays." On a fumble or backward pass, that spot is normally the basic spot; defensive fouls and offensive fouls ahead of it are enforced from there, and offensive fouls behind it from the foul spot. High-school sources: on running plays the basic spot is the end of the run (a handoff does not end a run; a fumble or pass does).
-- Purpose / weak against: Needed to place run-play fouls correctly. NCAA's roughing-the-passer rule uses end of run if the pass is completed.
-- Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.footballnationusa.com/post/where-is-an-nfl-penalty-enforced-after-a-fumble-or-lateral, https://docs.google.com/presentation/d/1YMLQl3_NV0w9RRDQer2IMn948i6urMEt/htmlpresent, https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
+- Purpose / weak against: Needed to place run-play fouls correctly. NCAA's roughing-the-passer rule uses end of run if the pass is completed. NCAA rulebook definition: the basic spot is "a reference point" for finding the enforcement spot under the Three-and-One Principle; rule 10-2-2-d lists the basic spot for each kind of play (not read).
+- Sources: https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/PRMFB_RulesBook.pdf, https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.footballnationusa.com/post/where-is-an-nfl-penalty-enforced-after-a-fumble-or-lateral, https://docs.google.com/presentation/d/1YMLQl3_NV0w9RRDQer2IMn948i6urMEt/htmlpresent, https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
 - In game: new (supports `three_and_one`)
 
-### Three-and-one principle [Proposed — In game: "three_and_one"]
+### Three-and-one principle [Proposed — In game: "three_and_one"] (filled 2026-12-11)
 - Aliases: all-but-one principle, 3-and-1
 - Definition: Fouls are enforced from the basic spot, except one case: an offensive foul behind that spot is enforced from the foul spot.
-- Components: Four cases (foul by offense or defense, ahead of or behind the basic spot); three use the basic spot, one uses the foul spot. The 2023 high-school rule now limits most scrimmage-down fouls to no further back than the previous spot; NFL and NCAA use the basic-spot idea in their own words.
+- Components: Four cases (foul by offense or defense, ahead of or behind the basic spot); three use the basic spot, one uses the foul spot. The 2023 high-school rule now limits most scrimmage-down fouls to no further back than the previous spot. The NCAA rulebook uses the name itself: the Three-and-One Principle applies whenever a penalty statement doesn't name its own enforcement spot (rule 10-2-2-c, not read). The NFL uses the basic-spot idea in its own words.
 - Purpose / weak against: Stops a long run being kept when the offense fouled behind it, without over-punishing.
-- Sources: https://www.lhsaa.org/siteuploads/editorimg/file/Officiating/FBPenaltyBasicsRevised8_7_23.pdf, https://www.footballnationusa.com/post/where-is-an-nfl-penalty-enforced-after-a-fumble-or-lateral
-- In game: `three_and_one` (exact match; sourced to high-school material, see Uncertain)
+- Sources: https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/PRMFB_RulesBook.pdf, https://www.lhsaa.org/siteuploads/editorimg/file/Officiating/FBPenaltyBasicsRevised8_7_23.pdf, https://www.footballnationusa.com/post/where-is-an-nfl-penalty-enforced-after-a-fumble-or-lateral
+- In game: `three_and_one` (exact match; official NCAA term)
 
-### End of kick (post-scrimmage kick / post-possession foul) [Proposed — In game: "end_of_kick"]
+### End of kick (post-scrimmage kick / post-possession foul) [Proposed — In game: "end_of_kick"] (filled 2026-12-11)
 - Aliases: postscrimmage kick enforcement (PSK), post-possession foul (NFL)
 - Definition: Receiving-team fouls during a scrimmage kick are enforced from the spot where the kick ended, so the kicking team does not get the ball back.
-- Components: NFL definition: a receiving-team foul during a scrimmage kick that crosses the line is a post-possession foul if the receivers don't lose the ball later in the down. High-school sources: basic spot is where the kick ends; fouls behind it are enforced from the foul spot (3-and-1).
+- Components: NFL definition: a receiving-team foul during a scrimmage kick that crosses the line is a post-possession foul if the receivers don't lose the ball later in the down. NCAA rulebook: the postscrimmage kick spot is where the kick ends if it ends in the field of play, or the receivers' 20 if it ends in their end zone; for an untouched missed field goal that dies beyond the neutral zone it is the previous spot (if on or beyond the receivers' 20) or else the 20. NCAA's holding rulings enforce a receiving-team hold during a punt from that spot. High-school sources: basic spot is where the kick ends; fouls behind it are enforced from the foul spot (3-and-1).
 - Purpose / weak against: Explains why a holding flag on a punt return backs the returners up instead of re-kicking.
-- Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.lhsaa.org/siteuploads/editorimg/file/Officiating/FBPenaltyBasicsRevised8_7_23.pdf, https://docs.google.com/presentation/d/1YMLQl3_NV0w9RRDQer2IMn948i6urMEt/htmlpresent
+- Sources: https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/PRMFB_RulesBook.pdf, https://www.sdcfoa.org/ncaa/rule-9-conduct-of-players-and-others-subject-to-the-rules/college-9-3-4, https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.lhsaa.org/siteuploads/editorimg/file/Officiating/FBPenaltyBasicsRevised8_7_23.pdf, https://docs.google.com/presentation/d/1YMLQl3_NV0w9RRDQer2IMn948i6urMEt/htmlpresent
 - In game: `end_of_kick` (exact match; officials' term, see Nonstandard names)
 
 ### Half the distance to the goal [Proposed — new]
@@ -75,12 +77,12 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 - Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://en.wikipedia.org/wiki/Penalty_(gridiron_football), https://www.nfl.com/news/2025-rulebook-part-2
 - In game: new
 
-### Offsetting fouls (double fouls) [Proposed — new]
+### Offsetting fouls (double fouls) [Proposed — new] (filled 2026-12-11)
 - Aliases: double foul, offsetting penalties
 - Definition: Both teams foul during the same down; the fouls cancel and the down is replayed.
-- Components: If one team commits several fouls, only one is enforced. Wikipedia: if one foul is 15 yards and the other 5, the 15-yard foul is enforced and the 5 is not (league not stated). The NFL lists "double foul without change of possession" under replay penalties (14-5-1), i.e. the down is replayed. The CFL nets the yardage instead.
+- Components: If one team commits several fouls (a multiple foul), only one is enforced. NFL 14-5-1: a double foul with no change of possession offsets and the down is replayed from the previous spot; neither team may decline, and yardages are not netted. The 2026 NFL table files it under "Replay Penalties: double foul without change of possession (14-5-1)". 15-vs-5 exception (NFL 14-5-1 per a rule explainer citing the 2026 book): if one foul is 15 yards and the other 5, and the 5-yard foul carries no AFD, loss of down or 10-second runoff and isn't a spot foul, the 15-yard foul is enforced from the previous spot and the 5 is ignored. With a change of possession (14-5-2), the team that last gained the ball keeps it and its own foul is enforced if it had "clean hands" (no foul before gaining possession); otherwise the fouls offset and the down is replayed. Dead-ball fouls by both teams in continuing action can offset at the succeeding spot while the down counts. The CFL nets the yardage instead.
 - Purpose / weak against: Needed so simultaneous flags resolve deterministically.
-- Sources: https://en.wikipedia.org/wiki/Penalty_(gridiron_football), https://www.nfl.com/news/2025-rulebook-part-2
+- Sources: https://www.footballnationusa.com/post/nfl-offsetting-penalties-double-fouls-clean-hands, https://operations.nfl.com/the-rules/nfl-rulebook/index.html, https://en.wikipedia.org/wiki/Penalty_(gridiron_football), https://www.nfl.com/news/2025-rulebook-part-2
 - In game: new
 
 ### Accept or decline [Proposed — new]
@@ -115,40 +117,40 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 - Sources: https://en.wikipedia.org/wiki/Penalty_(gridiron_football), https://www.nfl.com/news/2025-rulebook-part-2
 - In game: matches the assignment's "spot of foul pro vs college"; exact member string not printed
 
-### Untimed down (extending a period) [Proposed — new]
+### Untimed down (extending a period) [Proposed — new] (filled 2026-12-11)
 - Aliases: extension of a period
 - Definition: If time expires on a down with an accepted defensive foul, the period is extended by one untimed down.
-- Components: NFL rule 4-8. More than one untimed down can happen. Defensive fouls, offensive fair-catch interference or illegal touching, and double fouls on the last play can extend the period.
+- Components: NFL rule 4-8. More than one untimed down can happen. Defensive fouls, offensive fair-catch interference or illegal touching, and double fouls on the last play can extend the period. NCAA 3-2-3-a: a period is extended by an untimed down when time runs out during a down with an accepted live-ball foul (but not, if the offended team chooses, when the team in possession fouls and the penalty includes loss of down), offsetting fouls, an inadvertent whistle, or a fair catch where the receivers choose a fair catch kick. Points scored on the untimed down count as on any down. The NCAA rulings: a touchdown as time expires is followed by its try; a dead-ball foul after the try doesn't extend the period (its penalty goes to the next kickoff); a live-ball foul during the try may let the try be repeated. NCAA 2026 adds the fair catch kick: a fair catch as time expires in a half allows one untimed place kick or drop kick from the catch spot (no tee), worth 3 points through the uprights.
 - Purpose / weak against: Key end-of-half case.
-- Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.nfl.com/news/2025-rulebook-part-2, https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
+- Sources: https://www.sdcfoa.org/ncaa/rule-3-periods-time-factors-and-substitutions-1/college-3-2-3a, https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/2026PRMFB_2026RuleChanges.pdf, https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.nfl.com/news/2025-rulebook-part-2, https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
 - In game: new
 
 ---
 
 ## Ejections
 
-### Disqualification for flagrant fouls (NFL) [Proposed — new]
+### Disqualification for flagrant fouls (NFL) [Proposed — new] (filled 2026-12-11)
 - Aliases: DSQ, ejection
 - Definition: A player is removed from the game for a flagrant foul.
-- Components: NFL rules list "disqualification, if flagrant" for roughing the passer, face mask and impermissible use of the helmet. The NFL preface describes flagrant as "extremely objectionable, conspicuous, unnecessary, avoidable, or gratuitous." Rule 12-4 covers automatic disqualification (text not read). The ejected player must leave the field and bench area. 2026: League personnel may consult the on-field officials about disqualifying a player for flagrant acts, even if no flag was thrown (19-2). Ejections are reviewable.
+- Components: NFL rules list "disqualification, if flagrant" for roughing the passer, face mask and impermissible use of the helmet. The NFL preface describes flagrant as "extremely objectionable, conspicuous, unnecessary, avoidable, or gratuitous." Rule 12-4 covers automatic disqualification (text not read). Fighting: the NFL rule has no item named "fighting"; swinging a punch, forearm or kick at an opponent, even without contact, is 12-3-1(a), 15 yards, with DQ if flagrant and seen in full by an official; shoving, pushing or striking an official is always a DQ (12-3-1(e)). NCAA (ESPN): anyone who takes part in a fight is ejected, and a second-half fight also costs the first half of the next game; flagrant personal fouls mean ejection too, even before the game or between periods, with an automatic conference video review. The ejected player must leave the field and bench area. 2026: League personnel may consult the on-field officials about disqualifying a player for flagrant acts, even if no flag was thrown (19-2). Ejections are reviewable.
 - Purpose / weak against: Rare event in a sim; can trigger depth chart changes.
-- Sources: https://operations.nfl.com/the-rules/nfl-video-rulebook/roughing-the-passer, https://edge-operations.nfl.com/the-rules/nfl-video-rulebook/facemask, https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://static.www.nfl.com/image/upload/fl_attachment/league/tqivdkzt9mu6wdgsh1ku.pdf, https://operations.nfl.com/the-rules/nfl-rulebook/, https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
+- Sources: https://operations.nfl.com/the-rules/nfl-video-rulebook/non-football-act-fouls/, https://africa.espn.com/college-football/story/_/id/39345217/what-college-football-ejection-suspension-rules-ncaa, https://operations.nfl.com/the-rules/nfl-video-rulebook/roughing-the-passer, https://edge-operations.nfl.com/the-rules/nfl-video-rulebook/facemask, https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://static.www.nfl.com/image/upload/fl_attachment/league/tqivdkzt9mu6wdgsh1ku.pdf, https://operations.nfl.com/the-rules/nfl-rulebook/, https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
 - In game: new
 
-### Two unsportsmanlike fouls (NFL) [Proposed — new]
+### Two unsportsmanlike fouls (NFL) [Proposed — new] (filled 2026-12-11)
 - Aliases: two-strike rule
 - Definition: A player with two taunting, abusive-language or certain non-contact unsportsmanlike fouls in one game is disqualified.
-- Components: The fouls count even if declined. High school: two unsportsmanlike fouls by one person also mean ejection.
+- Components: NFL rule text (12-3-1): two violations of (a) swinging a punch, forearm or kick, (b) abusive, threatening or insulting language or gestures, or (c) baiting or taunting, by the same player before or during the game, mean disqualification on top of the yardage. Adopted in March 2016, first as a one-year trial (CBS Sports). Wikipedia says the fouls count even if declined; the rule page read doesn't say. NCAA: a player or coach with two unsportsmanlike conduct fouls in one game is ejected (ESPN; the 2026 NCAA rulebook's points of emphasis repeat it for coaches). High school: two unsportsmanlike fouls by one person also mean ejection.
 - Purpose / weak against: Simple counter per player.
-- Sources: https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
+- Sources: https://operations.nfl.com/the-rules/nfl-video-rulebook/non-football-act-fouls/, https://www.cbssports.com/nfl/news/nfl-passes-two-strike-automatic-ejection-rule-for-the-2016-season/, https://africa.espn.com/college-football/story/_/id/39345217/what-college-football-ejection-suspension-rules-ncaa, https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/PRMFB_RulesBook.pdf, https://en.wikipedia.org/wiki/Penalty_(gridiron_football)
 - In game: new
 
-### Targeting ejection (NCAA) [Proposed — new]
+### Targeting ejection (NCAA) [Proposed — new] (filled 2026-12-11)
 - Aliases: targeting DQ
 - Definition: An NCAA targeting foul ejects the player automatically, after replay confirms it.
-- Components: Second-half targeting also costs the first half of the next game.
-- Purpose / weak against: College-mode rule.
-- Sources: https://en.wikipedia.org/wiki/Targeting_(gridiron_football)
+- Components: Through 2025, second-half targeting also cost the first half of the next game. 2026 (experimental, rules 9-1-3 and 9-1-4): first upheld targeting in a season = rest of that game only; second = rest of the game plus first half of the next game; third or more = rest of the game plus a one-game suspension. The player may stay on the sideline. A conference can ask the national coordinator to review a second-or-later DQ; it is vacated only if clearly wrong.
+- Purpose / weak against: College-mode rule; needs a per-player season counter under 2026 rules.
+- Sources: https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/2026PRMFB_2026RuleChanges.pdf, https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/PRMFB_RulesBook.pdf, https://africa.espn.com/college-football/story/_/id/39345217/what-college-football-ejection-suspension-rules-ncaa, https://en.wikipedia.org/wiki/Targeting_(gridiron_football)
 - In game: new
 
 ---
@@ -171,28 +173,28 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 - Sources: https://www.nfl.com/news/nfl-overtime-rules-09000d5d827ee2c0, https://www.espn.com/nfl/story/_/id/39111637, https://www.nbcsports.com/nfl/profootballtalk/news/2025-nfl-overtime-rules-how-does-it-work-rule-changes-for-2025-season-explained
 - In game: `modified_first_possession` (exact match; real name is "modified sudden death", see Nonstandard names)
 
-### Both teams possess — NFL regular season (2025) [Proposed — In game: "both_possess"]
+### Both teams possess — NFL regular season (2025) [Proposed — In game: "both_possess"] (filled 2026-12-11)
 - Aliases: guaranteed possession
 - Definition: Each team gets a possession even if the first team scores a touchdown; then next score wins.
-- Components: Adopted for the 2025 regular season (Philadelphia proposal). One 10-minute period; if the first team uses all 10 minutes, the other team never gets the ball. Only a defensive score ends the game on the first possession. Two timeouts per team. No coaches' challenges. A tie stands if still level after 10 minutes (e.g. Packers–Cowboys 40-40, Week 4, 2025).
+- Components: Adopted for the 2025 regular season (Philadelphia proposal). Coin toss: the winner must kick, receive or pick a goal; deferring is allowed only on the pregame toss (Pro Football Talk on a September 2026 Colts–Chiefs toss where a captain said "defer" and the referee made him choose). One 10-minute period; if the first team uses all 10 minutes, the other team never gets the ball. Only a defensive score ends the game on the first possession. Two timeouts per team. No coaches' challenges. A tie stands if still level after 10 minutes (e.g. Packers–Cowboys 40-40, Week 4, 2025).
 - Purpose / weak against: Removes the coin-toss edge but keeps the clock cap.
-- Sources: https://global.espn.com/nfl/story/_/id/44490561/sources-nfl-owners-ok-kickoff-ot-replay-rule-changes, https://www.nbcsports.com/nfl/profootballtalk/news/2025-nfl-overtime-rules-how-does-it-work-rule-changes-for-2025-season-explained, https://edge-operations.nfl.com/rules-officiating/featured-rules, https://www.espn.com/nfl/story/_/id/39111637
+- Sources: https://nbcsports.com/nfl/profootballtalk/rumor-mill/news/patrick-mahomes-tried-to-take-advantage-when-colts-captain-didnt-know-ot-coin-toss-rule, https://global.espn.com/nfl/story/_/id/44490561/sources-nfl-owners-ok-kickoff-ot-replay-rule-changes, https://www.nbcsports.com/nfl/profootballtalk/news/2025-nfl-overtime-rules-how-does-it-work-rule-changes-for-2025-season-explained, https://edge-operations.nfl.com/rules-officiating/featured-rules, https://www.espn.com/nfl/story/_/id/39111637
 - In game: `both_possess` (exact match)
 
-### NFL playoff overtime [Proposed — new]
+### NFL playoff overtime [Proposed — new] (filled 2026-12-11)
 - Aliases: postseason overtime
 - Definition: Both teams get a possession, and periods continue until there is a winner.
-- Components: Adopted in 2022 after the Chiefs–Bills divisional game. 15-minute periods; play carries into a second period if needed. Three timeouts per half (each two periods is a half). After the second period there's a new kickoff, and the toss loser chooses. Two-minute break between periods. End-of-half timing applies at the end of the second and fourth periods. After four periods, another coin toss.
+- Components: Adopted in 2022 after the Chiefs–Bills divisional game. 15-minute periods; play carries into a second period if needed. Three timeouts per half (each two periods is a half). After the second period there's a new kickoff, and the toss loser chooses. Two-minute break between periods. End-of-half timing applies at the end of the second and fourth periods. After four periods, another coin toss and next score wins. A possession still going when a 15-minute period ends carries into the next period. A defensive safety on the first possession ends the game. Two-minute warning at 2:00 of the second period. PFT's 2026 playoff explainer lists "defer" among the toss options, but PFT's report on the 2026 regular-season toss says deferring is pregame-only; the rule text (16-1) was not read, so treat OT deferral as not allowed.
 - Purpose / weak against: Use for playoff mode. Could be a variant of `both_possess`.
-- Sources: https://www.nbcsports.com/nfl/profootballtalk/news/2025-nfl-overtime-rules-how-does-it-work-rule-changes-for-2025-season-explained, https://www.espn.com/nfl/story/_/id/39111637
+- Sources: https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/2026-nfl-playoffs-and-super-bowl-overtime-rules-explained, https://nbcsports.com/nfl/profootballtalk/rumor-mill/news/patrick-mahomes-tried-to-take-advantage-when-colts-captain-didnt-know-ot-coin-toss-rule, https://www.nbcsports.com/nfl/profootballtalk/news/2025-nfl-overtime-rules-how-does-it-work-rule-changes-for-2025-season-explained, https://www.espn.com/nfl/story/_/id/39111637
 - In game: close to `both_possess` (playoff variant; no separate member printed)
 
-### NCAA alternating possessions from the 25 [Proposed — In game: "alternating"]
+### NCAA alternating possessions from the 25 [Proposed — In game: "alternating"] (filled 2026-12-11)
 - Aliases: college overtime
 - Definition: Each team gets one possession from the opponent's 25-yard line per overtime period, with no game clock; whoever leads after both possessions wins.
-- Components: Coin toss: the winner picks offense, defense, or the end of the field; the loser takes the remaining choice. One timeout per team per overtime; regulation timeouts don't carry over. A possession ends on a score or failure to make a first down. Second overtime: a touchdown must be followed by a two-point try (since 2021). Teams usually choose defense first. Used since the 1996 season (first game the 1995 Las Vegas Bowl). No ties.
+- Components: Coin toss (NCAA rulebook definition of extra periods): the winner picks offense, defense, or the end of the field used for both possession series; the loser takes the remaining choice in the first extra period and gets first choice in later even-numbered periods. Each series starts at the opponent's 25, snapped on or between the hash marks. One timeout per team per overtime; regulation timeouts don't carry over. A possession ends on a score or failure to make a first down. Second overtime: a touchdown must be followed by a two-point try (since 2021). Teams usually choose defense first. Used since the 1996 season (first game the 1995 Las Vegas Bowl). No ties.
 - Purpose / weak against: College mode.
-- Sources: https://africa.espn.com/college-football/story/_/id/39111711/what-ncaa-college-football-rules, https://www.si.com/fannation/college/cfb-hq/news/college-football-overtime-rules
+- Sources: https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/PRMFB_RulesBook.pdf, https://africa.espn.com/college-football/story/_/id/39111711/what-ncaa-college-football-rules, https://www.si.com/fannation/college/cfb-hq/news/college-football-overtime-rules
 - In game: `alternating` (exact match)
 
 ### Two-point shootout (NCAA, third overtime on) [Proposed — new]
@@ -207,12 +209,12 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 
 ## Instant replay
 
-### Coach's challenge [Proposed — new]
+### Coach's challenge [Proposed — new] (filled 2026-12-11)
 - Aliases: red flag
 - Definition: A head coach asks for a review of an on-field ruling.
-- Components: NFL: two challenges per game; a third if either of the first two succeeds (2024 change; before, both had to succeed). Must have a timeout left. Lost challenge costs a timeout; won challenge doesn't. Must be made before the next snap. Not allowed in the last two minutes of either half or in overtime. Challenging an unchallengeable play, or with no challenges or timeouts left, is an unsportsmanlike foul (since 2005). NCAA: one challenge per game, needs a timeout; success keeps the timeout and grants another challenge.
+- Components: NFL: two challenges per game; a third if either of the first two succeeds (2024 change; before, both had to succeed). Must have a timeout left. Lost challenge costs a timeout; won challenge doesn't. Must be made before the next snap. Not allowed in the last two minutes of either half or in overtime. Challenging an unchallengeable play, or with no challenges or timeouts left, is an unsportsmanlike foul (since 2005). NCAA 2026 (12-5-1-b): the coach challenges by taking a team timeout before the next snap; two challenges per game, a third if at least one of the first two wins; a timeout must be available and a winning challenge doesn't cost it (before 2026, one challenge per game).
 - Purpose / weak against: Sim AI decision point.
-- Sources: https://en.wikipedia.org/wiki/Replay_review_in_gridiron_football, https://www.profootballnetwork.com/what-are-the-nfls-challenge-rules-breaking-down-what-can-and-cannot-be-reviewed/
+- Sources: https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/2026PRMFB_2026RuleChanges.pdf, https://en.wikipedia.org/wiki/Replay_review_in_gridiron_football, https://www.profootballnetwork.com/what-are-the-nfls-challenge-rules-breaking-down-what-can-and-cannot-be-reviewed/
 - In game: new
 
 ### Booth review: last two minutes and overtime [Proposed — In game: "last_two_minutes", "overtime"]
@@ -255,24 +257,24 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 - Sources: https://global.espn.com/nfl/story/_/id/44490561/sources-nfl-owners-ok-kickoff-ot-replay-rule-changes, https://www.foxsports.com/stories/nfl/nfl-replay-review-expansion-what-fouls-can-challenged-2025
 - In game: new
 
-### NCAA replay [Proposed — new]
+### NCAA replay [Proposed — new] (filled 2026-12-11)
 - Aliases: college replay
 - Definition: A booth replay official can stop play to review.
-- Components: Only if there's reasonable evidence of an error, the play is reviewable, and the change would matter competitively. Reviewable: sideline, goal line, end zone, completions, fumbles, touchdowns, runner down, clock. Most fouls aren't, except illegal forward passes, too many players and some kick and handoff calls. Targeting must be confirmed by replay. Since 2025 rulings are announced only as "upheld" or "overturned".
+- Components: Only if there's reasonable evidence of an error, the play is reviewable, and the change would matter competitively. Reviewable: sideline, goal line, end zone, completions, fumbles, touchdowns, runner down, clock. Most fouls aren't, except illegal forward passes, too many players and some kick and handoff calls. Targeting must be confirmed by replay. Since 2025 rulings are announced only as "upheld" or "overturned". 2026: coaches get two challenges (third if one wins). After a review the play clock is normally 25; after a review that follows the two-minute timeout in the 2nd or 4th quarter, the play clock freezes when replay stops the game, restarts on the ready signal, and resets to 10 if frozen under 10.
 - Purpose / weak against: College mode.
-- Sources: https://en.wikipedia.org/wiki/Replay_review_in_gridiron_football, https://en.wikipedia.org/wiki/Targeting_(gridiron_football)
+- Sources: https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/2026PRMFB_2026RuleChanges.pdf, https://en.wikipedia.org/wiki/Replay_review_in_gridiron_football, https://en.wikipedia.org/wiki/Targeting_(gridiron_football)
 - In game: new
 
 ---
 
 ## Coin toss
 
-### Receive or kick [Proposed — In game: "receive", "kick"]
+### Receive or kick [Proposed — In game: "receive", "kick"] (filled 2026-12-11)
 - Aliases: first privilege
 - Definition: The toss winner can take the kickoff or kick off.
-- Components: NFL rule 4-2: toss at midfield no more than three minutes before kickoff; the visiting captain calls it. The winner picks one privilege, the loser gets the other.
+- Components: NFL rule 4-2: toss at midfield no more than three minutes before kickoff; the visiting captain calls it. "Unless the winner of the toss defers his choice to the second half, he must choose one of two privileges, and the loser is given the other." NCAA 3-1-1: toss at midfield about three minutes before the start, visiting captain calls; the winner picks (1) which team kicks off, (2) which goal to defend, or (3) defer to the second half; the opponent takes whichever of (1) or (2) remains. Up to four captains per team; leaving the area between the nine-yard marks and the sideline during the toss is 5 yards from the succeeding spot.
 - Purpose / weak against: Pregame choice.
-- Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf
+- Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.sdcfoa.org/ncaa/rule-3-periods-time-factors-and-substitutions-1/college-3-1-1
 - In game: `receive`, `kick` (exact match)
 
 ### Defend a goal [Proposed — In game: "defend_goal"]
@@ -283,12 +285,12 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 - Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf
 - In game: `defend_goal` (exact match)
 
-### Defer [Proposed — In game: "defer"]
+### Defer [Proposed — In game: "defer"] (filled 2026-12-11)
 - Aliases: defer to the second half
 - Definition: The winner postpones its choice to the second half.
-- Components: The loser then chooses for the first half. In the second half, the team that deferred must pick between receive/kick and choice of goal.
+- Components: The loser then chooses for the first half. In the second half, the team that deferred must pick between receive/kick and choice of goal. NCAA 3-1-1 works the same way: after the opponent's choice the deferring winner takes the remaining first-half option, then chooses first in the second half. NFL overtime: no deferral; the OT toss winner must kick, receive or pick a goal (PFT, 2026).
 - Purpose / weak against: Common modern choice to get the second-half kickoff.
-- Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf
+- Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://www.sdcfoa.org/ncaa/rule-3-periods-time-factors-and-substitutions-1/college-3-1-1, https://nbcsports.com/nfl/profootballtalk/rumor-mill/news/patrick-mahomes-tried-to-take-advantage-when-colts-captain-didnt-know-ot-coin-toss-rule
 - In game: `defer` (exact match)
 
 ### Second-half choice [Proposed — new]
@@ -299,22 +301,22 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 - Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf
 - In game: new
 
-### Overtime coin toss [Proposed — new]
+### Overtime coin toss [Proposed — new] (filled 2026-12-11)
 - Aliases: none found
 - Definition: A new toss at midfield before overtime.
-- Components: NFL: the visiting captain calls. In playoff OT, the toss loser chooses at the third period; after four periods there's another toss. NCAA: the winner chooses offense, defense or end of field.
+- Components: NFL: the visiting captain calls; the winner must kick, receive or pick a goal, with no deferral (PFT, September 2026). In playoff OT, the toss loser chooses at the third period; after four periods there's another toss. NCAA: the winner chooses offense, defense or end of field; the loser gets the remaining choice and first choice in even-numbered extra periods.
 - Purpose / weak against: OT state.
-- Sources: https://www.espn.com/nfl/story/_/id/39111637, https://www.nbcsports.com/nfl/profootballtalk/news/2025-nfl-overtime-rules-how-does-it-work-rule-changes-for-2025-season-explained, https://africa.espn.com/college-football/story/_/id/39111711/what-ncaa-college-football-rules
+- Sources: https://nbcsports.com/nfl/profootballtalk/rumor-mill/news/patrick-mahomes-tried-to-take-advantage-when-colts-captain-didnt-know-ot-coin-toss-rule, https://ncaaorg.s3.amazonaws.com/championships/sports/football/rules/PRMFB_RulesBook.pdf, https://www.espn.com/nfl/story/_/id/39111637, https://www.nbcsports.com/nfl/profootballtalk/news/2025-nfl-overtime-rules-how-does-it-work-rule-changes-for-2025-season-explained, https://africa.espn.com/college-football/story/_/id/39111711/what-ncaa-college-football-rules
 - In game: new
 
 ---
 
 ## Clock rules
 
-### Ten-second runoff [Proposed — In game: "Runoff (10-second runoff)"]
+### Ten-second runoff [Proposed — In game: "Runoff (10-second runoff)"] (filled 2026-12-11)
 - Aliases: 10-second runoff
 - Definition: Officials take 10 seconds off the game clock when the offense stops the clock with certain fouls late in a half.
-- Components: NFL rule 4-7 (2024 text): after the two-minute warning, for dead-ball fouls that stop the clock, intentional grounding, illegal forward pass, backward pass out of bounds, or spiking/throwing the ball after the down, committed by the offense while time is in. The offense can use a timeout instead. The defense can decline the runoff and keep the yardage, but declining the yardage also declines the runoff. If 10 seconds or less remain, the half ends. Replay that stops the clock late can trigger it too. NCAA (since 2011, after the 2010 Music City Bowl): last minute of each half, fouls by either team; the penalized team can use a timeout.
+- Components: NFL rule 4-7 (2024 text): after the two-minute warning, for dead-ball fouls that stop the clock, intentional grounding, illegal forward pass, backward pass out of bounds, or spiking/throwing the ball after the down, committed by the offense while time is in. The offense can use a timeout instead. The defense can decline the runoff and keep the yardage, but declining the yardage also declines the runoff. If 10 seconds or less remain, the half ends. Replay: 4-7-4, after the two-minute warning a reversal whose correct ruling would not have stopped the clock means a 10-second runoff; neither team can decline it, but either can use a timeout to prevent it. 4-7-2: an illegal substitution during a dead ball with time in after the two-minute warning adds a runoff. 4-7-3: in the last 40 seconds, a defensive time-saving foul ends the half unless the defense has timeouts or the offense chooses to start the clock on the snap. Re-read of the 2024 text confirms the window is "after the two-minute warning of either half" (Wikipedia's "last minute" is out of date or describes an older rule). NCAA (since 2011, after the 2010 Music City Bowl): last minute of each half, fouls by either team; the penalized team can use a timeout.
 - Purpose / weak against: Stops cheap clock stops at the end of halves.
 - Sources: https://operations.nfl.com/media/24emxacq/2024-nfl-rulebook.pdf, https://en.wikipedia.org/wiki/Ten-second_runoff
 - In game: Runoff (exact match)
@@ -368,7 +370,7 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 3. **`modified_first_possession`:** The common term is "modified sudden death" (NFL.com, ESPN). Not a standard name.
 4. **`both_possess`:** No official short name; ESPN and PFT describe it as "both teams guaranteed a possession". Fine as an internal key.
 5. **`alternating`:** College OT is usually just "college overtime" or described as possessions from the 25. "Alternating" fits the shootout stage best (teams alternate two-point tries). Fine as an internal key.
-6. **`three_and_one`:** A standard officials' term (also "all-but-one"), but sourced here to high-school material only.
+6. **`three_and_one`:** A standard officials' term (also "all-but-one"); the NCAA rulebook calls it the "Three-and-One Principle". The NFL rulebook speaks of the basic spot instead.
 7. **`defend_goal`:** The NFL rule says "choice of goal". Close enough.
 ---
 
@@ -376,10 +378,11 @@ Key to yardage: AFD = automatic first down; LOD = loss of down; DQ = disqualific
 
 ## Uncertain
 
-1. **NFL rule text not read for Rules 12, 14, 15, 16.** The NFL rulebook PDFs (2024 and 2026) cut off after Rule 5 when fetched. Those rules are sourced from NFL.com tables, Video Rulebook pages and press coverage.
-2. **Three-and-one and end-of-kick:** Both sourced to high-school officiating material (LHSAA, SCFOA). NFL and NCAA apply similar basic-spot logic, but no NFL or NCAA page read used these names.
-3. **15-vs-5 offsetting exception:** Wikipedia gives it without naming the league. NFL 14-5 text was not read.
-4. **NFL overtime coin toss deferral:** Whether the toss winner can defer in NFL overtime was not stated in a page read. ESPN's wording ("unless the winner defers") is ambiguous.
+1. **NFL rule text for Rules 14, 15, 16 still not read (still unsourced after a second search).** All NFL rulebook PDFs tried (2014, 2023, 2024, 2026) are cut at 120,000 characters by the fetcher, inside Rule 5; the 2026 PDF host can't be downloaded directly here, and operations.nfl.com has no per-rule HTML pages. Enforcement, replay and overtime entries still rest on the 2026 penalty tables, rule explainers and press.
+2. **Three-and-one and end-of-kick (filled):** both now sourced to the 2026 NCAA rulebook's definitions. The NFL's own enforcement article (14-1) was not read; the NFL uses "basic spot" and "post-possession foul".
+3. **15-vs-5 offsetting exception (partly filled):** sourced to a rule explainer that cites NFL 14-5-1 in the 2026 book, not to the rule text itself.
+4. **NFL overtime coin toss deferral (partly filled):** PFT's report on a September 2026 game says deferral is pregame-only; PFT's 2026 playoff explainer lists "defer" among OT options. The entries treat OT deferral as not allowed; rule 16-1 not read.
 5. **Sudden-death end date:** ESPN says 1974–2010; PFT says modified rules started in the 2010 playoffs and the 2012 regular season. Both are reported in the entry.
-6. **10-second runoff trigger window:** The 2024 NFL rulebook says "after the two-minute warning"; Wikipedia says the last minute, with a 2017 extension. The entry uses the rulebook.
-7. **Not covered for lack of a fetched source:** the NCAA coin-toss options for regulation (only the OT toss was found), the NCAA rule on scoring an untimed down, NFL "fighting" ejection specifics, NCAA "illegal block below the waist" zone rules, and the NFL's illegal-formation rule for the defense on kicks beyond Wikipedia's one line. The web-search budget ran out before these could be chased.
+6. **10-second runoff trigger window (filled):** the 2024 text says after the two-minute warning; Wikipedia's "last minute" doesn't match it.
+7. **Still not covered:** the NFL's own reviewable/non-reviewable list (Rule 15-3) beyond press and Wikipedia; NFL half-the-distance text (14-1) (still unsourced after a second search). The NCAA's enforcement rules (Rule 10) and full overtime rule (3-1-3) are beyond the part of its rulebook a fetch can reach; the overtime entry uses the rulebook's definitions plus press.
+8. **NCAA scoring on an untimed down:** the rule page read (3-2-3-a) gives the extension triggers and try rulings but no separate sentence on scoring; the entry assumes a score on the untimed down counts like any other.
