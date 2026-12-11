@@ -62,6 +62,7 @@
 #include "footballmgmt/league_office.h"
 #include "footballmgmt/brand.h"
 #include "footballmgmt/spring_league.h"
+#include "footballmgmt/stadium.h"
 #include "footballmgmt/league_timeline.h"
 
 namespace fmgmt {
@@ -827,6 +828,7 @@ void begin_league_year(World& w, int season)
         coach_personality_season(w); // #27: coaches' personality drift
         // MG26: reports clear; facilities decline or are kept up (#32: wear clears week by week in the offseason)
         for (auto& [id, tf] : w.teams) tf.injuryReports.clear();
+        stadium_new_league_year(w, season); // #104: moves, openings, new builds (before the parts' upkeep and the letter)
         facilities_year_start(w); // #78: ageing, then upkeep committed first (the letter's Facilities floor covers it)
         business_new_league_year(w, season); // MG32: the budget from last season's revenue (facilities spend from it)
         facilities_new_league_year(w); // #78 F7: the AI's renovations and upgrades

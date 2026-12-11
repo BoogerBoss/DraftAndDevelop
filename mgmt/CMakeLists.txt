@@ -88,6 +88,8 @@ add_library(footballmgmt
     src/league_office.cpp
     src/spring_league.cpp
     src/brand.cpp
+    src/stadium.cpp
+    src/season_tickets.cpp
     src/prof.cpp
     src/committee.cpp
     src/contract_grades.cpp
@@ -199,6 +201,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     tests/test_office83.cpp
     tests/test_spring84.cpp
     tests/test_brand23.cpp
+    tests/test_stadium104.cpp
     tests/test_session_decisions.cpp
     tests/test_committee18.cpp
         tests/test_business.cpp

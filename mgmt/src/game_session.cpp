@@ -5,7 +5,9 @@
 #include "footballmgmt/committee.h"
 #include "footballmgmt/facilities.h"
 #include "footballmgmt/owner.h"
+#include "footballmgmt/season_tickets.h"
 #include "footballmgmt/sponsors.h"
+#include "footballmgmt/stadium.h"
 #include "footballmgmt/game_session.h"
 
 #include <algorithm>
@@ -584,8 +586,12 @@ void GameSession::after_day()
         const LeagueEvent& e = W.timeline[timelineCursor_];
         static const std::set<std::string> fyi = {"cap_projection", "cap_day", "tv_talks", "tv_deal", "commissioner", "commissioner_retires", "commissioner_vote",
                                                   "committee_proposals", "committee_vote", "committee_override", "state_of_league", "international_game",
-                                                  "international_refused", "identity_unveiled"};
+                                                  "international_refused", "identity_unveiled", "stadium_announced", "stadium_opened",
+                                                  "relocation_vote", "relocated"};
         if (!fyi.count(e.kind)) continue;
+        // #104: your owner's stadium letter and its opening are yours only (others are news); the owners' votes on a move
+        // and every move reach everyone
+        if ((e.kind == "stadium_announced" || e.kind == "stadium_opened") && e.data.value("team", "") != team_) continue;
         // #18: international games only when your club plays one
         if ((e.kind == "international_game") && e.data.value("home", "") != team_ && e.data.value("away", "") != team_) continue;
         if (e.kind == "international_refused" && e.data.value("team", "") != team_) continue;
@@ -1366,6 +1372,24 @@ std::string GameSession::refuse_international(const std::string& reason)
     return international_refuse(w(), team_, reason);
 }
 
+std::string GameSession::season_tickets_take_over(bool you)
+{
+    journal({{"op", "season_tickets_take_over"}, {"you", you}});
+    return fmgmt::season_tickets_take_over(w(), team_, you);
+}
+
+std::string GameSession::season_ticket_price(const std::string& tier, double index)
+{
+    journal({{"op", "season_ticket_price"}, {"tier", tier}, {"index", index}});
+    return fmgmt::season_ticket_price(w(), team_, tier, index);
+}
+
+std::string GameSession::commissioner_relocate(const std::string& team, const std::string& cityId)
+{
+    journal({{"op", "commissioner_relocate"}, {"team", team}, {"city", cityId}});
+    return fmgmt::commissioner_relocate(w(), team, cityId);
+}
+
 // ---------------------------------------------------------------- the Preseason plan (Rob 2026-12-07)
 
 std::string GameSession::preseason_book_game(int week, const std::string& opponent, bool home)
@@ -2034,6 +2058,9 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "ballot_vote") s->ballot_vote(e.value("proposal", ""), e.value("yes", false));
             else if (op == "ballot_override") s->ballot_override(e.value("proposal", ""));
             else if (op == "international_refuse") s->refuse_international(e.value("reason", ""));
+            else if (op == "season_tickets_take_over") s->season_tickets_take_over(e.value("you", true));
+            else if (op == "season_ticket_price") s->season_ticket_price(e.value("tier", ""), e.value("index", 1.0));
+            else if (op == "commissioner_relocate") s->commissioner_relocate(e.value("team", ""), e.value("city", ""));
             else if (op == "release") s->release(e.value("player", ""));
             else if (op == "accept_offer") s->accept_offer(e.value("id", -1));
             else if (op == "reject_offer") s->reject_offer(e.value("id", -1));

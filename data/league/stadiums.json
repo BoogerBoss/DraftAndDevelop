@@ -1,0 +1,52 @@
+{
+  // #104 new stadiums and relocation (stadium.cpp; proposal 104-stadium-and-season-tickets.md; rulebook 64).
+  // Every number is a placeholder (#104) except "about one new stadium every 2-3 seasons", the 3-4 build years, the 3/4
+  // vote and the relocation's "few times in a long save".
+  //
+  // A new stadium: the owner dictates it (no say for you). At each new league year a club with no build under way whose
+  // stadium is at least minAge seasons old gets a weight: age (seasons over minAge / ageScale, at most ageCap) x the
+  // stadium group's league rank (rankWeight x rank / teams, the worst highest) x (1 + spendingWeight x his spending scale
+  // around the middle) x (1 + marketWeight x (market - 3)); the league's chance this year is perSeason, shared by
+  // weight. The build takes buildYears; public money (the city deal, flavour in the news) with chance publicMoney, and
+  // the owner pays ownerPays of it (a share range). During the build every budget area's ceiling (#49) is cut by
+  // ceilingCut x his share; moneyGoal of owners add a profit goal (#15) each build year. On opening every stadium part
+  // (#78) rolls upward: 1 + up to maxExtraSteps more steps by quality (his spending and the market); capacity moves by
+  // a share in [low, high] (by quality), held in [min, max]; the roof may step up roofOrder (chance roofChance + quality x
+  // roofQuality, + roofCold in a cold city); every fan type gets fanBump satisfaction points by season after opening
+  // (0 = the opening season); his budget style (spending scale) may move styleSteps, looser after public money, tighter
+  // when he paid most of it. A stadium's age at the save's start is rolled in openedAgo.
+  "newStadium": { "perSeason": 0.4, "minAge": 20, "ageScale": 25, "ageCap": 2.0, "rankWeight": 1.0, "spendingWeight": 0.5,
+                  "marketWeight": 0.15, "openedAgo": [2, 50], "buildYears": [3, 4], "publicMoney": 0.5,
+                  "ownerPays": { "public": [0.3, 0.6], "private": [0.7, 1.0] }, "ceilingCut": 0.15, "moneyGoal": 0.5,
+                  "qualitySpending": 0.6, "qualityMarket": 0.4, "maxExtraSteps": 3,
+                  "capacity": { "low": -0.05, "high": 0.15, "min": 50000, "max": 90000 },
+                  "roofOrder": ["open", "canopy", "dome", "retractable"], "roofChance": 0.25, "roofQuality": 0.35, "roofCold": 0.2,
+                  "fanBump": [8, 5, 2], "styleChance": 0.5, "styleSteps": [1, 2] },
+  // Relocation: AI clubs only (your owner never moves you; Commissioner mode can move anyone any time). At each new
+  // league year an AI club whose stadium is minAge+ old, in a market of marketMax or less or with fan confidence under
+  // confidenceMax, and whose owner's patience is patienceMax or less, files to move with `chance` - never within
+  // gapSeasons of the league's last move. The owners vote at the annual meeting (majority of them, #83's meeting): each
+  // yes when base + the room's mood + noise (+ near for a new city within nearKm of one of his own) > 0; the mover
+  // always yes. A passed move happens at the next new league year: the club keeps its history and records; the new
+  // city's fan base starts at fanBaseShare of a normal one there, mostly casual (`mix`), drifting to the city's own;
+  // season-ticket holders start fresh; a new stadium opens with it with chance newStadium (the new stadium's rolls), the
+  // stadium takes the city's name; an AI rebrand starts with chance rebrand (#23's rules, unveiled next draft day).
+  "relocation": { "chance": 0.03, "minAge": 25, "marketMax": 2, "confidenceMax": 45, "patienceMax": 8, "gapSeasons": 8,
+                  "majority": 0.75, "vote": { "base": 0.6, "mood": 0.3, "noise": 0.45, "nearKm": 400, "near": -0.8 },
+                  "newStadium": 0.8, "rebrand": 0.5, "fanBaseShare": 0.5,
+                  "mix": { "hardcore": 0.04, "core": 0.12, "family": 0.12, "fairweather": 0.15, "corporate": 0.07, "casual": 0.48, "international": 0.02 } },
+  // Cities a club may move to (as data/league/cities.json, plus the new stadium's name). Any city in cities.json that
+  // no team in this league uses is a candidate too (its stadium: "<city> Stadium").
+  "cities": [
+    { "id": "san-antonio",    "name": "San Antonio",    "country": "USA", "region": "north_america", "lat": 29.42, "lon": -98.49,  "utcOffset": -6, "altitudeM": 198,  "climate": "humid subtropical", "cold": false, "decemberHighC": 18, "market": "M", "marketIndex": 3, "tax": "none",      "stadiumName": "Alamo Plaza Stadium" },
+    { "id": "orlando",        "name": "Orlando",        "country": "USA", "region": "north_america", "lat": 28.54, "lon": -81.38,  "utcOffset": -5, "altitudeM": 25,   "climate": "humid subtropical", "cold": false, "decemberHighC": 23, "market": "M", "marketIndex": 3, "tax": "none",      "stadiumName": "Lakeside Field" },
+    { "id": "portland",       "name": "Portland",       "country": "USA", "region": "north_america", "lat": 45.52, "lon": -122.68, "utcOffset": -8, "altitudeM": 15,   "climate": "oceanic",           "cold": false, "decemberHighC": 9,  "market": "M", "marketIndex": 3, "tax": "very_high", "stadiumName": "Willamette Stadium" },
+    { "id": "san-diego",      "name": "San Diego",      "country": "USA", "region": "north_america", "lat": 32.72, "lon": -117.16, "utcOffset": -8, "altitudeM": 20,   "climate": "semi-arid",         "cold": false, "decemberHighC": 19, "market": "L", "marketIndex": 4, "tax": "very_high", "stadiumName": "Harborview Stadium" },
+    { "id": "columbus",       "name": "Columbus",       "country": "USA", "region": "north_america", "lat": 39.96, "lon": -83.00,  "utcOffset": -5, "altitudeM": 240,  "climate": "humid continental", "cold": true,  "decemberHighC": 5,  "market": "M", "marketIndex": 3, "tax": "medium",    "stadiumName": "Scioto Field" },
+    { "id": "salt-lake-city", "name": "Salt Lake City", "country": "USA", "region": "north_america", "lat": 40.76, "lon": -111.89, "utcOffset": -7, "altitudeM": 1288, "climate": "semi-arid",         "cold": true,  "decemberHighC": 4,  "market": "S", "marketIndex": 2, "tax": "medium",    "stadiumName": "Wasatch Stadium" },
+    { "id": "oklahoma-city",  "name": "Oklahoma City",  "country": "USA", "region": "north_america", "lat": 35.47, "lon": -97.52,  "utcOffset": -6, "altitudeM": 366,  "climate": "humid subtropical", "cold": false, "decemberHighC": 10, "market": "S", "marketIndex": 2, "tax": "medium",    "stadiumName": "Prairie Stadium" },
+    { "id": "sacramento",     "name": "Sacramento",     "country": "USA", "region": "north_america", "lat": 38.58, "lon": -121.49, "utcOffset": -8, "altitudeM": 9,    "climate": "mediterranean",     "cold": false, "decemberHighC": 14, "market": "M", "marketIndex": 3, "tax": "very_high", "stadiumName": "Rivergate Field" },
+    { "id": "austin",         "name": "Austin",         "country": "USA", "region": "north_america", "lat": 30.27, "lon": -97.74,  "utcOffset": -6, "altitudeM": 149,  "climate": "humid subtropical", "cold": false, "decemberHighC": 17, "market": "M", "marketIndex": 3, "tax": "none",      "stadiumName": "Capitol Hill Stadium" },
+    { "id": "memphis",        "name": "Memphis",        "country": "USA", "region": "north_america", "lat": 35.15, "lon": -90.05,  "utcOffset": -6, "altitudeM": 85,   "climate": "humid subtropical", "cold": false, "decemberHighC": 11, "market": "S", "marketIndex": 2, "tax": "none",      "stadiumName": "Bluff City Stadium" }
+  ]
+}

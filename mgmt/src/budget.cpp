@@ -11,6 +11,7 @@
 #include "footballmgmt/owner.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/sponsors.h"
+#include "footballmgmt/stadium.h"
 #include "footballmgmt/staff_career.h"
 
 namespace fmgmt {
@@ -173,6 +174,14 @@ void budget_letter(World& w, const std::string& team, double revenueM, int seaso
     start["facilities"] = idx * (F.value("start", 22.0) + (profit ? F.value("startProfit", 6.0) : 0.0));
     fl["facilities"] = F.value("floor", 10.0) * idx;
     cl["facilities"] = idx * (F.at("ceiling")[0].get<double>() + (F.at("ceiling")[1].get<double>() - F.at("ceiling")[0].get<double>()) * sp);
+    // #104: a new stadium being built tightens every ceiling by the owner's share of it (floors stay: a roster above the
+    // cap floor is always paid for)
+    const double stadiumMult = stadium_ceiling_mult(w, team);
+    if (stadiumMult < 1.0) {
+        for (const auto& a : budget_areas()) cl[a] *= stadiumMult;
+        seat_count(w, "stadium:buildLetters");
+        seat_count(w, "stadium:buildCeilingCut", 1.0 - stadiumMult);
+    }
     // goodwill moves floors and ceilings with the total (the Players floor never drops under the cash floor's need)
     for (const auto& a : budget_areas()) {
         cl[a] = std::max(cl[a] * b.goodwill, fl[a]);
@@ -229,8 +238,11 @@ void budget_letter(World& w, const std::string& team, double revenueM, int seaso
     // the soak's reads (#49): an area under its floor; the change on last year's total is read in budget_ai_moves
     for (const auto& a : budget_areas())
         if (b.budget[a] < b.floor[a] - 0.5) seat_count(w, "budget:underFloor");
+    if (stadiumMult < 1.0) seat_count(w, "stadium:buildPlayersRoomM", (b.ceiling["players"] - b.floor["players"]) / infl(w, season)); // #104 soak: room over the cash floor
     b.prevTotalM = b.letterSeason == season - 1 ? b.lastTotalM : 0.0;
     b.lastTotalM = b.totalBudgetM;
+    b.prevLetterRevenueM = b.letterSeason == season - 1 ? b.letterRevenueM : 0.0; // #103: the news reads the revenue's move
+    b.letterRevenueM = revenueM;
     b.letterSeason = season;
     // one line on why
     const std::string gw = b.goodwill > 1.001 ? "a good season: I'm giving you a little more" : b.goodwill < 0.999 ? "a poor season: there's a little less this year" : "the same terms as before";
@@ -517,6 +529,81 @@ void budget_season_end(World& w)
         if (pts > 0.05) owner_add_area(w, t.id, "money", pts, "Unspent money back to him");
         w.log_tx(t.id, "budget_unspent", "", money(unspent) + " unspent: the owner keeps " + money(b.keptM) + ", " + money(b.carryM) + " carries over");
     }
+}
+
+void budget_news(World& w, int season)
+{
+    if (!B(w).contains("budgetNews")) return;
+    const Json& N = B(w).at("budgetNews");
+    // each letter's total against last year's, over the league's mean change (prices and league revenue growth out)
+    double sum = 0, revSum = 0;
+    int n = 0, revN = 0;
+    for (const auto& t : w.L.teams) {
+        const BusinessState& bs = w.teams.at(t.id).business;
+        if (bs.letterSeason != season || bs.prevTotalM <= 0) continue;
+        sum += bs.lastTotalM / bs.prevTotalM;
+        ++n;
+        if (bs.prevLetterRevenueM > 0) { revSum += bs.letterRevenueM / bs.prevLetterRevenueM; ++revN; }
+    }
+    if (n == 0 || sum <= 0) return;
+    const double mean = sum / n, revMean = revN > 0 ? revSum / revN : 1.0;
+    std::vector<std::pair<double, std::string>> moves;
+    for (const auto& t : w.L.teams) {
+        const BusinessState& bs = w.teams.at(t.id).business;
+        if (bs.letterSeason != season || bs.prevTotalM <= 0) continue;
+        const double ch = bs.lastTotalM / bs.prevTotalM / mean - 1.0;
+        if (std::abs(ch) >= N.value("threshold", 0.10)) moves.push_back({ch, t.id});
+    }
+    std::stable_sort(moves.begin(), moves.end(), [](const auto& a, const auto& b) { return std::abs(a.first) > std::abs(b.first); });
+    const int cap = N.value("perSeason", 6);
+    int told = 0;
+    for (const auto& [ch, team] : moves) {
+        if (told >= cap) break;
+        const BusinessState& bs = w.teams.at(team).business;
+        const bool up = ch > 0;
+        // his reasons, from #49's drivers: last season, the money coming in, last year's carry-over or advance, a build
+        std::vector<std::pair<std::string, std::string>> why; // (preposition, phrase)
+        const SeasonResult* last = w.history.empty() ? nullptr : &w.history.back();
+        const double pct = last ? last->standings.of(team).pct() : 0.5;
+        const double rev = bs.prevLetterRevenueM > 0 && revMean > 0 ? bs.letterRevenueM / bs.prevLetterRevenueM / revMean - 1.0 : 0.0;
+        double fillNow = -1, fillBefore = -1;
+        if (bs.history.size() >= 2) {
+            const BusinessBooks& a = bs.history[bs.history.size() - 1];
+            const BusinessBooks& b0 = bs.history[bs.history.size() - 2];
+            if (a.capacity > 0) fillNow = a.attendance / a.capacity;
+            if (b0.capacity > 0) fillBefore = b0.attendance / b0.capacity;
+        }
+        const bool attendanceDown = fillNow >= 0 && fillBefore >= 0 && fillNow < fillBefore - 0.03;
+        const double revWord = N.value("revenueWord", 0.05);
+        if (up) {
+            if (last && last->bracket.champion == team) why.push_back({"after", "the title run"});
+            else if (pct > 0.5 && bs.goodwill > 1.0) why.push_back({"after", "a winning season"});
+            if (rev >= revWord) why.push_back({"on", "rising revenue"});
+            if (bs.lastCarryM > 0.03 * bs.totalBudgetM) why.push_back({"with", "last year's savings carried over"});
+            if (why.empty()) why.push_back({"as", "the books allow it"});
+        } else {
+            if (pct < 0.5) why.push_back({"after", "a losing season"});
+            if (attendanceDown) why.push_back({"after", "falling attendance"});
+            else if (rev <= -revWord) why.push_back({"after", "falling revenue"});
+            if (stadium_building(w, team)) why.push_back({"while", "the new stadium is built"});
+            if (bs.paybackM > 0.03 * bs.totalBudgetM) why.push_back({"while", "the club repays an advance"});
+            if (why.empty()) why.push_back({"to", "rein in costs"});
+        }
+        std::string reason = why[0].first + " " + why[0].second;
+        if (why.size() > 1) reason += " and " + (why[1].first == why[0].first ? why[1].second : why[1].first + " " + why[1].second);
+        const std::string city = w.L.team(team).city;
+        NewsItem item;
+        item.day = w.today;
+        item.team = team;
+        item.kind = "budget";
+        item.tier = "feed";
+        item.headline = up ? city + "'s owner hands his GM a bigger budget " + reason : city + "'s owner tightens the purse strings " + reason; // words, never numbers
+        w.news.push_back(item);
+        seat_count(w, "news:budget");
+        seat_count(w, up ? "news:budgetUp" : "news:budgetDown");
+        ++told;
+    }
+    w.stadiums.budgetNews[season] = told;
 }
 
 void budget_ai_moves(World& w)

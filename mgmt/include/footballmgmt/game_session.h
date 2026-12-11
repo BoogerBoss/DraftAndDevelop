@@ -252,6 +252,14 @@ public:
     std::string ballot_vote(const std::string& proposalId, bool yes); // #18: your vote on the open ballot
     std::string ballot_override(const std::string& proposalId);   // #18: reverse a vote (the save becomes Commissioner mode)
     std::string refuse_international(const std::string& reason);  // #18: refuse this season's game abroad
+    // #105 season tickets (season_tickets.h; the view: season_tickets_view): take the prices over from your business
+    // staff (or hand them back), and set a seat tier's price index (standard | club | loge | luxury; the standard
+    // tier is the season price, set outside the regular season)
+    std::string season_tickets_take_over(bool you);
+    std::string season_ticket_price(const std::string& tier, double index);
+    // #104 Commissioner mode: move any club (yours included) to a free city now (stadium.h relocation_cities); the save
+    // becomes Commissioner mode
+    std::string commissioner_relocate(const std::string& team, const std::string& cityId);
     std::string release(const std::string& playerId);
     std::string accept_offer(int offerId);
     std::string reject_offer(int offerId);

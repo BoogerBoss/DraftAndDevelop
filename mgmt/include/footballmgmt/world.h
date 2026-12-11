@@ -268,6 +268,17 @@ struct SponsorState {
     std::vector<FanCut> fanCuts;
     std::vector<std::string> past;        // "2028: Summit Motors (C2), you"
 };
+// #105 season tickets (season_tickets.h): holders by fan type, the waiting list, the spring's renewal, prices by tier
+struct SeasonTicketState {
+    int season = -1;                                      // the league year of the last spring renewal (-1: not started)
+    double seats = 0;                                     // seats sold as season tickets (general seats x seatShare)
+    std::map<std::string, double> holders, waiting;       // fan type -> people holding / on the waiting list
+    std::map<std::string, double> renewRate;              // fan type -> share renewed last spring
+    double before = 0, renewed = 0, lapsed = 0, fromList = 0, newSales = 0, unsold = 0, demand = 0; // last spring
+    double lastPrice = 0;                                 // the standard tier's price at the last renewal (a rise costs renewals)
+    bool userPrices = false;                              // you took the prices over from the business staff
+    std::map<std::string, double> tierPrice;              // standard | club | loge | luxury -> price index (1 = reference)
+};
 struct BusinessState {
     std::string priority = "balanced";                    // fill_seats | balanced | profit (the delegate layer)
     double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers (ticketPrice: the last regular-season game's)
@@ -297,6 +308,8 @@ struct BusinessState {
     std::map<std::string, int> lastNo;
     std::map<std::string, int> dealOk;
     SponsorState sponsor;                                 // #49 B7
+    SeasonTicketState tickets;                            // #105
+    double letterRevenueM = 0, prevLetterRevenueM = 0;    // #103: the revenue this letter and the last were built on
 };
 struct FiringRecord {
     int season = 0, day = 0;
@@ -969,6 +982,29 @@ struct BrandState {
     int soakSeason = 0;                // the soak's forced rebrand: unveiled in this season (0 = none)
     std::string soakTeam;
 };
+// #104 (stadium.h): a club's stadium - its age, a build the owner dictated, and an opening's fading fan bump
+struct TeamStadium {
+    int opened = 0;                        // the season the stadium opened
+    int buildFrom = -1, buildOpens = -1;   // a new stadium: the league year announced, the league year it opens (-1 none)
+    bool publicMoney = false;              // the city deal (flavour)
+    double ownerPays = 0;                  // his share of the build (budget ceilings cut by it)
+    bool moneyGoal = false;                // he adds a profit goal each build year
+    int bumpSeason = -1;                   // the season a new stadium opened (the fans' bump fades from it)
+    std::vector<std::string> history;      // "2031: Harbor Field opened (public money)" lines, oldest first
+};
+// #104 relocation: an AI owner's filing, voted at the annual meeting, moving at the next new league year
+struct Relocation {
+    std::string team, fromCity, toCity;    // city ids
+    int filed = 0, season = 0;             // the day filed; the league year of the vote
+    bool voted = false, passed = false, done = false, commissioner = false;
+    int yes = 0, need = 0;
+};
+struct StadiumLeague {
+    bool ready = false;
+    std::map<std::string, TeamStadium> teams;
+    std::vector<Relocation> relocations;
+    std::map<int, int> ribbons, budgetNews; // #106 / #103: news told by season (the caps)
+};
 struct SpringAlum {
     int firstSeason = 0, lastSeason = 0, overallAtSpring = 0, ageAtSpring = 0;
     bool returned = false, starter = false, bloomer = false;
@@ -1025,6 +1061,7 @@ public:
     LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
     SpringLeague spring;                                   // group 10 M5 (#84): the spring league
     BrandState brand;                                      // group 10 M6 (#23): identities by season, rebrands
+    StadiumLeague stadiums;                                // #104-#106: new stadiums, relocations, the news caps
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)

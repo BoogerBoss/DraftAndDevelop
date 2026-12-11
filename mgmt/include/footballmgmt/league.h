@@ -108,6 +108,8 @@ struct League {
     bool transatlantic(const std::string& teamA, const std::string& teamB) const;
     // Playoff seeds per conference, from the rules.
     int seeds_per_conference() const { return rules.leagueAndCap.playoffTeams / static_cast<int>(conferences.size()); }
+    // #104 relocation: a city joins the league's list (no-op when it is there already); then a team's cityId may name it.
+    void add_city(const City& c);
 
 private:
     friend League load_league_config(const DataDir& dir, const Json& cfg);

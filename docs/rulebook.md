@@ -5710,3 +5710,99 @@ session's list). Pressure came into range and sacks over it in 11-on-11, while g
 pass-rush proposals decide it. The slow set at this point: 70 of 84 pass; the 14 are #184 rating effects waiting on
 tuning proposals, QB realism's sacks (failing on main too), and three (the bell cow's share, scheme discipline's busts
 and freelancing) that moved with the tuning undone on 2026-12-09 (catch shift, batted balls, the pull read).
+
+## 64. Stadiums, relocation, season tickets and business news (#103-#106, built 2026-12-11)
+
+Source: `docs/design/proposals/104-stadium-and-season-tickets.md` (#104, #105, approved 2026-12-01 with Rob's scope and
+Q1-Q7) and `101-small-extras.md` (#103, #106, approved 2026-12-01, Q3-Q5). Code: `mgmt/src/stadium.cpp`,
+`season_tickets.cpp`, `budget.cpp` (`budget_news`), `facilities.cpp` (the ribbon), hooks in `business.cpp`; data:
+`data/league/stadiums.json`, the `seasonTickets` and `budgetNews` blocks of `data/business/business.json`, the `ribbon`
+block of `data/facilities/facilities.json`. Every number is a placeholder to tune (#103-#106) except the proposals' own
+(holder shares, about one new stadium every 2-3 seasons, 3-4 build years, the 3/4 vote, about 10 % budget moves, 3-6
+budget stories and 3-8 ribbon cuttings a season). Measured at batch end.
+
+**A new stadium (#104).** The owner dictates it: no goals talk, no budget ask, no say for you. Each stadium has an age
+(at the save's start rolled 2-50 seasons). At each new league year (before the facilities' upkeep and the owner's
+letter) every club with no build under way and a stadium 20+ seasons old gets a weight: age ((age - 20 + 1) / 25, at
+most 2) x the stadium group's league rank (rank / teams: the worst highest) x (1 + 0.5 x (spending - 10.5) / 9.5) x
+(1 + 0.15 x (market - 3)); the league's chance of 0.4 a season is shared by weight (about one new stadium every 2.5
+seasons). An announced stadium opens 3 or 4 league years later; the club plays in the old one until then. The city
+deal is flavour: public money half the time; the owner pays 30-60 % of it with public money, 70-100 % without. News (a
+headline), a groundbreaking line, and a letter to you (a to-do) when it is yours.
+- **During the build:** every budget area's ceiling (#49: Players, Staff, Facilities) x (1 - 0.15 x his share); floors
+  stay (the Players floor still covers the cash floor). Half the owners add a profit goal ("Turn a profit while the new
+  stadium is built", #15) each build year when they have none. Stadium parts take no projects ("its parts come with
+  it").
+- **On opening:** every stadium part (#78) rolls upward 1 + floor(u x (1 + 3 x quality)) steps (at most State of the
+  art), its project ends and its ageing clock restarts. Quality = 0.6 x his spending scale (0-1) + 0.4 x the market
+  (0-1) (there is no owner wealth: the market stands in for it). Capacity moves by -5 % to +15 % (by quality and a
+  roll), rounded to 100, held at 50,000 or more (and at most 90,000 or the old capacity if larger). The roof may step
+  up open -> canopy -> dome -> retractable with chance 0.25 + 0.35 x quality (+ 0.2 in a cold city). Every fan type's
+  satisfaction target gets +8 the opening season, +5 the next, +2 the third. With chance 0.5 his budget style
+  (spending scale) moves 1-2: looser after public money, tighter when he paid 70 %+ privately. The stadium keeps its
+  name (the proposal leaves a new name open: review M7). A headline and, for yours, a to-do.
+
+**Relocation (#104).** AI clubs only. At a new league year an AI club with a stadium 25+ seasons old, in a market of 2
+or less or with fan confidence under 45, and an owner of patience 8 or less files to move with chance 0.03 (one filing
+a year at most; none while one is pending or within 8 seasons of the league's last move), to a free city
+(`stadiums.json`'s ten, or any data city no club uses). The owners vote at the annual meeting: 3/4 of them (24 of 32);
+each yes when 0.6 + the room's mood (sd 0.3) + noise (sd 0.45), - 0.8 for a city within 400 km of his own, > 0; the
+mover always yes. A passed move happens at the next new league year: the club keeps its id, history and records; a new
+identity era in the new city (name, colours and logo stay; the stadium takes the new city's stadium name); half the
+time an AI rebrand from the pool starts for draft day (#23); the old city's fans are lost: the fan base starts at half
+a normal one for the new market, mostly casual (casual 48 %, fair-weather 15 %, core 12 %, family 12 %, corporate 7 %,
+hardcore 4 %, international 2 %), drifting each season toward the city's own mix; satisfaction and confidence start at
+55; season-ticket holders start fresh. A new stadium opens with it 80 % of the time (a build under way opens with the
+move). Your owner never moves you: a passed filing for the club you run is dropped. **Commissioner mode**
+(`commissioner_relocate`, journalled): any club, yours included, any time, to a free city, at once, with the same
+results; the save becomes Commissioner mode. Divisions stay as they are (no realignment).
+
+**Season tickets (#105).** Each fan type has a holder share: hardcore 60 %, core 35 %, corporate 30 %, family 20 %,
+fair-weather 10 %, casual 5 %, international none. 75 % of the general seats are sold as season tickets. Demand each
+spring = those seats x (ticket demand at the market reference / the priority's fill rate) x (standard price) ^ -0.8,
+split over the types by mix x holder share; the base is the sum of every type's holders. At the new league year (after
+the season price is set) each type renews: base + sat x (satisfaction - 50) / 50 + win x (last season's win share -
+0.5) - price x (the standard price's rise), within 30-99 %:
+
+| Type | base | sat | win | price |
+|---|---|---|---|---|
+| Hardcore | 0.95 | 0.03 | 0.04 | 0.15 |
+| Core | 0.90 | 0.06 | 0.15 | 0.40 |
+| Family | 0.86 | 0.06 | 0.15 | 1.20 |
+| Fair-weather | 0.78 | 0.10 | 0.60 | 0.70 |
+| Corporate | 0.86 | 0.06 | 0.35 | 0.70 |
+| Casual | 0.75 | 0.08 | 0.30 | 0.80 |
+| International | 0.70 | 0.08 | 0.20 | 0.80 |
+
+Lapsed seats go back on sale: the waiting list first (by its type mix), then this spring's new demand; demand left
+over joins the list, and each type's names on the list stay with that type's renewal rate (so a winning club in a
+small stadium keeps a full base through a bad year). Fewer seats than holders (a smaller stadium) trims holders
+evenly. At every regular-season home game the holders come and pay the season price; single games sell the rest at
+the game's price (playoff and preseason gates as before). **Seat tiers:** standard (the season price), club, loge and
+luxury (the premium seats, split 60 / 25 / 15 %; each sells at the suites' price per seat x its price index, demand x
+index ^ -1.2, at most every seat). The business staff set them by default (standard: the season price for the
+priority's fill, as before; premium: the reference 1.0, as before #105); you can take them over (and hand them back);
+the standard price is set outside the regular season (before the first game it applies at once; after the last game
+from the next league year), every tier within 0.85-2.0. With the business layer off the staff handle it unseen (no
+renewals in the model). The view: holders (total and by type), seats, renewal rate, waiting list, the spring's
+lapsed / from the list / new sales, this season's season-ticket revenue, the tier prices, who sets them, and the risk
+line ("Business risk: N holders lost ...") when renewals fall under 85 % with seats unsold. No seat licences.
+
+**Owner budget news (#103).** After every owner's letter at the new league year, each club's total against last
+year's over the league's mean change (prices and revenue growth out); a move of 10 %+ is a story, the biggest 6 a
+season only, in words, never numbers: "Harbor's owner hands his GM a bigger budget after the title run" / "... tightens
+the purse strings after a losing season and falling attendance". His reasons, up to two, from #49's drivers: the title
+run, a winning or losing season, revenue against the league's (5 %+), attendance down 3+ points of fill, last year's
+carry-over or an advance being repaid (3 %+ of the total), a stadium build. Your own club like anyone's.
+
+**Ribbon cutting (#106).** When an upgrade opens, a story if it is big (its step's base cost in the top third of every
+part's step costs) or it lifts its group's word: "Ribbon cut in Harbor: a new medical centre opens (State of the art);
+Harbor's training facilities now rank among the league's best" (top 1/8 of the league in that group) or "... are now
+Excellent". At most 8 a season league-wide, yours always. A groundbreaking line when a big stadium project starts
+(Q5), and for every new stadium. No new effect: what #78 does on opening stays as built.
+
+**Soak (#20 register #101, #104).** Owner budget news a season (3-6); ribbon-cutting news a season (3-8); new
+stadiums announced a decade (3.3-5); relocations in the run (0-3) and your team moved by its owner (0); during builds
+every ceiling's cut (4-15 %) and the Players ceiling's room over its floor (5+ $M at 2027 prices); season-ticket
+renewal, the league mean (80-95 %), in a bad year (under 40 % wins) hardcore (90 %+) and fair-weather (40-80 %), and
+hardcore over fair-weather (10+ points); clubs with a waiting list (15-70 %).
