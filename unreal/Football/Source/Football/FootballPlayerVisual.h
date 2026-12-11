@@ -312,6 +312,16 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> TackledBy[4];  // the carrier hit and going down
 	UPROPERTY() TObjectPtr<UAnimSequence> ShovedBy[4];   // anyone else knocked down
 	UPROPERTY() TObjectPtr<UAnimSequence> TackleDive;    // the tackler going down with him
+	// The diving tackle's ten variants (Rob 2026-12-10: variety; art/moves/make_dive_variants.py, imported by
+	// Scripts/import_dive_variants.py into Animation/Moves/DiveVariants): one picked at random for each dive, each
+	// played over its own window (its launch through the chest down). None loaded: TackleDive, as before.
+	UPROPERTY() TArray<TObjectPtr<UAnimSequence>> DiveVariants;
+	TArray<FVector2f> DiveWindows;                       // each variant's window in the clip (s): from, to
+	UAnimSequence* CurrentDive = nullptr;                // this dive's clip (one of the above), and its window
+	float DiveFrom = 0.75f, DiveTo = 1.5f;
+	int32 DivesStarted = 0, LastDive = -1;
+	bool IsDive(const UAnimSequence* Clip) const;
+	void PickDive(const TCHAR* Why);
 	UPROPERTY() TObjectPtr<UAnimSequence> ShoveAt;       // the two-hand shove
 	UPROPERTY() TObjectPtr<UAnimSequence> GetUpFaceDown;
 	UPROPERTY() TObjectPtr<UAnimSequence> GetUpFaceUp;

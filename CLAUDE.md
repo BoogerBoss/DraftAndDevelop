@@ -152,6 +152,9 @@ Unreal (engine at `D:\UE_5.8`; close the editor first, Live Coding blocks builds
   engine frames, from the log's "tackle facts at <frame>" lines), `-FootballPairOnly=<text>` (tackles play only clips
   whose name holds it: BigHit, _Mirror_, relaxed = the originals). Variants: `art/tackle/make_tackle_variants.py` (Blender)
   then `Scripts/import_tackle_variants.py`.
+  Diving tackle: ten variants picked at random per dive (`art/moves/make_dive_variants.py` (Blender, from
+  `art/moves/fbx/Move_DiveTackle.fbx`; `preview_dive_variants.py` draws them) then `Scripts/import_dive_variants.py`;
+  `-FootballDive=N` plays variant N every time).
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 

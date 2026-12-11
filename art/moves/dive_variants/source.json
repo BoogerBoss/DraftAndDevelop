@@ -1,0 +1,9 @@
+{
+ "source": "fbx/Move_DiveTackle.fbx",
+ "window": [
+  0.7,
+  1.35
+ ],
+ "launch": 0.8,
+ "chestDown": 1.2
+}

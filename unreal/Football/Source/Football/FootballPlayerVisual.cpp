@@ -180,6 +180,25 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		ShovedBy[i] = LoadClip(*FString::Printf(TEXT("M_relaxed_ragdoll_shove_stand_%s_V"), Dirs[i]));
 	}
 	TackleDive = LoadClip(TEXT("M_relaxed_ragdoll_tackle_run_F_Lfoot_A"));
+	// The dive's variants and the window each plays (art/moves/dive_variants/dive_variants.json's from / to: the source
+	// dive's 0.70-1.35 s carried through each one's retiming; rerun the script, copy them here).
+	{
+		struct FDiveRow { const TCHAR* Name; float From, To; };
+		static const FDiveRow Rows[] = {
+			{TEXT("Move_Dive01_Quick"), 0.52f, 1.09f},     {TEXT("Move_Dive02_Hang"), 0.70f, 1.51f},
+			{TEXT("Move_Dive03_Layout"), 0.70f, 1.41f},    {TEXT("Move_Dive04_Steep"), 0.64f, 1.17f},
+			{TEXT("Move_Dive05_AcrossL"), 0.70f, 1.35f},   {TEXT("Move_Dive06_AcrossR"), 0.70f, 1.35f},
+			{TEXT("Move_Dive07_LungeL"), 0.82f, 1.51f},    {TEXT("Move_Dive08_LungeR"), 0.82f, 1.51f},
+			{TEXT("Move_Dive09_Mirror"), 0.70f, 1.35f},    {TEXT("Move_Dive10_Desperate"), 0.61f, 1.34f},
+		};
+		for (const FDiveRow& R : Rows)
+		{
+			ConstructorHelpers::FObjectFinder<UAnimSequence> F(*FString::Printf(TEXT("/Game/Animation/Moves/DiveVariants/%s.%s"), R.Name, R.Name));
+			if (!F.Succeeded()) continue;
+			DiveVariants.Add(F.Object);
+			DiveWindows.Add(FVector2f(R.From, R.To));
+		}
+	}
 	ShoveAt = LoadClip(TEXT("M_relaxed_ragdoll_shove_stand_F_A"));
 	GetUpFaceDown = LoadClip(TEXT("M_ragdoll_getup_stand_F"));
 	GetUpFaceUp = LoadClip(TEXT("M_ragdoll_getup_stand_B"));
@@ -697,8 +716,11 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	// game carries him on), timed to land as the game lands him; down, the ragdoll takes him on from there.
 	if (Pose.FlyLeft > 0.f && Pose.Posture != PostureFallen && bActions && !bRagdoll && Act.Kind != EAction::Pair && Act.Kind != EAction::GetUp)
 	{
-		if (!(Act.Kind == EAction::Fall && Act.Clip == TackleDive))
-			StartAction(EAction::Fall, TackleDive, 0.75f, 1.5f, 0.75f / FMath::Max(0.2f, Pose.FlyLeft), 0.08f);
+		if (!(Act.Kind == EAction::Fall && IsDive(Act.Clip)))
+		{
+			PickDive(TEXT("in flight")); // its window played over the time he has in the air
+			StartAction(EAction::Fall, CurrentDive, DiveFrom, DiveTo, (DiveTo - DiveFrom) / FMath::Max(0.2f, Pose.FlyLeft), 0.08f);
+		}
 		if (A) A->SetFeetLocking(false);
 		TickAction(DeltaSeconds);
 		return;
@@ -712,7 +734,7 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 			bJustFell = true;
 			JustFellRole = Pose.Role;
 			bEarlyPairDropped = false; // the grip that dropped one is over
-			if (bActions && !bRagdoll && Act.Kind != EAction::GetUp && Act.Kind != EAction::Pair && !(Act.Kind == EAction::Fall && Act.Clip == TackleDive)) BeginFall(Pose);
+			if (bActions && !bRagdoll && Act.Kind != EAction::GetUp && Act.Kind != EAction::Pair && !(Act.Kind == EAction::Fall && IsDive(Act.Clip))) BeginFall(Pose);
 		}
 		if (A) A->SetFeetLocking(false);
 		if (Act.Kind == EAction::Fall)
@@ -939,6 +961,44 @@ UAnimSequence* AFootballPlayerVisual::ByDirection(const TObjectPtr<UAnimSequence
 	return Clips[i] ? Clips[i].Get() : Clips[0].Get();
 }
 
+// The dive this time: one of the variants at random (never the same one twice running for a man), or the one dive
+// when none loaded. Random but repeatable: the stream is seeded by the man and his count of dives, so a game replayed
+// frame for frame dives the same way. -FootballDive=N (1-10) plays that variant every time (captures, a look at one).
+bool AFootballPlayerVisual::IsDive(const UAnimSequence* Clip) const
+{
+	return Clip && (Clip == TackleDive || DiveVariants.Contains(Clip));
+}
+
+void AFootballPlayerVisual::PickDive(const TCHAR* Why)
+{
+	++DivesStarted;
+	if (DiveVariants.IsEmpty())
+	{
+		CurrentDive = TackleDive;
+		DiveFrom = 0.75f;
+		DiveTo = 1.5f;
+		return;
+	}
+	const int32 N = DiveVariants.Num();
+	int32 I = 0;
+	int32 Forced = 0;
+	if (FParse::Value(FCommandLine::Get(), TEXT("FootballDive="), Forced) && Forced >= 1 && Forced <= N)
+		I = Forced - 1;
+	else
+	{
+		FRandomStream R(HashCombine(GetTypeHash(GetName()), GetTypeHash(DivesStarted))); // the name's text (an FName's hash can change run to run)
+		I = R.RandRange(0, N - 1);
+		if (I == LastDive && N > 1) I = (I + 1 + R.RandRange(0, N - 2)) % N;
+	}
+	LastDive = I;
+	CurrentDive = DiveVariants[I];
+	DiveFrom = DiveWindows[I].X;
+	DiveTo = DiveWindows[I].Y;
+	UE_LOG(LogTemp, Display, TEXT("FootballDive at %llu %s, %s: %s (%.2f-%.2f s)"), uint64(GFrameCounter), *GetName(), Why, *CurrentDive->GetName(), DiveFrom, DiveTo);
+}
+
+// Step 3: he's going down. The clip of the hit from where the man is (the carrier tackled, a tackler diving in with
+// him, anyone else knocked over), its last half second or so; then the ragdoll.
 void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
 {
 	const FVector Push = Pose.Velocity * 0.01f + FVector(0, 0, -1);
@@ -950,7 +1010,8 @@ void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
 	}
 	else if (Pose.Role == 2)
 	{
-		StartAction(EAction::Fall, TackleDive, 0.75f, 1.5f, 1.4f, 0.08f); // the launch and the dive
+		PickDive(TEXT("down with him"));
+		StartAction(EAction::Fall, CurrentDive, DiveFrom, DiveTo, 1.4f, 0.08f); // the launch and the dive
 	}
 	else
 	{
