@@ -30,7 +30,8 @@
     "promise_at_risk":{ "label": "A promise at risk",      "recommend": "explain",   "lean": { "explain": 0.1, "reassure": -0.05 } },
     "benched":        { "label": "Benched",                "recommend": "explain",   "lean": { "explain": 0.1, "praise": -0.15 } },
     "contract_year":  { "label": "His contract year",      "recommend": "reassure",  "lean": { "promise": 0.1 } },
-    "friend_left":    { "label": "A close friend left",    "recommend": "reassure",  "lean": { "challenge": -0.2, "reassure": 0.05 } }
+    "friend_left":    { "label": "A close friend left",    "recommend": "reassure",  "lean": { "challenge": -0.2, "reassure": 0.05 } },
+    "plan_behind":    { "label": "Behind on his offseason plan", "recommend": "challenge", "lean": { "challenge": 0.05, "praise": -0.15 } }
   },
   // the morale reasons (mood.json) each outcome adds
   "reasons": { "land": "talk_landed", "backfire": "talk_backfired" },

@@ -10,15 +10,11 @@
   "holdout": { "tradeDiscount": 0.9 },
   // Trades and AI GMs (Topic 3 F, R7, B9; MG22). One trade AI for everyone (#38); values are in draft
   // pick-chart points (data/draft/draft.json) so players and picks share one currency.
-  // A player's base value: unit x growth^((effective overall - pivot) / step). Effective overall adds a share
-  // of the headroom for young players.
-  "playerValue": { "unit": 10, "growth": 2.2, "pivot": 60, "step": 5, "youngAge": 25, "headroomShare": 0.3 },
+  // A player's base value: unit x growth^((overall - pivot) / step). (#145: age, contract, youngAge and headroomShare
+  // removed 2026-12-11 - unread since #9's valuation (ai/valuation.json) took over age, growth and contract surplus.)
+  "playerValue": { "unit": 10, "growth": 2.2, "pivot": 60, "step": 5 },
   // Position: (market top share / reference)^exponent (QBs are worth more than running backs).
   "position": { "reference": 0.09, "exponent": 0.7 },
-  // Age: -perYear from `from` (a win-now GM minds it less), never below `floor`.
-  "age": { "from": 28, "perYear": 0.12, "floor": 0.2 },
-  // Contract: surplus per year (market - cap hit) x years left, as a share of 3 years' market, +/- max.
-  "contract": { "max": 0.6 },
   // Need and fit (MG24M, Rob, mg23-market-changes.md section 1): a player's value to a team scales with
   // the role he'd have there (both sides use it, so a backup on one team can be a starter's value to
   // another): backup .. first backup .. starter .. starter at a need .. starter at a big need (2+ short),

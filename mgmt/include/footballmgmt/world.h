@@ -91,6 +91,18 @@ struct PracticeEvaluation {
     std::map<std::string, std::string> letters; // athleticism | technique | mental | potential -> letter grade
     std::vector<std::string> strengths, weaknesses;
 };
+// #127: a camp position battle (two or three players for one depth-chart spot; camp_theme.h). Open from its naming
+// to the cut-down; the position coach's weekly read (fogged) names who's ahead; the cut-down names the winner.
+struct PositionBattle {
+    std::string package, slot, role;
+    std::vector<std::string> players;
+    int season = 0, namedDay = 0;
+    std::string by = "you";            // you | staff
+    bool open = true;
+    std::string leader, read;          // the latest weekly read: who's ahead and the word (too close to call | slightly ahead | clearly ahead)
+    int reads = 0;
+    std::string winner;                // at the cut-down ("" while open)
+};
 // #19: a joint-practice booking (camp only).
 struct JointBooking {
     std::string partner;
@@ -512,9 +524,30 @@ struct PlayerFile {
     double seasonPeakWear = 0;         // #32: the season's highest wear (physical growth reads it)
     double careerLoad = 0;             // #32 section 8 hook: the sum of each season's peak wear
     std::string outOfShape;            // #32 5b: "" | little | out (this camp)
-    std::string trainFocus;            // individual training: a rating group (blocking, coverage, physical, ...) or ""
+    std::string trainFocus;            // individual training (#133): an option id (practice.json "training"), an old rating group id, or ""
+    bool trainByUser = false;          // #133: you set it (the AI's camp and monthly picks leave it alone)
+    double trainExtraPending = 0;      // #133: block 3 units on his option since the last development step
+    double trainSeasonGain = 0;        // #133: this season's change on his option's ratings (mean points a rating)
+    double trainFromTraining = 0;      // #133: the part of it from training (the shift and extra work)
+    double trainMonthGain = 0;         // #133: change on his option's ratings since the last monthly line
+    double leadCarry = 0;              // #133: leadership training toward the next point
+    int leadStart = -1;                // #133: his leadership when he first trained it (the soft potential's base)
     std::string retrainRole;           // position retraining toward this role, or ""
     std::string offseasonFocus;        // the offseason programme's focus this year
+    // #128 offseason plan (offseason_plan.h): one #133 option or a weight goal, from season end to the end of OTAs
+    std::string planOption;            // option id ("" = none; "weight" = a weight goal)
+    int planGoalLb = 0;                // weight goal: +-3 / 6 / 9 lb (0 = none)
+    bool planByUser = false;           // you set it (else his coaches' suggestion)
+    int planYear = 0;                  // the season the plan leads into (0 = never had one)
+    double planOwnSum = 0, planTeamSum = 0; // the plan's weekly work, on his own and with the coaches
+    int planOwnWeeks = 0, planTeamWeeks = 0;
+    double planTalk = 0;               // a phase-1 word (#6): + landed / - backfired, on his programme work
+    std::string planCheckin;           // phase 1's read (fogged): on track | behind | ahead
+    std::string planResult;            // Met | Partly | Missed ("" until the plan ends)
+    double planScore = 0;              // the result's score (the truth; never shown)
+    int planWeightChange = 0;          // lb the plan moved
+    bool planBadCut = false;           // a badly missed Cut weight goal (#32 out of shape)
+    std::map<std::string, double> planMoved; // rating key -> points the weight change moved
     // MG26 health; #33 injury types
     std::string injuryPart;            // current injury's body part ("" = none)
     std::string injuryType, injuryTier; // #33: the type id and tier (by true games out at the injury)
@@ -705,6 +738,19 @@ struct TeamFile {
     std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
     std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)
     int outOfShapeCamp = 0;                      // #32 5b: players who reported to this camp out of shape
+    int planYear = 0;                            // #128: the plan year whose plan step this team has had
+    // #127 camp theme (camp_theme.h): this season's theme (named at camp opening), who picked it, the head coach's
+    // suggestion and reason (before camp), your pick for the coming camp, The You You Could Be's rolls, the position
+    // battles, and the day the theme's weeks 1-4 ended (Business as usual's morale lifted)
+    std::string campTheme, campThemeBy;
+    int campThemeSeason = 0;
+    std::string campThemeSuggest, campThemeReason;
+    int campThemeSuggestSeason = 0;
+    std::string campThemePick;
+    int campThemePickSeason = 0;
+    int campThemeRolls = 0, campThemeHits = 0;
+    int campThemeEnded = 0;                      // the season whose theme has ended (after week 4's game)
+    std::vector<PositionBattle> battles;
     // 04 A4 coaching duties (duties.h): duty id -> holders (up to 3 where shareable; empty = uncovered; a missing
     // duty = not set yet, its default role holds it). #28's practice reports are reports_offence / reports_defence.
     // Then this season's weekly practice notes (#28).
@@ -1023,6 +1069,7 @@ public:
     CapEconomy capEco;                                     // group 10 M2 (#17): year types, the price index, TV deals
     LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
     LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
+    std::map<std::string, int> erasKnown;                  // #123 (eras.h): "key@from" -> its end season (0 running), as the timeline has told it
     SpringLeague spring;                                   // group 10 M5 (#84): the spring league
     BrandState brand;                                      // group 10 M6 (#23): identities by season, rebrands
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)

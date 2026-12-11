@@ -7,6 +7,9 @@
 #include "footballmgmt/owner.h"
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/practice.h"
+#include "footballmgmt/offseason_plan.h"
+#include "footballmgmt/camp_theme.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -550,6 +553,40 @@ void GameSession::after_day()
             td.recommendation = "rulings are final (no appeals): plan the depth chart around any suspension";
             add_todo(td);
         }
+        // #128: the offseason plan step (a decision until phase 1), the phase-1 check-in and the results at camp
+        if (t.teamId == team_ && (t.kind == "offseason_plans" || t.kind == "plan_checkin" || t.kind == "plan_results")) {
+            TodoItem td;
+            td.kind = t.kind == "offseason_plans" ? "offseason_plans" : "offseason_plan_report";
+            td.text = t.line.empty() ? t.detail : t.line;
+            if (t.kind == "offseason_plans") {
+                td.decision = true;
+                td.recommendation = "your coaches' suggestions stand (each with its reason): apply one plan to a group or change any player, or hand them all to the staff";
+                if (delegated_.count("offseason_plans")) fmgmt::apply_offseason_plan(W, team_, "", "staff", 0, false);
+            } else if (t.kind == "plan_checkin") {
+                td.recommendation = "a man behind can get a word (offseason_plan_talk) or a smaller goal";
+                for (auto& o : todos_)
+                    if (o.open && o.kind == "offseason_plans") { o.open = false; o.outcome = "phase 1: the plans run with your coaches"; }
+            } else td.recommendation = "each plan's result is on his page; a badly missed cut can report out of shape";
+            add_todo(td);
+        }
+        // #127: the head coach's camp theme suggestion (a decision until camp opens); the end-of-camp line
+        if (t.teamId == team_ && (t.kind == "camp_theme_suggest" || t.kind == "camp_theme_report")) {
+            TodoItem td;
+            td.kind = t.kind == "camp_theme_suggest" ? "camp_theme" : "camp_theme_report";
+            td.text = t.line.empty() ? t.detail : t.line;
+            if (t.kind == "camp_theme_suggest") {
+                td.decision = true;
+                td.recommendation = "his suggestion stands unless you pick another theme (set_camp_theme) before camp opens; name up to 6 position battles";
+            } else {
+                td.recommendation = "the theme's buffs run in weeks 1-4; each battle's winner is on the camp screen";
+                for (auto& o : todos_)
+                    if (o.open && o.kind == "camp_theme") { o.open = false; o.outcome = "camp opened: the theme was named"; }
+            }
+            add_todo(td);
+        }
+        if (t.teamId == team_ && t.kind == "camp_theme")
+            for (auto& o : todos_)
+                if (o.open && o.kind == "camp_theme") { o.open = false; o.outcome = t.line.empty() ? t.detail : t.line; }
         if (t.teamId != team_ || !(decisions.count(t.kind) || starts("reserve_") || starts("sign") || starts("release") || starts("draft"))) continue;
         std::string line = t.line;
         if (line.empty()) {
@@ -1420,6 +1457,67 @@ std::string GameSession::release(const std::string& playerId)
     return err;
 }
 
+Json GameSession::training(const std::string& playerId) const
+{
+    const Player* p = w().player(playerId);
+    if (!p || p->teamId != team_) return Json::object();
+    return training_tab(w(), team_, *p);
+}
+
+std::string GameSession::set_training(const std::string& playerId, const std::string& option, const std::string& role)
+{
+    journal({{"op", "set_training"}, {"player", playerId}, {"option", option}, {"role", role}});
+    return fmgmt::set_training(w(), team_, playerId, option, role, option != "staff");
+}
+
+std::string GameSession::apply_training(const std::string& group, const std::string& option)
+{
+    journal({{"op", "apply_training"}, {"group", group}, {"option", option}});
+    const int n = fmgmt::apply_training(w(), team_, group, option, option != "staff");
+    return n > 0 ? "" : "no player there is offered it";
+}
+
+Json GameSession::offseason_plans() const { return plans_view(w(), team_); }
+
+Json GameSession::camp_theme() const { return camp_theme_view(w(), team_); }
+
+std::string GameSession::set_camp_theme(const std::string& themeId)
+{
+    journal({{"op", "set_camp_theme"}, {"theme", themeId}});
+    return fmgmt::set_camp_theme(w(), team_, themeId);
+}
+
+std::string GameSession::name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& players)
+{
+    journal({{"op", "name_battle"}, {"package", package}, {"slot", slot}, {"players", players}});
+    return fmgmt::name_battle(w(), team_, package, slot, players, "you");
+}
+
+std::string GameSession::drop_battle(const std::string& package, const std::string& slot)
+{
+    journal({{"op", "drop_battle"}, {"package", package}, {"slot", slot}});
+    return fmgmt::drop_battle(w(), team_, package, slot);
+}
+
+std::string GameSession::set_offseason_plan(const std::string& playerId, const std::string& option, int goalLb)
+{
+    journal({{"op", "set_offseason_plan"}, {"player", playerId}, {"option", option}, {"goal", goalLb}});
+    return fmgmt::set_offseason_plan(w(), team_, playerId, option, goalLb, option != "staff");
+}
+
+std::string GameSession::apply_offseason_plan(const std::string& group, const std::string& option, int goalLb)
+{
+    journal({{"op", "apply_offseason_plan"}, {"group", group}, {"option", option}, {"goal", goalLb}});
+    const int n = fmgmt::apply_offseason_plan(w(), team_, group, option, goalLb, option != "staff");
+    return n > 0 ? "" : "no player there can take that plan (or the plans aren't open)";
+}
+
+std::string GameSession::offseason_plan_talk(const std::string& playerId, const std::string& approach)
+{
+    journal({{"op", "offseason_plan_talk"}, {"player", playerId}, {"approach", approach}});
+    return plan_talk(w(), team_, playerId, approach, "you");
+}
+
 std::string GameSession::accept_offer(int offerId)
 {
     journal({{"op", "accept_offer"}, {"id", offerId}});
@@ -1504,6 +1602,7 @@ std::string GameSession::todo_delegate(int itemId)
             w().teams.at(team_).activesOwned = false;
             after_check_in();
         }
+        if (t.kind == "offseason_plans") fmgmt::apply_offseason_plan(w(), team_, "", "staff", 0, false); // #128: every plan to the staff
         return "";
     }
     return "no such item";
@@ -2035,6 +2134,14 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "ballot_override") s->ballot_override(e.value("proposal", ""));
             else if (op == "international_refuse") s->refuse_international(e.value("reason", ""));
             else if (op == "release") s->release(e.value("player", ""));
+            else if (op == "set_training") s->set_training(e.value("player", ""), e.value("option", ""), e.value("role", ""));
+            else if (op == "apply_training") s->apply_training(e.value("group", ""), e.value("option", ""));
+            else if (op == "set_offseason_plan") s->set_offseason_plan(e.value("player", ""), e.value("option", ""), e.value("goal", 0));
+            else if (op == "apply_offseason_plan") s->apply_offseason_plan(e.value("group", ""), e.value("option", ""), e.value("goal", 0));
+            else if (op == "offseason_plan_talk") s->offseason_plan_talk(e.value("player", ""), e.value("approach", ""));
+            else if (op == "set_camp_theme") s->set_camp_theme(e.value("theme", ""));
+            else if (op == "name_battle") s->name_battle(e.value("package", ""), e.value("slot", ""), e.value("players", std::vector<std::string>{}));
+            else if (op == "drop_battle") s->drop_battle(e.value("package", ""), e.value("slot", ""));
             else if (op == "accept_offer") s->accept_offer(e.value("id", -1));
             else if (op == "reject_offer") s->reject_offer(e.value("id", -1));
             else if (op == "todo_accept") s->todo_accept(e.value("id", -1));

@@ -341,7 +341,7 @@ void develop_weeks(const PlayerDefs& d, const ProgSettings& s, Player& p, const 
         const double lf = (99.0 - r) / (99.0 - r + s.levelTaper);
         // natural: his timing's share of the remaining room this year, physical tapered by body maturity
         double nat = p.natShare * std::max(0.0, P - r) * frac[ci] * (hard_column(c) ? maturity : 1.0) * envF;
-        double rec = owed > 0 ? s.owedRecovery * owed * recMult / 2.05 : 0.0; // owed points: natural room even past his peak
+        double rec = owed > 0 ? s.owedRecovery * owed * recMult / 2.05 * in.recoveryMult : 0.0; // #133 Rehab: x recoveryMult // owed points: natural room even past his peak
         nat = nat * lf * yr + rec * yr; // the body knows the level: owed points come back without the level cost
         // invested: practice and games, x grade factor, column multipliers, learning, the cost
         double inv = 0;
@@ -370,6 +370,7 @@ void develop_weeks(const PlayerDefs& d, const ProgSettings& s, Player& p, const 
         if (p.age <= ag.end) pre = s.preEndDecline[ci];
         else post = s.postEndDecline[ci] * std::pow(static_cast<double>(p.age - ag.end), s.postEndExponent) * p.dials.decline * groupDecline * postMult;
         if (p.cliffAge > 0 && p.age >= p.cliffAge) cliff = s.cliffExtra[ci] * (1.0 + s.cliffGrowth * (p.age - p.cliffAge)) * postMult;
+        post *= in.declineMult; cliff *= in.declineMult; // #133 Maintenance (30+)
         if (in.outOfLeague) pre *= s.outOfLeague;
         pre *= yr; post *= yr; cliff *= yr;
         r -= pre + post + cliff;
@@ -389,6 +390,7 @@ void develop_weeks(const PlayerDefs& d, const ProgSettings& s, Player& p, const 
         const double tot = pr + gm;
         wr.practice += sh * (tot > 0 ? invPart * pr / tot : 0.0);
         wr.game += sh * (tot > 0 ? invPart * gm / tot : 0.0);
+        if (out && out->ratingPractice.size() == d.ratings.size()) out->ratingPractice[i] += tot > 0 ? invPart * pr / tot : 0.0;
         wr.soft += sh * soft;
         wr.decline += sh * (pre + post);
         wr.cliff += sh * cliff;

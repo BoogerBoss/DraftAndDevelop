@@ -197,6 +197,118 @@ struct Front::Impl {
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);
 
+        // #133: your roster's Training tab facts
+        if (chosen)
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                const Json t = s->training(p->id);
+                if (t.empty()) continue;
+                FrontTraining x;
+                x.playerId = p->id;
+                x.name = p->name();
+                x.position = p->position;
+                x.option = t.value("option", "");
+                x.label = t.value("label", "");
+                x.setBy = t.value("setBy", "");
+                for (const auto& r : t.value("ratings", Json::array())) x.ratings.push_back(r.get<std::string>());
+                x.aimed = t.value("aimed", "");
+                x.extra = t.value("extra", "");
+                x.line = t.value("line", "");
+                if (t.contains("position")) x.position_line = t.at("position").value("line", "");
+                const Json& sg = t.at("suggestion");
+                x.suggestion = sg.value("option", "");
+                x.suggestionRole = sg.value("role", "");
+                x.suggestionCoach = sg.value("coach", "");
+                x.suggestionReason = sg.value("reason", "");
+                const Json& d = t.at("drivers");
+                x.snaps = d.value("snaps", 0.0);
+                x.age = d.value("age", 0);
+                x.development = d.value("development", "");
+                for (const auto& o : t.at("offered")) {
+                    FrontTrainingOption fo{o.value("id", ""), o.value("label", ""), o.value("area", ""), {}};
+                    for (const auto& r : o.at("ratings")) fo.ratings.push_back(r.get<std::string>());
+                    x.offered.push_back(std::move(fo));
+                }
+                v.training.push_back(std::move(x));
+            }
+
+        // #128: your roster's offseason plans
+        if (chosen) {
+            const Json pv = s->offseason_plans();
+            v.plansOpen = pv.value("open", false);
+            for (const auto& r : pv.at("players")) {
+                FrontPlan x;
+                x.playerId = r.value("player", "");
+                x.name = r.value("name", "");
+                x.position = r.value("position", "");
+                x.group = r.value("group", "");
+                x.weightLb = r.value("weightLb", 0);
+                x.option = r.value("option", "");
+                x.label = r.value("label", "");
+                x.goalLb = r.value("goalLb", 0);
+                x.setBy = r.value("setBy", "");
+                const Json& sg = r.at("suggestion");
+                x.suggestion = sg.value("option", "");
+                x.suggestionGoalLb = sg.value("goalLb", 0);
+                x.suggestionCoach = sg.value("coach", "");
+                x.suggestionReason = sg.value("reason", "");
+                for (const auto& o : r.at("offered")) x.offered.push_back({o.value("id", ""), o.value("label", ""), o.value("area", ""), {}});
+                for (const auto& g : r.at("weightGoals")) x.weightGoals.push_back({g.value("goalLb", 0), g.value("label", "")});
+                x.checkin = r.value("checkin", "");
+                if (r.contains("result")) {
+                    const Json& rs = r.at("result");
+                    x.result = rs.value("result", "");
+                    x.weightChange = rs.value("weightChange", 0);
+                    for (auto it = rs.at("moved").begin(); it != rs.at("moved").end(); ++it) x.moved.push_back({it.key(), it.value().get<double>()});
+                }
+                v.plans.push_back(std::move(x));
+            }
+        }
+
+        // #127: your camp theme and position battles
+        if (chosen) {
+            const Json c = s->camp_theme();
+            FrontCampTheme& x = v.campTheme;
+            x.pickOpen = c.value("pickOpen", false);
+            x.battlesOpen = c.value("battlesOpen", false);
+            x.named = c.value("named", false);
+            x.buffsOn = c.value("buffsOn", false);
+            x.theme = c.value("theme", "");
+            x.label = c.value("label", "");
+            x.text = c.value("text", "");
+            x.by = c.value("by", "");
+            x.pick = c.value("pick", "");
+            if (c.contains("suggestion")) {
+                const Json& sg = c.at("suggestion");
+                x.suggestion = sg.value("theme", "");
+                x.suggestionLabel = sg.value("label", "");
+                x.suggestionReason = sg.value("reason", "");
+            }
+            for (const auto& t : c.value("themes", Json::array())) x.themes.push_back({t.value("id", ""), t.value("label", ""), t.value("kind", ""), t.value("text", "")});
+            for (const auto& b : c.value("boosts", Json::array())) {
+                FrontCampBoost fb{b.value("player", ""), b.value("name", ""), b.value("position", ""), {}};
+                for (const auto& r : b.at("ratings")) fb.ratings.push_back({r.value("label", ""), r.value("delta", 0)});
+                x.boosts.push_back(std::move(fb));
+            }
+            for (const auto& b : c.value("battles", Json::array())) {
+                FrontBattle fb;
+                fb.package = b.value("package", "");
+                fb.slot = b.value("slot", "");
+                fb.role = b.value("role", "");
+                fb.by = b.value("by", "");
+                fb.open = b.value("open", false);
+                fb.leader = b.value("leader", "");
+                fb.read = b.value("read", "");
+                fb.winner = b.value("winner", "");
+                for (const auto& p : b.at("players")) {
+                    fb.playerIds.push_back(p.value("player", ""));
+                    fb.names.push_back(p.value("name", ""));
+                }
+                x.battles.push_back(std::move(fb));
+            }
+            x.maxBattles = c.value("maxBattles", 6);
+            x.report = c.value("report", "");
+        }
+
         if (chosen && s->stop().kind == StopKind::GameDay) {
             const GameSession::NextGame ng = s->next_game();
             if (ng.week > 0 && ng.day == w.today) {
@@ -339,6 +451,77 @@ void Front::todo_delegate(int id)
     p_->push("Handing it to the staff", [this, id] {
         if (!p_->s) return;
         const std::string why = p_->s->todo_delegate(id);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::set_training(const std::string& playerId, const std::string& option, const std::string& role)
+{
+    p_->push("Setting individual training", [this, playerId, option, role] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_training(playerId, option, role);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::apply_training(const std::string& group, const std::string& option)
+{
+    p_->push("Setting individual training", [this, group, option] {
+        if (!p_->s) return;
+        const std::string why = p_->s->apply_training(group, option);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::set_offseason_plan(const std::string& playerId, const std::string& option, int goalLb)
+{
+    p_->push("Setting an offseason plan", [this, playerId, option, goalLb] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_offseason_plan(playerId, option, goalLb);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::apply_offseason_plan(const std::string& group, const std::string& option, int goalLb)
+{
+    p_->push("Setting offseason plans", [this, group, option, goalLb] {
+        if (!p_->s) return;
+        const std::string why = p_->s->apply_offseason_plan(group, option, goalLb);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::offseason_plan_talk(const std::string& playerId, const std::string& approach)
+{
+    p_->push("A word on his offseason plan", [this, playerId, approach] {
+        if (!p_->s) return;
+        if (p_->s->offseason_plan_talk(playerId, approach).empty()) throw std::runtime_error("no running offseason plan to talk about");
+    });
+}
+
+void Front::set_camp_theme(const std::string& themeId)
+{
+    p_->push("Picking the camp theme", [this, themeId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_camp_theme(themeId);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& playerIds)
+{
+    p_->push("Naming a position battle", [this, package, slot, playerIds] {
+        if (!p_->s) return;
+        const std::string why = p_->s->name_battle(package, slot, playerIds);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::drop_battle(const std::string& package, const std::string& slot)
+{
+    p_->push("Dropping a position battle", [this, package, slot] {
+        if (!p_->s) return;
+        const std::string why = p_->s->drop_battle(package, slot);
         if (!why.empty()) throw std::runtime_error(why);
     });
 }

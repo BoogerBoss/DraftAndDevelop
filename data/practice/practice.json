@@ -263,13 +263,94 @@
   // field sessions, x participation).
   "individual": { "maxAge": 25, "minHeadroom": 4, "retrainGain": 2, "retrainPerWeek": 3.0, "positionCoach": 0.6, "coordinator": 0.4, "coachCapacity": 14 },
 
+  // #133 Individual training options (approved 2026-12-02): one list for in-season individual work and the offseason
+  // plans (#128). Each option trains 1-3 named ratings (Elusiveness: the five moves juke is made of); a player is
+  // offered the options his role uses (any of its ratings in his role's weights), plus the "Other" options that fit
+  // him. The whole-group focus and custom picks are replaced (an old group id still works as a whole-group focus).
+  //   shift      20 % of his practice growth moves to the option's ratings his role uses, split among them; a focused
+  //              rating gets at most `shiftCap` x its unfocused practice growth (the leftover stays with the others)
+  //   optionUnits  block 3 extra work: units a stayed day adds, split among the option's ratings (smaller options
+  //              more per rating). placeholder (#133): 0.7 = today's 0.35 a rating for a 2-rating option
+  //   coach      who suggests it: position (his position coach; the ST coordinator for specialists) | sc (S&C coach)
+  //   kind       ratings | leadership | playbook | position | weight | rehab | maintenance (tendency work: #137, not built)
+  // Leadership is a 1-20 personality trait: a stayed day adds perDay x his coach's quality x (0.5 + leadership / 20)
+  // toward the next point; past `softRoom` points above where he started, x `softRate` (a soft potential). placeholder (#133)
+  // Learn the playbook: his weekly scheme-knowledge gain x `mult` (to the same staff cap). placeholder (#133)
+  // Maintenance (30+): post-peak decline x `decline`, practice wear x `wear`. placeholder (#133)
+  // Rehab: owed rating points (lost to injury) come back x `recovery`. placeholder (#133)
+  // Position change: proficiency stages (1-100, a number, not a word) with an estimated time; `sessionsPerWeek`
+  // field sessions at retrainPerWeek / 5 each for the estimate. placeholder (#133)
+  // Weight: #128's offseason plan goal (offseasonOnly: never an in-season option; "offseasonPlan" below).
+  // AI and suggestions: rehab when hurt; a position change (retrainGain); maintenance at its `minAge`+; the
+  // weakest option (weighted by his role, options weighing `minWeight`+; carried from the old group rule) for the
+  // young with room (individual maxAge / minHeadroom); else the playbook below `playbookBelow` knowledge; else
+  // leadership for leaders (`leadershipFrom`+). placeholder (#133): playbookBelow, leadershipFrom.
+  "training": {
+    "shift": 0.2, "shiftCap": 2.0, "optionUnits": 0.7, "minWeight": 3, "playbookBelow": 9, "leadershipFrom": 14,
+    "leadership": { "perDay": 0.012, "softRoom": 4, "softRate": 0.25 },
+    "playbook": { "mult": 1.5 },
+    "maintenance": { "decline": 0.85, "wear": 0.9 },
+    "rehab": { "recovery": 1.25 },
+    "position": { "stages": [40, 60, 80, 95], "sessionsPerWeek": 6 },
+    "options": [
+      { "id": "speed",           "label": "Speed",                           "area": "Physical",     "coach": "sc",       "ratings": ["speed", "acceleration"] },
+      { "id": "agility",         "label": "Agility",                         "area": "Physical",     "coach": "sc",       "ratings": ["quickness", "change_of_direction", "balance"] },
+      { "id": "strength",        "label": "Strength",                        "area": "Physical",     "coach": "sc",       "ratings": ["strength"] },
+      { "id": "leaping",         "label": "Leaping",                         "area": "Physical",     "coach": "sc",       "ratings": ["jumping"] },
+      { "id": "conditioning",    "label": "Conditioning",                    "area": "Physical",     "coach": "sc",       "ratings": ["stamina", "toughness"] },
+      { "id": "recognition",     "label": "Recognition",                     "area": "Mental",       "coach": "position", "ratings": ["reading_offense", "reading_defense"] },
+      { "id": "anticipation",    "label": "Anticipation",                    "area": "Mental",       "coach": "position", "ratings": ["trigger", "pre_snap"] },
+      { "id": "discipline",      "label": "Discipline",                      "area": "Mental",       "coach": "position", "ratings": ["scheme_discipline"] },
+      { "id": "leadership",      "label": "Leadership",                      "area": "Mental",       "coach": "position", "kind": "leadership" },
+      { "id": "arm_release",     "label": "Arm and release",                 "area": "Passing",      "coach": "position", "ratings": ["arm_strength", "release_speed"] },
+      { "id": "short_accuracy",  "label": "Short and intermediate accuracy", "area": "Passing",      "coach": "position", "ratings": ["short_accuracy", "medium_accuracy"] },
+      { "id": "deep_ball",       "label": "Deep ball",                       "area": "Passing",      "coach": "position", "ratings": ["deep_accuracy"] },
+      { "id": "pocket",          "label": "Pocket",                          "area": "Passing",      "coach": "position", "ratings": ["pocket_presence", "throw_under_pressure", "break_sack"] },
+      { "id": "on_the_move",     "label": "On the move",                     "area": "Passing",      "coach": "position", "ratings": ["throw_on_run", "play_fake"] },
+      { "id": "processing",      "label": "Processing",                      "area": "Passing",      "coach": "position", "ratings": ["progressions"] },
+      { "id": "ball_security",   "label": "Ball security",                   "area": "Ball carrying", "coach": "position", "ratings": ["ball_security"] },
+      { "id": "vision",          "label": "Vision",                          "area": "Ball carrying", "coach": "position", "ratings": ["vision"] },
+      { "id": "power_running",   "label": "Power running",                   "area": "Ball carrying", "coach": "position", "ratings": ["leg_drive", "break_tackle", "stiff_arm"] },
+      { "id": "elusiveness",     "label": "Elusiveness",                     "area": "Ball carrying", "coach": "position", "ratings": ["spin", "dead_leg", "jump_cut", "hurdle", "stop_and_go"] },
+      { "id": "hands",           "label": "Hands",                           "area": "Receiving",    "coach": "position", "ratings": ["catching", "catch_in_traffic", "acrobatic_catch"] },
+      { "id": "ball_tracking",   "label": "Ball tracking",                   "area": "Receiving",    "coach": "position", "ratings": ["ball_tracking"] },
+      { "id": "route_running",   "label": "Route running",                   "area": "Receiving",    "coach": "position", "ratings": ["short_routes", "medium_routes", "deep_routes"] },
+      { "id": "release",         "label": "Release",                         "area": "Receiving",    "coach": "position", "ratings": ["release", "hand_fighting"] },
+      { "id": "pass_protection", "label": "Pass protection",                 "area": "Blocking",     "coach": "position", "ratings": ["pass_block_power", "pass_block_technique", "pass_block_footwork"] },
+      { "id": "run_blocking",    "label": "Run blocking",                    "area": "Blocking",     "coach": "position", "ratings": ["run_block_power", "run_block_technique", "run_block_footwork"] },
+      { "id": "space_blocking",  "label": "Lead and space blocking",         "area": "Blocking",     "coach": "position", "ratings": ["lead_block", "blocking_in_space"] },
+      { "id": "get_off",         "label": "Get-off",                         "area": "Pass rush",    "coach": "position", "ratings": ["get_off"] },
+      { "id": "speed_rush",      "label": "Speed rush",                      "area": "Pass rush",    "coach": "position", "ratings": ["speed_rush"] },
+      { "id": "power_rush",      "label": "Power",                           "area": "Pass rush",    "coach": "position", "ratings": ["power_rush"] },
+      { "id": "hands_moves",     "label": "Hands and moves",                 "area": "Pass rush",    "coach": "position", "ratings": ["technique_rush"] },
+      { "id": "shedding",        "label": "Shedding",                        "area": "Run defence",  "coach": "position", "ratings": ["block_shedding", "anchor", "double_teams"] },
+      { "id": "tackling",        "label": "Tackling",                        "area": "Run defence",  "coach": "position", "ratings": ["tackling", "hit_power"] },
+      { "id": "pursuit",         "label": "Pursuit",                         "area": "Run defence",  "coach": "position", "ratings": ["pursuit"] },
+      { "id": "man_coverage",    "label": "Man coverage",                    "area": "Coverage",     "coach": "position", "ratings": ["man_coverage", "press", "flip_hips"] },
+      { "id": "zone_coverage",   "label": "Zone coverage",                   "area": "Coverage",     "coach": "position", "ratings": ["zone_coverage", "route_squeeze"] },
+      { "id": "footwork",        "label": "Footwork",                        "area": "Coverage",     "coach": "position", "ratings": ["coverage_footwork"] },
+      { "id": "ball_skills",     "label": "Ball skills",                     "area": "Coverage",     "coach": "position", "ratings": ["pass_breakups", "interceptions"] },
+      { "id": "kick",            "label": "Kicking",                         "area": "Kicking",      "coach": "position", "ratings": ["kick_power", "kick_accuracy"] },
+      { "id": "punt",            "label": "Punting",                         "area": "Kicking",      "coach": "position", "ratings": ["punt_power", "punt_accuracy"] },
+      { "id": "snapping",        "label": "Snapping",                        "area": "Kicking",      "coach": "position", "ratings": ["long_snap"] },
+      { "id": "returns",         "label": "Returns",                         "area": "Kicking",      "coach": "position", "ratings": ["returns"] },
+      { "id": "playbook",        "label": "Learn the playbook",              "area": "Other",        "coach": "position", "kind": "playbook" },
+      { "id": "position_change", "label": "Position change",                 "area": "Other",        "coach": "position", "kind": "position" },
+      { "id": "weight",          "label": "Put on / cut weight",             "area": "Other",        "coach": "sc",       "kind": "weight", "offseasonOnly": true },
+      { "id": "rehab",           "label": "Rehab",                           "area": "Other",        "coach": "sc",       "kind": "rehab" },
+      { "id": "maintenance",     "label": "Maintenance",                     "area": "Other",        "coach": "sc",       "kind": "maintenance", "minAge": 30 }
+    ]
+  },
+
   // Offseason programme (P2, T4; #22 section 9): phases from `startDays` after the league year: 1 strength and
   // conditioning only, 2 individual drills (no offence vs defence), 3 OTAs (no live contact) and minicamps. The
-  // AI picks a focus per player; adherence = base + per-point trait weights (work ethic, professionalism,
-  // coachability); veterans (`vetAccrued`+) skip voluntary phases 1-2 when professionalism < `skipBelow`
-  // (adherence x skipFactor). Quality: the S&C coach for strength / speed / bulk, the position coach for
-  // technique / film. Effect when phase 3 ends: the focus area's ratings + gainMax x adherence x quality x
-  // (1 for age <= youngAge, else olderFactor).
+  // programme's start (offseason_programme_start) sets each rostered player's adherence = base + per-point trait
+  // weights (work ethic, professionalism, coachability); veterans (`vetAccrued`+) skip voluntary phases 1-2 when
+  // professionalism < `skipBelow` (adherence x skipFactor); x the sponsor and facilities slots. Its growth runs
+  // through the weekly development step (progression.md section 8: progression.json offseasonWeek per column x
+  // adherence; summerShare x work ethic outside the programme). The focus label the export shows is his #128 plan's
+  // option while it runs (else the old AI pick). (The old gainMax / youngAge / olderFactor effect "when phase 3 ends"
+  // was never read and is gone.)
   // Practice reports (#28): the duties reports_offence / reports_defence in staff.json `duties` (load 2 each, up to
   // 3 coaches, coaches only, default the side's coordinator; uncovered: the coach running that side's practice at
   // uncoveredShare). Each holder's Scouting ratings x (0.6 + 0.4 x effectiveness), averaged across holders; capacity
@@ -319,11 +400,157 @@
     "startDays": 35, "phaseWeeks": [2, 3, 4],
     "focuses": { "strength": "physical", "speed": "physical", "technique": "technical", "film": "mental", "rehab": "physical" },
     "adherence": { "base": 0.62, "work_ethic": 0.03, "professionalism": 0.02, "coachability": 0.015 },
-    "vetAccrued": 4, "skipBelow": 9, "skipFactor": 0.6,
-    "gainMax": 0.6, "youngAge": 26, "olderFactor": 0.4
+    "vetAccrued": 4, "skipBelow": 9, "skipFactor": 0.6
+  },
+  // #128 Individual offseason plans (approved 2026-12-02; the person Bible's weight entry, locked 2026-12-06, wins).
+  // Every number here is a placeholder to tune; the ones the design or the Bible doesn't give are "placeholder (#128)".
+  // The plan: one #133 option (the "training" list, less a position change) or a weight goal, set at the season's end
+  // after the futures to-do, running to the end of OTAs (the day before the mandatory minicamp).
+  //   stepLb, stepLabels   weight goals in 3 lb steps (the design): +3 / 6 / 9 "a little weight" / "weight" / "a lot of
+  //                        size", -3 / 6 / 9 "a little" / "weight" / "a lot"
+  //   perStep              the ratings a 3 lb change moves (the Bible): strength +1.5, anchor +1 (anchorGroups:
+  //                        linemen) or leg drive +1 (legDriveGroups: carriers), speed -1, quickness -1; a loss the
+  //                        reverse. Applied in proportion to the pounds moved, to the rating and its potential.
+  //                        placeholder (#128): which groups count as linemen and carriers (LB, CB, S, ST: neither)
+  //   maxSteps             the largest step by body group (the design: a cornerback only "a little"); bigger positions
+  //                        open bigger steps; `positionChangeSteps` more for a man playing away from the body group he
+  //                        was made at (a safety moved to linebacker), except the `fixed` groups. Never past his body
+  //                        group's weight limits (person-rolls.json). placeholder (#128): the steps by group (#158)
+  //   own                  on his own (season end to phase 1): a week's work = base + work_ethic x workEthicCounts x
+  //                        (work ethic - 10) + professionalism x (professionalism - 10) (the design: work ethic counts
+  //                        double, no coaching) + N(0, weekSd). placeholder (#128): base, weights, weekSd
+  //   quality              with the coaches (phases 1-3): an attended week's work = lerp(lo, hi, sc x the S&C coach
+  //                        (physical coaching and conditioning, 1-20) + position x his position coach's quality (0-1,
+  //                        individual_quality) + facility x the weight room (level 1-5)); attendance = his programme
+  //                        adherence (offseason_adherence) + a phase-1 word + N(0, weekSd); skipped days are his own
+  //                        work. placeholder (#128)
+  //   body                 his body (the design, the Bible): a goal toward his settled weight + towardSettled; a
+  //                        veteran (veteranAge+) cutting - veteranCut. placeholder (#128)
+  //   result               the score = his weeks' mean work + body + N(0, endSd): Met at `met`+, Missed below
+  //                        `missedBelow`, else Partly (target: met 55-65 %, partly ~25 %, missed 10-20 %, the soak).
+  //                        A weight goal moves its full pounds when Met, partlyShare of them (rounded) when Partly,
+  //                        none when Missed. A Cut weight goal missed below badCutBelow is badly missed: + badCut to
+  //                        his out-of-shape chance at camp (#32). placeholder (#128)
+  //   checkin              phase 1: his own weeks' mean work against ahead / behind (else on track); the position
+  //                        coach misreads it one word with chance misreadMax x (1 - his quality). placeholder (#128)
+  //   talk                 the phase-1 word (#6 talk, situation plan_behind): a landed word adds `land` to his
+  //                        programme attendance, a backfire `backfire`. placeholder (#128)
+  //   ai                   size picks (AI teams and your coaches' suggestions): his weight against his body group's
+  //                        mean + the coordinator's scheme lean (schemeLean x schemeLb, by position group); a goal
+  //                        when more than gapSd body-group sds off, one step a stepEveryLb past the gap, to his
+  //                        limits; a young man (under 25) whose settled weight is settledGap+ lb off gets a step
+  //                        toward it. At the phase-1 check-in an AI coach drops a behind man's weight goal of 6+ lb a
+  //                        step. placeholder (#128)
+  "offseasonPlan": {
+    "stepLb": 3,
+    "stepLabels": { "on": ["a little weight", "weight", "a lot of size"], "off": ["a little", "weight", "a lot"] },
+    "perStep": { "strength": 1.5, "anchorOrLegDrive": 1.0, "speed": -1.0, "quickness": -1.0 },
+    "anchorGroups": ["OL", "DL", "Edge"], "legDriveGroups": ["RB", "FB", "TE", "WR", "QB"],
+    "maxSteps": { "CB": 1, "QB": 2, "RB": 2, "FB": 2, "WR": 2, "TE": 2, "Tackle": 3, "Guard/center": 3, "DL": 3, "Edge": 2,
+                  "LB": 2, "S": 2, "ST": 1, "default": 2 },
+    "fixed": ["CB"], "positionChangeSteps": 1,
+    "own": { "base": 0.62, "work_ethic": 0.03, "workEthicCounts": 2, "professionalism": 0.02 },
+    "weekSd": 0.1,
+    "quality": { "sc": 0.4, "position": 0.3, "facility": 0.3, "lo": 0.85, "hi": 1.15 },
+    "body": { "towardSettled": 0.1, "veteranCut": 0.08, "veteranAge": 30 },
+    "result": { "met": 0.66, "missedBelow": 0.49, "endSd": 0.12, "partlyShare": 0.5, "badCutBelow": 0.38, "badCut": 0.25 },
+    "checkin": { "ahead": 0.80, "behind": 0.52, "misreadMax": 0.3 },
+    "talk": { "land": 0.06, "backfire": -0.05 },
+    "ai": { "gapSd": 1.25, "stepEveryLb": 6, "schemeLb": 6, "settledGap": 6,
+            "schemeLean": { "power_run": { "OL": 1, "TE": 1, "FB": 1, "RB": 1 }, "zone_run": { "OL": -1 }, "air_raid": { "OL": -1 },
+                            "spread": { "OL": -1 }, "three_four": { "DL": 1, "LB": 1 }, "nickel_base": { "LB": -1, "S": -1 } } }
   },
   // Training camp (#8, #22): the head coach's programme picks the camp preset.
   "camp": { "programmes": { "development": "camp_development", "balanced": "camp_balanced", "safe": "camp_safe" }, "default": "balanced" },
+  // #127 Camp theme (proposals/127-training-camp-focuses.md; mgmt camp_theme.h). One theme a team, named at camp
+  // opening and announced in the news; the head coach suggests one with a reason `suggestDays` before camp (placeholder
+  // (#127)) and you pick until camp opens. Every number is the proposal's starting number, "to be set by testing"; any
+  // number the proposal doesn't give is marked placeholder (#127).
+  //   weeks: rating buffs (and costs) apply on game days of regular-season weeks 1..weeks, then end.
+  //   themes: kind weeks | scheme | scouting | morale | development; `offence` / `defence` lift that side's players
+  //     (offensive groups QB RB FB WR TE OL; defensive DL Edge LB CB S); `all` the whole team (specialists too).
+  //   install: a learning period cut by learningPeriodCut (the scheme's weekly gain x 1 / (1 - cut)), players new to
+  //     the team (first season with it) x newPlayerMult, from camp opening to week 4's game.
+  //   conditioning: injury proneness + proneness (1-20 hidden, weeks 1-4: games out and nagging); injuryRiskMult x the
+  //     in-game injury risk in weeks 1-4 (placeholder (#127): the proposal's "about -15 %"; proneness sets no injury
+  //     frequency in the build); out of shape fixed at the first preseason game. Stamina recovery +10 % has no
+  //     management-side dial (the sim no longer reads recovery): left out.
+  //   one_on_ones: the #28 read narrows x exposureMult (camp to week 4); battles' weekly read noise x battleReadSharpen
+  //     (placeholder (#127)).
+  //   marathon: mood + mood points fading to nothing at week 4's game; pair chemistry's camp share and weeks 1-4 starts
+  //     x chemistryMult.
+  //   you_you_could_be: every player rolls chance once when it's named; a hit on a player before his peak (his role's
+  //     weighted peak start) adds potential to every rating's potential.
+  //   business_as_usual: penalties x penaltyMult (likelihood; the sim's foul curve, (100 - discipline)^foulCurve, read
+  //     back to the discipline the bridge sends); mood (standing, not fading) until week 4's game, then lifted.
+  // battles: up to max a team, 2-3 players a spot (minPlayers..maxPlayers), named from the suggestion day to the
+  //   cut-down; each battler practises with the first team on a split share (1/n of the first-team reps, the rest at
+  //   second-team value) and takes the same split of preseason snaps; the position coach's read each camp week: the
+  //   staff grade + readSd noise, the margin words at closeBelow / clearAt points; the winner at the cut-down: role
+  //   overall + gradeWeight x (his last practice grade - gradeBase); the loser's mood reason lost_battle (sized by ego).
+  //   AI teams name a battle where a base starter's backup is within aiGap of him on the staff's grade, up to aiMax.
+  //   All placeholder (#127).
+  // ai: weights a theme (base, x a lean): a new scheme (either side's team knowledge under newSchemeBelow) leans
+  //   Install; the direction (#80); the head coach's coaching style (1 Player's coach .. 20 Taskmaster) and run <-> pass
+  //   (#95), perPoint each point from 10. The head coach suggests the top weight; AI teams roll. Placeholder (#127).
+  "campTheme": {
+    "suggestDays": 7,
+    "weeks": 4,
+    "themes": [
+      { "id": "install", "label": "Install", "kind": "scheme", "learningPeriodCut": 0.4, "newPlayerMult": 2.0,
+        "text": "Quick onboarding: a new scheme's learning period about 40 % shorter, players new to the team learn it twice as fast through week 4" },
+      { "id": "conditioning", "label": "Conditioning", "kind": "weeks", "proneness": -3, "injuryRiskMult": 0.85, "fixOutOfShape": true,
+        "text": "Injury proneness -3 in weeks 1-4; out-of-shape players fixed by the first preseason game" },
+      { "id": "one_on_ones", "label": "1 on 1s", "kind": "scouting", "exposureMult": 2.0, "battleReadSharpen": 0.5,
+        "text": "Your read on your own roster narrows twice as fast through week 4; sharper reads on the position battles" },
+      { "id": "marathon", "label": "Marathon not a race", "kind": "morale", "mood": 5, "chemistryMult": 1.5,
+        "text": "Morale +5 fading over camp and weeks 1-4; pair chemistry grows 1.5x through week 4" },
+      { "id": "ground_and_pound", "label": "Ground and pound", "kind": "weeks",
+        "offence": { "vision": 5, "run_block_power": 5, "run_block_technique": 5, "run_block_footwork": 5 },
+        "defence": { "block_shedding": 5, "anchor": 5 },
+        "text": "Weeks 1-4: offence +5 vision and run blocking; defence +5 block shedding and anchor" },
+      { "id": "red_zone", "label": "Red zone", "kind": "weeks",
+        "offence": { "leg_drive": 5, "catch_in_traffic": 5 },
+        "defence": { "tackling": 5, "pass_breakups": 5 },
+        "text": "Weeks 1-4: offence +5 leg drive and catch in traffic; defence +5 tackling and pass breakups" },
+      { "id": "drop_back_pass", "label": "Drop back pass", "kind": "weeks",
+        "offence": { "progressions": 5 },
+        "defence": { "man_coverage": 3, "zone_coverage": 3 },
+        "text": "Weeks 1-4: offence +5 progressions; defence +3 man and zone coverage" },
+      { "id": "turnover_battle", "label": "Turnover battle", "kind": "weeks",
+        "offence": { "ball_security": 5, "throw_under_pressure": 5, "short_accuracy": 5 },
+        "defence": { "interceptions": 5, "hit_power": 5 },
+        "text": "Weeks 1-4: offence +5 ball security, throw under pressure and short accuracy; defence +5 interceptions and hit power" },
+      { "id": "you_you_could_be", "label": "The You You Could Be", "kind": "development", "chance": 0.75, "potential": 1,
+        "all": { "reading_offense": -5, "reading_defense": -5 },
+        "text": "Every player rolls 75 %: a hit before his peak adds +1 to every rating's potential; weeks 1-4 the team reads -5 (offence and defence)" },
+      { "id": "business_as_usual", "label": "Business as usual", "kind": "weeks", "penaltyMult": 0.9, "foulCurve": 1.3, "mood": -5,
+        "all": { "scheme_discipline": 5, "reading_offense": 5, "reading_defense": 5 },
+        "text": "Weeks 1-4: +5 scheme discipline and both reads, penalties about 10 % less likely; morale -5 until week 4, then it all ends" }
+    ],
+    "battles": { "max": 6, "minPlayers": 2, "maxPlayers": 3, "readSd": 3.0, "closeBelow": 1.0, "clearAt": 3.0,
+                 "gradeWeight": 0.1, "gradeBase": 60, "aiGap": 2.0, "aiMax": 3, "aiPackages": ["base_off", "base_def"] },
+    "ai": {
+      "base": 1.0, "newSchemeBelow": 11, "newScheme": { "install": 4.0 }, "settledScheme": { "install": 0.5 },
+      "direction": {
+        "win_now": { "conditioning": 1.6, "ground_and_pound": 1.6, "red_zone": 1.6, "drop_back_pass": 1.6, "turnover_battle": 1.6, "business_as_usual": 1.6, "you_you_could_be": 0.3 },
+        "contending": { "conditioning": 1.3, "ground_and_pound": 1.3, "red_zone": 1.3, "drop_back_pass": 1.3, "turnover_battle": 1.3, "business_as_usual": 1.3, "you_you_could_be": 0.6 },
+        "retool": { "one_on_ones": 1.4, "you_you_could_be": 1.4, "install": 1.2 },
+        "rebuild": { "marathon": 2.0, "one_on_ones": 2.0, "you_you_could_be": 2.0, "business_as_usual": 0.3 },
+        "blow_it_up": { "marathon": 2.0, "one_on_ones": 2.0, "you_you_could_be": 2.5, "business_as_usual": 0.2 }
+      },
+      "style": { "perPoint": 0.06, "taskmaster": ["business_as_usual", "conditioning"], "playersCoach": ["marathon"] },
+      "runPass": { "perPoint": 0.06, "run": ["ground_and_pound"], "pass": ["drop_back_pass"] },
+      "reasons": {
+        "newScheme": "the new scheme needs installing",
+        "win_now": "we're built to win now: a fast start matters", "contending": "a contender: bank wins early",
+        "retool": "a retool: sharpen what we have", "rebuild": "a young team: build for the long haul",
+        "blow_it_up": "starting over: invest in the young players",
+        "taskmaster": "his taskmaster's camp", "playersCoach": "a player's coach: keep the room together",
+        "run": "his run-first offence", "pass": "his pass-first offence", "default": "his choice for this roster"
+      }
+    }
+  },
   // Preseason games (Rob 2026-12-07; mgmt preseason.h): the league's preseason count on the calendar's dates.
   // snapPlans: by the league's count, each game's share of the snaps for a starter, a second-stringer and the rest
   // (practice groups: first / second / the rest of the 90); any other count: starters sit the last game. A team rests

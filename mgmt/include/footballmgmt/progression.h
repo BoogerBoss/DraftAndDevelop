@@ -93,10 +93,14 @@ struct WeekInputs {
     bool injured = false;          // out: no practice or game growth (natural continues)
     bool outOfLeague = false;      // unsigned in the season
     double activity = 1.0;         // 0-1 practice + playing (slows post-end decline; sitting speeds it up)
+    double declineMult = 1.0;      // #133 Maintenance (30+): post-peak and cliff decline x this
+    double recoveryMult = 1.0;     // #133 Rehab: owed points (lost to injury) come back x this
 };
 // Where the week's change came from, in overall points of his role (#30 shows them by sign only).
 struct WeekResult {
     double natural = 0, practice = 0, game = 0, soft = 0, decline = 0, cliff = 0, recovered = 0;
+    // #133: per rating, the points practice gave this call (filled only when sized to the ratings before the call)
+    std::vector<double> ratingPractice;
 };
 void develop_weeks(const PlayerDefs& d, const ProgSettings& s, Player& p, const WeekInputs& in, double weeks, WeekResult* out = nullptr);
 // The practice / game grade factor (5f): 85+ x1.3, 70 x1.15, 60 x1.0, 50 x0.7, 40 x0.45, 30- x0.25.

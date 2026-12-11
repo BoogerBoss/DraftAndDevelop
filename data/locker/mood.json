@@ -53,7 +53,12 @@
     "meeting_backfired":{ "label": "A team meeting he didn't buy", "size": -1.0, "fadeWeeks": 3 },
     "players_meeting":  { "label": "A players-only meeting",      "size": 1.0, "fadeWeeks": 3 },
     "mentoring_role":   { "label": "Mentoring role",              "size": 1.0, "fadeWeeks": 4, "standing": true },
-    "wants_out":        { "label": "Wants out",                   "size": -3.0, "fadeWeeks": 6, "standing": true }
+    "wants_out":        { "label": "Wants out",                   "size": -3.0, "fadeWeeks": 6, "standing": true },
+    // #127 camp theme: Marathon not a race (fades to nothing at week 4's game; the fade is set when it's named),
+    // Business as usual (held until week 4's game, then lifted), a lost position battle (placeholder (#127): size, fade)
+    "camp_marathon":    { "label": "A camp built for the long haul", "size": 5.0, "fadeWeeks": 10, "standing": true },
+    "camp_business":    { "label": "A joyless camp",              "size": -5.0, "fadeWeeks": 10, "standing": true },
+    "lost_battle":      { "label": "Lost his position battle",    "size": -2.0, "fadeWeeks": 6 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

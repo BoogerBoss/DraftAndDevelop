@@ -1,5 +1,6 @@
 // #71 one person page (group 8 M4). See person_page.h. Reads only; every slot comes from a system that holds it.
 #include "footballmgmt/analytics.h"
+#include "footballmgmt/eras.h"
 #include "footballmgmt/measurables.h"
 #include "footballmgmt/person_page.h"
 
@@ -23,6 +24,8 @@
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/owner.h"
+#include "footballmgmt/practice.h"
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/progression.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/rng.h"
@@ -525,6 +528,8 @@ OJson player_dev_tab(const World& w, const Player& p, const std::string& viewer)
             d["sources"] = src;
         }
     }
+    // #133 the Training tab's facts (your own players)
+    if (own_player(p, viewer) && w.teams.count(p.teamId)) d["training"] = OJson::parse(training_tab(w, p.teamId, p).dump());
     // the doctor's latest designation (#94; published for every team)
     if (w.teams.count(p.teamId) && !w.teams.at(p.teamId).injuryReports.empty())
         for (const auto& l : w.teams.at(p.teamId).injuryReports.back().lines)
@@ -651,6 +656,9 @@ OJson profile_tab(const World& w, const std::string& id, const std::string& view
                 else if (d.key == "jumping") std::snprintf(dr, sizeof dr, "%.1f in vertical", ms.vertical);
                 else if (d.key == "arm_strength") std::snprintf(dr, sizeof dr, "%.0f mph", ms.mph);
                 if (dr[0]) row["drill"] = dr;
+                // #127: the camp theme's lift on this rating (from its naming through week 4), with its marker
+                if (const int ct = camp_theme_boost(w, p, static_cast<int>(i)); ct != 0)
+                    row["campTheme"] = {{"marker", "Camp theme"}, {"delta", ct}, {"on", camp_theme_game_weeks(w)}};
                 groups[d.groupLabel].push_back(row);
                 if (key.count(static_cast<int>(i))) ranked.push_back({p.ratings[i], d.label});
             }
@@ -819,7 +827,8 @@ OJson job_tab(const World& w, const std::string& id, const std::string& tab, con
         if (const auto f = w.files.find(id); f != w.files.end())
             for (const auto& [season, st] : f->second.style)
                 style[std::to_string(season)] = {{"games", st.games}, {"throws", st.throws}, {"scrambles", st.scrambles}, {"missedTackles", st.missedTackles}, {"interceptions", st.interceptions}};
-        return {{"seasons", season_rows(w, id)}, {"style", style}, {"advanced", analytics_player_card(w, id)}}; // #14: the Advanced pill
+        return {{"seasons", season_rows(w, id)}, {"style", style}, {"advanced", analytics_player_card(w, id)}, // #14: the Advanced pill
+                {"eraIndex", OJson::parse(era_index_card(w, id).dump())}};                                // #123: 100 = his era's average
     }
     if (tab == "contract" && p) return player_contract(w, *p);
     if (tab == "duties" && s) return duties_tab(w, *s, viewer);

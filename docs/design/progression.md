@@ -132,9 +132,31 @@ nothing). A terrible environment wastes a little of it (×0.8–1.0, from the pr
   size, strength and power.
 - **Participation** (full / limited / none) decides how much of the week he actually did (#22 §7: Limited half
   and no contact; DNP classroom and half the walkthroughs).
-- **Individual training** (one system): a **tunable share** of his practice growth (start ~20 %) moves to the
-  chosen ratings; the rest get less. It doesn't add growth on its own; block 3 extra work adds volume at a small
-  injury cost, earning about 20–95 % of its benefit by personality (#22).
+- **Individual training** (one system; as built by #133, 2026-12-11; numbers in data/practice/practice.json "training",
+  every one a placeholder to tune): his focus is **one option of 1–3 ratings** (Speed: speed, acceleration; Hands:
+  catching, catch in traffic, acrobatic catch; Elusiveness: juke's five moves; ... 41 rating options), offered when
+  his role uses any of its ratings. **The shift:** 20 % of his weekly practice units (the ratings his role uses) move
+  to the option's ratings his role uses, split evenly among them; a focused rating gets at most **2×** its own
+  unfocused units, and what the cap holds back stays with the other ratings (the shift never adds growth).
+  **Extra work (block 3):** each day he stays (20–95 % by personality) adds 0.7 units × his coach's quality ×
+  fatigue, **split among the option's ratings** (a 1-rating option gets three times a 3-rating option's share).
+  An old whole-group focus (a rating-group id) still works: the shift over the group, 0.35 units a rating a stay.
+  **Other options:** Leadership (the 1–20 trait: stayed days add 0.012 × quality × (0.5 + leadership / 20) toward
+  the next point, × 0.25 past 4 points above where he started - a soft potential); Learn the playbook (his weekly
+  scheme-knowledge gain × 1.5, to the same staff cap); Maintenance at 30+ (post-peak and cliff decline × 0.85,
+  practice wear × 0.9); Rehab (owed points lost to injury come back × 1.25); Position change (retraining toward a
+  role of his group; stages at proficiency 40 / 60 / 80 / 95 with an estimated time); Put on / cut weight is #128's
+  (an offseason plan goal only, never offered in season; 8b); tendency work is #137's (not built). Motor, hidden traits
+  and the other personality traits are never trained. Physical options train in season like any other (the offseason
+  programme's focus is #128's plan, 8b). **AI and suggestions:** rehab when hurt; a position change when another role would grade 2+
+  better; maintenance at 30+; the weakest rating option (role-weighted, options weighing 3+) for players 25 and under
+  with 4+ points of room; else the playbook below scheme knowledge 9; else leadership at 14+. Each suggestion names
+  its coach (the S&C coach for physical options, rehab and maintenance; the position coach or the ST coordinator)
+  and a reason. AI teams take it at camp and re-check rehab monthly; yours keep what you set ("staff" hands a player
+  back). A monthly line per team (log kind `training_progress`) names its biggest gains on the options' ratings.
+  The Training tab (training_tab; the person page, GameSession::training, Front's `training` rows) shows the option
+  and its ratings, the shift's line, extra work (stayed of days), the season's points on the option and the part from
+  training, the suggestion and the drivers (snaps, age, the development label). Measured at batch end.
 - **× practice grade factor** (5d) **× column multipliers** (5e).
 
 ### 5c. Game growth
@@ -216,6 +238,115 @@ Every source above is multiplied by:
 The same weekly calculation. Offseason programme activities count as practice types; **attendance** (driven by
 work ethic and professionalism, lowered by holdouts) sets how much he takes part. **No boost:** the offseason
 simply has no games and no game fatigue, so more weight-room and conditioning sessions fit in.
+- **As built:** the programme's start (`offseason_programme_start`, startDays after the league year; was misnamed
+  `offseason_programme_end`) sets each rostered player's attendance (practice.json "offseason": base 0.62 + work ethic
+  0.03, professionalism 0.02, coachability 0.015 a point from 10; veterans 4+ accrued with professionalism under 9 ×
+  0.6; × the sponsor and facilities slots). Each weekly step in the programme trains progression.json
+  `offseasonWeek` per column × attendance (ratings his role doesn't use × `unusedShare`); outside it, his own summer
+  work (`summerShare` × work ethic / 10.5). The old "gainMax when phase 3 ends" effect was never read and is gone.
+
+### 8b. Individual offseason plans (#128; as built 2026-12-11)
+Numbers: data/practice/practice.json "offseasonPlan", every one a placeholder to tune (the ones neither the proposal
+nor the person Bible gives are marked "placeholder (#128)"). Code: mgmt offseason_plan.h / .cpp.
+- **The plan step** comes at the season's end, **after the futures to-do** (#81 A4): AI teams at once, yours once you
+  answer the futures (log `offseason_plans`; a to-do until phase 1). A league begun after the season's end gets its
+  plans at phase 1; players who arrive later (the draft, free agency) get their coaches' suggestion at phase 1.
+- **A plan is one option:** #133's list as offered to him (less a position change, which runs through camp and the
+  season) or a **weight goal**: Put on (a little weight / weight / a lot of size: +3 / 6 / 9 lb) or Cut (a little /
+  weight / a lot: −3 / 6 / 9 lb). Weight is never an in-season option.
+- **Limits:** the largest step by the body group of the position he plays (CB 1, tackles, guards / centres and DL 3,
+  specialists 1, the rest 2; +1 when he plays away from the body group he was made at, except CB), and never past that
+  body group's weight limits (person-rolls.json). placeholder (#128): the steps (#158).
+- **Suggestions** (his S&C and position coaches, with a reason): rehab when hurt (via #133); else the S&C coach's
+  **size pick**: his weight against his body group's mean + the coordinator's scheme lean (6 lb a lean step: power run
+  heavier OL / TE / FB / RB; zone, Air Raid and spread lighter OL; 3-4 heavier DL and LB; nickel base lighter LB and S),
+  a goal when more than 1.25 body-group sds off, one step for each 6 lb past that, to his limits; a man under 25 whose
+  settled weight is 6+ lb off gets a step toward it; else #133's suggestion (a position change becomes Conditioning).
+  You apply one plan to the team or a position group, change any player, or hand them back ("staff"). AI teams take
+  their coaches' suggestions by the same rules.
+- **Two parts.** On his own (season end to phase 1, April 6): a week's work = 0.62 + 0.03 × 2 (work ethic counts
+  double) × (work ethic − 10) + 0.02 × (professionalism − 10) + N(0, 0.1); no coaching. With the coaches (phases 1–3, to
+  the end of OTAs, June 8): attendance = his programme attendance (above) + any phase-1 word + N(0, 0.1); an attended
+  day's work = 0.85–1.15 by the S&C coach (physical coaching and conditioning, 0.4), his position coach's quality (0.3)
+  and the weight room (0.3); skipped days are his own work. While the plan runs, a rating option takes #133's 20 %
+  shift of the offseason's weekly units (nothing extra in total); rehab, maintenance and the playbook work as in season.
+- **Phase-1 check-in** (log `plan_checkin`): his own weeks' mean work — ahead 0.80+, behind under 0.52, else on track
+  — as his position coach reads it (a word off with chance 0.3 × (1 − his quality)). You can change the goal or have a
+  word (#6 talk, situation "Behind on his offseason plan"; landed +0.06 on his programme attendance, backfired −0.05);
+  unanswered words close at the plan's end. AI head coaches have the word, and an AI coach drops a behind man's weight
+  goal of 6+ lb a step.
+- **The plan's end** (the end of OTAs): score = his weeks' mean work + his body (a goal toward his settled weight +0.1;
+  a veteran 30+ cutting −0.08) + N(0, 0.12). **Met** at 0.66+, **Missed** under 0.49, else **Partly** (target: met
+  55–65 %, partly ~25 %, missed 10–20 %). A weight goal moves its full pounds when Met, half (rounded) when Partly, none
+  when Missed, never past his limits. **Per 3 lb gained** (person Bible, locked 2026-12-06): strength +1.5, anchor +1
+  (OL, DL, Edge) or leg drive +1 (RB, FB, TE, WR, QB), speed −1, **quickness** −1 (not "agility": the Bible wins); a
+  loss the reverse; in proportion to the pounds, on the rating and its potential.
+- **Camp check-in** (log `plan_result` a player for yours, `plan_results` a team): each plan's result, the weight
+  change and the ratings it moved. A Cut weight goal missed with a score under 0.38 adds 0.25 to his out-of-shape
+  chance (#32).
+- **Weight is fixed** from camp to the season's end: nothing else moves it. Weight clauses (03 B8) are dropped, so a
+  missed plan is never fined (#107); "let himself go over the summer" is dropped (the person Bible).
+- **What you see:** GameSession `offseason_plans()` (the step's view: each player's plan, set by, the suggestion with
+  its coach and reason, the options and weight goals open to him, phase 1's read, the result), `set_offseason_plan`,
+  `apply_offseason_plan`, `offseason_plan_talk` (journalled; a save replays them); Front's `plans` rows. To-dos: the
+  plan step (a decision; delegate hands every plan to the staff), the phase-1 check-in and the camp results (FYI).
+- Soak (20-soak-register.md #128): `plans_summary` (met / partly / missed, weight goals by size, "a lot of size" by
+  group, badly missed cuts). Measured at batch end.
+
+### 8c. Camp theme (#127; as built 2026-12-11)
+Numbers: data/practice/practice.json "campTheme" (the proposal's starting numbers, "to be set by testing"; numbers it
+doesn't give are marked "placeholder (#127)"); mood.json reasons camp_marathon, camp_business, lost_battle. Code: mgmt
+camp_theme.h / .cpp. Nothing tuned (Rob approves tuning first).
+- **One theme a team**, separate from the practice plan. A week before camp (`suggestDays` 7, placeholder) the head
+  coach suggests one with a reason (log `camp_theme_suggest`; your to-do, a decision); you pick (`set_camp_theme`)
+  until camp opens. **Named at camp opening** (log `camp_theme`, the news line "<Team>' camp theme: Ground and pound");
+  yours is your pick or his suggestion; AI teams' head coaches roll one. The code of conduct meeting (#107) isn't built:
+  the theme is named at the camp-opening step instead.
+- **AI pick** (weights, all placeholder): base 1; a new scheme (either side's team scheme knowledge under 11) ×4
+  Install, else ×0.5; the direction (#80): Win now ×1.6 and Contending ×1.3 on the six 4-week themes (The You You Could
+  Be ×0.3 / ×0.6), Retool ×1.4 1 on 1s and The You You Could Be, Rebuild / Blow it up ×2 Marathon and 1 on 1s, ×2 / ×2.5
+  The You You Could Be, Business as usual ×0.3 / ×0.2; the head coach's coaching style (#95) ±6 % a point from 10
+  (Taskmaster: Business as usual, Conditioning; Player's coach: Marathon) and run ↔ pass (run-first: Ground and pound;
+  pass-first: Drop back pass). The suggestion is the top weight, its reason the biggest lean.
+- **Rating themes** apply on **game days of regular-season weeks 1–4 only** (the week-4 game included), then end.
+  Two-sided: offence = QB RB FB WR TE OL, defence = DL Edge LB CB S, `all` = everyone. The bridge adds them where it
+  reads ratings (rulebook 64). Ground and pound: O +5 vision, run block power / technique / footwork; D +5 block
+  shedding, anchor. Red zone: O +5 leg drive, catch in traffic; D +5 tackling, pass breakups. Drop back pass: O +5
+  progressions; D +3 man coverage, +3 zone coverage. Turnover battle: O +5 ball security, throw under pressure, short
+  accuracy; D +5 interceptions, hit power.
+- **Install:** the scheme's weekly gain (#3) × 1 / (1 − 0.4) (the learning period about 40 % shorter), players in their
+  first season with the team × 2, from camp to week 4's game (the staff's cap unchanged).
+- **Conditioning:** injury proneness −3 (kept 1–20) where proneness is read (games out, nagging) in weeks 1–4, and the
+  in-game injury risk × 0.85 in weeks 1–4 (placeholder: proneness sets no injury frequency in the build, so the
+  proposal's "about −15 %" is a direct multiplier); out-of-shape players fixed at the first preseason game. **Not
+  built:** stamina recovery +10 % (the sim no longer reads a recovery rating; no management-side dial).
+- **1 on 1s:** the #28 read on your roster narrows × 2 (band narrowing) from camp to week 4; battle reads' noise × 0.5
+  (placeholder).
+- **Marathon not a race:** mood +5 (reason camp_marathon, shaped by personality as every reason) fading to nothing at
+  week 4's game; pair chemistry: this camp's share of the pair's practice time × 1.5 (for the season) and starts in camp,
+  preseason and weeks 1–4 × 1.5. Chemistry only (Rob: no buy-in, cohesion or mentor lift).
+- **The You You Could Be:** named → every player on the roster and practice squad rolls 75 % once; a hit on a player
+  before his peak (his role's weighted peak start) adds +1 to every rating's potential (to 99). Cost: reading the
+  offense −5 and reading the defense −5 for the whole team in weeks 1–4.
+- **Business as usual:** weeks 1–4 +5 scheme discipline, reading the offense, reading the defense; penalties about
+  10 % less likely (the discipline the bridge sends: 100 − (100 − d) × 0.9^(1/1.3), the sim's foul curve); mood −5
+  (camp_business, held, not fading) until week 4's game. After it everything ends together: buffs off, the reason
+  removed (log `camp_theme_end`).
+- **Position battles** (every camp; numbers placeholder): you name up to 6 (2–3 players at one package/slot, from the
+  suggestion day to the cut-down; `name_battle` / `drop_battle`). AI teams name one where a base starter's backup is
+  within 2.0 on the staff's grade, up to 3. A battler practises with the first team at 1/n of its reps (the rest at
+  second-team value) and takes (starter's share + (n − 1) × the second string's) / n of each preseason game's snaps.
+  Each camp week the position coach reads it (log `battle_read`): the staff's grade + N(0, 3) a week; margin under 1
+  "too close to call", under 3 "slightly ahead", else "clearly ahead". At the cut-down (before the cuts) the winner is
+  the best role overall + 0.1 × (his last practice grade − 60); each loser takes "Lost his position battle" (−2, 6
+  weeks; bad news grows with ego). The depth chart is not changed: the winner is reported.
+- **What you see:** GameSession `camp_theme()` (the theme, its text, by, the suggestion and reason, the ten to pick from,
+  the window, buffs on, the boosted players' ratings each with the "Camp theme" marker and delta from naming through
+  week 4, the battles with the latest read and winner, The You You Could Be's hits, the end-of-camp line),
+  `set_camp_theme`, `name_battle`, `drop_battle` (journalled; a save replays them); Front's `campTheme`; the person
+  page's rating rows carry `campTheme` {marker, delta, on}; the export's team `campTheme`. The end-of-camp report line
+  at the cut-down (log `camp_theme_report`, a to-do).
+- Soak (20-soak-register.md #127): `camp_theme_summary` (picks by theme, the top share). Measured at batch end.
 
 ## 9. Leadership and hustle
 Outside the columns. **Leadership** grows slowly with years in the league, starting experience, captaincy and

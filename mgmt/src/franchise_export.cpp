@@ -1,4 +1,5 @@
 #include "footballmgmt/budget.h"
+#include "footballmgmt/eras.h"
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/trade3.h"
@@ -270,6 +271,8 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         // group 10 M4 (#18): the committee - ballots and votes, changes and their measured effects, Commissioner mode,
         // the trends, the State of the League reports, the almanac's eras
         j["committee"] = OJson::parse(committee_view(w).dump());
+        // #123: the almanac's Eras page - scheme shares and style by season, each era, its teams, coaches, rules and stars
+        j["schemeEras"] = OJson::parse(era_view(w).dump());
         // group 10 M5 (#84): the Other leagues page - the spring league's standings, results, leaders, top FLA prospects
         // (your scouts' read), champions and this spring's lines
         OJson spr = OJson::parse(spring_view(w, w.userTeam).dump());
@@ -1063,7 +1066,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             }
             if (disc.size() > 60) disc.erase(disc.begin(), disc.begin() + static_cast<long>(disc.size() - 60));
             if (exits.size() > 40) exits.erase(exits.begin(), exits.begin() + static_cast<long>(exits.size() - 40));
-            teams[t.id] = {{"approval", appr}, {"identity", ident}, {"identityLabel", label}, {"identityStrength", strength}, {"campTone", tf.campTone},
+            teams[t.id] = {{"approval", appr}, {"identity", ident}, {"identityLabel", label}, {"identityStrength", strength}, {"campTone", tf.campTone}, {"campTheme", tf.campThemeSeason == w.year.season ? tf.campTheme : std::string()},
                            {"incidentsThisSeason", tf.incidentsThisSeason}, {"discipline", disc}, {"exitInterviews", exits}};
         }
         j["teams"] = teams;

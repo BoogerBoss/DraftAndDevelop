@@ -293,3 +293,18 @@ TEST_CASE("health: a coach has 0-2 special traits (most have one); facilities ar
     CHECK(fac["practice_field"].level == 3);
     CHECK(facility_effect(L.w, L.A, "training") > before);
 }
+
+TEST_CASE("health: every injury type lowers a real rating, except the minor knock (#184 55)")
+{
+    Lab L;
+    for (const auto& [type, T] : L.w.healthData.at("injuryTypes").items()) {
+        int n = 0;
+        for (const char* k : {"primary", "secondary"})
+            for (const auto& x : T.at(k)) {
+                CHECK_MESSAGE(L.w.pd.rating(x.get<std::string>()) >= 0, type << ": " << x.get<std::string>());
+                ++n;
+            }
+        if (type == "contusion") CHECK(n == 0); // Rob 2026-12-11: too broad a type to name ratings (no body part)
+        else CHECK_MESSAGE(n > 0, type << " lowers nothing");
+    }
+}

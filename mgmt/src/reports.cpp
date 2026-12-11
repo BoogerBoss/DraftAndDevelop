@@ -4,6 +4,7 @@
 #include <cmath>
 #include <set>
 
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/mood.h"
@@ -180,7 +181,7 @@ double band_narrowing(const World& w, const std::string& team, const Player& p, 
     const double filmDuty = filmRating < 0 ? 0.0 : filmRating;
     const double film = (R.at("film")[0].get<double>() + R.at("film")[1].get<double>() * filmDuty / 20.0) * facility_effect(w, team, "film");
     const double eval = rd.evaluator ? R.value("evaluator", 1.5) : 1.0;
-    return R.value("narrowPerWeek", 0.3) * acc * film * eval * exposure;
+    return R.value("narrowPerWeek", 0.3) * acc * film * eval * exposure * camp_theme_exposure_mult(w, team); // #127 1 on 1s
 }
 
 double centre_error_sd(double judging) { return 0.5 + 2.5 * (1.0 - std::clamp(judging, 1.0, 20.0) / 20.0); }

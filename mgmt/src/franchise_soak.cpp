@@ -16,6 +16,7 @@
 #include "footballmgmt/agents.h"
 #include "footballmgmt/reports.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/eras.h"
 #include "footballmgmt/contract_grades.h"
 
 #include <algorithm>
@@ -1983,6 +1984,9 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("practice", "Extra work stays, poorest personalities (%)", pavg("extraLowPct"), 15, 45);
             add("practice", "Extra work stays, best personalities (%)", pavg("extraHighPct"), 75, 96);
             add("practice", "Mean weekly practice grade", pavg("meanGrade"), 55, 66, 45, 75);
+            // #127 (placeholder fail bands): every theme picked by some teams each year, none above about 30 %
+            add("practice", "Camp theme: the most-picked theme's share of teams (%)", pavg("campThemeTopPct"), 0, 30, -1e18, 45);
+            add("practice", "Camp themes no team picked, a season", pavg("campThemesUnpicked"), 0, 0, -1e18, 3);
             add("wear", "RB peak wear, full-time starters", wavg("RB"), 0.65, 0.95);
             add("wear", "OL peak wear, full-time starters", wavg("OL"), 0.5, 0.75);
             add("wear", "WR peak wear, full-time starters", wavg("WR"), 0.3, 0.5);
@@ -2416,6 +2420,39 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                             if (a >= 0 && b >= 0) { rise += 100.0 * (b - a); ++rn; }
                         }
                         if (rn) add("schemes", "Champion's offensive family: share 3 seasons later minus at the title (points)", rise / rn, 0, 15, -1e18, 1e18);
+                    }
+                    // #123 scheme eras (long saves: judged from 20 seasons, watched below)
+                    {
+                        const std::vector<SchemeEra> eras = all_eras(w);
+                        const std::vector<EraSeason> rows = era_seasons(w);
+                        const bool eraRun = rows.size() >= 20;
+                        int detected = 0, closed = 0;
+                        double len = 0;
+                        for (const auto& e : eras) {
+                            if (e.seeded) continue;
+                            ++detected;
+                            if (e.to) { ++closed; len += e.to - e.from + 1; }
+                        }
+                        if (!rows.empty()) add("eras", "Eras a 50 seasons (save's own)", 50.0 * detected / rows.size(), 3, 1e18, rows.size() >= 50 ? 1 : -1e18, 1e18);
+                        if (closed) add("eras", "Era length, seasons (ended eras)", len / closed, 5, 15, eraRun ? 3 : -1e18, eraRun ? 25 : 1e18);
+                        int run = 0, longest = 0;
+                        std::string held;
+                        for (const auto& r : rows) {
+                            std::string top;
+                            for (const auto* m : {&r.offence, &r.defence})
+                                for (const auto& [f, x] : *m)
+                                    if (x > 0.5) top = (m == &r.offence ? "o:" : "d:") + f;
+                            run = !top.empty() && top == held ? run + 1 : top.empty() ? 0 : 1;
+                            held = top;
+                            longest = std::max(longest, run);
+                        }
+                        if (!rows.empty()) add("eras", "Longest run of one family above 50 % of the clubs (seasons)", longest, 0, 10, -1e18, 15);
+                        // the era index's centre in every era (and transition year) with sim stats
+                        double worst = 0;
+                        bool any = false;
+                        for (const char* stat : {"pass_yards", "rush_yards", "rec_yards", "sacks"})
+                            for (const auto& [id, m] : era_index_centres(w, stat)) { worst = std::max(worst, std::abs(m - 100.0)); any = true; }
+                        if (any) add("eras", "Era index: largest gap of an era's mean from 100 (pass, rush, receiving yards, sacks)", worst, 0, 5, -1e18, 15);
                     }
                     // dynasties (#18 section 9; targets with #20)
                     if (!w.history.empty()) {

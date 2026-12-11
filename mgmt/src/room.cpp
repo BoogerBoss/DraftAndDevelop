@@ -1,4 +1,5 @@
 // #87 The room's measures (room.h).
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/room.h"
 
 #include <algorithm>
@@ -100,7 +101,9 @@ double pair_time(const World& w, const std::string& team, const std::string& a, 
         t += rate * years;
         const int camp = w.year.day_of("camp");
         const bool campTogether = joined <= camp && w.today >= camp;
-        t += campTogether ? rate * (num(P, "campShare", 0.75) + (1 - num(P, "campShare", 0.75)) * frac) : rate * frac;
+        // #127 Marathon not a race: this camp's share grows x chemistryMult
+        const double campMult = campTogether && camp_theme_marathon_season(w, team) ? camp_theme_def(w, "marathon")->raw.value("chemistryMult", 1.5) : 1.0;
+        t += campTogether ? rate * (num(P, "campShare", 0.75) * campMult + (1 - num(P, "campShare", 0.75)) * frac) : rate * frac;
         if (mentoring_pair(w, team, a, b)) t *= 2.0; // #8 M6: a mentor and his mentee: a double practice tick
         if (campTogether && L.bonded) t += num(P, "bondingCamp", 0.1); // team bonding: extra camp weeks for every pair
     }
@@ -335,7 +338,7 @@ void chemistry_after_game(World& w, const std::string& team)
         for (std::size_t i = 0; i < ids.size(); ++i)
             for (std::size_t j = i + 1; j < ids.size(); ++j) {
                 PairGames& g = w.pairGames[ids[i] + "|" + ids[j]];
-                g.starts += 1;
+                g.starts += camp_theme_chemistry_mult(w, team); // #127 Marathon: x1.5 through week 4
                 g.lastDay = w.today;
             }
     }

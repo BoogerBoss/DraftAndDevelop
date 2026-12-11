@@ -893,9 +893,9 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #123 Scheme eras (long saves)
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Eras last about 5–15 seasons; about 3+ in 50 seasons | not audited | |
-| No scheme family above about 50 % of the league for more than about 10 seasons | not audited | #18 now matches (Rob 2026-12-03) |
-| Era indexes centre on 100 in every era | not audited | |
+| Eras last about 5–15 seasons; about 3+ in 50 seasons | built | season soak "eras": "Eras a 50 seasons (save's own)" (3+; fails under 1 only at 50+ seasons) and "Era length, seasons (ended eras)" (5–15) (built 2026-12-11); measured at batch end |
+| No scheme family above about 50 % of the league for more than about 10 seasons | built | eras · "Longest run of one family above 50 % of the clubs" (0–10, offence or defence; built 2026-12-11). #18's row "past its 5th straight season" still counts from 5, not 10 |
+| Era indexes centre on 100 in every era | built | eras · "Era index: largest gap of an era's mean from 100" (0–5; 100 by construction, a check on the code; sim stats only); built 2026-12-11 |
 
 ### #124 Season in review
 | Check (target) | Status | Row · verdict / note |
@@ -923,7 +923,7 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #127 Training camp focuses
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Every theme picked by some AI teams each year; none above about 30 % | not audited | |
+| Every theme picked by some AI teams each year; none above about 30 % | not audited | season soak rows "Camp theme: the most-picked theme's share of teams" and "Camp themes no team picked" (built 2026-12-11); measured at batch end |
 | A +5 theme's weeks 1–4 effect about +0.5 to +1 points a game on its measure; no theme worth over about half a win a season | not audited | |
 | Conditioning: injuries in weeks 1–4 about 15 % lower than average | not audited | |
 

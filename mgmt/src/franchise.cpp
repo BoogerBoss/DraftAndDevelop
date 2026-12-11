@@ -1,4 +1,5 @@
 #include "footballmgmt/prof.h"
+#include "footballmgmt/eras.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/analytics.h"
@@ -34,6 +35,8 @@
 #include "footballmgmt/likelihood.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/practice.h"
+#include "footballmgmt/offseason_plan.h"
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/reports.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
@@ -1394,7 +1397,9 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("ai_front_load"); ai_front_load(W);          // MG24P
                 prof::mark("ai_assign_tags"); ai_assign_tags(W);
                 prof::mark("holdouts_at_camp"); holdouts_at_camp(W);
+                prof::mark("offseason_plans_camp"); offseason_plans_camp(W);  // #128: the plans' results (before out of shape reads a badly missed cut)
                 prof::mark("training_camp_start"); training_camp_start(W);    // #32 5b: who reports out of shape
+                prof::mark("camp_theme_camp_open"); camp_theme_camp_open(W);  // #127: every team's camp theme named; AI position battles
                 for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
@@ -1423,7 +1428,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "june1") fa_june1(W);
             else if (e->id == "minicamp") holdouts_minicamp(W); // #40 A9
             else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
-            else if (e->id == "awards") { award_honours(W); committee_report(W); } // #18: the State of the League report
+            else if (e->id == "awards") { award_honours(W); committee_report(W); eras_season_end(W); } // #18: the State of the League report; #123 eras
             else if (e->id == "combine") committee_publish(W); // #18: the committee's proposals published
             else if (e->id == "udfa") {
                 prof::mark("ai_offseason_fill"); ai_offseason_fill(W);
@@ -1433,6 +1438,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("scouting_new_class"); scouting_new_class(W);     // FS7: a new class: interviews and visits reset
             }
             else if (e->id == "cutdown") {
+                prof::mark("camp_theme_cutdown"); camp_theme_cutdown(W); // #127: the battles closed, the end-of-camp theme line (before the cuts)
                 prof::mark("training_camp_end"); training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); // MG25: camp first; MG28: the room re-forms
                 prof::mark("mentoring_cutdown"); mentoring_cutdown(W); // #8: graduations, the season's bond, the head coach's assignments
                 prof::mark("ai_front_load"); ai_front_load(W); // Answers (cap use): the cut-down frees room; a team well under spends it forward too, so it doesn't roll over and pile up
@@ -1505,11 +1511,11 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             }
         }
         {
-            // MG25: the offseason programme ends with phase 3 (OTAs and minicamps)
+            // MG25: the offseason programme starts (attendance for its weeks; it ends with phase 3, OTAs and minicamps)
             prof::mark("trade/offseason checks"); const Json& O = W.practiceData.at("offseason");
             int weeks = 0;
             for (const auto& x : O.at("phaseWeeks")) weeks += x.get<int>();
-            if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); } // attendance and focus for the programme's weeks (progression section 8)
+            if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_start(W); } // attendance and focus for the programme's weeks (progression section 8)
             (void)weeks;
         }
         prof::mark("knowledge_daily"); knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
@@ -1588,6 +1594,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         step = "pool_week";
         prof::mark("pool_week"); pool_week(W);     // #81: rust, tryouts and the staff's lists (the Monday after each game)
         prof::mark("futures_daily"); futures_daily(W); // #81 A4: your futures to-do, past its day
+        prof::mark("camp_theme_daily"); camp_theme_daily(W); // #127: the suggestion, battle reads, Conditioning's fix, the theme's end
+        prof::mark("offseason_plans_daily"); offseason_plans_daily(W); // #128: the plan step after the futures; phase 1's check-in; the plan's end
         step = "ai_roster_daily";
         prof::mark("ai_roster_daily"); ai_roster_daily(W);
         prof::mark("dailyHooks"); for (auto& [name, hook] : W.dailyHooks) hook(W);
