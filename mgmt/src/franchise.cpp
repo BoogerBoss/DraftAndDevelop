@@ -18,6 +18,7 @@
 #include "footballmgmt/direction.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/agency.h"
 #include "footballmgmt/agents.h"
 #include "footballmgmt/roster_view.h"
 #include "footballmgmt/tendencies.h"
@@ -784,8 +785,8 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
     seat_init(W);  // #16: league-start GMs' pasts and seats; you, when the save has a club of yours
     hall_of_fame_init(W); // #119: the committee and the set history's classes
-    for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent
-        if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
+    for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent; #65 A1: except an undeclared
+        if (p.status != Status::Retired && !W.agentOf.count(p.id) && prospect_declared(W, p)) assign_agent(W, p.id); // prospect (recruited when he declares)
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
     brand_init(W);    // #23 (group 10 M6): every slot's identity at the start (a built team: its slot's and its own)
     knowledge_init(W); // FS2: own players a year or more with their team are fully known

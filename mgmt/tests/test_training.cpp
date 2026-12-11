@@ -143,9 +143,12 @@ TEST_CASE("training (#133): the shift - split among the option's ratings, capped
 TEST_CASE("training (#133): maintenance slows a veteran's decline; rehab brings owed points back sooner")
 {
     Lab L;
+    // the oldest veteran with a real speed rating (the oldest on a roster is often a kicker or long snapper, whose speed
+    // can be 0: nothing to decline)
+    const std::size_t sp = ri(L.w, "speed");
     Player* vet = nullptr;
     for (Player* p : L.w.on_team(L.A, Status::Roster))
-        if (p->age >= 31 && (!vet || p->age > vet->age)) vet = p;
+        if (p->age >= 31 && p->ratings[sp] >= 50 && (!vet || p->age > vet->age)) vet = p;
     REQUIRE(vet);
     Player a = *vet, b = *vet;
     a.age = b.age = std::max(vet->age, 33); // well past every column's peak end
@@ -157,7 +160,6 @@ TEST_CASE("training (#133): maintenance slows a veteran's decline; rehab brings 
     CHECK(inB.declineMult < 1.0);
     develop_weeks(L.w.pd, L.w.gen.prog, a, in, 26.0);
     develop_weeks(L.w.pd, L.w.gen.prog, b, inB, 26.0);
-    const std::size_t sp = ri(L.w, "speed");
     MESSAGE("speed after 26 weeks at " << a.age << ": plain " << a.ratings[sp] << ", maintenance " << b.ratings[sp] << " (from " << vet->ratings[sp] << ")");
     CHECK(vet->ratings[sp] - a.ratings[sp] > 0);                           // he declines
     CHECK(b.ratings[sp] > a.ratings[sp]);                                   // a little slower

@@ -202,6 +202,8 @@ TEST_CASE("schedule: the travel penalty in the season - a block's second game pa
             const Game& b = *games[i];
             if (a.away != t.id || b.away != t.id || !a.site.empty() || !b.site.empty() || b.week != a.week + 1) continue;
             if (!far_side(w.L, a, t.id) || !far_side(w.L, b, t.id)) continue;
+            // a must open the trip (a swing can run three games: its middle game is itself a hop)
+            if (i >= 2 && games[i - 2]->week == a.week - 1 && far_side(w.L, *games[i - 2], t.id)) continue;
             const double out = travel_penalty(w, a, t.id), hop = travel_penalty(w, b, t.id);
             CHECK(out == doctest::Approx(travel_penalty(w, a.home, a.away))); // the flight out: the old trip penalty
             CHECK(hop < out);                                                  // the hop: far less than an ocean

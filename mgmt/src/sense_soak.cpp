@@ -534,8 +534,12 @@ void sense_season_end(World& w)
     const int s = w.year.season;
     Json& S = rec(w, "sense");
     Json& C = rec(w, "cuts");
-    const int since = w.avStats.value("senseCursor", -1); // the last season end (this league year's moves come after)
-    w.avStats["senseCursor"] = w.today;
+    // the last season end (this league year's moves come after); kept in that season's own "sense" record, since
+    // every top-level avStats entry must be a season object (av_soak.cpp reads each one with value())
+    int since = -1;
+    if (auto prev = cw.avStats.find(std::to_string(s - 1)); prev != cw.avStats.end() && prev->is_object() && prev->contains("sense"))
+        since = prev->at("sense").value("seasonEndDay", -1);
+    S["seasonEndDay"] = w.today;
     const int opener = cw.year.weekGames.empty() ? cw.year.opener : cw.year.weekGames.front();
     const int lastRegular = cw.year.weekGames.empty() ? cw.today : cw.year.weekGames.back();
     std::map<std::string, int> pickNo;

@@ -269,11 +269,11 @@ TEST_CASE("#65 a league year: prospects recruited at the declaration deadline, s
     int recruited = 0;
     for (const auto& m : w.clientMoves) recruited += m.kind == "recruited";
     CHECK(recruited > 0);
-    f.run_league_year();
+    f.run_league_year(); // runs to the next league year's first day: w.year.season is still the year just played
     // the season's counters and the snapshot block exist
-    CHECK(w.agencySoak.count(w.year.season - 1) == 1);
+    CHECK(w.agencySoak.count(w.year.season) == 1);
     for (const auto& g : w.agencies)
-        if (!g.folded) CHECK(g.clientsBySeason.count(w.year.season - 1) == 1);
+        if (!g.folded) CHECK(g.clientsBySeason.count(w.year.season) == 1);
     const OJson ex = agency_export(w, w.L.teams[0].id);
     CHECK(ex.contains("clientMoves"));
     CHECK(ex.contains("agencies"));

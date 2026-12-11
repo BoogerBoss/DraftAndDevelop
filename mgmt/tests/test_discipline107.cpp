@@ -119,6 +119,13 @@ TEST_CASE("#107 a case: the code's line by offence number, repeats climb, a whol
     World& w = f.w();
     w.disciplineGate = code_gate;
     const std::string team = w.L.teams[2].id;
+    // the usual code (the proposal's table): left alone, the team's head coach writes it by his coaching style
+    {
+        TeamCode u = usual_code(w);
+        u.author = "you";
+        u.season = w.year.season;
+        w.discipline.codes[team] = u;
+    }
     const Player* p = w.on_team(team, Status::Roster).front();
     const int fines = count_tx(w, "conduct_fine", p->id);
     const int a = discipline_infraction(w, team, p->id, "missed_practice");

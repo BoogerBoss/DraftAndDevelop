@@ -256,6 +256,10 @@ TEST_CASE("#122 the club programme: run lifts Family and Core fans and earns Com
     BusinessState& b = L.w.teams.at(L.team).business;
     b.sat["family"] = 50;
     b.sat["core"] = 50;
+    // the Lab is in season: the staff already ran this year's programme at the offseason programme's start (day 35);
+    // drop those club events so this call is the season's only programme
+    auto& ev = L.w.social.community;
+    ev.erase(std::remove_if(ev.begin(), ev.end(), [&](const auto& e) { return e.playerId.empty() && e.season == L.w.year.season; }), ev.end());
     const double fitBefore = community_identity_fit(L.w, L.team);
     voices_programme(L.w);
     CHECK(b.sat["family"] > 50);

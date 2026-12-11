@@ -157,7 +157,12 @@ TEST_CASE("office83: a league of 18+ professionals has no league incidents and n
             f.run_until(d);
             if (part == "offseason" || part == "postseason") offseason += count_tx(w, "league_incident", from) - before;
         }
-        return std::make_tuple(count_tx(w, "league_incident", from), count_tx(w, "flagrant_fine", from), offseason, count_tx(w, "conduct_fine", from));
+        // team fines by the code's weekly draw (#83's professionalism curve); #107's camp conditioning test fines whoever
+        // reported out of shape (health.json outOfShape: work ethic, age, a new deal, a holdout), not a conduct roll
+        int teamFines = 0;
+        for (const auto& t : w.log)
+            teamFines += t.kind == "conduct_fine" && t.day >= from && t.detail.rfind("Failed conditioning test", 0) != 0;
+        return std::make_tuple(count_tx(w, "league_incident", from), count_tx(w, "flagrant_fine", from), offseason, teamFines);
     };
     const auto [i18, fl18, off18, c18] = season(18);
     CHECK(i18 == 0);

@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/health.h"
@@ -79,7 +80,8 @@ TEST_CASE("preseason: the snaps go down the chart, starters sit the last game an
     double starterSnaps = 0, backupSnaps = 0;
     for (const Player* p : w.on_team(team, Status::Roster)) {
         const int g = practice_group(w, team, p->id);
-        if (g == 0) { CHECK(preseason_share(w, team, p->id, count) == 0.0); starterSnaps += preseason_snaps(w, *p); ++starters; }
+        // #127: a starter in a position battle isn't settled: he splits the spot's snaps with his rival, the rest game too
+        if (g == 0) { if (!battle_of(w, team, p->id)) CHECK(preseason_share(w, team, p->id, count) == 0.0); starterSnaps += preseason_snaps(w, *p); ++starters; }
         else { backupSnaps += preseason_snaps(w, *p); ++backups; }
     }
     REQUIRE(starters > 10);
@@ -91,7 +93,7 @@ TEST_CASE("preseason: the snaps go down the chart, starters sit the last game an
         if (g.joint)
             for (const std::string* side : {&g.home, &g.away})
                 for (const Player* p : w.on_team(*side, Status::Roster))
-                    if (practice_group(w, *side, p->id) == 0) CHECK(preseason_share(w, *side, p->id, g.week) == 0.0);
+                    if (practice_group(w, *side, p->id) == 0 && !battle_of(w, *side, p->id)) CHECK(preseason_share(w, *side, p->id, g.week) == 0.0);
 }
 
 TEST_CASE("preseason: injuries, morale and the gate, scaled")

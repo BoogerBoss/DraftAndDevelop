@@ -1,0 +1,39 @@
+# #20 R3 staff-effect test (tools/staff_effect.py)
+# 8-team league, 24 seeds x 5 league years, the first team's staff held at 5 vs 15;
+# elite minus poor, paired by seed (mean +- standard error). 336 runs, 3397 s on 24 jobs.
+
+Head coach (game management, influence, game preparation)
+  wins a season: -0.30 +- 0.44 (target 1 to 2) -> FAIL (moves nothing)
+  points margin a game: -1.00 +- 1.30 (a star player: +3.74)
+  poor coach's team, mean: wins 7.89, pf 26.99, pa 28.72, grow3 6.15, injDays 252.07, rookie 73.39
+
+Offensive coordinator (offence, play-calling, game preparation)
+  points scored a game: -0.36 +- 0.94 (target 1.5 to 3) -> FAIL (moves nothing)
+  points margin a game: -1.11 +- 1.25 (a star player: +3.74)
+  poor coach's team, mean: wins 7.85, pf 27.12, pa 28.84, grow3 5.90, injDays 252.38, rookie 73.37
+
+Defensive coordinator (defence, play-calling, game preparation)
+  points allowed a game (fewer): +0.14 +- 0.99 (target 1.5 to 3) -> FAIL (moves nothing)
+  points margin a game: -0.78 +- 1.40 (a star player: +3.74)
+  poor coach's team, mean: wins 7.91, pf 27.74, pa 29.45, grow3 5.92, injDays 261.55, rookie 73.50
+
+Position coaches (technical, mental, physical teaching)
+  overall over 3 seasons, players 24 and under: +0.03 +- 0.10 (target 2 to 4) -> FAIL (moves nothing)
+  points margin a game: +1.33 +- 1.62 (a star player: +3.74)
+  poor coach's team, mean: wins 7.73, pf 26.36, pa 28.79, grow3 6.02, injDays 257.59, rookie 73.25
+
+Doctor, trainer, physio, strength and conditioning
+  % fewer injured player-days: +2.12 +- 3.47 (target 10 to 20) -> FAIL (moves nothing); WATCH: worth more than a star player
+  points margin a game: +3.76 +- 1.63 (a star player: +3.74)
+  poor coach's team, mean: wins 7.53, pf 26.99, pa 29.61, grow3 5.97, injDays 238.00, rookie 73.64
+
+Special teams coordinator
+  points margin a game (all phases): +1.43 +- 1.24 (target 0.25 to 1) -> FAIL (moves nothing)
+  points margin a game: +1.43 +- 1.24 (a star player: +3.74)
+  poor coach's team, mean: wins 7.58, pf 27.10, pa 29.14, grow3 6.06, injDays 255.88, rookie 73.04
+
+Director of player personnel and college scouts
+  drafted rookies' true potential overall: +0.59 +- 0.30 (target a clear edge (> 0.5)) -> FAIL (moves nothing)
+  points margin a game: +3.09 +- 1.62 (a star player: +3.74)
+  poor coach's team, mean: wins 7.50, pf 26.36, pa 29.43, grow3 5.95, injDays 247.03, rookie 73.18
+
