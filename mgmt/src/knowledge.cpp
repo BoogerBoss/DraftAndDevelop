@@ -7,6 +7,7 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/rng.h"
 #include "footballmgmt/reports.h"
+#include "footballmgmt/scout_review.h"
 
 namespace fmgmt {
 
@@ -351,6 +352,7 @@ void record_acquisition(World& w, const std::string& team, const Player& p, cons
     a.centre = believed(w, team, p).overall;
     a.truth = p.overall;
     w.acquisitions.push_back(a);
+    record_pro_read(w, team, p); // #111: the pro scout's read, measured against what he does next
 }
 
 void migrate_knowledge(World& w, const std::map<std::string, std::map<std::string, int>>& oldPct)

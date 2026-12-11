@@ -102,6 +102,13 @@ const RosterAudit& roster_audit(const World& w, const std::string& team)
     return a;
 }
 
+void roster_audit_refresh(const World& w, const std::string& team)
+{
+    auto& all = cache();
+    if (auto it = all.find(w.serial); it != all.end())
+        if (auto t = it->second.find(team); t != it->second.end()) t->second.day = -1; // rebuilt at its next read
+}
+
 double need_level(const World& w, const std::string& team, const std::string& group)
 {
     double u = 0;

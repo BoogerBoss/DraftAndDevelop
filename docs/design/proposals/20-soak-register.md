@@ -404,9 +404,9 @@ not "approved"; it stays in the tables as before, review M14.)
 ### #38 Draft board
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Gap mix at draft and August matches the band table | no system | rolled-gap consensus not built |
-| Consensus top 32 overlaps truth less in August than at the draft | no system | |
-| Combine risers 30+ places, mostly worse | no system | |
+| Gap mix at draft and August matches the band table | built, not run | consensus · draft-day within 2 (14-26), 41+ off (3-9), August within 2 (5-11) |
+| Consensus top 32 overlaps truth less in August than at the draft | built, not run | consensus · top-32 overlap, draft minus August (> 0) |
+| Combine risers 30+ places, mostly worse | built, not run | consensus · combine risers worse than their new rank (50-100 %) |
 | Stronger scouts beat consensus over 5 drafts | missing | consensus and scouting exist today |
 | Every pick made; AI trade-ups a few a round | partly | pick trades ok 32.2, draft-day share ok 100; trade-ups per round missing |
 
@@ -621,9 +621,9 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #76 Draft grades
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Draft-night grades spread; hindsight centred on C | no system | |
-| Night grades predict hindsight weakly; good scouts beat it | no system | |
-| Learned slot curve stays near the start curve | no system | |
+| Draft-night grades spread; hindsight centred on C | built, not run | draft grades · night letters in use (6+); locked 3-year grades, steps from C (-1..1) |
+| Night grades predict hindsight weakly; good scouts beat it | missing | data kept (pickGrades night + grade3, scoutReads); no row yet |
+| Learned slot curve stays near the start curve | missing | the learned factor is built (after 10 locked drafts); no row yet |
 
 ### #78 Facilities
 | Check (target) | Status | Row · verdict / note |
@@ -793,17 +793,17 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #109 AI draft logic (3 seeds × 20 seasons)
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Draft report: first-round mix within about ±1 a position of the research; need hit rate ~80–85 %; QB successors about one every 3 drafts, no QBs onto a young starter otherwise; specialists in rounds 5–7; doubling up ~20–30 % of teams; ~80 % of picks matching the consensus board | not audited | |
+| Draft report: first-round mix within about ±1 a position of the research; need hit rate ~80–85 %; QB successors about one every 3 drafts, no QBs onto a young starter otherwise; specialists in rounds 5–7; doubling up ~20–30 % of teams; ~80 % of picks matching the consensus board | built, not run | draft AI · need hit, doubling, consensus match, QBs onto a starter, QB successors; mix and specialist rounds kept in `draftReports` (no row) |
 | #21's hit and bust rates unchanged or better | not audited | see #02 / #21 (by-round rates missing) |
-| Mock accuracy (about 22–28 of 32 first-rounders right, 8–14 exact); reporters' track records spread | not audited | |
-| The "odd picks" list short, every entry explainable by its reason | not audited | |
+| Mock accuracy (about 22–28 of 32 first-rounders right, 8–14 exact); reporters' track records spread | built, not run | draft AI · mock right, mock exact (three outlets stand in for #55's reporters) |
+| The "odd picks" list short, every entry explainable by its reason | built, not run | draft AI · odd picks a draft (0-5); the list with reasons in `draftReports` |
 
 ### #111 Scouting staff review
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Scout turnover per club 0–2 scouts a year | not audited | |
-| Hit rates track scout ratings over 3+ seasons, with luck in single seasons | not audited | |
-| Strong-record scouts earn more and move more often than weak ones | not audited | |
+| Scout turnover per club 0–2 scouts a year | built, not run | scouting · let go a club a season |
+| Hit rates track scout ratings over 3+ seasons, with luck in single seasons | built, not run | scouting · hit rate against judging, correlation (0.2-1) |
+| Strong-record scouts earn more and move more often than weak ones | partly | scouting · pay, top quarter over bottom (> 1); moves not counted |
 
 ### #112 Coverage actions
 | Check (target) | Status | Row · verdict / note |

@@ -16,6 +16,10 @@
 #include "footballmgmt/roster_view.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/contract_grades.h"
+#include "footballmgmt/consensus.h"
+#include "footballmgmt/draft_ai.h"
+#include "footballmgmt/draft_grades.h"
+#include "footballmgmt/scout_review.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_bets.h"
@@ -1037,6 +1041,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "draft_day3") {
                 run_draft_rounds(W, 4, W.draftData.rounds);
                 record_class_report(W, W.year.season); // the progression soak: this class at its draft
+                draft_ai_close(W, W.year.season);      // #109: the draft report, the mocks graded
+                draft_grades_close(W, W.year.season);  // #76: class grades, the scouts' reads
                 W.boardCache.clear();
             }
             else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
@@ -1105,6 +1111,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
                 grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
+                draft_grades_season_end(W);  // #76: hindsight, the redraft, the scouts' reads settle, draft bets
+                scout_review_season_end(W);  // #111: the scouting review (yours a to-do)
                 gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
                 directions_season_review(W); // #80: AI teams pick next season's direction (after the GM's drift)
                 relations_season_end(W);     // #5: a season together (groups, duos, lines), titles, first starts; apart fades
@@ -1167,6 +1175,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             if (W.today == draft + D.value("proDaysFromDraft", -30)) scouting_pro_days(W);
             if (W.today == draft + D.value("visitsFromDraft", -21)) scouting_visits(W);
         }
+        consensus_daily(W); mocks_daily(W); draft_grades_daily(W); // #38 the public board; #109 mocks; #76 the undrafted
         health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         mood_scan_log(W);    // MG27: reasons from the day's transactions
         relations_daily(W);  // #5: reasons on ties from the day's transactions; monthly rivals and clashes; seeds

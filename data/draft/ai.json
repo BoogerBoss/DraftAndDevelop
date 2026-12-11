@@ -1,0 +1,44 @@
+{
+  // #109 AI draft logic and mock drafts (proposals/109-ai-draft-logic.md). Every number is a placeholder to tune; the
+  // terms Rob's answers added have no sizes in the proposal (#156): each is marked "placeholder (#109)" and waits for
+  // Rob's yes before any tuning.
+  //
+  // The pick score: board value + the GM's position lean (#34's shifts are already in board value) + need (a tiebreak,
+  // at most needCap board points: "about a tier") + scarcity - settled - picked here - character - small school
+  // + tier cliff + age tiebreak.
+  "needCap": 3.0,                                   // placeholder (#109): "worth about a tier (a few board points)"
+  // Settled positions push away (point 3). One-starter positions (M23: one list - QB, C, TE1, K, P, LS) take the big
+  // minus in rounds 1-3 when the team has a starter-quality player there at most fullAge, fading to 0 by goneAge, or a
+  // high pick (round highPickRound or better) there in the last `recentDrafts` drafts. Multi-starter positions take the
+  // mild minus when every starting spot holds a starter-quality player at most fullAge.
+  "settled": {
+    "oneStarter": ["QB", "C", "TE", "K", "P", "LS"],
+    "bigMinus": 8.0,                                // placeholder (#109): "a big minus"
+    "mildMinus": 1.5,                               // placeholder (#109): "mild"
+    "lastRound": 3,
+    "fullAge": 31, "goneAge": 35,                   // the proposal's ~32 fade start and ~35 gone
+    "recentDrafts": 3, "highPickRound": 2           // placeholder (#109): "a high pick"
+  },
+  // Already picked here this draft (point 4): the minus by the earlier pick's round (1-7); x oneStarter or x multi.
+  "pickedHere": { "byRound": [6.0, 4.0, 3.0, 2.0, 1.5, 1.0, 0.5], "oneStarter": 1.0, "multi": 0.15 }, // placeholder (#109): "grows with the pick's round", "small"
+  // Tier cliffs (point 5): a need group whose good players left in its tier (the team's round grade of its best one
+  // there) are no more than the teams picking before its next pick that need it: its players in that tier gain
+  // cliffPoints (a reach; a trade-up reads the same score).
+  "cliffPoints": 2.0,                               // placeholder (#109)
+  "cliffMinNeed": 0.5,                              // need_level at least this counts as "needs the position"
+  // a small age tiebreak: board points a year younger than refAge
+  "age": { "refAge": 22, "perYear": 0.1 },          // placeholder (#109): "small"
+  // Mock drafts (point 8): the same score on public information (the consensus board, needs from rosters), no
+  // trades. Several outlets, each with its own lean: noise (board points, sd) and how much it weights need.
+  // Monthly from October and after the combine and pro days (#38 4).
+  "mocks": {
+    "months": [10, 11, 12, 1, 2, 3, 4],
+    "afterEvents": ["combine", "prodays"],
+    "outlets": [ { "id": "analyst", "name": "The draft analyst", "noise": 1.5, "needWeight": 1.0 },
+                 { "id": "network", "name": "The network's mock", "noise": 2.5, "needWeight": 0.8 },
+                 { "id": "insider", "name": "The insider", "noise": 2.0, "needWeight": 1.3 } ]
+  },
+  // the draft report's "odd picks" (point 1): a specialist before round minSpecialistRound, a C / S / G / TE in the top
+  // topFive, an RB in the top topTen, a QB in rounds 1-2 onto a settled QB
+  "odd": { "minSpecialistRound": 4, "topFive": 5, "topTen": 10 }
+}

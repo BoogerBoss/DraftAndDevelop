@@ -2126,6 +2126,61 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             auto sd = [](const std::vector<double>& v) { const double m = mean(v); double s = 0; for (double x : v) s += (x - m) * (x - m); return v.size() > 1 ? std::sqrt(s / (v.size() - 1)) : 0.0; };
             if (cr.size() >= 3) add("draft", "Group talent spread within a class over the class-to-class spread (groups swing more)", sd(gz) / std::max(0.05, sd(cz)), 1.5, 10);
         }
+    }
+    // ---- #38 the consensus, #109 the draft report and mocks, #76 grades, #111 the scouting review (register rows)
+    {
+        std::vector<const Json*> cc;
+        for (const auto& [y, j] : w.consensusChecks) cc.push_back(&j);
+        auto ccavg = [&](auto get) { std::vector<double> v; for (const Json* j : cc) v.push_back(get(*j)); return mean(v); };
+        auto band = [](const Json& j, const char* when, std::size_t i) {
+            return j.contains(when) && j.at(when).contains("all") && j.at(when).at("all").size() > i ? j.at(when).at("all")[i].get<double>() : 0.0;
+        };
+        if (!cc.empty()) {
+            add("consensus", "Draft-day consensus within 2 places of the truth (%; table 20)", ccavg([&](const Json& j) { return band(j, "draft", 0); }), 14, 26, 8, 35);
+            add("consensus", "Draft-day consensus 41+ places off (%; table 6)", ccavg([&](const Json& j) { return band(j, "draft", 5); }), 3, 9, 0, 15);
+            add("consensus", "August consensus within 2 places (%; table 8)", ccavg([&](const Json& j) { return band(j, "august", 0); }), 5, 11, 2, 16);
+            add("consensus", "Consensus top 32 matching the true top 32, draft minus August (learns: > 0)",
+                ccavg([](const Json& j) { return j.at("draft").value("top32Overlap", 0.0) - j.at("august").value("top32Overlap", 0.0); }), 0.5, 32, -1e18, 1e18);
+            const double risers = ccavg([](const Json& j) { return j.value("combineRisers30", 0.0); });
+            if (risers > 0)
+                add("consensus", "Combine risers of 30+ places who are worse than their new rank (%; mostly)",
+                    100.0 * ccavg([](const Json& j) { return j.value("combineRisersWorse", 0.0); }) / risers, 50, 100, 30, 100);
+        }
+        std::vector<const Json*> dr;
+        for (const auto& [y, j] : w.draftReports) dr.push_back(&j);
+        auto dravg = [&](const char* k) { std::vector<double> v; for (const Json* j : dr) v.push_back(j->value(k, 0.0)); return mean(v); };
+        if (!dr.empty()) {
+            add("draft AI", "First-round picks at a top-4 need (%; about 80-85)", dravg("needHitPct"), 75, 90, 60, 98);
+            add("draft AI", "Teams doubling up a position in one draft (%; about 20-30)", dravg("doubledTeamsPct"), 15, 35, 5, 50);
+            add("draft AI", "Picks matching the consensus board's spot (%; about 80)", dravg("consensusMatchPct"), 70, 90, 55, 97);
+            add("draft AI", "QBs taken onto a young starter in rounds 1-2, a draft (rare)", dravg("qbOntoSettled"), 0, 1, -1e18, 3);
+            add("draft AI", "QB successors a draft (about one every 3)", dravg("qbSuccessors"), 0.2, 0.6, 0, 1.5);
+            add("draft AI", "Odd picks a draft (short list)", [&] { std::vector<double> v; for (const Json* j : dr) v.push_back(j->contains("oddPicks") ? static_cast<double>(j->at("oddPicks").size()) : 0.0); return mean(v); }(), 0, 5, -1e18, 12);
+        }
+        std::vector<double> right, exact;
+        for (const auto& [y, ms] : w.mocks)
+            for (const auto& m : ms)
+                if (m.right >= 0) { right.push_back(m.right); exact.push_back(m.exact); }
+        if (!right.empty()) {
+            add("draft AI", "Mock first-rounders right, last mock (about 22-28 of 32)", mean(right), 22, 28, 15, 32);
+            add("draft AI", "Mock picks exact, last mock (about 8-14)", mean(exact), 8, 14, 3, 20);
+        }
+        std::vector<double> h, cstep;
+        std::set<std::string> nightLetters;
+        for (const auto& g : w.pickGrades) {
+            if (g.locked && !g.grade3.empty()) h.push_back(grade_step(w, g.grade3) - grade_step(w, "C"));
+            for (const auto& n : g.night) nightLetters.insert(n.letter);
+        }
+        if (!h.empty()) add("draft grades", "Locked 3-year pick grades, mean steps from C (centred: 0)", mean(h), -1, 1, -2.5, 2.5);
+        if (!w.pickGrades.empty()) add("draft grades", "Draft-night letters in use (spread)", static_cast<double>(nightLetters.size()), 6, 20, 3, 20);
+        std::vector<const Json*> sr;
+        for (const auto& [y, j] : w.scoutReviewStats) sr.push_back(&j);
+        auto sravg = [&](const char* k) { std::vector<double> v; for (const Json* j : sr) if (j->value(k, 0.0) != 0.0 || std::string(k) == "letGoPerClub") v.push_back(j->value(k, 0.0)); return v.empty() ? 0.0 : mean(v); };
+        if (!sr.empty()) {
+            add("scouting", "Scouts let go a club a season (0-2)", sravg("letGoPerClub"), 0, 2, 0, 3);
+            if (sravg("hitVsJudgingCorr") != 0.0) add("scouting", "Scout hit rate against his judging, correlation (tracks the rating)", sravg("hitVsJudgingCorr"), 0.2, 1, 0, 1);
+            if (sravg("payTopToBottom") != 0.0) add("scouting", "Pay of the top quarter of scouts over the bottom quarter (earn more: > 1)", sravg("payTopToBottom"), 1.05, 2, 0.95, 3);
+        }
         const auto P = [](const Json& s, const char* k) { return s.value("progression", Json::object()).value(k, 0.0); };
         add("stars", "Rostered players 85+", avg([&](const Json& s) { return P(s, "stars85"); }), 50, 200);
         add("stars", "Rostered players above potential + 3 (never)", avg([&](const Json& s) { return P(s, "abovePotentialPlus3"); }), 0, 0, -1e18, 0.5);

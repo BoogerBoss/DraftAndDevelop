@@ -2,6 +2,7 @@
 
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -39,6 +40,89 @@ struct DraftRecord {
     int year = 0, number = 0, round = 0;
     std::string team, original, playerId, note;
     int consensusRank = 0, boardRank = 0, trueRank = 0;
+    std::string reason; // #109 9: the AI pick's reason from its score's biggest part ("" = the user's own pick)
+};
+
+// ---- #38 the public board (consensus.h)
+// A consensus refresh (monthly and after each public event): every prospect's full public rank that day.
+struct ConsensusSnap {
+    int day = 0;
+    std::string label;                 // "October", "the combine", ...
+    std::map<std::string, int> rank;   // player -> full public rank (the shown board cuts it at 200)
+};
+// A real shock to a prospect's public rank (ranks dropped), from a day on.
+struct ConsensusShock {
+    int ranks = 0, from = 0;
+    std::string reason;                // "medical flag: knee", "red flag in interviews"
+};
+// The user's (any team's) marks on its director's board (#38 5): tier moves, pins and don't-draft flags.
+struct BoardMarks {
+    std::map<std::string, int> tier;   // player -> tier 1-7 (rounds), 8 priority free agent, 9 don't draft
+    std::vector<std::string> pins;     // pinned to the top, in order
+    std::set<std::string> dontDraft;   // the auto-pick never takes them
+};
+
+// ---- #109 mock drafts
+struct MockPick {
+    int number = 0;
+    std::string team, playerId, reason;
+};
+struct MockDraft {
+    int year = 0, day = 0;
+    std::string outlet, label;
+    std::vector<MockPick> picks;       // the first round
+    int right = -1, exact = -1;        // graded on draft day: first-round players right, exact player-team matches
+};
+
+// ---- #76 draft grades and hindsight (draft_grades.h)
+struct NightGrade {
+    std::string grader;                // staff (the drafting team's) | media | fans | you (the user's staff, every pick)
+    std::string letter, reason;
+    double score = 0;
+};
+struct PickGrade {
+    int year = 0, number = 0, round = 0; // number 0 = undrafted (graded against "undrafted")
+    std::string team, gm, playerId, group;
+    int consensusRank = 0, boardRank = 0, yourRank = 0; // the public's, the drafting team's and the user's board ranks
+    std::vector<NightGrade> night;
+    double expected = 0;               // the slot curve: 3 seasons' value expected, in shares of each season's cap
+    std::map<int, double> seasons;     // season -> measured value (share of that season's cap)
+    double value3 = 0, valueAll = 0;   // first 3 seasons; career
+    std::string grade3, career, note;  // the 3-year grade (locks), the running career grade, an injury note
+    bool locked = false;
+};
+struct ClassGrade {
+    int year = 0;
+    std::string team, gm;
+    std::vector<NightGrade> night;     // staff, media, fans (fans: the user's class only)
+    double expected = 0, value3 = 0, valueAll = 0;
+    std::string grade3, career;
+    bool locked = false;
+};
+// One scout's read on one player (#76 6, #111): college reads at the draft, pro reads when his team looked at a pro.
+struct ScoutRead {
+    std::string kind = "college";      // college | pro
+    int year = 0;                      // the draft (college) or the season read (pro)
+    std::string team, scoutId, playerId, group;
+    double value = 0;                  // college: his draft value read; pro: the overall read
+    int round = 0;                     // college: the round his read says (8 = undrafted)
+    double expected = 0;               // pro: the measured value his read priced (share of cap a season)
+    bool settled = false, hit = false;
+    int became = 0;                    // college: the round his first 3 seasons earned (8 = undrafted level)
+    double miss = 0;                   // read - became, in rounds (college; + = overrated) or log ratio (pro)
+    std::vector<std::string> kinds;    // the bias kinds this player falls under for this scout's read
+};
+
+// ---- #111 the season-end scouting review
+struct ScoutAdvice {
+    std::string scoutId, advice, why;  // keep | let_go | extend | to_pro | to_college
+};
+struct ScoutReview {
+    int season = 0, day = 0;
+    std::string team;
+    std::vector<ScoutAdvice> advice;   // the director's (empty without a director: the table alone)
+    bool open = true;                  // the user's to-do is open
+    std::string outcome;
 };
 
 struct PickTrade {
