@@ -89,7 +89,8 @@ one and build the [tunable and calibration index](tunable-and-calibration-index.
 
 ### The tag format
 - **A tag is the exact name in square brackets:** `[Tunable]`, `[Calibration metric]`, `[Design target]`, `[Fixed]`,
-  `[Scale]`, `[Derived]`, `[Slider]`, `[Placeholder]`, and `[Shown]`, `[Fogged]`, `[Hidden]`. Exactly these
+  `[Scale]`, `[Derived]`, `[Slider]`, `[Placeholder]`, and `[Shown]`, `[Fogged]`, `[Hidden]`, and the status tag
+  `[Proposed]` (on an entry, beside its source). Exactly these
   spellings and capitals, singular even for a group of numbers, never bold, never inside a link.
 - **Each value carries two tags,** one number tag then one visibility tag, side by side: `0.30 s [Tunable][Hidden]`.
 - **Where a tag goes:** right after the number it labels; for a group of numbers or a table, at the end of the line
@@ -129,11 +130,12 @@ moved to hit it are Tunables. In a Locked entry an unlabeled number is a Tunable
 A number carries one of each kind (a prospect's 40 time: Scale, Fogged; the shed chance: Tunable,
 Hidden).
 
-### Status labels (words, not tags)
+### Status labels (words, except Proposed)
 | Label | What it means |
 |---|---|
 | **Stub** | The bible or branch exists with its sections; nothing ruled |
 | **To define** | Captured in a Define list, not yet reviewed |
+| `[Proposed]` | **A tag** (Rob 2026-12-10), written in the fixed bracket format so a script can list it: drafted for review, not yet approved by Rob. **Every Proposed entry cites its source** (code file:line, a design doc, a chat, or an external URL). Proposed entries never replace or edit Locked text; they sit beside it until Rob rules them in (Locked) or out (Cut) |
 | **Being built** | Under review, a proposal in progress |
 | **Locked (date)** | Ruled by Rob; changes only when he says so |
 | **Amended (date)** | A Locked rule changed by Rob, the change dated |
