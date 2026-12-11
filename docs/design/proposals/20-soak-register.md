@@ -783,15 +783,15 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #101 Small extras
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| News counts per season inside the ranges (budget 3–6, ribbon-cuttings 3–8) | not audited | |
+| News counts per season inside the ranges (budget 3–6, ribbon-cuttings 3–8) | built 2026-12-11, not run | news: "Owner budget news a season (#103)", "Ribbon-cutting news a season (#106)" |
 | No alert fires for something that wasn't public | not audited | |
 
 ### #104 Stadium and season tickets
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| New stadiums about one every 2–3 seasons league-wide; relocations a few in a long save, never your team | not audited | |
-| Season-ticket renewals by fan type sensible (Hardcore 90 %+ in a bad year, Fair-weather well below) | not audited | |
-| Budgets during builds tighter, not crippling (rosters still above the cap floor, #17) | not audited | |
+| New stadiums about one every 2–3 seasons league-wide; relocations a few in a long save, never your team | built 2026-12-11, not run | stadium: "New stadiums announced a decade", "Relocations this run", "Your team moved by its owner" |
+| Season-ticket renewals by fan type sensible (Hardcore 90 %+ in a bad year, Fair-weather well below) | built 2026-12-11, not run | tickets: renewal league mean; in a bad year hardcore, fair-weather, the gap; clubs with a waiting list |
+| Budgets during builds tighter, not crippling (rosters still above the cap floor, #17) | built 2026-12-11, not run | stadium: every ceiling's cut during builds; the Players ceiling's room over its floor |
 
 ### #107 Team discipline
 | Check (target) | Status | Row · verdict / note |

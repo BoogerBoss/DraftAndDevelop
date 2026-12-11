@@ -2402,6 +2402,32 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                             windows ? missing / windows : 0.0, 0, 0, -1e18, 0);
                     }
                 }
+                // #103 / #106 (register #101): the league news's budget moves and ribbon cuttings a season
+                {
+                    const bool longRun = w.history.size() >= 10;
+                    if (py("budget:seasons") > 0) add("news", "Owner budget news a season (#103)", py("news:budget"), 3, 6, longRun ? 1 : -1e18, 1e18);
+                    add("news", "Ribbon-cutting news a season (#106)", py("news:ribbon"), 3, 8, longRun ? 1 : -1e18, longRun ? 12 : 1e18);
+                }
+                // #104 / #105 (register #104): new stadiums, relocations, budgets during builds, season-ticket renewals
+                if (w.stadiums.ready) {
+                    const bool longRun = w.history.size() >= 10;
+                    const double seasons = static_cast<double>(std::max<std::size_t>(1, w.history.size()));
+                    add("stadium", "New stadiums announced a decade (about one every 2-3 seasons)", 10.0 * py("stadium:announced"), 3.3, 5, longRun ? 1 : -1e18, longRun ? 9 : 1e18);
+                    add("stadium", "Relocations this run (a few in a long save at most)", py("reloc:moves") * seasons, 0, 3, -1e18, 6);
+                    add("stadium", "Your team moved by its owner", py("reloc:yoursOwner") * seasons, 0, 0, -1e18, 0);
+                    if (py("stadium:buildLetters") > 0) {
+                        add("stadium", "Budgets during builds: every ceiling's cut (%)", 100.0 * py("stadium:buildCeilingCut") / py("stadium:buildLetters"), 4, 15, 0, 25);
+                        add("stadium", "Budgets during builds: Players ceiling's room over its floor (2027 $M)", py("stadium:buildPlayersRoomM") / py("stadium:buildLetters"), 5, 1e18, 0.5, 1e18);
+                    }
+                    if (py("st:teams") > 0) add("tickets", "Season-ticket renewal, league mean (%)", 100.0 * py("st:renewSum") / py("st:teams"), 80, 95, 60, 99);
+                    if (py("st:badN") > 0) {
+                        const double hc = 100.0 * py("st:badHardcore") / py("st:badN"), fw = 100.0 * py("st:badFairweather") / py("st:badN");
+                        add("tickets", "Season-ticket renewal in a bad year: hardcore (%)", hc, 90, 100, 80, 100);
+                        add("tickets", "Season-ticket renewal in a bad year: fair-weather (%)", fw, 40, 80, 20, 90);
+                        add("tickets", "Season-ticket renewal in a bad year: hardcore over fair-weather (points)", hc - fw, 10, 50, 5, 1e18);
+                    }
+                    if (py("st:teams") > 0) add("tickets", "Clubs with a waiting list (%)", 100.0 * py("st:waitingTeams") / py("st:teams"), 15, 70, 0, 100);
+                }
                 // group 10 M4 (#18): the committee, schedule changes, scheme trends, dynasties
                 if (w.committee.ready) {
                     const std::size_t nS = w.history.size();

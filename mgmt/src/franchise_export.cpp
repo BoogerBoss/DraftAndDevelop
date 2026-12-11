@@ -1,5 +1,7 @@
 #include "footballmgmt/budget.h"
 #include "footballmgmt/sponsors.h"
+#include "footballmgmt/season_tickets.h"
+#include "footballmgmt/stadium.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
@@ -1203,7 +1205,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                            {"totalBudget", round1(b.totalBudgetM)}, {"ownerShare", round1(100.0 * b.ownerShare)}, {"budget", budget}, {"fanBaseK", static_cast<int>(b.fanBaseK)},
                            {"mix", mix}, {"satisfaction", sat}, {"confidence", round1(b.confidence)}, {"atmosphere", round1(b.atmosphere)},
                            {"fansWord", label_for(w, "attitude", b.confidence)}, {"homeFieldWord", label_for(w, "attitude", b.atmosphere)},
-                           {"capacity", w.L.team(t.id).stadium.capacity}, {"books", books(b.books)}, {"history", hist}, {"gates", gates}, {"curve", curve}, {"staff", staff}};
+                           {"capacity", w.L.team(t.id).stadium.capacity}, {"books", books(b.books)}, {"history", hist}, {"gates", gates}, {"curve", curve}, {"staff", staff},
+                           {"seasonTickets", OJson::parse(season_tickets_view(w, t.id).dump())}, // #105
+                           {"stadium", OJson::parse(stadium_view(w, t.id).dump())}};              // #104
         }
         j["teams"] = teams;
         files["franchise-business.json"] = j;

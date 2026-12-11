@@ -3,6 +3,7 @@
 // with per-area minimums and maximums, the business staff (three roles, a strength and a drawback each), seven
 // fan types with fan confidence, home atmosphere (a home-field input), the business layer setting, and the cap
 // rising with league revenue. Data: data/business/business.json.
+#include <map>
 #include <string>
 
 namespace fmgmt {
@@ -54,5 +55,11 @@ double facility_cost_mult(const World& w, const std::string& team);
 double pr_media_term(const World& w, const std::string& team);
 double pr_incident_shield(const World& w, const std::string& team);
 double business_role_term(const World& w, const std::string& team, const std::string& role); // a business role's fit term (#23 reads the marketing director)
+// #105: the general (non-premium) seats, and premium-seat demand at the reference price (1 = every premium seat sold)
+double general_seats(const World& w, const std::string& team);
+double suite_demand(const World& w, const std::string& team);
+// #104 relocation: the old city's fans are lost; the new city's fan base starts at `fanBaseShare` of a normal one there,
+// in `mix` (mostly casual), drifting toward the city's own mix; satisfaction and confidence start neutral
+void business_relocated(World& w, const std::string& team, double fanBaseShare, const std::map<std::string, double>& mix);
 
 } // namespace fmgmt

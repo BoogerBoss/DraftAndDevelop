@@ -50,6 +50,13 @@ const Conference& League::conference(const std::string& id) const
     return conferences[static_cast<std::size_t>(it->second)];
 }
 
+void League::add_city(const City& c)
+{
+    if (cityIndex_.count(c.id)) return;
+    cityIndex_[c.id] = static_cast<int>(cities.size());
+    cities.push_back(c);
+}
+
 double League::distance_km(const std::string& a, const std::string& b) const
 {
     const City& x = city_of(a);

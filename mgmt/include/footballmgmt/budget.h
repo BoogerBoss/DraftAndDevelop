@@ -70,6 +70,11 @@ void budget_daily(World& w);
 void budget_season_end(World& w);
 // B9 the AI's moves before free agency (#44 philosophy)
 void budget_ai_moves(World& w);
+// #103 owner budget news (proposal 101): after every letter of `season`, the owners whose total moved notably against
+// the league's mean change (business.json budgetNews: threshold, the biggest perSeason) make the league news, in words
+// with his reason from #49's drivers (the title run, a winning or losing season, revenue, attendance, a carry-over, an
+// advance, a stadium build). Your own club like anyone's (your letter keeps the numbers).
+void budget_news(World& w, int season);
 // The budget screen's data: the letter, each area (money, floor, ceiling, committed, free), the outlook, the open ask
 Json budget_view(const World& w, const std::string& team);
 

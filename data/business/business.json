@@ -188,5 +188,35 @@
                "rise": { "casual": 5, "family": 3, "international": 5 },
                "throwback": { "hardcore": 6, "core": 2, "casual": 2, "family": 1, "international": 2 },
                "merch": [0.12, 0.06], "throwbackMerch": [0.06, 0.03],
-               "aiPerSeason": 0.08, "aiMinSeasons": 15 }
+               "aiPerSeason": 0.08, "aiMinSeasons": 15 },
+  // #105 season tickets (season_tickets.cpp; rulebook 64). Holders live with the fans: each fan type has a holder share
+  // (proposal 104's numbers); the base is the sum of every type's holders. `seatShare` of the general seats are sold as
+  // season tickets (the preseason gate's own share). Demand for them each spring = those seats x (ticket demand at the
+  // market reference / the priority's fill) x (standard price) ^ -holderElasticity, split over the types by mix x holder
+  // share. Spring renewals (the new league year) by type: base + sat x (satisfaction - 50) / 50 + win x (last season's
+  // win share - 0.5) - price x (a rise in the standard price), within renewRange. Lapsed seats go back on sale: the
+  // waiting list first, then new demand; unmet demand waits on the list (the list keeps a type's renewal share of its
+  // names each spring). Holders pay the season price for every regular-season home game and come (a floor under the
+  // crowd). Seat tiers: standard (the season price), club, loge, luxury (premium seats: `premiumSplit` of the suites,
+  // each sold at pricePerSeat x its price index, demand x index ^ -premiumElasticity); the business staff keep the
+  // premium tiers at the reference (1.0, as before #105). A renewal rate under riskRenewal with seats unsold shows as a
+  // business risk. Every number is a placeholder (#105) except the holder shares.
+  "seasonTickets": { "holderShare": { "hardcore": 0.60, "core": 0.35, "corporate": 0.30, "family": 0.20, "fairweather": 0.10, "casual": 0.05, "international": 0.0 },
+                     "seatShare": 0.75, "holderElasticity": 0.8, "renewRange": [0.3, 0.99],
+                     "renew": { "hardcore":      { "base": 0.95, "sat": 0.03, "win": 0.04, "price": 0.15 },
+                                "core":          { "base": 0.90, "sat": 0.06, "win": 0.15, "price": 0.40 },
+                                "family":        { "base": 0.86, "sat": 0.06, "win": 0.15, "price": 1.20 },
+                                "fairweather":   { "base": 0.78, "sat": 0.10, "win": 0.60, "price": 0.70 },
+                                "corporate":     { "base": 0.86, "sat": 0.06, "win": 0.35, "price": 0.70 },
+                                "casual":        { "base": 0.75, "sat": 0.08, "win": 0.30, "price": 0.80 },
+                                "international": { "base": 0.70, "sat": 0.08, "win": 0.20, "price": 0.80 } },
+                     "tiers": { "standard": "Standard", "club": "Club", "loge": "Loge", "luxury": "Luxury" },
+                     "premiumSplit": { "club": 0.6, "loge": 0.25, "luxury": 0.15 }, "premiumElasticity": 1.2,
+                     "riskRenewal": 0.85, "badYear": 0.4 },
+  // #103 owner budget news (proposal 101; rulebook 64): at the new league year, an owner whose letter moved his total
+  // `threshold` or more against the league's mean change (prices and league revenue growth out) makes the league news,
+  // in words with his reason (#49's drivers); the biggest `perSeason` moves only. Your own club like anyone's.
+  // `revenueWord`: a revenue move (against the league's) this big names rising or falling revenue as a reason
+  // (placeholder #103).
+  "budgetNews": { "threshold": 0.10, "perSeason": 6, "revenueWord": 0.05 }
 }
