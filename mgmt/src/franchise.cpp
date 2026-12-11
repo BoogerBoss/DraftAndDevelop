@@ -42,6 +42,7 @@
 #include "footballmgmt/story.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/business.h"
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -1384,6 +1385,7 @@ void play_game_day(World& w)
         prof::mark("game:flagrant_fouls"); flagrant_fouls(w, team);
         prof::mark("game:post_game_meeting"); post_game_meeting(w, team);
         prof::mark("game:fans_week"); fans_week(w, team);     // MG32: fan types, confidence, merchandise
+        prof::mark("game:voices_week"); voices_week(w, team);   // #56 posts, #121 fan lines and talk radio, #122 community work
         prof::mark("game:approval_week"); approval_week(w, team);
         prof::mark("game:owner_week"); owner_week(w, team); // MG31: standing, the emergency meeting, firing
         prof::mark("game:sponsor_week"); sponsor_week(w, team); // #49 B7 C15: media duties while losing
@@ -1592,6 +1594,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("update_reputation_tags"); update_reputation_tags(W);
                 prof::mark("exit_interviews"); exit_interviews(W);      // MG29
                 prof::mark("knowledge_meeting"); knowledge_meeting(W);    // FS3 (#36): the exit interview
+                prof::mark("voices_season_end"); voices_season_end(W);    // #56: the champions' and playoff exits' posts
                 prof::mark("identity_season_end"); identity_season_end(W);  // MG29
                 prof::mark("brand_season_end"); brand_season_end(W);     // #23: AI rebrands start (unveiled next draft day); before the books close
                 prof::mark("business_season_end"); business_season_end(W);  // MG32: the books close before the owner reads them
@@ -1652,7 +1655,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             prof::mark("trade/offseason checks"); const Json& O = W.practiceData.at("offseason");
             int weeks = 0;
             for (const auto& x : O.at("phaseWeeks")) weeks += x.get<int>();
-            if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); } // attendance and focus for the programme's weeks (progression section 8)
+            if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); voices_programme(W); /* #122: the community programme */ } // attendance and focus for the programme's weeks (progression section 8)
             (void)weeks;
         }
         prof::mark("knowledge_daily"); knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
@@ -1680,6 +1683,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         prof::mark("league_discipline_daily"); league_discipline_daily(W); // MG29: rulings
         prof::mark("rivalry_scan"); rivalry_scan(W);            // MG29: trades and departures between teams
         prof::mark("news_scan"); news_scan(W);               // MG30: the news feed
+        prof::mark("voices_daily"); voices_daily(W);            // #56: players' posts from the day's transactions
         step = "plan_daily";
         prof::mark("plan_daily"); plan_daily(W); // #54: dated plan lines
         step = "agents_daily";

@@ -1,3 +1,4 @@
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/tendencies.h"
@@ -387,6 +388,7 @@ void identity_season_end(World& w)
         fit["players_team"] = tf.locker.buyIn / 100.0;
         fit["cutthroat"] = std::min(1.0, ruthless / 6.0);
         fit["perennial_loser"] = std::clamp((0.45 - ws) / 0.15, 0.0, 1.0);
+        fit["community_club"] = community_identity_fit(w, t.id); // #122: the club programme and its players' community work
         for (const auto& [id, f] : fit) {
             double& v = tf.identity[id];
             v = std::clamp(v * I.value("decay", 0.85) + (f - 0.5) * I.value("gain", 30.0), 0.0, 100.0);

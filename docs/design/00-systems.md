@@ -834,7 +834,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 
 ## 16. History, records and news
 - **News (08 8.6; 05 #20–21):** news feed, breaking-news decision cards, weekly recap, weekly awards, power rankings
-  (a view of Standings, 09). Player social posts later (#56).
+  (a view of Standings, 09). Player social posts (#56), the fans' lines and talk radio (#121) and community work
+  (#122): built 2026-12-11 (`posts.h`, `fan_voice.h`).
 - **Records (08 8.7, 8.8; 02 #27):** stats, records, history and a transaction log; the league almanac with everything
   cross-linked; career stats, awards and the Hall of Fame. The set history (§1) seeds all of it.
 - **League moves and news (#10, approved 2026-11-20; proposals/10-league-moves-news.md):** one AI decision loop for

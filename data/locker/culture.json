@@ -32,7 +32,8 @@
   // Team identity (S8): earned, never declared. At each season's end each identity's fit (0-1) over the last
   // `window` seasons; intensity += (fit - 0.5) x gain, decays toward 0; shown as emerging (>= emerging),
   // established (>= established), defining (>= defining). Effects: free agents' interest (young players like
-  // developers, veterans like win-now: `faPull`), expectations.
+  // developers, veterans like win-now: `faPull`), expectations. Community club (#122): its fit is story/fans.json
+  // community.identity (the club programme and its players' community work this season).
   "identity": {
     "window": 3, "gain": 30, "decay": 0.85, "emerging": 15, "established": 35, "defining": 60, "faPull": 0.03,
     "list": [
@@ -40,7 +41,8 @@
       { "id": "win_now", "label": "Win-now" }, { "id": "defensive_powerhouse", "label": "Defensive powerhouse" },
       { "id": "offensive_juggernaut", "label": "Offensive juggernaut" }, { "id": "ground_and_pound", "label": "Ground and pound" },
       { "id": "qb_factory", "label": "QB factory" }, { "id": "players_team", "label": "Players' team" },
-      { "id": "cutthroat", "label": "Cutthroat" }, { "id": "perennial_loser", "label": "Perennial loser" } ]
+      { "id": "cutthroat", "label": "Cutthroat" }, { "id": "perennial_loser", "label": "Perennial loser" },
+      { "id": "community_club", "label": "Community club" } ]
   },
   // Rivalries (#13, team vs team): intensity 0-100 per pair; the data rival starts at `startRival`, division
   // mates at `startDivision`; + closeGame (margin <= closeMargin), + playoffElimination, + trade between them,

@@ -2,6 +2,8 @@
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/season_tickets.h"
 #include "footballmgmt/stadium.h"
+#include "footballmgmt/fan_voice.h"
+#include "footballmgmt/posts.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
@@ -1118,6 +1120,39 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["recaps"] = rec;
         j["cast"] = w.cast;
         j["settings"] = OJson::parse(w.storyData.at("settings").dump());
+        // #56 the Posts feed (last 400; a player's page filters it by playerId), #121 fans' lines (last 200) and the
+        // latest talk radio per team, #122 this season's community work and each team's Q6 line and programme choice
+        OJson posts = OJson::array();
+        const std::size_t pf = w.social.posts.size() > 400 ? w.social.posts.size() - 400 : 0;
+        for (std::size_t i = pf; i < w.social.posts.size(); ++i) {
+            const Post& p = w.social.posts[i];
+            posts.push_back(OJson::array({iso_date(p.day), p.team, p.playerId, p.trigger, p.tone, p.text, p.cause, p.about, p.major}));
+        }
+        j["posts"] = posts;
+        j["postColumns"] = OJson::array({"date", "team", "playerId", "trigger", "tone", "text", "cause", "about", "major"});
+        OJson fl = OJson::array();
+        const std::size_t ff = w.social.fanLines.size() > 200 ? w.social.fanLines.size() - 200 : 0;
+        for (std::size_t i = ff; i < w.social.fanLines.size(); ++i) {
+            const FanLine& f = w.social.fanLines[i];
+            fl.push_back(OJson::array({iso_date(f.day), f.team, f.type, f.cause, f.text, std::round(f.moved * 10) / 10}));
+        }
+        j["fanLines"] = fl;
+        j["fanLineColumns"] = OJson::array({"date", "team", "type", "cause", "text", "moved"});
+        OJson radio = OJson::array();
+        for (const auto& r : w.social.radio) {
+            OJson calls = OJson::array();
+            for (const auto& c : r.calls) calls.push_back(OJson::array({c.first, c.second}));
+            radio.push_back({{"date", iso_date(r.day)}, {"team", r.team}, {"calls", calls}});
+        }
+        j["talkRadio"] = radio;
+        OJson com = OJson::array();
+        for (const auto& e : w.social.community)
+            if (e.season == w.year.season) com.push_back(OJson::array({iso_date(e.day), e.team, e.playerId, e.kind, e.text}));
+        j["community"] = com;
+        j["communityColumns"] = OJson::array({"date", "team", "playerId", "kind", "text"});
+        OJson lines = OJson::object();
+        for (const auto& t : w.L.teams) lines[t.id] = {{"socialLine", social_line(w, t.id)}, {"programme", community_programme_choice(w, t.id)}};
+        j["voicesSettings"] = lines;
         files["franchise-story.json"] = j;
     }
     // ---- franchise-owner.json: owners, goals, standing, reviews, talks, firings (MG31)

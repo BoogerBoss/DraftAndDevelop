@@ -7,6 +7,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/depth.h"
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/mood.h"
@@ -103,6 +104,7 @@ void good_events(World& w, const std::string& team, double style, Rng& r)
         } else if (kind == "community") {
             approval_add(w, team, "fans", K.at(kind).value("fans", 2.0));
             approval_add(w, team, "media", K.at(kind).value("media", 2.0));
+            community_event(w, team, p->id); // #122: one of the players' community events (news, his post, goodwill)
         }
         L.lastGoodDay = w.today;
         w.soakEsc["good"] += 1;
