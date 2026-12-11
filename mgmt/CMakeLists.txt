@@ -121,6 +121,7 @@ add_library(footballmgmt
     src/audit.cpp
     src/news.cpp
     src/av_soak.cpp
+    src/sense_soak.cpp
     src/health.cpp
     src/mood.cpp
     src/locker.cpp
@@ -243,6 +244,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_injured_list.cpp
         tests/test_nagging.cpp
         tests/test_direction.cpp
+        tests/test_sense114_115.cpp
         tests/test_hot_seat.cpp
         tests/test_fog_debug.cpp
         tests/test_trade_probes.cpp

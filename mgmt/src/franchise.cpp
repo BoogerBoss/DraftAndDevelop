@@ -32,6 +32,7 @@
 #include "footballmgmt/news.h"
 #include "footballmgmt/odds.h"
 #include "footballmgmt/av_soak.h"
+#include "footballmgmt/sense_soak.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/scoutjobs.h"
@@ -1155,6 +1156,26 @@ void ai_offseason_fill(World& w)
         }
 }
 
+// #114 point 8: the cut-down's reason in the move's detail (the AV8 reason code reads it): "cap room" when cutting him
+// saves more than a minimum-salary replacement costs (the value charge for his pay counted, World::value), else the
+// lowest value left outside the groups at their minimum; a pick from the last three drafts is named.
+static std::string cutdown_detail(const World& w, const std::string& team, const Player& p)
+{
+    std::string d = "cut-down: the lowest value left";
+    if (w.policy.costPerMillion > 0)
+        if (auto c = w.contracts.find(p.id); c != w.contracts.end() && c->second.teamId == team) {
+            const Money excess = release_saving(w, p.id) - minimum_salary(w, 0, cap_season(w));
+            if (excess > 0) {
+                char b[64];
+                std::snprintf(b, sizeof b, "cut-down (cap room: saves $%.1fM)", static_cast<double>(excess) / 1e6);
+                d = b;
+            }
+        }
+    if (auto f = w.files.find(p.id); f != w.files.end() && f->second.draftRound >= 1 && f->second.draftYear >= w.year.season - 2)
+        d += "; a round-" + std::to_string(f->second.draftRound) + " pick (" + std::to_string(f->second.draftYear) + ")";
+    return d;
+}
+
 void ai_cutdown(World& w)
 {
     for (const auto& t : w.L.teams) {
@@ -1167,13 +1188,19 @@ void ai_cutdown(World& w)
             const bool stash = would_stash(w, team, *c);
             const std::string id = c->id;
             const double v = w.value(*c, team);
-            if (!release_player(w, team, id, "cut-down").empty()) break;
+            if (!release_player(w, team, id, cutdown_detail(w, team, *c)).empty()) break;
             if (stash) stashable.push_back({v, id});
         }
         std::stable_sort(stashable.begin(), stashable.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
         for (std::size_t i = 0; i < stashable.size() && static_cast<int>(i) < stash_limit(w); ++i) {
             w.stashes[stashable[i].second] = team;
             ++w.stashCount;
+            // #114 point 8: the stash's reason on the cut's own move (debug why: the AI's real reason)
+            for (auto it = w.log.rbegin(); it != w.log.rend() && it->day == w.today; ++it)
+                if (it->playerId == stashable[i].second && it->teamId == team && (it->kind == "waive" || it->kind == "release")) {
+                    it->why += "; stashed: hoped he clears waivers for the practice squad";
+                    break;
+                }
         }
     }
     register_waiver_interest(w);
@@ -1325,6 +1352,7 @@ void play_game_day(World& w)
         if (!playing.count(t.id)) practice_week(w, t.id, wk); // #22: the bye week
     prof::mark("game:odds_kickoff"); odds_kickoff(w, wk); // #126: the week's line moves (the injury report, late news, weather, public money) and the closing line
     prof::mark("game:depth_game_day"); depth_game_day(w, "regular"); // #12: saved-chart triggers, AI snap limits
+    prof::mark("game:sense_game_day"); sense_game_day(w, playing); // #115 area 7 soak: groups and starting slots covered
     prof::mark("game:healthy_strength"); const auto strength = healthy_strength(w);
     prof::mark("game:make_game_plans"); make_game_plans(w, wk); // Topic 4 #3 / P7 (MG24): each side's plan and how well the other reads it
     prof::mark("game:ai_game_plan_dials"); for (const auto& g : w.season.schedule.games) // #74 A5: the coordinators set the unit dials from the matchup
@@ -1591,11 +1619,11 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("scouting_new_class"); scouting_new_class(W);     // FS7: a new class: interviews and visits reset
             }
             else if (e->id == "cutdown") {
-                prof::mark("training_camp_end"); training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); locker_cutdown(W); // MG25: camp first; MG28: the room re-forms
+                prof::mark("training_camp_end"); training_camp_end(W); ai_cutdown(W); ai_cap_compliance(W); cuts_after_cutdown(W); locker_cutdown(W); // MG25: camp first; MG28: the room re-forms; #114 soak
                 prof::mark("mentoring_cutdown"); mentoring_cutdown(W); // #8: graduations, the season's bond, the head coach's assignments
                 prof::mark("ai_front_load"); ai_front_load(W); // Answers (cap use): the cut-down frees room; a team well under spends it forward too, so it doesn't roll over and pile up
             }
-            else if (e->id == "waivers_ps") { ai_form_practice_squads(W); pool_cutdown(W); } // #81: the in-season pool starts
+            else if (e->id == "waivers_ps") { ai_form_practice_squads(W); cuts_after_waivers(W); pool_cutdown(W); } // #81: the in-season pool starts; #114 soak
             else if (e->id == "season_end") {
                 prof::mark("resolve_pick_conditions"); resolve_pick_conditions(W);
                 prof::mark("resolve_promises"); resolve_promises(W);
@@ -1631,6 +1659,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("record_fog_week"); record_fog_week(W, "seasonEnd"); // FS10 (#25): own players' bands at season end
                 prof::mark("clutch_season_end"); clutch_season_end(W);    // #27: clutch grows with big-game experience
                 W.lastPracticeSummary = practice_season_summary(W); // #22 / #32 (soak)
+                prof::mark("sense_season_end"); sense_season_end(W); // #114 / #115 soak
                 prof::mark("av_season_end"); av_season_end(W); // AV9 soak
                 prof::mark("ai_season_end"); ai_season_end(W);
             }
