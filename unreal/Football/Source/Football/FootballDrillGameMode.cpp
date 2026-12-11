@@ -6,6 +6,7 @@
 #include "FootballGameDirector.h"
 #include "FootballPassPlayDirector.h"
 #include "FootballTackleDirector.h"
+#include "FootballBumpDirector.h"
 #include "FootballShell.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -35,6 +36,7 @@ void AFootballDrillGameMode::StartPlay()
 	if (Mode.Equals(TEXT("front"), ESearchCase::IgnoreCase)) GetWorld()->SpawnActor<AFootballFrontDirector>();
 	else if (Mode.Equals(TEXT("drill"), ESearchCase::IgnoreCase)) GetWorld()->SpawnActor<AFootballDrillDirector>();
 	else if (Mode.Equals(TEXT("tackle"), ESearchCase::IgnoreCase)) GetWorld()->SpawnActor<AFootballTackleDirector>();
+	else if (Mode.Equals(TEXT("bump"), ESearchCase::IgnoreCase)) GetWorld()->SpawnActor<AFootballBumpDirector>(); // the collision test: today vs active ragdoll
 	else if (Mode.Equals(TEXT("pass"), ESearchCase::IgnoreCase) || FParse::Param(FCommandLine::Get(), TEXT("FootballEleven")))
 		GetWorld()->SpawnActor<AFootballPassPlayDirector>();
 	else if (Mode.IsEmpty() && AFootballShell::WantsMenu()) GetWorld()->SpawnActor<AFootballShell>(); // a plain launch: the main menu

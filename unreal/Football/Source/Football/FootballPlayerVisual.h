@@ -190,6 +190,7 @@ public:
 	bool CanPair() const;
 
 	USkeletalMeshComponent* GetBodyMesh() const { return Mesh; }
+	UPhysicalAnimationComponent* GetPhysicalAnimation() const { return PhysicalAnimation; } // the collision test (FootballBumpDirector)
 
 protected:
 	virtual void BeginPlay() override;

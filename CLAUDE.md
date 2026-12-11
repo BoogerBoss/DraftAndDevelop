@@ -131,7 +131,11 @@ Unreal (engine at `D:\UE_5.8`; close the editor first, Live Coding blocks builds
   `-FootballOffenseOnly` the old way (every offense, both teams, defences AI); `-FootballWatch` watches AI vs AI,
   `-FootballSeed=<n>` picks the game. Other modes: `-FootballMode=pass` one pass play after
   another (`-FootballEleven` for 11-on-11), `-FootballMode=drill` pass-rush drill,
-  `-FootballMode=tackle` tackling view. The ticker shows the commentary booth (#110; `-FootballPlainTicker`: the plain play-by-play). `-FootballMode=front`: the management front end (run a franchise; the sim plays every
+  `-FootballMode=tackle` tackling view. `-FootballMode=bump`: the collision test (two pairs run head-on at a jog, a run and a sprint, today's ragdoll
+  beside an active ragdoll with muscles on every bone; `-FootballBumpSpeed=N` one speed, `-FootballBumpPelvis=X` /
+  `-FootballBumpMuscle=X` scale its muscles, `-FootballGifDir` frames; `-FootballBumpRun` no contact: the active ragdoll runs beside
+  the plain clip and logs how far it is off it; `-FootballBumpFloat` the old floating pelvis, `-FootballBumpLimits=X` joint limits times X
+  (default 2); a test scene, the game doesn't use it). The ticker shows the commentary booth (#110; `-FootballPlainTicker`: the plain play-by-play). `-FootballMode=front`: the management front end (run a franchise; the sim plays every
   game; `-FootballFrontAuto=N [-FootballLeague=default-32] [-FootballTeam=ID]` builds a league and presses Continue N
   times, for screenshot checks; `-FootballFrontPlay` plays game day in 3D instead: a look, a `<png>_match.png` shot,
   sim the rest, back to the screen). Game day's "Play the game" hands your game (as management built it) to the 3D
