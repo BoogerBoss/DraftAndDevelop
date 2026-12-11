@@ -1104,6 +1104,28 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	else if (!Coast.IsActive())
 		Coast.Start(NumBodies, [&](int32 i) -> const FFootballBodyPose& { return Curr.Body[i]; }, Visuals, Kick ? Kick->world() : Play->world(), Curr.Holder);
 	Coast.Tick(DeltaSeconds * SimSpeed, Curr.Ball);
+	// The snap report (contact step 1): what last frame drew against the sim, before this frame's placing.
+	const fsim::World* SnapW = bFieldGoal || Stage == EStage::Replay ? nullptr : Kick ? &Kick->world() : Play ? &Play->world() : nullptr;
+	TBitArray<> Linked(false, NumBodies);
+	if (SnapW)
+		for (const fsim::Link& L : SnapW->links())
+			if (L.a < NumBodies && L.b < NumBodies)
+			{
+				Linked[int32(L.a)] = true;
+				Linked[int32(L.b)] = true;
+				bool bSeen = false;
+				SnapLinks.Add((uint64(L.a) << 32) | uint64(L.b), &bSeen);
+				if (!bSeen) DrawSnaps.NoteContact();
+			}
+	if (DrawSnaps.Num() != NumBodies) DrawSnaps.Reset(NumBodies);
+	FFootballSnapReport::FFrame SnapFrame;
+	SnapFrame.bLive = Stage == EStage::Live || Stage == EStage::Kick;
+	SnapFrame.bWhistle = bWhistle;
+	SnapFrame.bBreak = Stage == EStage::PreSnap && BreakTime < BreakDur;
+	if (bWhistle && !bSnapWhistle) { DrawSnaps.PlayDone(++SnapPlays); SnapLinks.Reset(); }
+	bSnapWhistle = bWhistle;
+	for (int32 i = 0; i < NumBodies && Stage != EStage::Replay; ++i)
+		if (Visuals.IsValidIndex(i) && Visuals[i]) DrawSnaps.Measure(i, Visuals[i], SnapFrame, Linked[i], DeltaSeconds);
 	for (int32 i = 0; i < NumBodies; ++i)
 	{
 		FFootballBodyPose P = Lerp(Prev.Body[i], Curr.Body[i], Alpha);
@@ -1122,6 +1144,7 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 			P.Velocity = FVector(Run.X, Run.Y, 0.f);
 			if (U < 0.8f && Run.SizeSquared2D() > 400.f) P.Yaw = Run.Rotation().Yaw;
 		}
+		DrawSnaps.NoteSim(i, P.Location, P.Yaw);
 		Visuals[i]->ApplyPose(P, DeltaSeconds);
 		FTransformTrajectory Path;
 		const bool bPath = bPaths && LookAhead.Trajectory(i, P.Location, P.Yaw, Path);

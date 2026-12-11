@@ -136,6 +136,11 @@ public:
 	void PlayPair(UAnimSequence* Clip, float ContactTime, float EndTime, bool bGoesDown, const FVector& Warp, float WarpYaw, bool bUpper,
 				  float Rate = 1.2f, float Lead = 0.3f, float FallAt = 0.f, float BlendIn = 0.06f);
 	bool InPair() const { return Act.Kind == EAction::Pair; }
+	// The snap report (FootballSnapReport.h): the drawn body as last rendered - between the hips, facing square to them.
+	bool DrawnBody(FVector& OutHips, float& OutYaw) const;
+	FVector DrawnMesh() const;
+	uint8 ActionKind() const { return uint8(Act.Kind); }
+	float ContactShow() const;
 	// A pair started at the grip, before the sim put him down: its clip time, the fall's, the other man; re-timing
 	// (clip seconds a second), the line-up as the sim turns him, and blending it out (the look-ahead changed its mind).
 	bool InEarlyPair() const { return InPair() && Act.Fall > 0.f; }

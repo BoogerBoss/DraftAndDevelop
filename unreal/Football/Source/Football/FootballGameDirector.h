@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "FootballCoast.h"
 #include "FootballLookAhead.h"
+#include "FootballSnapReport.h"
 #include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
 #include "FootballTeams.h"
@@ -181,6 +182,10 @@ private:
 	// Animation step 2: each body's path (the past from the sim, the future from a copy run ahead with the stick held).
 	FFootballLookAhead LookAhead;
 	FFootballCoast Coast; // after the whistle: men still up pull up over a second or two (presentation)
+	FFootballSnapReport DrawSnaps; // contact step 1: every drawn snap, by cause (FootballSnapReport.h)
+	TSet<uint64> SnapLinks;          // the sim's links seen this play (each new one a contact)
+	bool bSnapWhistle = false;
+	int32 SnapPlays = 0;
 	FFootballQbAnim QbAnim; // the QB's drop and throw clips (presentation)
 	// #184 Unreal item 6: hit as he throws - the rusher's arms on him (HitThrowBy, for HitThrowFor s), the QB jolted, the
 	// ball wobbling in its flight (BallWobble: on until it lands or is caught).

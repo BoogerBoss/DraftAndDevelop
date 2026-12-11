@@ -1233,6 +1233,22 @@ FVector AFootballPlayerVisual::PairPushVelocity() const
 	return V;
 }
 
+bool AFootballPlayerVisual::DrawnBody(FVector& OutHips, float& OutYaw) const
+{
+	static const FName L(TEXT("thigh_l")), R(TEXT("thigh_r"));
+	if (!Mesh || Mesh->GetBoneIndex(L) == INDEX_NONE || Mesh->GetBoneIndex(R) == INDEX_NONE) return false;
+	const FVector A = Mesh->GetBoneLocation(L), B = Mesh->GetBoneLocation(R);
+	OutHips = (A + B) * 0.5f;
+	const FVector Fwd = FVector::CrossProduct((B - A).GetSafeNormal2D(), FVector::UpVector);
+	if (Fwd.IsNearlyZero()) return false;
+	OutYaw = float(Fwd.Rotation().Yaw);
+	return true;
+}
+
+FVector AFootballPlayerVisual::DrawnMesh() const { return Mesh ? Mesh->GetComponentLocation() : FVector::ZeroVector; }
+
+float AFootballPlayerVisual::ContactShow() const { return ActiveRagdoll && ActiveRagdoll->IsOn() ? ActiveRagdoll->GetShow() : 0.f; }
+
 bool AFootballPlayerVisual::CanPair() const
 {
 	return !bRagdoll && Act.Kind != EAction::GetUp && Act.Kind != EAction::Pair && Act.Kind != EAction::Fall && !OldLook();
