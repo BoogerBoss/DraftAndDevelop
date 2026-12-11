@@ -699,6 +699,53 @@ struct PlayerFile {
     const SeasonLine* line_of(int season) const;
 };
 
+// #101 follow anyone (follow.h): the people and teams you follow and the alerts they raised. Yours only: nothing in the
+// league reads it. Alerts come only from public records (the transaction log's public kinds, the news feed, rumours,
+// the media's read of a club's direction, head-of-football interview lists), never from private ones.
+struct FollowEntry {
+    std::string id;          // a player or staff id, or a team id
+    std::string kind;        // player | staff | team
+    int since = 0;           // the day you followed
+    int remindDay = -1;      // "remind me about him in X days" (-1 none)
+};
+struct FollowAlert {
+    int day = 0;
+    std::string subject;     // whom it is about (a person or team id)
+    std::string kind;        // the alert's kind (follow.json `alerts`)
+    std::string text;        // the line on the FYI
+    std::string playerId;    // a person the alert links to ("" = the team)
+    bool shortlist = false;  // raised through "everyone on my shortlists", not a follow
+};
+struct FollowState {
+    std::vector<FollowEntry> entries;
+    bool shortlists = false;                          // "tell me about everyone on my shortlists" (coaches' too, when built)
+    std::vector<FollowAlert> alerts;
+    int shortlistsSince = -1;                         // the day the shortlist setting went on
+    std::size_t logCursor = 0;                        // transactions already read (the log is never trimmed)
+    int scanDay = -1;                                 // the day of the last scan (news and rumours are trimmed: read by day)
+    std::map<std::string, int> told;                  // de-duplication key -> day (news, rumours, interviews; old ones pruned)
+    std::map<std::string, std::string> directionRead; // followed team -> the media's read last seen
+};
+// #86 trade history (tx_history.h): trades judged once settled, and the GMs they burned (point 3).
+struct TradeBurn {
+    int season = 0;                // the season the trade settled
+    std::string loser, winner;     // decision makers ("you" or a GM's staff id) on the trade's day
+    std::string loserTeam, winnerTeam;
+};
+struct TradeHistoryState {
+    std::set<int> judged;          // deal ids (the first side's DealRecord) already judged
+    std::vector<TradeBurn> burns;
+    int lopsided = 0, settled = 0, tieDrops = 0, tieNudges = 0; // soak counts
+};
+// #118 your news view (news_filters.h): remembered between visits; nothing in the league reads it.
+struct NewsPrefs {
+    std::set<std::string> groups;  // ticked groups (empty = every group)
+    std::set<std::string> kinds;   // kinds ticked inside an opened group (empty = the whole group)
+    std::string team;              // one team ("" = all)
+    bool myDivision = false, shortlists = false, following = false;
+    std::set<std::string> muted;   // "Keep out of my headlines": groups kept off the Home card, recap and tickers
+};
+
 struct Transaction {
     int day = 0;
     std::string teamId, kind, playerId, detail, otherTeamId;
@@ -1520,6 +1567,9 @@ public:
     std::vector<std::string> cast;
     std::vector<Rumour> rumours;         // AV8
     SocialState social;                  // #56 posts, #121 fans' voice, #122 community work
+    FollowState follow;                  // #101 your follows and their alerts (follow.h)
+    TradeHistoryState tradeHistory;      // #86 trades judged in hindsight, burned GMs (tx_history.h)
+    NewsPrefs newsPrefs;                 // #118 your news filters and headline muting (news_filters.h)
     std::vector<PowerWeek> powerRankings; // AV8
     OddsState odds;                       // #126 the book's lines, futures and rating (odds.h); nothing reads it back
     Json reasonData;                      // AV8: data/ai/reasons.json

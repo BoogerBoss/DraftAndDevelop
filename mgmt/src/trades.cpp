@@ -1,4 +1,5 @@
 #include "footballmgmt/trades.h"
+#include "footballmgmt/tx_history.h"
 #include "footballmgmt/hot_seat.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/promises.h"
@@ -461,7 +462,8 @@ TradeValuation evaluate_trade(const World& w, const std::string& team, const Tra
     }
 
     const std::string other = answering ? t.from : t.to;
-    const double margin = T(w).at("acceptMargin").get<double>() + rep_effect(w, other, "tradeCaution");
+    // #86 point 3: a GM burned by a lopsided trade with the other side's GM asks a little more ("not again")
+    const double margin = T(w).at("acceptMargin").get<double>() + rep_effect(w, other, "tradeCaution") + trade_history_margin(w, team, other);
     v.accept = v.get >= v.give * (1.0 + margin) && v.get > 0;
     v.reason = v.accept ? "fair" : v.get < v.give ? "giving_more" : "not_enough";
     v.why = v.accept ? "fair for us" : (v.get < v.give ? "we'd be giving more than we get" : "not enough over what we give");

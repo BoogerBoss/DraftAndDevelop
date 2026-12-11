@@ -686,9 +686,9 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #86 Trade history
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Lopsided trades (two grades apart) a minority, under about 20 % | not audited | overlaps #62's "lopsided trades rare" (partly) |
-| Ties dropped by trades a small share of all tie changes | not audited | |
-| No pair of AI GMs stops trading entirely because of one deal | not audited | |
+| Lopsided trades (two grades apart) a minority, under about 20 % | built 2026-12-11, not run | trades: "Lopsided settled trades, share" (World::tradeHistory; overlaps #62's "lopsided trades rare") |
+| Ties dropped by trades a small share of all tie changes | built 2026-12-11, not run | trades: "Tie reasons from lopsided trades, share of all" (placeholder under 2 %) |
+| No pair of AI GMs stops trading entirely because of one deal | missing | the ask fades over 3 seasons and needs the same two men in the seats; no row yet |
 
 ### #87 Room measures (F5)
 | Check (target) | Status | Row · verdict / note |
@@ -784,7 +784,7 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
 | News counts per season inside the ranges (budget 3–6, ribbon-cuttings 3–8) | built 2026-12-11, not run | news: "Owner budget news a season (#103)", "Ribbon-cutting news a season (#106)" |
-| No alert fires for something that wasn't public | not audited | |
+| No alert fires for something that wasn't public | built 2026-12-11 as a test | follow alerts read only follow.json's public kinds, the feed, rumours, the media's direction read and the interview lists (test_follow101); soaks play every club as AI, so no follows to measure |
 
 ### #104 Stadium and season tickets
 | Check (target) | Status | Row · verdict / note |

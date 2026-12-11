@@ -7,6 +7,7 @@
 #include <condition_variable>
 #include <cstdio>
 #include <map>
+#include <set>
 #include <deque>
 #include <exception>
 #include <filesystem>
@@ -20,6 +21,7 @@
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/posts.h"
 #include "footballmgmt/seat.h"
+#include "footballmgmt/staff_career.h"
 
 namespace fmgmt {
 
@@ -40,6 +42,8 @@ struct Front::Impl {
     const SimMatch* matchSim = nullptr;  // the engine's match while one is out
     bool matchTaken = false, matchDone = false, matchCancel = false;
     SimBoxScore matchBox;
+    // views asked for (worker thread only): #118 search, #102 compare, #86 the log's filters
+    std::string searchQuery, compareA, compareB, txTeam, txType, txOther;
 
     Impl() { worker = std::thread([this] { loop(); }); }
     ~Impl()
@@ -243,6 +247,60 @@ struct Front::Impl {
                 for (const auto& c : r->calls) v.radio.push_back(c.second);
             v.socialLine = social_line_label(w, social_line(w, me));
             v.programme = community_programme_choice(w, me);
+        }
+
+        { // #118 the news through your filters, the headline spots, the groups; search
+            const NewsPrefs& np = s->news_prefs();
+            std::map<std::string, std::string> label;
+            for (const auto& g : news_groups(w)) {
+                v.newsGroups.push_back({g.id, g.label});
+                label[g.id] = g.label;
+            }
+            v.newsGroupsOn.assign(np.groups.begin(), np.groups.end());
+            v.newsMuted.assign(np.muted.begin(), np.muted.end());
+            v.newsFollowing = np.following;
+            for (const NewsRow& r : s->news(60)) v.news.push_back({date_label(r.day).substr(0, 6), r.team, label[r.group], r.headline, r.tier == "headline"});
+            for (const NewsRow& r : s->headlines(w.today - 7, 10)) v.headlines.push_back({date_label(r.day).substr(0, 6), r.team, label[r.group], r.headline, true});
+            v.searchQuery = searchQuery;
+            if (!searchQuery.empty())
+                for (const SearchHit& h : s->search(searchQuery)) v.searchResults.push_back(h.group + ": " + h.text);
+        }
+        { // #101 who you follow
+            for (const auto& e : s->follows()) {
+                if (e.kind == "team") v.following.push_back(name(e.id));
+                else if (const Player* p = w.player(e.id)) v.following.push_back(p->position + " " + p->name() + (p->teamId.empty() ? "" : " (" + p->teamId + ")"));
+                else if (const Staff* sf = find_staff(w, e.id)) v.following.push_back(sf->role + " " + sf->name() + (sf->teamId.empty() ? "" : " (" + sf->teamId + ")"));
+            }
+            v.followShortlists = w.follow.shortlists;
+        }
+        if (!compareA.empty()) { // #102
+            v.compareA = compareA;
+            v.compareB = compareB;
+            const OJson c = s->compare(compareA, compareB);
+            if (c.contains("error")) v.compareError = c.at("error").get<std::string>();
+            else
+                for (const auto& r : c.at("rows")) {
+                    auto str = [](const OJson& x) { return x.is_string() ? x.get<std::string>() : x.dump(); };
+                    v.compare.push_back({r.at("section").get<std::string>(), r.at("label").get<std::string>(), str(r.at("a")), str(r.at("b")), r.at("better").get<std::string>()});
+                }
+        }
+        { // #86 the Transaction log as filtered
+            TxFilter f;
+            f.team = txTeam.empty() ? me : txTeam == "all" ? std::string() : txTeam;
+            f.type = txType;
+            f.other = txOther;
+            f.max = 60;
+            for (const TxRow& r : s->transactions(f)) {
+                std::string line = date_label(r.day).substr(0, 6) + "  " + r.team + (r.other.empty() ? "" : " / " + r.other) + "  " + r.kind;
+                if (const Player* p = r.playerId.empty() ? nullptr : w.player(r.playerId)) line += "  " + p->position + " " + p->name();
+                if (!r.line.empty()) line += ": " + r.line;
+                if (r.trade && !r.sides.empty()) {
+                    for (const auto& sd : r.sides) line += "  [" + sd.team + " (" + holder_name(w, sd.gm) + ") " + (sd.hindsight.empty() ? "-" : sd.hindsight) + (sd.settled ? "" : " running") + "]";
+                    if (!r.winner.empty()) line += r.winner == "even" ? "  even" : "  winner " + r.winner;
+                }
+                v.transactions.push_back(line);
+            }
+            if (!f.team.empty() && !txOther.empty() && (txType.empty() || txType == "trades")) v.tradeSummary = s->trades_summary(f.team, txOther).line;
         }
 
         // #99 / #16: out of work, the job market
@@ -592,6 +650,82 @@ void Front::set_community_programme(const std::string& choice)
         if (!p_->s) return;
         const std::string why = p_->s->set_community_programme(choice);
         if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::follow(const std::string& id)
+{
+    p_->push("Following", [this, id] {
+        if (!p_->s) return;
+        const std::string why = p_->s->follow(id);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::unfollow(const std::string& id)
+{
+    p_->push("Unfollowing", [this, id] {
+        if (!p_->s) return;
+        const std::string why = p_->s->unfollow(id);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::follow_shortlists(bool on)
+{
+    p_->push("Setting the shortlist alerts", [this, on] {
+        if (p_->s) p_->s->follow_shortlists(on);
+    });
+}
+
+void Front::news_filter(const std::vector<std::string>& groups, bool following, const std::string& team)
+{
+    p_->push("Filtering the news", [this, groups, following, team] {
+        if (!p_->s) return;
+        NewsPrefs np = p_->s->news_prefs();
+        np.groups = std::set<std::string>(groups.begin(), groups.end());
+        np.following = following;
+        np.team = team;
+        const std::string why = p_->s->set_news_filters(np);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::news_reset()
+{
+    p_->push("Showing all the news", [this] {
+        if (p_->s) p_->s->reset_news();
+    });
+}
+
+void Front::news_mute(const std::vector<std::string>& groups)
+{
+    p_->push("Setting the headline muting", [this, groups] {
+        if (!p_->s) return;
+        const std::string why = p_->s->mute_headlines(groups);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::search(const std::string& query)
+{
+    p_->push("Searching", [this, query] { p_->searchQuery = query; });
+}
+
+void Front::compare(const std::string& a, const std::string& b)
+{
+    p_->push("Comparing", [this, a, b] {
+        p_->compareA = a;
+        p_->compareB = b;
+    });
+}
+
+void Front::transactions(const std::string& team, const std::string& type, const std::string& other)
+{
+    p_->push("Filtering the transactions", [this, team, type, other] {
+        p_->txTeam = team;
+        p_->txType = type;
+        p_->txOther = other;
     });
 }
 
