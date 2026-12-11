@@ -21,6 +21,7 @@
 
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/franchise.h"
@@ -50,11 +51,12 @@ struct Stop {
 struct TodoItem {
     int id = 0;
     std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner, votes, the report) | cap_floor | league_ruling |
-                                 // committee_ballot | committee_result
+                                 // committee_ballot | committee_result | discipline (#107: a case on your team)
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;
     int offerId = -1;            // a trade offer's id (kind trade_offer)
+    int caseId = -1;             // #107: a discipline case's id (kind discipline)
     int created = 0, expires = -1; // days; at `expires` the staff decide
     bool open = true;
     std::string outcome;         // what happened to it
@@ -156,6 +158,7 @@ public:
     void follow_seat();                                  // after a day or a job move: fired or hired, the session follows
     bool cover_gate(const CoverMove& m);                 // world.coverGate: true = held for you (a to-do)
     std::string cover_apply(TodoItem& t, const std::string& choice, const std::string& who);
+    std::string discipline_apply(TodoItem& t, const std::string& choice, Money fine, int quarters, int games, const std::string& reason, const std::string& who);
     bool after_check_in();         // your game day: the morning (the doctor's report) and the check-in's to-do
     std::vector<std::string> last_sim;                  // summary of what the last Continue simulated
     // Stop (any thread): the running Continue / fast-forward returns at the end of the current day.
@@ -208,6 +211,26 @@ public:
     std::string cover_answer(int todoId, const std::string& choice); // cover_ir: "ir" | "keep"; cover_sign: an option's id | "none"
     std::string delegate_cover(bool toStaff);
     bool cover_delegated() const { return delegated_.count("roster_cover") > 0; }
+
+    // --- team discipline (#107; discipline.h). The code: the head coach drafts it at the new league year; until it's
+    // announced at camp you can edit any cell, refill a row's repeat columns from the ladder, set the social media line
+    // (open | careful | locked) or hand it back to him. Then it's fixed for the season. Each infraction on your team is
+    // a "discipline" decision card: stick to the code (accept; the default when nobody answers by your next game day),
+    // take the head coach's call, or adjust the fine and benching with a reason (discipline.json "reasons"). The mode:
+    // ask (cards) | head_coach (he decides them) | apply_code (the code without asking). All journalled.
+    const TeamCode& discipline_code() { return team_code(w(), team_); }
+    std::string discipline_code_word() { return code_strictness_word(w(), team_code(w(), team_)); }
+    std::string discipline_code_read() { return code_room_read(w(), team_, team_code(w(), team_)); }
+    std::string code_set(const std::string& kind, int offence, Money fine, int quarters, int games);
+    std::string code_fill(const std::string& kind);
+    std::string code_social(const std::string& line);
+    std::string code_head_coach();
+    // choice: code | head_coach | adjust (then fine, quarters, games and a reason id)
+    std::string discipline_answer(int todoId, const std::string& choice, Money fine = 0, int quarters = 0, int games = 0, const std::string& reason = "");
+    std::string delegate_discipline(const std::string& mode);
+    std::string discipline_mode() const;
+    std::string discipline_history(const std::string& playerId) const { return discipline_history_line(w(), playerId, team_); }
+    std::string discipline_gate(const DisciplineCase& c); // World::disciplineGate
 
     // --- your seat (#16; Rob 2026-12-09). Fired, you're out of work: team() stays your last club for its views, but
     // nothing of its holds for you (no game-day holds, trades, plans or calls) and its head coach takes the chart and

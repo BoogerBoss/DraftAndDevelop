@@ -1,4 +1,5 @@
 // #6 Locker-room upside and escalation (escalation.h).
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/escalation.h"
 
 #include <algorithm>
@@ -161,7 +162,7 @@ void do_break(World& w, const std::string& team, Player& p, int tierIdx, double 
             w.log_tx(team, "trade_demand", p.id, "demands a trade publicly");
         } else {
             form = "walks out of practice";
-            w.log_tx(team, "conduct_fine", p.id, "walked out of practice");
+            discipline_infraction(w, team, p.id, "conduct", "walked out of practice (insubordination)"); // #107: the code's line
             w.teams[team].cap.cash[w.year.season] += static_cast<Money>(B.value("walkoutFine", 50000.0));
         }
         story_fire(w, team, "break_extreme", form, {p.id});

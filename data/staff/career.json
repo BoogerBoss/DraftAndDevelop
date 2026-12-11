@@ -205,7 +205,8 @@
     // dated events: [size, fade days]
     "events": { "passedOver": [-3, 365], "promoted": [3, 365], "blocked": [-2, 180], "extension": [2, 240], "raiseGiven": [3, 240],
                 "raiseRefused": [-4, 365], "playCallingGiven": [2, 56], "playCallingTaken": [-3, 56], "clinic": [1.5, 365],
-                "pride": [2, 365], "keptAgainstWill": [-4, 365], "promiseKept": [2, 240], "promiseBroken": [-5, 365] },
+                "pride": [2, 365], "keptAgainstWill": [-4, 365], "promiseKept": [2, 240], "promiseBroken": [-5, 365],
+                "overruled": [-1, 56] }, // #107: you overruled his advice on a discipline card (placeholder (#107))
     // control, respect and career land on his tie with you too (S2, #87's rule: sized together): x tieScale, lasting
     // this many seasons
     "onTie": { "passedOver": 1, "promoted": 1, "blocked": 1, "extension": 1, "raiseGiven": 1, "raiseRefused": 1.5,

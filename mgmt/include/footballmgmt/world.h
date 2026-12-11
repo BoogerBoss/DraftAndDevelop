@@ -18,6 +18,7 @@
 #include "footballmgmt/draft_types.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/development.h"
+#include "footballmgmt/discipline_types.h"
 #include "footballmgmt/leaguegen.h"
 #include "footballmgmt/preseason.h"
 #include "footballmgmt/season.h"
@@ -1313,6 +1314,7 @@ public:
     Json moodData;                    // MG27
     Json roomData;                    // MG28
     Json cultureData;                 // MG29
+    DisciplineState discipline;       // #107 the code of conduct, its cases, benchings and history
     std::map<std::string, double> rivalries; // MG29: "A|B" (sorted) -> intensity 0-100
     std::size_t rivalryLogCursor = 0;
     // MG31
@@ -1384,6 +1386,9 @@ public:
     std::function<bool(const World&, const std::string& team, const std::string& playerId)> faOfferHold;
     // ui-prototype: roster cover (Rob 2026-12-09) - true = the move waits for the human (a to-do); false = the staff make it
     std::function<bool(World&, const CoverMove&)> coverGate;
+    // #107 team discipline: a case on the human's team - "hold" = a decision card waits for him, "code" = apply the code
+    // without asking, "" = the head coach decides (as for an AI club)
+    std::function<std::string(World&, const DisciplineCase&)> disciplineGate;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

@@ -1,4 +1,5 @@
 #include "footballmgmt/depth.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/promises.h"
@@ -98,11 +99,12 @@ std::vector<const Player*> available(const World& w, const std::string& team)
     std::vector<const Player*> out;
     // a game day with your 48 set (Rob 2026-12-08): the chart is drawn from them only
     if (const TeamFile& tf = w.teams.at(team); w.depthGameDay && tf.activesDay == w.today && !tf.actives.empty()) {
-        for (const auto& id : game_day_actives(w, team).actives) out.push_back(w.player(id));
+        for (const auto& id : game_day_actives(w, team).actives)
+            if (!discipline_benched(w, id)) out.push_back(w.player(id)); // #107: benched by the team: dressed, off the chart
         return out;
     }
     for (const Player* p : w.on_team(team, Status::Roster))
-        if (!w.injured(*p)) out.push_back(p);
+        if (!w.injured(*p) && !(w.depthGameDay && discipline_benched(w, p->id))) out.push_back(p); // #107: a game day's team benching
     for (const Player* p : w.on_team(team, Status::PracticeSquad))
         if (w.files.at(p->id).elevated && !w.injured(*p)) out.push_back(p);
     return out;

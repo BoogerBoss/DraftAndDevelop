@@ -114,6 +114,7 @@ add_library(footballmgmt
     src/mood.cpp
     src/locker.cpp
     src/culture.cpp
+    src/discipline.cpp
     src/story.cpp
     src/owner.cpp
     src/business.cpp
@@ -188,6 +189,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_mood.cpp
         tests/test_locker.cpp
         tests/test_culture.cpp
+        tests/test_discipline107.cpp
         tests/test_story.cpp
         tests/test_owner.cpp
         tests/test_owner15.cpp

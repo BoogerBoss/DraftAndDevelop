@@ -39,6 +39,7 @@
 #include "footballmgmt/mood.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/culture.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/story.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/business.h"
@@ -835,6 +836,7 @@ void begin_league_year(World& w, int season)
         locker_new_league_year(w); // MG28: turnover, duos, groups re-form
         mentoring_new_league_year(w); // #8: the per-season drift budget resets
         rivalry_new_league_year(w); // MG29
+        discipline_new_league_year(w); // #107: the head coaches draft their codes; counts and benchings reset
         owner_new_league_year(w);   // MG31: this year's goals
         story_cast_refresh(w);      // MG30: the core cast
     }
@@ -1395,6 +1397,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("ai_assign_tags"); ai_assign_tags(W);
                 prof::mark("holdouts_at_camp"); holdouts_at_camp(W);
                 prof::mark("training_camp_start"); training_camp_start(W);    // #32 5b: who reports out of shape
+                prof::mark("discipline_camp"); discipline_camp(W);          // #107: the codes announced; the conditioning test
                 for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
                 for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
@@ -1447,6 +1450,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                     if (!p.teamId.empty() && p.yearsPro == 0)
                         if (const SeasonLine* l = W.file(p.id).line_of(W.year.season); l && l->snaps >= 0.5 * W.rules.leagueAndCap.seasonGames) rep_event(W, p.teamId, "plays_rookies");
                 prof::mark("update_reputation_tags"); update_reputation_tags(W);
+                prof::mark("discipline_season_end"); discipline_season_end(W); // #107 soak: buy-in over the season
                 prof::mark("exit_interviews"); exit_interviews(W);      // MG29
                 prof::mark("knowledge_meeting"); knowledge_meeting(W);    // FS3 (#36): the exit interview
                 prof::mark("identity_season_end"); identity_season_end(W);  // MG29
