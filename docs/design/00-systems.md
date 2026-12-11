@@ -1333,7 +1333,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     move morale, fans, AI calls and free agents' asks.
 64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
-65. ~~**Agency business**~~ **Done: approved 2026-12-01** (Rob 2026-11-21, from #42; nice to have, end of the line;
+65. ~~**Agency business**~~ **Done: approved 2026-12-01, built 2026-12-11 (management side, rulebook 67)** (Rob 2026-11-21, from #42; nice to have, end of the line;
     proposals/65-agency-business.md; no agent discipline; endorsements are part of a player's interest in money): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 

@@ -52,7 +52,8 @@
   // press.bigTradeProfile+ calls a press conference.
   "news": { "kinds": { "sign": 1.0, "trade_acquire": 1.3, "extension": 0.9, "core_extension": 1.0, "room_extension": 0.9, "injury": 0.8, "league_ruling": 0, "holdout": 0, "hold_in": 0,
                        "trade_request": 0, "champion": -1, "identity": 0, "facility_ready": 0, "release": 0.8, "waive": 0.8, "claim": 0.7, "retire": 1.0,
-                       "hof_class": -1, "hof_inducted": 0, "hof_none": 0, "hof_removed": 0, "hof_you": 0, "you_send_off": -1 },
+                       "hof_class": -1, "hof_inducted": 0, "hof_none": 0, "hof_removed": 0, "hof_you": 0, "you_send_off": -1,
+                       "agent_switch": 0.8, "agency_move": 0 },
             "headlineFrom": 5.5, "feedFrom": 4, "starterProfile": 4,
             "rollup": { "sign": "depth signings", "claim": "waiver claims", "release": "releases", "waive": "waivers" }, "rollupMin": 3,
             "maxItems": 400, "recapGames": 3 }

@@ -585,12 +585,12 @@ The "caught plants" row is removed (2026-12-03): #63 has no planting or testing 
 ### #65 Agency business
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| First-round picks signed by big agencies about 70 % | not audited | |
-| Players switching agents about 4–6 % a season, most before a big contract | not audited | |
-| Big agencies over 20 seasons about 4–6, none holding most of the league | not audited | |
-| Clients per agent a few to ~25, big-agency agents more | not audited | same target as #42's row |
-| Bundles uncommon (a few a season league-wide), most discounts, few leverage | not audited | |
-| Statement deals: switched players' first asks slightly above similar players' | not audited | |
+| First-round picks signed by big agencies about 70 % | built, not run | agency · "First-round picks signed by big agencies (%)" 60–80 (2026-12-11) |
+| Players switching agents about 4–6 % a season, most before a big contract | built, not run | agency · "Players switching agents a season (%)" 4–6; "Agent switches before a big contract (%)" 50–100 |
+| Big agencies over 20 seasons about 4–6, none holding most of the league | built, not run | agency · "Agencies running (big agencies)" 4–6; "Clients held by the biggest agency (%)" 0–40, fail over 50 |
+| Clients per agent a few to ~25, big-agency agents more | built | same target as #42's row (agents · clients per agent, most; big over independent) |
+| Bundles uncommon (a few a season league-wide), most discounts, few leverage | built, not run | agency · "Packages offered a season, league-wide" 1–10; "Packages that are discounts (%)" 60–100; "Leverage packages a season" 0–3 |
+| Statement deals: switched players' first asks slightly above similar players' | built, not run | agency · "Statement deals: switched players' opening asks over similar players' (points)" 0.5–6 (same style) |
 
 ### #69 Player valuation review
 | Check (target) | Status | Row · verdict / note |

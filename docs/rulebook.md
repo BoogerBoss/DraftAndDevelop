@@ -5937,3 +5937,118 @@ odds' news items are all feed-tier, never headlines, because the power rankings'
   moving over 3 points without a starting QB 0-1 % and the mean move 0-3 (our reading of "a few points at most");
   preseason win totals miss by 2-3 wins. Measured at batch end.
 - Tests: `mgmt/tests/test_odds126.cpp`.
+
+## 67. The agency business (#65, built 2026-12-11)
+
+Builds on #42's agents (about 120 agents, five agencies). Agents compete for clients the way teams compete for players.
+It reaches you only as news, the Agent page, the agents list and packages in your talks: nothing to manage. Code:
+`mgmt/src/agency.cpp` (`agency.h`); settings `data/contracts/agency.json`. The proposal's own numbers are the 5-day
+notice, the +3 % statement ask, the 2-4 % package discount and the soak targets; **every other number is a placeholder
+(#65)**, to tune against the soak. Measured at batch end.
+
+**Agencies are records.** Each agency keeps its founding season, its strength, its clients and agents at each season's
+end (the trend on the agents list) and its history (hired, left, joined, started, folded, merged). An agent keeps his
+own moves. Every agent now has a school and a home region (a US state or a country) for recruiting ties; an agent who
+was a player has his own.
+
+**A1 Recruiting prospects.** A prospect has no agent until he declares: the upcoming class has declared; the class
+after it declares at the underclassmen's deadline (January, before the combine). That day every declared prospect
+without an agent is pitched:
+- an agent pitches 2 + work ethic x 0.4 / 4 + 0.4 per agent at his agency prospects (rounded, at least 1);
+- agency agents go first, best (Negotiation + Relationships) first, each picking at random among the best 3 x his
+  pitches still under 6 pitches (the consensus board's order);
+- independents pitch prospects they have a tie with first, then the ones with the fewest pitches (passed over);
+- a prospect nobody pitched picks among the independents.
+
+He picks one by odds, exp(score / 0.6), where the score is:
+- track record x 1.6: his agency's (an independent's own) first-round picks (1), second-round picks (0.5) in the last
+  3 drafts and big deals (ranked top 10 at the position when signed, 1 each) in the last 3 seasons, against the
+  league's best (0..1);
+- Relationships: 0.6 x (rating - 10) / 10; reputation: 0.4 x (career seasons / 20, at most 1, + 0.25 for a former
+  player);
+- ties: same school +1.0, same region +0.6, a former player from his school +0.5, the same surname (family) +1.5;
+- his personality (each (trait - 10.5) / 4.5): ego and financial ambition (their mean) x 0.6 x track record (the
+  biggest deals); loyalty x 0.5 when there's a tie; professionalism x the agent's professionalism x 0.4 (the honest
+  name).
+
+Target: agencies sign about 70 % of first-round picks.
+
+**A2 Switching agents.** Rolled on the first of each month for every player in the league (not prospects). His odds a
+season are 0.01 plus each reason that applies:
+- a poor deal: his latest signing (last 2 seasons) graded by the media at a log value-to-cost score of 0.25 or more
+  (#72): +0.05 ("unhappy with his last deal");
+- left unsigned: a free agent of 70+ still unsigned 30 days into the market: +0.08;
+- his agent is Hostile with the team he wants to stay with (on its roster, mood 0+, his deal ending this league year or
+  next): +0.06;
+- a rival's pitch is A3, his agent leaving or retiring A4.
+
+Then x (1 + 0.35 x (10.5 - loyalty) / 4.5 + 0.3 x (financial ambition - 10.5) / 4.5), at least 0.2; loyalty 16+
+x 0.3. Timing: before a big contract (a 70+ player whose deal ends this league year or next, or a 70+ free agent)
+x 2.5, otherwise x 0.6. Held to 0.95; a month is 1 - (1 - odds)^(1/12). The new agent is drawn by the recruiting
+odds over every other agent, an agency's agents +0.6 x his (ego + financial ambition) lean when he leans that way.
+
+The switch takes effect after **5 days' notice**. During it he can't sign: he won't talk (his ask says "changing
+agents: he can't sign until ..."), free agency skips him and a signing is refused. When it ends the switch is news
+("X switches agents before a big contract: A to B"); his relationship with your team is unchanged and the new agent's
+with your GM is his own (#42). **Statement deal:** the new agent's first opening ask for him is + 0.03 x (his
+financial ambition / 10), until the client's next deal. Target: 4-6 % of players a season, most before a big contract.
+
+**A3 Poaching.** On the first of each month an agent tries with chance (attempts / 12): attempts = 1.5 x (1 +
+(competitiveness - 10.5) / 9 + (financial ambition - 10.5) / 9 - (professionalism - 10.5) / 9), at least 0, x 1.4 at
+an agency. His target is another agent's client who is rising (25 or younger, 65+, potential 5+ above) or heading into
+a big contract, weighted by (overall - 50)^2. It works with logistic(poacher's score - holder's score - 1.5), the
+holder helped by the player's loyalty (0.5 x (loyalty - 10.5) / 4.5) and an agency (+0.5) and hurt by the player's
+switch reasons (10 x their sum). A success is a switch ("a rival's pitch") with its notice. Fallout: the loser's
+grudge against the poacher, 30 x (1 + ((resilience + ego) / 2 - 10.5) / 9), fading a third a season; at 15+ he
+shops each free-agent client to 2 more teams when the rival has a free agent at the same group (bidding harder
+against him).
+
+**A4 Agencies grow, shrink, start and fold** (season end, after #42's careers):
+- strength = the clients' share of the league's contract money + 1.0 x its share of early picks (rounds 1-2) in the
+  last 3 drafts;
+- hiring: each agency, strongest first, with chance 0.3 x (its strength / the mean, at most 1.5), hires the best
+  independent with 8+ clients and Negotiation 12+ (by clients x Negotiation); he says yes with 0.6 + (financial
+  ambition - ego) / 40. His clients come with him;
+- leaving: (0.02, + 0.1 when passed over: his agency hired this season, or his list is under half its mean while his
+  Negotiation is at its mean or better) x ego / 10. Each client follows him with 0.6 + 0.04 x (loyalty - 10.5) - 0.3 x
+  (the agency's track record - 0.5), held to 0.05..0.95; the rest stay with the agency (another of its agents by the
+  odds). A new hire doesn't leave in his first season;
+- starting: an independent with 12+ clients and (financial ambition + ego) / 2 of 13+ starts his own agency with
+  0.15 a season ("<surname> Sports Management" and the like);
+- folding: an agency founded before this season with under 12 clients folds; each agent joins the strongest other
+  agency with 0.5, else goes independent;
+- merging: the two weakest agencies, both under 0.5 x the mean strength, merge with 0.05 a season;
+- a retiring agent (#42 careers): the newcomer takes his seat at the agency (if it still runs); his clients go to the
+  agency's other agents by the odds, 0.3 of them choosing again among everyone; an independent's clients choose again.
+
+Agency moves are news (always in the feed). Target: about 4-6 agencies over 20 seasons, none holding most of the
+league.
+
+**A5 Packages.** In the re-signing window (the negotiating window to the new league year) and free agency's active
+period, an agent with two or more clients in one team's talks (its free-agency offers, its own players' talks this
+league year) may offer a package, rolled once a pair a window:
+- a discount for doing both: chance 0.08 (x 2.5 when he's Good or Close with the team and loyal 12+); 2-4 % of the
+  pair's value. Accepted, both players value that team's offers x 1 / (1 - the discount) until both sign there
+  (done), one signs elsewhere (broken) or the window ends;
+- leverage: a tough or hardline agent whose star (82+) is in the talks ties a lesser free-agent client (under 70) to
+  him with chance 0.12: "take him too". Accepted, the team puts in an offer for the lesser client at his market price.
+  Refused, he follows through with 0.6 x (resilience + ego) / 20: the star values that team's offers x 0.95 until he
+  signs.
+
+Your team answers within 3 days (no answer = declined; declining a fair package costs nothing). AI teams take every
+discount, and a leverage package when they have a need at the lesser client's group and the room for both. Target:
+a few a season league-wide, most of them discounts.
+
+**A6 What you know.** Public: client lists, switches and agency moves (news), the agent's agency history. Through your
+business side (your own player, or an agent your front office knows, #42 A7): why a player switched, the reason on a
+player's notice, and a rival agent's pitch to one of your players (heard with 0.25, x 2 when you know the agent).
+
+**Views.** Agent page, Clients tab: client history (gained, lost, why) and agency history. Player page, Contract tab:
+his agent and since when, a notice period, a rival pitch you heard. The agents list (`agencies_view`): each agency's
+agents, clients and trend (growing, steady, shrinking, new), the independents, the agencies gone. Packages:
+`GameSession::bundle_offers` / `bundles` / `bundle_answer` (journalled), `Front::bundle_answer`. Export:
+`franchise-agencies.json`.
+
+**Not built:** #101's follow bell (switches and agency moves as FYI alerts) waits for #101; #118's news filters wait for
+#118 (the news kinds are `agent_switch` and `agency_move`). The notice blocks free-agency and negotiated signings; the
+other signing paths (minimum deals, the practice squad, waiver claims) don't check it.

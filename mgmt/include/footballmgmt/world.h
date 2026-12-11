@@ -407,10 +407,42 @@ struct Agent {
     std::string style;                   // quick | fair | tough (from personality)
     double bandPoint = 0.5;              // his own point inside the style's band
     bool hardliner = false, retired = false, formerPlayer = false;
+    // #65: his ties for recruiting (a school, a home region: a US state or a country) and, for a former player, who he
+    // was; his agency moves (hired, left, started, folded, merged)
+    std::string college, region, exPlayerId;
+    struct Move { int day = 0, season = 0; std::string kind, from, to; };
+    std::vector<Move> moves;
     int trait(const PlayerDefs& d, const char* k) const { const int i = d.trait(k); return i >= 0 && static_cast<std::size_t>(i) < personality.size() ? personality[static_cast<std::size_t>(i)] : 10; }
     int mind_of(const char* k) const { auto it = mind.find(k); return it == mind.end() ? 10 : it->second; }
     std::string name() const { return first + " " + last; }
 };
+// #65 agency business (proposals/65-agency-business.md; agency.h): an agency (the five at league start and any an agent
+// starts), its strength and size by season, and its history.
+struct AgencyNote { int day = 0, season = 0; std::string kind, agentId, text; }; // founded | hired | left | joined | folded | merged
+struct Agency {
+    std::string name;
+    int founded = 0, folded = 0;        // seasons (founded 0 = before the league began; folded 0 = still going)
+    std::string founder;                // agent id ("" = before the league began)
+    double strength = 0;                // A4: clients' contract value share + early-pick share (last season end)
+    std::map<int, int> clientsBySeason; // season -> clients at its end (the trend)
+    std::map<int, int> agentsBySeason;
+    std::vector<AgencyNote> history;
+};
+// #65 a client's move between agents: recruited (A1), switched (A2), poached (A3), followed / handed_on / chose_again (A4)
+struct ClientMove { int day = 0, season = 0; std::string playerId, from, to, kind, reason; bool beforeBig = false; };
+// #65 A2 a switch waiting out its notice: he can't sign a contract until `until`.
+struct AgentNotice { std::string from, to, kind, reason; int day = 0, until = 0; bool beforeBig = false; };
+// #65 A5 a package offer from an agent to a team: two of his clients as one offer.
+struct BundleOffer {
+    int id = 0, day = 0, until = 0, season = 0;
+    std::string agentId, team, star, other, kind; // kind: discount | leverage (star: the client the package hangs on)
+    double share = 0;                             // discount: what he takes off the pair; leverage: the push on the star if refused
+    Money combined = 0;                           // the pair's combined value a year (asks)
+    std::string status = "open";                  // open | accepted | declined | done | broken | expired
+    bool followedThrough = false;                 // leverage refused: he pushed harder on the star
+};
+// #65 A3 / A6 a rival agent's pitch to a team's player, as the team heard it (through its business side)
+struct PoachPitch { int day = 0; std::string team, playerId, agentId; bool took = false; };
 // #5 (group 7 G1): one lasting reason on a relationship: a dated change with its fade (a year-by-year schedule for the
 // heaviest, else linear over `seasons`; neither: a formation reason that fades only while the two are apart).
 struct TieReason {
@@ -1263,6 +1295,22 @@ public:
     std::map<std::string, int> settlementUntil;             // #5 A4: "team|player" -> no re-signing before this day
     int practiceFights = 0, fightEscalations = 0;           // #5 soak (running totals)
     std::map<std::string, int> agentDealings;              // "agent|team" -> talks and deals done (A7 fog)
+    // #65 agency business (agency.h)
+    std::vector<Agency> agencies;                          // every agency, folded ones kept (their history)
+    std::vector<ClientMove> clientMoves;                   // every client gained or lost, with the reason
+    std::map<std::string, AgentNotice> agentNotice;        // player -> his switch in its notice period
+    std::map<std::string, int> agentSince;                 // player -> the day he joined his agent (absent: before the league began)
+    std::map<std::string, std::string> statementDue;       // player -> the new agent whose first deal for him is still to come (A2)
+    std::map<std::string, double> agentGrudges;            // "agent|rival" -> a grudge from a poached client (A3; fades)
+    std::vector<BundleOffer> bundles;                      // A5 package offers (this league year and last)
+    int nextBundleId = 1;
+    std::map<std::string, double> bundleFactor;            // "team|player" -> his offers from the team valued x this while a package stands
+    std::set<std::string> bundleTried;                     // "agent|team|star|other|season": a pair rolled once a window
+    std::vector<PoachPitch> poachPitches;                  // A6: rival pitches a team heard of (two seasons)
+    std::map<int, std::string> dealAgent;                  // #72 deal id -> the agent who did it (track records)
+    std::size_t agencyDealCursor = 0;
+    std::map<int, std::map<std::string, double>> agencySoak; // season -> counter (switches, bundles, recruits ...)
+    std::map<std::string, std::vector<double>> agencyStatementInfl; // soak: statement-deal opening inflation by style
     std::vector<ShoppingRow> shopping;                     // the Shopping to-do rows (kept 30 days)
     std::vector<DealRecord> deals;                         // #72 every graded deal
     int nextDealId = 1;

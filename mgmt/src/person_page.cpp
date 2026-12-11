@@ -1,4 +1,5 @@
 // #71 one person page (group 8 M4). See person_page.h. Reads only; every slot comes from a system that holds it.
+#include "footballmgmt/agency.h"
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/measurables.h"
 #include "footballmgmt/person_page.h"
@@ -825,7 +826,11 @@ OJson job_tab(const World& w, const std::string& id, const std::string& tab, con
                 style[std::to_string(season)] = {{"games", st.games}, {"throws", st.throws}, {"scrambles", st.scrambles}, {"missedTackles", st.missedTackles}, {"interceptions", st.interceptions}};
         return {{"seasons", season_rows(w, id)}, {"style", style}, {"advanced", analytics_player_card(w, id)}}; // #14: the Advanced pill
     }
-    if (tab == "contract" && p) return player_contract(w, *p);
+    if (tab == "contract" && p) {
+        OJson c = player_contract(w, *p);
+        c["agent"] = player_agent_line(w, p->id, viewer); // #65: his agent and since when; a notice period; a rival's pitch you heard
+        return c;
+    }
     if (tab == "duties" && s) return duties_tab(w, *s, viewer);
     if (tab == "staff_development" && s) return staff_dev_tab(w, *s, viewer);
     if (tab == "assignments" && s) return assignments_tab(w, *s, viewer);
@@ -842,7 +847,8 @@ OJson job_tab(const World& w, const std::string& id, const std::string& tab, con
     if (tab == "resume") return OJson::parse(resume_json(w, id).dump());
     if (tab == "job_market") return job_market_tab(w);
     if (tab == "legacy") return legacy_json(w, id); // #100: "Career so far", final when he retires
-    if (tab == "clients") return {{"clients", clients_tab(w, id)}};
+    if (tab == "clients") // #65: client history (gained, lost, why through your business side) and his agency moves
+        return {{"clients", clients_tab(w, id)}, {"history", agent_client_history(w, id, viewer)}, {"agencyHistory", agent_agency_history(w, id)}};
     if (tab == "standing") return owner_tab(w, owner_team(id), viewer);
     return OJson::object();
 }

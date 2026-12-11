@@ -1,3 +1,4 @@
+#include "footballmgmt/agency.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/tendencies.h"
@@ -279,6 +280,10 @@ Ask player_ask(const World& w, const std::string& id, const std::string& team, c
         }
     }
     // will he talk at all?
+    if (const int until = agent_notice_until(w, id); until >= 0) { // #65 A2: changing agents, he can't sign during the notice
+        a.willing = false;
+        a.why = "changing agents: he can't sign until " + date_label(until);
+    }
     auto c = w.contracts.find(id);
     if (c != w.contracts.end() && c->second.teamId == team) {
         const Contract& k = c->second;
@@ -334,8 +339,8 @@ std::map<std::string, int> believed_preferences(const World& w, const std::strin
 double offer_value_factor(const World& w, const std::string& team, const Player& p, const Offer& o)
 {
     const bool plainRole = o.role.empty();
-    double roleFactor = 1.0;
-    if (!plainRole) roleFactor = 1.0 / role_ask_factor(w, p, team, o.role, nullptr); // #45 A6: a role below his expectation costs
+    double roleFactor = agency_offer_factor(w, team, p.id); // #65 A5: a package standing with this team (1 when none)
+    if (!plainRole) roleFactor *= 1.0 / role_ask_factor(w, p, team, o.role, nullptr); // #45 A6: a role below his expectation costs
     if ((o.shape.empty() || o.shape == "even") && o.voidYears == 0 && o.escalator <= 0) return roleFactor;
     const int first = cap_season(w) + (w.today >= w.year.day_of("season_end") ? 1 : 0);
     const double even = value_to_player(w, p, team, shape_terms(w, p, o.apy, o.years, "even", 0), first);
@@ -993,7 +998,10 @@ TalkState& talk_state(World& w, const std::string& team, const std::string& id)
         st.opening = opening_ask(w, team, id);
         st.askNow = st.opening;
         // #42 soak: the opening inflation by style (his opening over the player's own price)
-        if (const Ask real = player_ask(w, id, team); real.apy > 0) w.agentInflation[agent_style(w, id)].push_back(static_cast<double>(st.opening) / static_cast<double>(real.apy) - 1.0);
+        if (const Ask real = player_ask(w, id, team); real.apy > 0) {
+            w.agentInflation[agent_style(w, id)].push_back(static_cast<double>(st.opening) / static_cast<double>(real.apy) - 1.0);
+            agency_note_opening(w, id, static_cast<double>(st.opening) / static_cast<double>(real.apy) - 1.0); // #65 soak: statement deals
+        }
     }
     return st;
 }

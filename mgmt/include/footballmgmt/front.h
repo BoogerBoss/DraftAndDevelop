@@ -176,6 +176,7 @@ public:
     void job_accept(int offerId);
     void job_decline(int offerId);
     void job_sit_out(bool out);
+    void bundle_answer(int id, bool accept); // #65 A5: an agent's package in your talks (GameSession::bundle_answer)
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

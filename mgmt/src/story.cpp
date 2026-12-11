@@ -269,6 +269,8 @@ void news_scan(World& w)
         else if (t.kind == "retire") h = who + " retires";
         else if (t.kind == "champion") h = tname(w, t.teamId) + " are champions";
         else if (t.kind == "identity") h = tname(w, t.teamId) + ": " + t.detail;
+        else if (t.kind == "agent_switch") h = who + " " + t.detail; // #65: "X switches agents before a big contract: A to B"
+        else if (t.kind == "agency_move") h = t.detail;              // #65: an agency hires, loses, starts, folds or merges
         else h = (p ? who + ", " : "") + tname(w, t.teamId) + ": " + (t.detail.empty() ? t.kind : t.detail);
         NewsItem n{t.day, t.teamId, t.kind, t.playerId, h};
         n.tier = tier;
