@@ -882,6 +882,66 @@ void take_season_snapshot(World& w)
         ag["leaksHonestAccurate"] = w.agentLeaksHonestAccurate;
         s["agents"] = ag;
     }
+    // #65 agency business: this year's first-round picks at agencies, last league year's switches (and how many came
+    // before a big contract), agencies running and the biggest one's share, packages, statement deals
+    if (!w.agents.empty()) {
+        Json ab = Json::object();
+        int first = 0, firstBig = 0, active = 0;
+        for (const auto& p : w.st.players) {
+            if (p.status == Status::Retired || p.status == Status::DraftProspect) continue;
+            ++active;
+            auto f = w.files.find(p.id);
+            if (f == w.files.end() || f->second.draftYear != w.year.season || f->second.draftRound != 1) continue;
+            ++first;
+            if (const Agent* a = agent_for(w, p.id); a && !a->agency.empty()) ++firstBig;
+        }
+        ab["firstRound"] = first;
+        ab["firstRoundBigPct"] = first ? 100.0 * firstBig / first : -1.0;
+        const auto last = w.agencySoak.find(w.year.season - 1);
+        auto L = [&](const char* k) { return last == w.agencySoak.end() || !last->second.count(k) ? 0.0 : last->second.at(k); };
+        ab["switches"] = L("switches");
+        ab["switchPct"] = active ? 100.0 * L("switches") / active : 0.0;
+        ab["switchBeforeBigPct"] = L("switches") > 0 ? 100.0 * L("switchesBeforeBig") / L("switches") : -1.0;
+        ab["poached"] = L("poached");
+        ab["poachAttempts"] = L("poachAttempts");
+        ab["recruits"] = L("recruits");
+        ab["bundles"] = L("bundles");
+        ab["bundlesDiscount"] = L("bundlesDiscount");
+        ab["bundlesLeverage"] = L("bundlesLeverage");
+        ab["bundlesFollowedThrough"] = L("bundlesFollowedThrough");
+        ab["agenciesStarted"] = L("agenciesStarted");
+        ab["agenciesFolded"] = L("agenciesFolded");
+        ab["agenciesMerged"] = L("agenciesMerged");
+        ab["agentsHired"] = L("agentsHired");
+        ab["agentsLeft"] = L("agentsLeft");
+        std::map<std::string, int> held;
+        int clients = 0;
+        for (const auto& [pid, aid] : w.agentOf) {
+            const Player* p = w.player(pid);
+            if (!p || p->status == Status::Retired) continue;
+            ++clients;
+            if (const Agent* a = agent_by_id(w, aid); a && !a->agency.empty()) ++held[a->agency];
+        }
+        int running = 0, most = 0;
+        for (const auto& g : w.agencies)
+            if (!g.folded) { ++running; most = std::max(most, held.count(g.name) ? held.at(g.name) : 0); }
+        ab["agencies"] = running;
+        ab["biggestSharePct"] = clients ? 100.0 * most / clients : 0.0;
+        // statement deals: a switched player's opening inflation over the same style's (running, all seasons)
+        double diff = 0, n = 0;
+        for (const auto& [style, v] : w.agencyStatementInfl) {
+            auto all = w.agentInflation.find(style);
+            if (v.empty() || all == w.agentInflation.end() || all->second.empty()) continue;
+            double ms = 0, ma = 0;
+            for (double x : v) ms += x;
+            for (double x : all->second) ma += x;
+            diff += (ms / static_cast<double>(v.size()) - ma / static_cast<double>(all->second.size())) * static_cast<double>(v.size());
+            n += static_cast<double>(v.size());
+        }
+        ab["statementTalks"] = n;
+        ab["statementOverPts"] = n > 0 ? 100.0 * diff / n : 0.0;
+        s["agency"] = ab;
+    }
     // #54 Plan mode (running totals)
     s["plan"] = Json{{"checks", w.planChecks}, {"mismatch", w.planCapMismatch}, {"diffMax", w.planCapDiffMax},
                      {"delegated", w.planDelegated}, {"noReason", w.planDelegatedNoReason}, {"overLimit", w.planDelegatedOverLimit},
@@ -1578,6 +1638,33 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("agents", "Accurate agent leaks: honest agents (%)", 100.0 * honest, 60, 100);
                 add("agents", "Accurate agent leaks: honest over the rest (points)", 100.0 * (honest - others), 5, 60);
             }
+        }
+        // #65 agency business (targets: the proposal's, all placeholders to source)
+        if (snaps.back()->contains("agency")) {
+            auto B = [&](const char* k) { return avg([k](const Json& s) { return s.contains("agency") ? s.at("agency").value(k, 0.0) : 0.0; }); };
+            std::vector<double> fr;
+            for (const Json* s : snaps)
+                if (s->contains("agency") && s->at("agency").value("firstRoundBigPct", -1.0) >= 0) fr.push_back(s->at("agency").value("firstRoundBigPct", 0.0));
+            if (!fr.empty()) add("agency", "First-round picks signed by big agencies (%)", mean(fr), 60, 80);
+            std::vector<double> sw, big;
+            for (const Json* s : snaps)
+                if (s->contains("agency") && s->at("agency").value("switches", 0.0) > 0) {
+                    sw.push_back(s->at("agency").value("switchPct", 0.0));
+                    big.push_back(s->at("agency").value("switchBeforeBigPct", 0.0));
+                }
+            if (!sw.empty()) {
+                add("agency", "Players switching agents a season (%)", mean(sw), 4, 6);
+                add("agency", "Agent switches before a big contract (%)", mean(big), 50, 100);
+            }
+            const Json& last = snaps.back()->at("agency");
+            add("agency", "Agencies running (big agencies)", last.value("agencies", 0.0), 4, 6);
+            add("agency", "Clients held by the biggest agency (%)", last.value("biggestSharePct", 0.0), 0, 40, -1e18, 50);
+            if (sw.size() >= 1) {
+                add("agency", "Packages offered a season, league-wide", B("bundles"), 1, 10);
+                if (B("bundles") > 0) add("agency", "Packages that are discounts (%)", 100.0 * B("bundlesDiscount") / B("bundles"), 60, 100);
+                add("agency", "Leverage packages a season", B("bundlesLeverage"), 0, 3);
+            }
+            if (last.value("statementTalks", 0.0) >= 10) add("agency", "Statement deals: switched players' opening asks over similar players' (points)", last.value("statementOverPts", 0.0), 0.5, 6);
         }
         // #54 Plan mode
         if (snaps.back()->contains("plan")) {

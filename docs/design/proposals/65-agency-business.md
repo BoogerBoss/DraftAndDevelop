@@ -1,6 +1,7 @@
 # #65 Agency business — proposal
 
-_Status: **approved 2026-12-01** (Rob: Q1–Q8 yes). A nice to have, end of the line (Rob 2026-11-22). Written 2026-11-22, brought up to date 2026-12-01 (#101, #118). Builds on #42 (agents as people). Not
+_Status: **approved 2026-12-01** (Rob: Q1–Q8 yes); **built 2026-12-11** on the management side (`agency.cpp`,
+`data/contracts/agency.json`, rulebook 64; not yet measured; #101's follow bell waits for #101). A nice to have, end of the line (Rob 2026-11-22). Written 2026-11-22, brought up to date 2026-12-01 (#101, #118). Builds on #42 (agents as people). Not
 current until approved. Every number is a placeholder to tune; real-league figures still to source._
 
 ## Where things stand

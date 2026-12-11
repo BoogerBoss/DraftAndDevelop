@@ -119,6 +119,7 @@ public:
     void cancel_match();                  // the engine gives up: the sim plays the game from the kickoff
     void todo_accept(int id);
     void todo_delegate(int id);
+    void bundle_answer(int id, bool accept); // #65 A5: an agent's package in your talks (GameSession::bundle_answer)
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

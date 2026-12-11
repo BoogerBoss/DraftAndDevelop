@@ -56,6 +56,7 @@ add_library(footballmgmt
     src/draft.cpp
     src/gm_philosophy.cpp
     src/agents.cpp
+    src/agency.cpp
     src/roster_view.cpp
     src/plan_mode.cpp
     src/roster_games.cpp
@@ -213,6 +214,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_draft.cpp
         tests/test_gm_philosophy.cpp
         tests/test_agents.cpp
+        tests/test_agency65.cpp
         tests/test_roster_mgmt.cpp
         tests/test_tendencies.cpp
         tests/test_contract_grades.cpp

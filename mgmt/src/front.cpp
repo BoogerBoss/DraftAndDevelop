@@ -343,6 +343,15 @@ void Front::todo_delegate(int id)
     });
 }
 
+void Front::bundle_answer(int id, bool accept)
+{
+    p_->push(accept ? "Taking the package" : "Turning the package down", [this, id, accept] {
+        if (!p_->s) return;
+        const std::string why = p_->s->bundle_answer(id, accept);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
 void Front::stop()
 {
     // stop_request is atomic: safe to set from the caller's thread while the worker sims

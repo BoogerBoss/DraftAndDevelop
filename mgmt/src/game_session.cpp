@@ -1652,6 +1652,20 @@ NegotiationResult GameSession::check_offer(const std::string& playerId, const Of
     return evaluate_offer(w(), team_, playerId, o);
 }
 
+std::vector<BundleOffer> GameSession::bundle_offers() const
+{
+    std::vector<BundleOffer> v;
+    for (const BundleOffer* b : bundles_for(w(), team_, true)) v.push_back(*b);
+    return v;
+}
+
+std::string GameSession::bundle_answer(int bundleId, bool accept)
+{
+    journal({{"op", "bundle_answer"}, {"id", bundleId}, {"accept", accept}});
+    if (!in_seat()) return "you have no club";
+    return answer_bundle(w(), bundleId, team_, accept);
+}
+
 NegotiationResult GameSession::offer_extension(const std::string& playerId, const Offer& o)
 {
     journal(offer_json(playerId, o));
@@ -2033,6 +2047,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "facility_renovate") s->facility_renovate(e.value("part", ""));
             else if (op == "ballot_vote") s->ballot_vote(e.value("proposal", ""), e.value("yes", false));
             else if (op == "ballot_override") s->ballot_override(e.value("proposal", ""));
+            else if (op == "bundle_answer") s->bundle_answer(e.value("id", -1), e.value("accept", false));
             else if (op == "international_refuse") s->refuse_international(e.value("reason", ""));
             else if (op == "release") s->release(e.value("player", ""));
             else if (op == "accept_offer") s->accept_offer(e.value("id", -1));

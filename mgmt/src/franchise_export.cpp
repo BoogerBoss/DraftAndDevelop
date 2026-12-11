@@ -1,3 +1,4 @@
+#include "footballmgmt/agency.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/staff_career.h"
@@ -1472,6 +1473,13 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             if (r.source == "agent") leaks.push_back({{"date", iso_date(r.day)}, {"team", r.team}, {"playerId", r.playerId}, {"text", r.text}});
         j["agentLeaks"] = leaks;
         files["franchise-agents.json"] = j;
+    }
+    // ---- franchise-agencies.json: #65 the agency business - agencies (size, trend, history), client moves with their
+    // reasons (headless: every reason; the views fog them), notices, packages in talks, rival pitches the sample team heard
+    {
+        OJson j = agency_export(w, w.L.teams.empty() ? std::string() : w.L.teams.front().id);
+        j["meta"] = meta(w, run, "franchise-agencies", "The agency business (#65): agencies with their size, trend and history; every client move (recruited, switched, poached, followed, handed on, chose again) with its reason; agent switches in their notice period; packages (discount and leverage) offered to the sample team and league-wide; rival agents' pitches the sample team heard.");
+        files["franchise-agencies.json"] = j;
     }
     // ---- franchise-roster.json: #12 the roster tabs for the sample team: All / Active / Practice squad / Reserve /
     // Waivers, the counter strip, the depth chart with pins (Locked / Set, waiting pins greyed in their spot), saved

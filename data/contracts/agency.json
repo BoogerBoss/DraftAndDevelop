@@ -1,0 +1,118 @@
+{
+  // #65 agency business (proposals/65-agency-business.md, approved 2026-12-01; rulebook 64). Builds on #42's agents
+  // (contracts/agents.json). The proposal's own numbers: the 5-day notice, the +3 % statement ask, the 2-4 % package
+  // discount, and the soak targets (70 % of first-round picks at big agencies, 4-6 % switching a season, 4-6 big
+  // agencies). Every other number here is "placeholder (#65)": a first guess to tune against the soak, not sourced.
+
+  // A1 recruiting draft prospects: after the underclassmen's declaration deadline (before the combine), every declared
+  // prospect without an agent is pitched and picks one by odds.
+  "recruit": {
+    // prospects an agent pitches: pitchBase + work ethic x pitchPerWorkEthic, + agencyPitchPerAgent per agent at his
+    // agency (a big agency's machine) - placeholder (#65)
+    "pitchBase": 2, "pitchPerWorkEthic": 0.4, "agencyPitchPerAgent": 0.4,
+    // big-agency agents pitch the top of the class first: each picks from the best topWindowPer x his pitches still
+    // under maxPitchers pitches - placeholder (#65)
+    "topWindowPer": 3, "maxPitchers": 6,
+    // the prospect's odds among the agents who pitched him: exp(score / temperature); score terms - placeholder (#65):
+    //   trackRecord x his agency's (or his own) track record, 0..1 against the league's best
+    //   relationships x (Relationships - 10) / 10 (how well he pitches), reputation x (career / 20 + former player 0.25)
+    //   ties: sameSchool, sameRegion, formerTeammate (a former player from the same school), family (same surname)
+    //   personality (each (trait - 10.5) / 4.5): ego and financial ambition x bigDeals pull to the biggest deals;
+    //   loyalty x ties pulls to the hometown or school tie; professionalism x the agent's honesty to the honest name
+    "trackRecord": 1.6, "relationships": 0.6, "reputation": 0.4,
+    "sameSchool": 1.0, "sameRegion": 0.6, "formerTeammate": 0.5, "family": 1.5,
+    "egoAmbition": 0.6, "loyaltyTies": 0.5, "professionalismHonesty": 0.4,
+    "temperature": 0.6,
+    // a track record: first-round picks (1.0), second-round picks (secondRound) over the last `drafts` drafts, and big
+    // deals (a deal ranked bigDealRank or better at his position when signed, bigDeal each) over the last `dealSeasons`
+    // seasons - placeholder (#65)
+    "drafts": 3, "secondRound": 0.5, "bigDealRank": 10, "bigDeal": 1.0, "dealSeasons": 3
+  },
+
+  // A2 players changing agents. The switch takes effect after noticeDays (proposal: 5 days); he can't sign during it.
+  "switching": {
+    "noticeDays": 5,
+    // his odds a season (rolled monthly, on the 1st): base + each reason that applies - placeholder (#65)
+    "base": 0.01,
+    "poorDeal": 0.05,       // his latest deal (within poorDealSeasons) graded well under his value at signing: the media
+    "poorDealScore": 0.25,  //   grade's log value-to-cost score at or above this (#72)
+    "poorDealSeasons": 2,
+    "leftUnsigned": 0.08,   // a free agent of starterFrom+ still unsigned unsignedDays into the market
+    "unsignedDays": 30,
+    "hostile": 0.06,        // his agent is Hostile with the team he wants to stay with (on its roster, mood 0+, deal ending)
+    // personality: x (1 + lowLoyalty x (10.5 - loyalty) / 4.5 + ambition x (financial ambition - 10.5) / 4.5), at least
+    // minFactor; loyalFrom+ loyalty x loyalMult (loyal players rarely switch) - placeholder (#65)
+    "lowLoyalty": 0.35, "ambition": 0.3, "minFactor": 0.2, "loyalFrom": 16, "loyalMult": 0.3,
+    // timing: before a big contract (a starterFrom+ player whose deal ends this league year or next) x beforeBigMult,
+    // otherwise x otherMult - placeholder (#65)
+    "beforeBigMult": 2.5, "otherMult": 0.6,
+    // who he goes to: the recruiting score over every agent (not his own), a big agency weighted by biggerAgency x his
+    // (ego + financial ambition) lean when that's what he wants - placeholder (#65)
+    "biggerAgency": 0.6,
+    // the new agent's statement deal: his first opening ask + statementAsk x (financial ambition / 10) (proposal: +3 %)
+    "statementAsk": 0.03
+  },
+
+  // A3 poaching clients (monthly, on the 1st)
+  "poaching": {
+    // attempts a season: base x (1 + (competitiveness - 10.5) / 9 + (financial ambition - 10.5) / 9 - (professionalism -
+    // 10.5) / 9), at least 0, x bigAgencyMult at an agency - placeholder (#65)
+    "base": 1.5, "bigAgencyMult": 1.4,
+    // targets: other agents' clients who are rising (age risingAge or less, overall risingFrom+, potential risingGap+
+    // above) or heading into a big contract - placeholder (#65)
+    "risingAge": 25, "risingFrom": 65, "risingGap": 5,
+    // success: logistic(poacher's score - current agent's score - hurdle), the current agent helped by the player's
+    // loyalty (loyaltyHold x (loyalty - 10.5) / 4.5) and at an agency (bigHold), hurt by his switch reasons (each
+    // season-odds point x unhappyPer) - placeholder (#65)
+    "hurdle": 1.5, "loyaltyHold": 0.5, "bigHold": 0.5, "unhappyPer": 10.0,
+    // fallout: the losing agent's grudge against the poacher, grudge x (1 + ((resilience + ego) / 2 - 10.5) / 9); it
+    // fades by fade a season; at grudgeFrom+ he shops his free-agent clients to grudgeTeams more teams where the rival
+    // has a free agent at the same group (bidding harder against him) - placeholder (#65)
+    "grudge": 30, "fade": 0.33, "grudgeFrom": 15, "grudgeTeams": 2,
+    // A6: a team hears a rival's pitch to one of its players with pitchHeard (x knownMult when it knows the agent)
+    "pitchHeard": 0.25, "knownMult": 2.0
+  },
+
+  // A4 agencies grow, shrink, start and fold (season end)
+  "agencies": {
+    // strength = the clients' share of the league's contract money + pickWeight x its share of early picks (rounds 1-2)
+    // in the last `drafts` drafts - placeholder (#65)
+    "pickWeight": 1.0, "drafts": 3,
+    // hiring: each agency, strongest first, hires with hireChance (x its strength over the mean, capped at 1.5) the best
+    // independent with hireMinClients+ clients and hireMinNegotiation+ Negotiation; he says yes with hireYes + (financial
+    // ambition - ego) / 40 - placeholder (#65)
+    "hireChance": 0.3, "hireMinClients": 8, "hireMinNegotiation": 12, "hireYes": 0.6,
+    // leaving: leaveBase, + leavePassedOver when passed over (his agency hired over him, or his list is under half its
+    // mean while his Negotiation is at its mean or better), x (ego / 10) - placeholder (#65)
+    "leaveBase": 0.02, "leavePassedOver": 0.1,
+    // a client follows a departing agent with followBase + followPerLoyalty x (loyalty - 10.5) - followPerTrack x (the
+    // agency's track record - 0.5), held to 0.05..0.95; the rest choose again - placeholder (#65)
+    "followBase": 0.6, "followPerLoyalty": 0.04, "followPerTrack": 0.3,
+    // starting: an independent (or a leaver) with startMinClients+ clients and (financial ambition + ego) / 2 of
+    // startTraitFrom+ starts one with startChance a season - placeholder (#65)
+    "startMinClients": 12, "startTraitFrom": 13, "startChance": 0.15,
+    "names": ["{last} Sports Management", "{last} Athlete Group", "{last} & Partners", "{last} Representation", "{last} Sports"],
+    // folding: an agency under foldFloor clients (founded at least a season ago) folds; each agent joins the strongest
+    // other agency with joinChance, else goes independent - placeholder (#65)
+    "foldFloor": 12, "joinChance": 0.5,
+    // merging (rare): the two weakest agencies, both under mergeBelow x the mean strength, with mergeChance - placeholder (#65)
+    "mergeBelow": 0.5, "mergeChance": 0.05,
+    // a retiring agent at an agency: his clients go to its other agents, chooseAgain of them choose again - placeholder (#65)
+    "chooseAgain": 0.3
+  },
+
+  // A5 packages (re-signings in the negotiating window and free agency's active period)
+  "bundles": {
+    // a discount for doing both (proposal: 2-4 % of the combined value): offered with discountChance, x closeMult when
+    // the agent is Good or Close with the team and loyal (loyaltyFrom+) - placeholder (#65)
+    "discount": [0.02, 0.04], "discountChance": 0.08, "closeMult": 2.5, "loyaltyFrom": 12,
+    // leverage: a tough or hardline agent ties a lesser client (under starterFrom) to a star (starFrom+) with
+    // leverageChance; refused, he follows through with followBase x (resilience + ego) / 20 and pushes on the star:
+    // his offers from that team are worth push less to him - placeholder (#65)
+    "leverageChance": 0.12, "followBase": 0.6, "push": 0.05,
+    // AI teams: take a lesser client when they have a need at his group and the room for his ask; your team answers
+    // within answerDays (no answer = declined) - placeholder (#65)
+    "answerDays": 3
+  }
+  // the star and starter lines are #42's (contracts/agents.json starFrom 82, starterFrom 70)
+}

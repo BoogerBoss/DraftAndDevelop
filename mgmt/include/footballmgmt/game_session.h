@@ -19,6 +19,7 @@
 #include <string>
 #include <vector>
 
+#include "footballmgmt/agency.h"
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/expiring.h"
@@ -289,6 +290,13 @@ public:
     Ask ask(const std::string& playerId, const std::vector<std::string>& promises = {}) const; // what he asks you for
     NegotiationResult check_offer(const std::string& playerId, const Offer& o) const;         // would he sign? (nothing happens)
     NegotiationResult offer_extension(const std::string& playerId, const Offer& o);            // he signs if he accepts (journalled)
+    // #65 A5 packages: an agent with two clients in your talks may offer them as one (a discount for doing both, or a
+    // tough agent's "take him too"); shown in negotiation, answered like any offer (journalled). No answer by its day =
+    // declined. The agents list: agency sizes and their trend (agency.h for the Agent page's histories).
+    std::vector<BundleOffer> bundle_offers() const;     // open packages to your team
+    OJson bundles() const { return bundles_view(w(), team_); } // every package to your team this year and last
+    std::string bundle_answer(int bundleId, bool accept);
+    OJson agencies() const { return agencies_view(w()); }
 
     // --- free-agent bidding (#40 A5, AV4): your offer against the AI's in free agency's active period. He signs at
     // the end of a day with the best offer within his ask's reach (offer_pull); rivals raise when they see a contest.

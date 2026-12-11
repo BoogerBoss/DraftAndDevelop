@@ -63,7 +63,8 @@ without stopping (brief: `mgmt-6b-followups.md`). Numbers are placeholders to tu
 - **P16 Clients.** At league start every player picks an agent, best players first: 80 % of stars (82+), 50 % of
   starters (70+) and 30 % of the rest go to a big agency, where better agents land more clients. **No cap (Rob
   2026-11-23):** an agent's chance of taking a new client is × 1 / (1 + clients / 15), so it falls smoothly as his list
-  grows. New prospects pick at the combine (by their potential). Players never change agents (#65).
+  grows. New prospects pick at the combine (by their potential). Players never change agents (#65). (Superseded
+  2026-12-11 by #65, rulebook 64: prospects are recruited by odds when they declare; players switch agents.)
 - **P17 Style from personality.** A score from financial ambition (0.6), ego (0.3) and resilience (0.3); the bottom
   quarter of agents is quick, the top quarter tough; his place inside the band is his own point in the style's
   inflation band (±10 % of the band's width by talk). Hardliner: financial ambition and competitiveness 14+, media 13+.
