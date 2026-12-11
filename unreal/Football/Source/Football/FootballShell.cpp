@@ -1,4 +1,5 @@
 #include "FootballShell.h"
+#include "FootballLighting.h"
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -32,7 +33,11 @@ bool AFootballShell::WantsMenu()
 	// Switches that only change how things look or where data is: still the menu. Anything else - a capture, a bot, a
 	// mode - skips it, so every check run as before.
 	static const TCHAR* const Passive[] = {TEXT("FootballData"), TEXT("FootballDebugHud"), TEXT("FootballMeshyPlayer"), TEXT("FootballMannyPlayer"), TEXT("FootballPlainTicker"),
-										   TEXT("FootballNoStadium"), TEXT("FootballMixamoThrow"), TEXT("FootballKeyedThrow"), TEXT("FootballKeyedDrops")};
+										   TEXT("FootballNoStadium"), TEXT("FootballMixamoThrow"), TEXT("FootballKeyedThrow"), TEXT("FootballKeyedDrops"),
+										   TEXT("FootballOldField"), TEXT("FootballCollegeHashes"), TEXT("FootballTurf"), TEXT("FootballWear"),
+										   TEXT("FootballWet"), TEXT("FootballStripes"), TEXT("FootballLight"), TEXT("FootballMegaLights"),
+										   TEXT("FootballFrameStats"), TEXT("FootballOldCrowd"), TEXT("FootballCrowdSeat"), TEXT("FootballCrowdFill"),
+										   TEXT("FootballCrowdStill"), TEXT("FootballCrowdCam"), TEXT("FootballCrowdMood")};
 	TArray<FString> Tokens, Switches;
 	FCommandLine::Parse(Cmd, Tokens, Switches);
 	for (const FString& S : Switches)
@@ -51,6 +56,7 @@ bool AFootballShell::WantsMenu()
 void AFootballShell::BeginPlay()
 {
 	Super::BeginPlay();
+	FootballLighting::ApplyToWorld(GetWorld()); // the light preset (stadium plan step 3)
 	const TCHAR* Cmd = FCommandLine::Get();
 	FParse::Value(Cmd, TEXT("FootballShot="), ShotPath);
 	FParse::Value(Cmd, TEXT("FootballShotTime="), ShotTime);

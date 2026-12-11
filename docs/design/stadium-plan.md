@@ -1,0 +1,175 @@
+# Stadium plan: more accurate, better looking
+
+Written 2026-12-11. Based on main at 679d68c (`unreal/Football/Source/Football/FootballField.cpp`) and web sources listed at the end.
+Nothing in the repo was changed.
+
+> Copied 2026-12-11 from `origin/research/bible-proposals:research/bible-proposals/stadium-plan.md`.
+> **Built so far (2026-12-11, steps 1-2):** `FootballField::SpawnGame` paints the turf with `M_Turf`
+> (`unreal/Football/Scripts/make_turf_material.py`), its marks from `art/stadium/make_field_marks.py` (every Rule 1 mark in the
+> table below, NFL or college hashes), mowing bands every 5 yd, wear, wetness, grass or artificial; orange pylons; padded
+> goalposts; the coaches' line yellow. Grass: Poly Haven "Leafy Grass" (CC0). Switches: `-FootballOldField`,
+> `-FootballCollegeHashes`, `-FootballTurf=artificial`, `-FootballWear=`, `-FootballWet=`, `-FootballStripes=`. Shots:
+> `docs/reports/stadium/`. Not yet: the end-zone names and midfield name are still text actors; no crown; no ribbons.
+> **Step 3 (2026-12-11):** `FootballLighting` - day / dusk / night presets on the map's sun, sky light, fog and bloom; two 60 m
+> soft rect lights on the upper deck's rims and one over the field (7000 K) for the banks; glowing fixtures on the rims and
+> towers (`M_Glow`); a video board over each end showing the score bug (`M_Board`, a render target redrawn when it changes).
+> `-FootballMegaLights` turns each rim into 24 spot lights. Switches in CLAUDE.md; shots and frame times in `docs/reports/stadium/`.
+> **Step 4 (2026-12-11):** `FootballCrowd` - about 47,500 fans (a seat every 55 cm, 88% full) in place of the boxes. Three
+> low-poly near fans (slim, heavy, slim in a cap; 230-260 vertices) in the lower deck and a boxy far fan (88) in the upper
+> deck stand in for impostors. Seven clips (sit, sit and clap, stand, stand and clap, cheer, arms up and jumping, hands on
+> head) are made and baked to vertex animation textures in Blender (`art/stadium/crowd/make_fans.py`; hand-posed rigid
+> parts, not the engine's AnimToTexture, which needs a skeletal mesh and clips the project doesn't have). `M_Fan`
+> (`Scripts/make_crowd_assets.py`) plays each fan's clip with its own phase and speed. Shirts come from the fan's side
+> (home, or the visitors' corner), skin, trousers and caps from a per-fan random number. Each side's mood
+> (`MPC_Crowd`: dismay, calm, into it, wild) comes from the game director: a touchdown or a 20+ yard play makes the
+> scoring side wild and the other in dismay for a few seconds; third down before the snap brings the defence's fans up
+> clapping; momentum 3+ brings a side into it. The section behind one end zone stands. A change ripples through a section
+> over a third of a second. Switches: `-FootballOldCrowd`, `-FootballCrowdSeat=<cm>` (43 gives about 60,000),
+> `-FootballCrowdFill=`, `-FootballCrowdStill`, `-FootballCrowdMood=H,A|cycle`, `-FootballCrowdCam=side|away|end`.
+
+## The answer
+
+Keep the stadium built in code and driven by data, and swap the grey cubes for a few real pieces in order of payoff:
+
+1. **The field first.** It fills most of the frame behind the QB camera, and today it is missing marks every real field has
+   (hash marks, 1-yard ticks, the 6 ft border, arrows, pylons). One turf material with mowing stripes and painted lines
+   fixes accuracy and looks better in the same step. Small job, biggest gain.
+2. **Lighting second.** Stadium-light glare and a night look do more for "real" than more geometry.
+3. **Crowd third.** Replace one box per fan with low-poly people that move, baked into textures so 60,000 of them stay cheap.
+4. **Stands and set dressing last.** A small modular kit (seat row, stair, rail, facade panel, scoreboard, tunnel), placed by the
+   same code that lays out the bowl today, with team colours and stadium variety in a data file.
+
+## 1. What a real field and stadium look like (and where ours differs)
+
+### Field markings (NFL Rule 1 unless noted)
+
+| Item | Real spec | Ours today |
+|---|---|---|
+| Field | 360 x 160 ft, 10-yd end zones | Correct |
+| Line width | 4 in; goal line 8 in | Yard lines ~4 in, goal line ~10 in: fine |
+| Sidelines / end lines | Solid white border **6 ft** wide (narrower allowed in college) | 15 cm stripe: too thin |
+| Hash marks | NFL 70 ft 9 in from each sideline (18 ft 6 in apart, same as the goalposts); college 60 ft (40 ft apart); 4 in x 2 ft | **Missing** |
+| 1-yard ticks | 2 ft ticks every yard along each sideline and at the hashes | **Missing** |
+| Numbers | Every 10 yd, 6 ft tall, tops ~9 yd in from the sideline (sources differ by a yard on the exact spot) | Right size and spot, but drawn as flat unlit text in a default font |
+| Arrows | White arrow beside each number except the 50, long sides 36 in, cross side 18 in, pointing to the nearer goal | **Missing** |
+| Try line | NFL 3 ft line on the 2; college a mark on the 3 | **Missing** |
+| Goalposts | Uprights 18 ft 6 in apart, crossbar 10 ft, NFL uprights at least 35 ft above the bar (college 20-35), yellow, on the end line, gooseneck; ribbons on top | Correct dimensions; plain boxes, no padding or ribbons |
+| Pylons | Orange, at the inside edge of the lines at the four corners of each end zone (and goal line) | **Missing** |
+| Coaches' area | Solid yellow 8 in line 6 ft behind the border | A white strip 4 yd off: should be yellow |
+| Benches | Anywhere between the 30s; nothing rigid within 10 yd of the sideline; benches at least 30 ft 4 in back | Between the 32s, 4-14 yd back: close enough |
+| Crown | Fields are crowned (~1 in 48 from each sideline on high-school guidance) | Flat (fine to skip; the sim is flat) |
+
+### The bowl
+
+- **Capacity:** NFL stadiums seat 60,108 (Highmark) to 82,500 (MetLife). Our bowl at a seat every 75 cm holds about
+  **39,500 seats, ~35,000 fans** at 88%. Real seat centres are about 50 cm (FIFA minimum), which would give ~59,000 seats in the
+  same bowl: the right ballpark without changing its shape.
+- **Rows:** row depth about 80 cm minimum (FIFA); ours is 85 cm, good. Steps between rows are usually limited to ~54 cm before a
+  rail is needed. Our lower deck rises 42 cm a row (about 26°), fine; the **upper deck rises 62 cm a row (about 36°)**, steeper
+  than real stands go. Real bowls also curve: each row a little steeper than the one below (a parabola), which is what makes them
+  look right in silhouette.
+- **Tiers:** most NFL bowls are three bands, lower bowl, club level with a ring of suite glass, upper bowl, often with a
+  ribbon video board on the club fascia. Ours has two decks and no suite ring.
+- **Roof:** of 30 NFL stadiums, 20 are open-air, 2 fixed domes, 5 retractable, 3 translucent canopy. 16 natural grass, 14
+  artificial. So roof and turf type should be per-stadium data.
+- **Lights:** NCAA asks for about 125 foot-candles (~1,350 lux) on the field for big stadiums, colour temperature at least
+  3,600 K. In practice that means bright, even, slightly cool light with almost no harsh shadow, from banks on the roof rim or
+  towers, not four corner poles.
+- **The "signature" pieces:** EA says what makes each of College Football 25's 150+ stadiums recognisable is the video board, the
+  press box, end-zone art and the surroundings, while stairs, entrances and tunnels are generated by a toolkit.
+
+## 2. How other games and Unreal projects do it
+
+### Turf
+
+- **One material, not boxes.** Football and soccer games paint the lines into the turf material (a mask texture, or Unreal's
+  Runtime Virtual Texture, which renders lines, logos and decals into the turf's own texture so they light like grass). Boxes
+  floating 2.6 cm up read as stickers.
+- **Mowing stripes** are a stripe mask by world position (every 5 yd) that flips the grass's tint and roughness, like light
+  hitting grass mown in opposite directions. Cheap and very readable from the broadcast angle.
+- **Wear and weather:** a wear mask between the hashes and in front of the benches (browner, flatter), and a wetness value
+  that darkens and makes the turf shinier. Madden shows rain soaking the sidelines and snow on the sideline floor.
+- **Grass blades** only near the camera (Unreal's grass tool or a few cards). From the game camera a good material beats
+  geometry.
+
+### Crowds (the expensive part)
+
+| Approach | What it is | Cost | Notes |
+|---|---|---|---|
+| Boxes (ours) | One instanced box per fan | Very cheap | Reads as Lego from any distance under ~40 m |
+| Instanced meshes, still | Low-poly person meshes, instanced, colour per instance | Cheap | Big step up, but a frozen crowd looks dead at big moments |
+| **Vertex animation textures (VAT)** | Cheer/sit/clap clips baked into textures; the GPU plays them on instanced static meshes | Cheap | Unreal's AnimToTexture plugin (experimental) does the bake; City Sample used an earlier version. An indie UE 5.6 game draws **18,000** animated spectators this way with 3 LODs. Known catch: everyone cheering in sync, so offset each fan's clip start and mix several clips |
+| Impostors / billboards | Pre-rendered pictures of a fan from many angles on flat cards | Cheapest | Unreal's Impostor Baker plugin. A 2025 study found impostors the cheapest and most scalable for far crowds, while real meshes still win up close |
+| Skeletal meshes | Full animated characters | Expensive | Only for the front rows near the field and the sideline people |
+| Instanced skinned meshes / Mass | Unreal's newer instanced skinned mesh + animation banks, used with Mass | Unclear | Little documentation; forum reports of bugs and a GPU memory leak in 5.8. Not ready to build on |
+
+What the big games add on top: Madden places each fan individually and uses that placement for sound ("one-to-one placement
+data"), has contextual reactions to big moments, and lets you celebrate into the crowd in 13 stadiums. College Football 25 has
+student sections that stand all game and are louder, crowds that grow with winning, 220+ chants and gestures, and real crowd
+audio from 41 games.
+
+**Budget:** use LODs by distance. Front rows: a few hundred full characters or the best VAT mesh. Lower bowl: VAT meshes.
+Upper deck and far end: impostors or the lowest VAT LOD. That keeps 60,000 fans to a few thousand cheap draws through
+instancing.
+
+### Stands
+
+- **Procedural from a kit** is what EA moved to (the Stadium Toolkit generates stairs, entrances, tunnels; artists spend their
+  time on the unique parts). Our code already lays out the bowl procedurally, so it only needs real pieces to place.
+- **Fab packs** exist (for example a 500-piece modular "football stadium" kit, stylised low-poly, soccer-looking; several soccer
+  arena kits with animated fans). Most are soccer, so they'd need an American-football pass (no end-zone shape, wrong benches,
+  wrong goals). Useful for props (seats, rails, floodlights, scoreboard, tunnel) rather than whole stadiums.
+
+### Lighting
+
+- **Lumen** for bounce light and the night sky; one directional sun for day games.
+- **Stadium lights** are the hard part: real stadiums have hundreds of fixtures. Unreal's **MegaLights** (experimental) exists for
+  exactly this, many shadowed lights at a mostly fixed cost, but it needs hardware ray tracing. The cheap path that works on any
+  card: two or three big soft shadowed lights standing in for the light banks, plus emissive panels and a glare/bloom effect on
+  the fixtures so they look on.
+- **Video boards** as emissive screens that show the score, replays and team colours: a large part of what reads as "NFL".
+
+## 3. Recommended path for this project
+
+Rob reviews by playing, Claude writes the C++, and the sim stays Unreal-free, so: keep building in code, use a handful of
+assets where code can't make something look good (people, seats), and drive everything else from data.
+
+| Step | What | Code or assets | Effort | Gain |
+|---|---|---|---|---|
+| 1 | **Field accuracy:** hash marks (NFL/college from the league's rules), 1-yd ticks, 6 ft border, arrows, try line, pylons, yellow coaches' line | Code (current method) | Small: a session | High: it's what fills the screen |
+| 2 | **Turf material:** one turf plane with a line/number mask (or Runtime Virtual Texture), mowing stripes every 5 yd, a proper number font, wear and wetness values; artificial vs grass per stadium | Material built by script, a font texture | Small-medium | High |
+| 3 | **Lighting pass:** day / dusk / night presets, light banks on the roof rim with glare, emissive video boards showing the score | Code + 1-2 materials | Medium | High |
+| 4 | **Crowd v2:** 2-3 low-poly fan meshes (body types, caps, jerseys tinted by team colour per instance), 4-6 baked clips (sit, stand, clap, cheer, arms up, groan) via AnimToTexture, staggered starts; reactions driven by the existing crowd-sound state (momentum, down, scoring plays); a student/home section that stands; impostors for the upper deck | Assets: fan meshes (Fab or Mixamo-style) + code | Medium-large | High at big moments |
+| 5 | **Bowl accuracy:** seats every ~50 cm, curved rake (lower ~20-28°, upper ≤ ~34°), three bands with a suite ring, tunnel, press box, end-zone video board | Code, modular pieces | Medium | Medium |
+| 6 | **Stadium variety from data:** a `data/stadiums/*.json` per team | Data + code | Small once 1-5 exist | Medium, every team feels different |
+
+Suggested data fields for step 6: capacity, roof (open / dome / retractable / canopy), surface (grass / artificial), decks,
+suite ring yes/no, seat colours, end-zone art and midfield logo, team colours, video board size and place, light style
+(towers / rim), surroundings (city, trees, mountains), crowd home/away share and how loud. The management side already
+has a stadium proposal (104-stadium-and-season-tickets), so capacity and attendance can come from there.
+
+Things to check before building:
+- Whether Rob's PC has a ray-tracing GPU (decides MegaLights vs the cheap light path).
+- Frame time with 60k fans: test step 4 with the impostor fallback ready.
+- The stadium is moved to follow each snap (`PlaceStadium`), so baked lighting is out; everything above is dynamic.
+- Fab assets cost money and need a licence check: nothing should be bought without Rob's yes.
+
+## Sources
+
+- NFL Rulebook, Rule 1: https://operations.nfl.com/the-rules/nfl-rulebook/
+- American football field (Wikipedia): https://en.wikipedia.org/wiki/American_football_field
+- List of current NFL stadiums (Wikipedia): https://en.wikipedia.org/wiki/List_of_current_NFL_stadiums
+- FIFA Stadium Guidelines, seating and standing areas: https://publications.fifa.com/es/football-stadiums-guidelines/technical-guideline/stadium-guidelines/seating-and-standing-areas/
+- Sightline (architecture) (Wikipedia): https://en.wikipedia.org/wiki/Sightline_(architecture)
+- NCAA lighting standards (copy hosted by Mt. SAC): https://www.mtsac.edu/construction/reports-and-publications/images-pdfs/2015-fmpu-pep-seir/I-6_NCAA_Lighting_Standards_030116.pdf
+- EA, American football tech (Stadium Toolkit, 150+ stadiums): https://www.ea.com/news/american-football-tech-ai-machine-learning
+- EA, Madden NFL 21 gameday presentation deep dive: https://www.ea.com/en-us/news/gridiron-notes-madden-nfl-21-next-level-gameday-presentation-deep-dive
+- esports.gg, College Football 25 crowds: https://esports.gg/news/gaming/college-football-25-crowds-dynamic-use-real-world-audio/
+- Epic, MegaLights: https://dev.epicgames.com/documentation/unreal-engine/megalights-in-unreal-engine
+- Epic, Runtime Virtual Texturing: https://dev.epicgames.com/documentation/unreal-engine/runtime-virtual-texturing-in-unreal-engine
+- Epic forums, AnimToTexture community tutorial: https://forums.unrealengine.com/t/community-tutorial-baking-out-vertex-animation-in-editor-with-animtotexture/778222
+- Creative Bloq, 18,000 VAT spectators in UE 5.6: https://www.creativebloq.com/3d/video-game-design/you-wont-believe-how-many-characters-are-real-time-rendered-in-this-unreal-engine-5-gladiator-game
+- Epic, Impostor Baker plugin: https://dev.epicgames.com/documentation/unreal-engine/impostor-baker-plugin-in-unreal-engine
+- Perceptual evaluation of crowd LODs (arXiv 2510.20558): https://arxiv.org/html/2510.20558
+- Epic forums, Instanced Skinned Mesh Component in 5.6: https://forums.unrealengine.com/t/has-anyone-tried-the-instanced-skinned-mesh-component-in-unreal-engine-5-6/2657299
+- Fab/forum, LP Architects Football Stadium modular kit: https://forums.unrealengine.com/t/lp-architects-football-stadium-full-modular-500-assets/2876616

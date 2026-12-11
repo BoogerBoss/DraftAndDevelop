@@ -234,6 +234,8 @@ private:
 	float GifStart = 0.f;
 	float GifEvery = 0.f, NextGifAt = 0.f; // -FootballGifEvery
 	float HalftimeAt = -1.f;               // when halftime came up (unattended runs go on after 8 s)
+	FString CrowdCam;         // -FootballCrowdCam=side|away|end: (crowd review) close on the lower deck's fans
+	bool bStadiumCam = false; // -FootballStadiumCam: (lighting review) a wide fixed view of the stands, rim lights and far board
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
 	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
 	float GifTail = 0.f;      // ... seconds of the whistle filmed so far
@@ -289,11 +291,16 @@ private:
 	void OpenCallScreen();
 	FString CallSituation() const;
 	// Step 5: sounds from the play's events, and the crowd's level.
-	void EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W);
+	void EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W, int32 OffenseTeam); // OffenseTeam: the team on Side::Offense
 	void CrowdTick(float DeltaSeconds);
 	int32 EventsHeard = 0;
 	bool bWhistled = false;
 	float CrowdSwell = 0.f;
+	// The fans' big moment (step 4): the side cheering and for how much longer.
+	void FanMoment(int32 CheeringSide, float Seconds);
+	int32 FanCheering = -1;
+	float FanHold = 0.f;
+	bool bPlayTurnover = false; // this play's ball changed hands (an interception, the defence's fumble recovery)
 	// Step 6, presentation: each body's uniform (the disc, the jersey and trim, the number), and the instant replay - the
 	// last live play's snapshots, played again after a big play (BigPlay) or from the pause menu; A skips.
 	void Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const;

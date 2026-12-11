@@ -1,4 +1,6 @@
 #include "FootballGameDirector.h"
+#include "FootballCrowd.h"
+#include "FootballLighting.h"
 
 #include "Camera/CameraActor.h"
 #include "FootballAnimInstance.h"
@@ -110,6 +112,8 @@ void AFootballGameDirector::BeginPlay()
 	Super::BeginPlay();
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballPlainTicker"))) bPlainTicker = true;
 	if (FParse::Param(FCommandLine::Get(), TEXT("FootballNoStadium"))) bNoStadium = true; // (the bare field, as before step 1)
+	FootballLighting::ApplyToWorld(GetWorld()); // the light preset (stadium plan step 3; -FootballLight=old: as it was)
+	FootballLighting::StartFrameStats();
 	if (bManaged)
 	{
 		// Game day: the front director owns the command line's checks (shots, exit); only the replay speed applies
@@ -150,6 +154,8 @@ void AFootballGameDirector::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifEvery="), GifEvery); // a frame every <s> (a drive's strip), not every frame
 		// -FootballGifCarries: only the runs (and the carries after catches) to their tackles, for reviewing contact.
 		bGifCarries = FParse::Param(FCommandLine::Get(), TEXT("FootballGifCarries"));
+		bStadiumCam = FParse::Param(FCommandLine::Get(), TEXT("FootballStadiumCam"));
+		FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdCam="), CrowdCam);
 		FString Around;
 		if (FParse::Value(FCommandLine::Get(), TEXT("FootballGifAround="), Around, false))
 		{
@@ -843,7 +849,7 @@ void AFootballGameDirector::StepSim(APlayerController* PC)
 	LookAhead.RecordTick(Play->world(), NumBodies);
 	Prev = Curr;
 	Curr = Capture();
-	EventSounds(Play->events(), Play->world()); // step 5
+	EventSounds(Play->events(), Play->world(), Game->state().offense); // step 5
 	if (ReplayFrames.Num() < 60 * 40) ReplayFrames.Add(Curr); // step 6: the replay
 }
 
@@ -1158,6 +1164,7 @@ void AFootballGameDirector::StartKick()
 	PullLog(int32(K.log_begin)); // the ticker stops before this kick's result
 	SnapState = K.before;
 	KickTeam = K.kicking;
+	bPlayTurnover = false;
 	if (K.field_goal)
 	{
 		Kick.Reset();
@@ -1213,7 +1220,7 @@ void AFootballGameDirector::StepKick(float Dt)
 			LookAhead.RecordTick(Kick->world(), NumBodies);
 			Curr = CaptureKick();
 			Accumulator -= fsim::kTickDt;
-			if (Dt <= 1.f) EventSounds(Kick->events(), Kick->world()); // (not when skipped to the end)
+			if (Dt <= 1.f) EventSounds(Kick->events(), Kick->world(), 1 - KickTeam); // (not when skipped; the returners are its offense)
 		}
 		if (Kick->over()) FinishKick();
 		return;
@@ -1338,6 +1345,27 @@ void AFootballGameDirector::UpdateLabels()
 // Behind the QB, high enough to see the whole field; once the ball is out, drift with it.
 void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 {
+	if (bStadiumCam && IsValid(Stadium))
+	{
+		// Lighting review (-FootballStadiumCam): high in the near end's stands, looking down the field at the far rim lights and
+		// video board (the stadium sits on midfield, turned with the possession).
+		const FVector Mid = Stadium->GetActorLocation();
+		const FVector Loc = Mid + FVector(-9500.f, -2500.f, 2600.f);
+		Camera->SetActorLocationAndRotation(Loc, (Mid + FVector(7000.f, 0.f, 1200.f) - Loc).Rotation());
+		return;
+	}
+	if (!CrowdCam.IsEmpty() && IsValid(Stadium))
+	{
+		// Crowd review (-FootballCrowdCam=side|away|end): close on the lower deck, in the stadium's own frame (it turns with
+		// the possession): side = the +Y sideline's stands, away = the visitors' corner, end = the standing end.
+		const FTransform& T = Stadium->GetActorTransform();
+		FVector From(0.f, 2300.f, 350.f), To(900.f, 4700.f, 650.f);
+		if (CrowdCam == TEXT("away")) { From = FVector(3600.f, -900.f, 450.f); To = FVector(6400.f, -4100.f, 700.f); }
+		if (CrowdCam == TEXT("end")) { From = FVector(-5200.f, 600.f, 450.f); To = FVector(-7800.f, -500.f, 700.f); }
+		const FVector Loc = T.TransformPosition(From);
+		Camera->SetActorLocationAndRotation(Loc, (T.TransformPosition(To) - Loc).Rotation());
+		return;
+	}
 	const bool bKickStage = Stage == EStage::Kick || Stage == EStage::KickDone;
 	if (bKickStage && !Kick)
 	{
@@ -1421,6 +1449,7 @@ void AFootballGameDirector::ShowHud()
 	if (!R || !R->Hud() || !Game) return;
 	FFootballHudState H;
 	FillHud(H);
+	FootballLighting::UpdateBoards(Stadium, H); // the video boards show the score bug (redrawn when it changes)
 	R->Hud()->SetVisibility(ESlateVisibility::HitTestInvisible);
 	R->Hud()->Show(H);
 }
@@ -2180,7 +2209,7 @@ void AFootballGameDirector::OpenCallScreen()
 // ---------------------------------------------------------------------------------------------
 // Step 5: the game's sounds from the play's events (FootballAudio; the cues in data/sounds/cues.json).
 
-void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W)
+void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Events, const fsim::World& W, int32 OffenseTeam)
 {
 	UFootballAudio* A = UFootballAudio::Get(this);
 	if (!A) return;
@@ -2190,9 +2219,10 @@ void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Even
 		const FVector At = ToUE(E.at, 100.f);
 		switch (E.kind)
 		{
-		case fsim::PlayEventKind::Snap: A->Play(TEXT("Snap"), &At); break;
+		case fsim::PlayEventKind::Snap: A->Play(TEXT("Snap"), &At); bPlayTurnover = false; break;
+		case fsim::PlayEventKind::Recovery: if (E.value == 1) bPlayTurnover = true; break;
+		case fsim::PlayEventKind::Interception: bPlayTurnover = true; [[fallthrough]];
 		case fsim::PlayEventKind::Catch:
-		case fsim::PlayEventKind::Interception:
 		case fsim::PlayEventKind::Fielded: A->Play(TEXT("Catch"), &At); break;
 		case fsim::PlayEventKind::Kick: A->Play(TEXT("Kick"), &At); break;
 		case fsim::PlayEventKind::FirstContact:
@@ -2213,12 +2243,20 @@ void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Even
 		case fsim::PlayEventKind::Touchdown:
 			A->Play(TEXT("Crowd_Roar"));
 			CrowdSwell = 2.f;
+		{
+			// The scorer's team, from his side in this play (the returners are a kick's offense); else whoever has it.
+			int32 Scorer = OffenseTeam ^ (bPlayTurnover ? 1 : 0);
+			if (E.actor != fsim::kNoBody && size_t(E.actor) < W.bodies().size())
+				Scorer = W.body(E.actor).side == fsim::Side::Offense ? OffenseTeam : 1 - OffenseTeam;
+			FanMoment(Scorer, 5.f);
+		}
 			break;
 		case fsim::PlayEventKind::PlayOver:
 			if (E.value >= 200) // a gain of 20 yards or more
 			{
 				A->Play(TEXT("Crowd_Roar"), nullptr, 0.6f);
 				CrowdSwell = FMath::Max(CrowdSwell, 1.5f);
+				FanMoment(OffenseTeam ^ (bPlayTurnover ? 1 : 0), 3.5f);
 			}
 			break;
 		default: break;
@@ -2238,6 +2276,50 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 	if (Stage == EStage::PreSnap && S.down == 3) Level = S.offense == 1 ? 1.6f : 0.55f;
 	A->SetCrowd(FMath::Max(Level, CrowdSwell));
 	A->Tick(DeltaSeconds);
+
+	// The fans (step 4): each side's mood. A big moment holds for a few seconds (the cheering side wild, the other in
+	// dismay); otherwise on third down before the snap the defence's fans are into it (up and clapping), and a side with
+	// momentum (3 or more its way) is into it; else calm.
+	using FootballCrowd::EMood;
+	EMood Mood[2] = {EMood::Calm, EMood::Calm};
+	const int32 Mo = Game->momentum_level();
+	if (Mo >= 3) Mood[0] = EMood::Into;
+	if (Mo <= -3) Mood[1] = EMood::Into;
+	if (Stage == EStage::PreSnap && S.down == 3) Mood[1 - S.offense] = EMood::Into;
+	FanHold = FMath::Max(0.f, FanHold - DeltaSeconds);
+	if (FanHold > 0.f && FanCheering >= 0)
+	{
+		Mood[FanCheering] = EMood::Wild;
+		Mood[1 - FanCheering] = EMood::Dismay;
+	}
+	// Review: -FootballCrowdMood=H,A forces both sides' moods (-1 dismay, 0 calm, 1 into it, 2 wild); cycling through all
+	// four every 4 s with -FootballCrowdMood=cycle.
+	static const FString Forced = [] { FString V; FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdMood="), V); return V; }();
+	if (Forced == TEXT("cycle"))
+	{
+		const int32 K = int32(GetWorld()->GetTimeSeconds() / 4.f) % 4;
+		Mood[0] = EMood(K == 3 ? -1 : K);
+		Mood[1] = EMood(K == 3 ? 2 : K == 2 ? -1 : K);
+	}
+	else if (!Forced.IsEmpty())
+	{
+		FString L, R;
+		if (Forced.Split(TEXT(","), &L, &R))
+		{
+			Mood[0] = EMood(FMath::Clamp(FCString::Atoi(*L), -1, 2));
+			Mood[1] = EMood(FMath::Clamp(FCString::Atoi(*R), -1, 2));
+		}
+	}
+	FootballCrowd::SetMood(GetWorld(), Mood[0], Mood[1]);
+}
+
+void AFootballGameDirector::FanMoment(int32 CheeringSide, float Seconds)
+{
+	FanCheering = CheeringSide;
+	FanHold = FMath::Max(FanHold, Seconds);
+	if (Game)
+		UE_LOG(LogTemp, Log, TEXT("Football fans: %s cheering for %.1f s (score home %d, away %d)"), CheeringSide == 0 ? TEXT("home") : TEXT("away"),
+			Seconds, Game->state().score[0], Game->state().score[1]);
 }
 
 // ---------------------------------------------------------------------------------------------

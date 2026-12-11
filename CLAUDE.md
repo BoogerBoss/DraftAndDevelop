@@ -137,6 +137,17 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   engine frames, from the log's "tackle facts at <frame>" lines), `-FootballPairOnly=<text>` (tackles play only clips
   whose name holds it: BigHit, _Mirror_, relaxed = the originals). Variants: `art/tackle/make_tackle_variants.py` (Blender)
   then `Scripts/import_tackle_variants.py`.
+- The game's field (stadium plan steps 1-2, `docs/design/stadium-plan.md`): the turf material `M_Turf` paints every NFL Rule 1
+  mark from one mask (`py art/stadium/make_field_marks.py`, then headless `Scripts/make_turf_material.py`). `-FootballOldField` the
+  old boxes; `-FootballCollegeHashes`, `-FootballTurf=artificial`, `-FootballWear=<0..1.5>`, `-FootballWet=<0..1>`, `-FootballStripes=<0..0.3>`.
+  Lighting (step 3, `FootballLighting.cpp`; materials by headless `Scripts/make_light_materials.py`): `-FootballLight=day|dusk|night|old`
+  (default day; old = the map as it was), `-FootballMegaLights` (rim banks as 48 real spot lights; slow without hardware ray tracing),
+  `-FootballBankScale=<x>` (try a bank strength), `-FootballStadiumCam` (a wide view of the rims and boards for review),
+  `-FootballFrameStats=<s>` (logs average frame / game / render / GPU ms over s seconds after a 5 s settle).
+  Crowd (step 4, `FootballCrowd.cpp`; fans by Blender `art/stadium/crowd/make_fans.py`, then headless `Scripts/make_crowd_assets.py`):
+  `-FootballOldCrowd` the box fans, `-FootballCrowdSeat=<cm>` (default 55; 43 = about 60k fans), `-FootballCrowdFill=<0..1>`,
+  `-FootballCrowdStill` (no animation), `-FootballCrowdMood=H,A|cycle` (force each side's mood: -1 dismay .. 2 wild),
+  `-FootballCrowdCam=side|away|end` (close on the lower deck, for review).
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 
