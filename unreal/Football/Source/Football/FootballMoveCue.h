@@ -107,7 +107,20 @@ constexpr float AtFallRate = 1.2f; // once he's down: the rest of the fall at th
 constexpr float ClipRunCm = 450.f; // ... and faster for a faster hit: the clips' tackles were recorded at a jog (the tackler
 								   // about 4 m/s, the victim standing): his drawn speed over this, the pace ...
 constexpr float FastFallRate = 1.7f; // ... up to this
-constexpr float DropOver = 2.f;    // the sim moves them further than the caps x this mid-struggle: the pair blends out (short of it: held at the caps)
+// Contact step 2 (the contact group): the pair follows the sim's link line no faster than this (the sim squares a held
+// man up at 570-920 deg/s), and each mesh's slide catches up no faster than this; never dropped for a gap - past
+// MaxWarpCm, the rest of it is shared by the two (each takes half). (Was: past DropOver 2 x the caps the halves blended out.)
+constexpr float UnitTurnDegPerS = 270.f;
+constexpr float UnitCatchUpCmPerS = 450.f;
+}
+
+// The sim's link line, attacker to victim (world yaw; drawn at the actors, which stand on the sim's men).
+inline bool LinkYaw(const AFootballPlayerVisual* VVis, const AFootballPlayerVisual* AVis, float& OutYaw)
+{
+	const FVector D = VVis->GetActorLocation() - AVis->GetActorLocation();
+	if (D.Size2D() < 5.0) return false;
+	OutYaw = float(D.Rotation().Yaw);
+	return true;
 }
 
 inline EFootballPairDirection PairDirection(const fsim::Body& Victim, const fsim::Body& Attacker)
@@ -297,15 +310,34 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 			return Drop(*FString::Printf(TEXT("the tackler's half ended: %s ragdoll %d down %d"), AVis ? *AVis->GetName() : TEXT("-"), AVis ? AVis->IsRagdolled() : -1,
 										 Ai >= 0 && Ai < N ? int(W.body(fsim::BodyId(Ai)).is_down()) : -1));
 		if (Left < 0.f) return Drop(bLook ? TEXT("he breaks free") : TEXT("let go"));
-		// Re-line: the sim turns and moves them through the struggle.
-		// (Drifted past the caps: the slide and turn held at the caps; twice past them, the halves blend out.)
-		FPairGap G = PairGapNow(VVis, AVis, VVis->PairOffset(), VVis->PairOffsetYaw(), VVis->PairVictimYaw());
-		if (G.Gap.Size() > PairTuning::MaxWarpCm * PairTuning::DropOver || FMath::Abs(G.YawGap) > PairTuning::MaxWarpYaw * PairTuning::DropOver)
-			return Drop(*FString::Printf(TEXT("too far apart: %.0f cm %.0f deg"), G.Gap.Size(), G.YawGap));
-		G.Gap = G.Gap.GetClampedToMaxSize(PairTuning::MaxWarpCm);
-		G.YawGap = FMath::Clamp(G.YawGap, -PairTuning::MaxWarpYaw, PairTuning::MaxWarpYaw);
-		VVis->SetPairWarp(FVector::ZeroVector, G.VictimTurn);
-		AVis->SetPairWarp(AVis->GetActorTransform().InverseTransformVector(G.Gap), G.YawGap);
+		// Re-line, as one unit (contact step 2): the pair turns with the sim's link line, turn-limited; the victim keeps
+		// his angle to it from the grip; the attacker where the recording has him from the victim as drawn.
+		AFootballPlayerVisual::FPairUnit& U = VVis->Unit;
+		const float Dt = FMath::Max(float(FApp::GetDeltaTime()), 0.f);
+		if (!U.bOn)
+		{
+			float Y = 0.f;
+			if (!LinkYaw(VVis, AVis, Y)) Y = VVis->PairVictimYaw();
+			U.bOn = true;
+			U.Yaw = Y;
+			U.RelYaw = FRotator::NormalizeAxis(VVis->PairVictimYaw() - Y);
+			U.VWarp = FVector::ZeroVector;
+			U.AWarp = PairGapNow(VVis, AVis, VVis->PairOffset(), VVis->PairOffsetYaw(), VVis->PairVictimYaw()).Gap;
+		}
+		float SimYaw = U.Yaw;
+		LinkYaw(VVis, AVis, SimYaw);
+		U.Yaw = FRotator::NormalizeAxis(U.Yaw + FMath::Clamp(FRotator::NormalizeAxis(SimYaw - U.Yaw), -PairTuning::UnitTurnDegPerS * Dt, PairTuning::UnitTurnDegPerS * Dt));
+		const float VictimYaw = FRotator::NormalizeAxis(U.Yaw + U.RelYaw);
+		const FPairGap G = PairGapNow(VVis, AVis, VVis->PairOffset(), VVis->PairOffsetYaw(), VictimYaw);
+		// The gap past the cap, shared: the victim slides back half of it, the attacker the rest.
+		const FVector Over = G.Gap - G.Gap.GetClampedToMaxSize(PairTuning::MaxWarpCm);
+		const FVector VWant = -Over * 0.5, AWant = G.Gap; // the attacker's, from the victim's sim spot
+		const double Step = PairTuning::UnitCatchUpCmPerS * Dt;
+		U.VWarp += (VWant - U.VWarp).GetClampedToMaxSize(Step);
+		U.AWarp += (AWant - U.AWarp).GetClampedToMaxSize(Step);
+		VVis->SetPairWarp(VVis->GetActorTransform().InverseTransformVector(U.VWarp), G.VictimTurn);
+		// The attacker's slide is from the victim's drawn spot (his own slide included).
+		AVis->SetPairWarp(AVis->GetActorTransform().InverseTransformVector(U.AWarp + U.VWarp), G.YawGap);
 		// Re-pace: the clip's fall on the sim's.
 		// (At the clip's fall and he's still up - a late fall: nearly hold there; just past it, the halves blend out.)
 		// (The fall further off than the slowest pace covers - a long struggle: the hit at full pace, then held wrapped up
@@ -360,6 +392,7 @@ inline void EarlyPairs(const fsim::World& W, const TArray<TObjectPtr<AFootballPl
 	{
 		VVis->SetPairPartner(Ai);
 		AVis->SetPairPartner(Vi);
+		VVis->Unit.bOn = false; // the unit starts from the line-up next frame
 	}
 	else VVis->bEarlyPairDropped = true; // too far apart now: the fall pairs the old way
 }

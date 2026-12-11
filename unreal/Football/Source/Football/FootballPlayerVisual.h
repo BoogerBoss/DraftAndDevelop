@@ -185,6 +185,16 @@ public:
 	float PairOffsetYaw() const { return LineUpYaw; }
 	float PairVictimYaw() const { return LineUpVictimYaw; }
 	bool bEarlyPairDropped = false;
+	// The contact group (contact step 2): a tackle pair drawn as one unit, following the sim's link line (attacker to
+	// victim) turn-limited; the victim's facing held at its angle to that line from the grip; the gap to the recording's
+	// line-up shared by the two meshes, each catching up no faster than a man moves (FootballMoveCue::EarlyPairs).
+	struct FPairUnit
+	{
+		bool bOn = false;
+		float Yaw = 0.f, RelYaw = 0.f;              // the link line drawn (world); the victim's facing from it
+		FVector VWarp = FVector::ZeroVector, AWarp = FVector::ZeroVector; // the victim's and the attacker's slides (world)
+	};
+	FPairUnit Unit;
 	float GripYaw(int32 By) const { return By == GripBy ? GripFacing : float(GetActorRotation().Yaw); }
 	// The QB's drop and throw (hand keyed, art/qb/make_qb_anims.py; FFootballQbAnim drives them): clip Which (QbClipThrow
 	// the throw, else a drop in QbDrops' order) at Time, sent by the director every frame it should show; a frame without
@@ -237,6 +247,13 @@ private:
 	void EndRagdoll();
 	void PlayLocomotion(const FFootballBodyPose& Pose);
 	bool bWasOver = false; // stepping over a body last frame (the review log's StepOver line)
+	// Contact step 2: the pair's drawn facing (world), turned no faster than PairTurnDegPerS - through the pair and back
+	// to his own facing after it (the unwind: never a reset in a frame); the mesh's slide unwound at PairCatchUpCmPerS.
+	float PairShownYaw = 0.f;
+	bool bPairShown = false, bUnwind = false;
+	FVector UnwindOff = FVector::ZeroVector;
+	void BeginUnwind();
+	void TickUnwind(float Dt);
 	// EaseJumps: the mesh as the game placed it (to put back before the next frame's placing), as shown, and the offset
 	// still being eased out.
 	bool bEaseHas = false, bEaseMoved = false, bEaseReset = false;

@@ -657,6 +657,9 @@ void AFootballPlayerVisual::SetActiveRagdoll(bool bOn)
 	EnableUpperBodyPhysics();
 }
 
+// Contact step 2: a pair's drawn turn and the meshes' catch-up (a man's turn; a jog).
+constexpr float PairTurnDegPerS = 270.f, PairCatchUpCmPerS = 450.f;
+
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
 	PrevYaw = float(GetActorRotation().Yaw);
@@ -681,7 +684,7 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	SimVel.Z = 0.f;
 	LastLocation = Pose.Location;
 	// (Teleported, the offsets' reset takes the simulated bodies too: otherwise only the active ragdoll's pinned pelvis moved.)
-	if (bTeleported) ClearCarry(ETeleportType::TeleportPhysics);
+	if (bTeleported) { ClearCarry(ETeleportType::TeleportPhysics); bUnwind = bPairShown = false; Unit.bOn = false; }
 	if (bTeleported && !bRagdoll && ActiveRagdoll->IsOn()) ActiveRagdoll->NewSpot();
 	if (Act.Kind != EAction::None && bTeleported)
 	{
@@ -837,7 +840,8 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	PhysicalAnimation->SetStrengthMultiplyer(0.65f + 0.35f * FMath::Clamp(Pose.Stability, 0.f, 1.f));
 	// A move cue from last frame is undone here; ShowMove re-applies it while the move lasts. (A get-up moves the mesh
 	// itself, back under the body.)
-	if (Act.Kind != EAction::GetUp && !ActiveRagdoll->IsPelvisFree()) Mesh->SetRelativeLocation(FVector::ZeroVector);
+	TickUnwind(DeltaSeconds);
+	if (Act.Kind != EAction::GetUp && !ActiveRagdoll->IsPelvisFree()) Mesh->SetRelativeLocation(bUnwind ? UnwindOff : FVector::ZeroVector);
 
 	PlayLocomotion(Pose);
 	if (Act.Kind == EAction::GetUp) TickGetUp(DeltaSeconds, false);
@@ -874,7 +878,8 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 		}
 		else
 		{
-			Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+			Unit.bOn = false;
+			BeginUnwind();
 			StopAction(0.25f);
 		}
 	}
@@ -1160,7 +1165,7 @@ void AFootballPlayerVisual::PlayPair(UAnimSequence* Clip, float ContactTime, flo
 // falls straight down, even though the defender is flying in"): the recording drives the victim on the way the tackler
 // was going and carries the tackler through; on top of the sim's spot and the run's carry, eased out with the warp if
 // he stays up.
-void AFootballPlayerVisual::TickPair(float /*DeltaSeconds*/, bool /*bDown*/)
+void AFootballPlayerVisual::TickPair(float DeltaSeconds, bool /*bDown*/)
 {
 	float W = FMath::SmoothStep(Act.Start, FMath::Max(Act.Contact, Act.Start + 0.01f), Act.T);
 	const float Out = Act.OutFrom >= 0.f ? Act.OutFrom : Act.Contact;
@@ -1170,9 +1175,48 @@ void AFootballPlayerVisual::TickPair(float /*DeltaSeconds*/, bool /*bDown*/)
 		BankPairPush();
 		W = 1.f - FMath::SmoothStep(Out, Act.End, Act.T);
 	}
-	const float Turn = Act.WarpYaw * W;
+	float Turn = Act.WarpYaw * W;
 	if (ActiveRagdoll->IsPelvisFree()) return; // bumped: the mesh rides his pelvis (it's put back when pinned again)
+	// Contact step 2: the drawn facing turns no faster than a man turns (the sim squares a held man up at 570-920 deg/s).
+	const float ActorYaw = float(GetActorRotation().Yaw);
+	const float Want = FRotator::NormalizeAxis(ActorYaw + Turn);
+	PairShownYaw = bPairShown ? FRotator::NormalizeAxis(PairShownYaw + FMath::Clamp(FRotator::NormalizeAxis(Want - PairShownYaw), -PairTurnDegPerS * DeltaSeconds,
+																			   PairTurnDegPerS * DeltaSeconds))
+							  : Want;
+	bPairShown = true;
+	bUnwind = false;
+	Turn = FRotator::NormalizeAxis(PairShownYaw - ActorYaw);
 	Mesh->SetRelativeLocationAndRotation(Act.Warp * W + PairPush(Turn), FRotator(0.f, -90.f + Turn, 0.f));
+}
+
+// Out of a pair on his feet: the mesh turns back to his facing and slides back under him at a man's pace (contact
+// step 2: no reset in a frame).
+void AFootballPlayerVisual::BeginUnwind()
+{
+	UnwindOff = Mesh->GetRelativeLocation();
+	bUnwind = bPairShown;
+	if (!bUnwind) Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+}
+
+void AFootballPlayerVisual::TickUnwind(float Dt)
+{
+	if (!bUnwind) return;
+	if (bRagdoll || Act.Kind != EAction::None || ActiveRagdoll->IsPelvisFree())
+	{
+		bUnwind = bPairShown = false;
+		return;
+	}
+	const float ActorYaw = float(GetActorRotation().Yaw);
+	const float D = FRotator::NormalizeAxis(ActorYaw - PairShownYaw);
+	PairShownYaw = FRotator::NormalizeAxis(PairShownYaw + FMath::Clamp(D, -PairTurnDegPerS * Dt, PairTurnDegPerS * Dt));
+	const float Left = float(UnwindOff.Size()) - PairCatchUpCmPerS * Dt;
+	UnwindOff = Left > 0.f ? UnwindOff.GetSafeNormal() * Left : FVector::ZeroVector;
+	Mesh->SetRelativeLocationAndRotation(UnwindOff, FRotator(0.f, -90.f + FRotator::NormalizeAxis(PairShownYaw - ActorYaw), 0.f));
+	if (FMath::Abs(D) < 0.5f && UnwindOff.IsZero())
+	{
+		bUnwind = bPairShown = false;
+		Mesh->SetRelativeRotation(FRotator(0.f, -90.f, 0.f));
+	}
 }
 
 // The tackler's half travels with the man he hit (Rob 2026-11-30: "the tackler goes right through the ball carrier,
@@ -1266,7 +1310,8 @@ void AFootballPlayerVisual::EndPair(float Blend)
 {
 	if (!InPair()) return;
 	BankPairPush();
-	Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+	Unit.bOn = false;
+	BeginUnwind(); // (was: the mesh reset in a frame - a 150 deg spin when an early pair was dropped)
 	StopAction(Blend);
 }
 
@@ -1450,6 +1495,8 @@ void AFootballPlayerVisual::Jolt(const FVector& Impulse)
 void AFootballPlayerVisual::StartRagdoll(const FVector& Push, const FVector& Carry)
 {
 	bRagdoll = true;
+	bUnwind = bPairShown = false;
+	Unit.bOn = false;
 	RagdollTime = 0.f;
 	bRagdollDamped = false;
 	if (ActiveRagdoll->IsOn())
