@@ -163,6 +163,7 @@ void AFootballBumpDirector::NewRep()
 																FRotator(0.f, R.bCarrier ? 0.f : 180.f, 0.f), Params);
 			R.V->SetTeam(R.bCarrier);
 			R.V->SetBodyScale(1.f);
+			R.V->SetActiveRagdoll(false); // this test sets up both lanes itself (its active lane is the game's ragdoll's first try)
 			USkeletalMeshComponent* M = R.V->GetBodyMesh();
 			if (bRunOnly && !R.bActive)
 			{

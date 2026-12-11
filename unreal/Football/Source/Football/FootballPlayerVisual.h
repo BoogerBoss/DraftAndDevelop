@@ -191,6 +191,9 @@ public:
 
 	USkeletalMeshComponent* GetBodyMesh() const { return Mesh; }
 	UPhysicalAnimationComponent* GetPhysicalAnimation() const { return PhysicalAnimation; } // the collision test (FootballBumpDirector)
+	// The active ragdoll (FootballActiveRagdoll; on unless -FootballLimpRagdoll). Off: the old setup (the collision test's
+	// "today" lane, and its own active lane, which it drives itself).
+	void SetActiveRagdoll(bool bOn);
 
 protected:
 	virtual void BeginPlay() override;
@@ -230,6 +233,7 @@ private:
 		TObjectPtr<UAnimSequence> Clip = nullptr;
 		float T = 0.f, End = 0.f, Rate = 1.f, Blend = 0.15f, RootZ = 0.f;
 		bool bUpper = false;
+		bool bBumped = false;         // a pair he stays up through: the hit's been felt (the active ragdoll's Bump)
 		bool bFed = false;            // the hurdle: ShowMove kept it going this frame (the QB's clips: ShowQb)
 		FVector Push = FVector::ZeroVector; // a fall: the ragdoll's push when the clip runs out
 		// A get-up: the mesh placed on the ragdoll's spot and heading, eased back under the body as he rises.
@@ -266,6 +270,12 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> LeanPivot;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USkeletalMeshComponent> Mesh;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UPhysicalAnimationComponent> PhysicalAnimation;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<class UFootballActiveRagdoll> ActiveRagdoll;
+	bool bActiveRagdoll = true;
+	float BodyMassKg = 105.f; // his weight (SetBodySize): the active ragdoll's
+	// The last action's clip and time: a faller's muscles brace toward its last pose on the ground (not the run's).
+	TObjectPtr<UAnimSequence> LastActClip = nullptr;
+	float LastActT = 0.f, LastActRootZ = 0.f;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> TeamDisc;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> NumberBack;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<class UTextRenderComponent> NumberFront;

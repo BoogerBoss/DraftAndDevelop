@@ -12,6 +12,7 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "PhysicsEngine/PhysicalAnimationComponent.h"
+#include "FootballActiveRagdoll.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
@@ -111,6 +112,8 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 	Mesh->SetGenerateOverlapEvents(false);
 
 	PhysicalAnimation = CreateDefaultSubobject<UPhysicalAnimationComponent>(TEXT("PhysicalAnimation"));
+	ActiveRagdoll = CreateDefaultSubobject<UFootballActiveRagdoll>(TEXT("ActiveRagdoll"));
+	bActiveRagdoll = UFootballActiveRagdoll::Wanted();
 
 	TeamDisc = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TeamDisc"));
 	TeamDisc->SetupAttachment(Root);
@@ -495,6 +498,8 @@ void AFootballPlayerVisual::SetBodySize(float HeightM, float MassKg, float ArmM,
 	// Height: the whole body (his drawn height is his capsule's). Build: his weight for his height against the body's,
 	// across and front to back only (the square root: half the mass difference in each), kept within x0.85 .. x1.30.
 	const float Tall = HeightM * 100.f / AssetHeightCm;
+	BodyMassKg = MassKg;
+	if (ActiveRagdoll->IsOn() && !bRagdoll && Act.Kind == EAction::None) ActiveRagdoll->Enable(BodyMassKg);
 	const float Bmi = MassKg / (HeightM * HeightM);
 	const float Wide = FMath::Clamp(FMath::Sqrt(Bmi / AssetBmi), 0.85f, 1.30f);
 	Mesh->SetRelativeScale3D(FVector(Tall * Wide, Tall * Wide, Tall));
@@ -593,6 +598,13 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 		Mesh->SetAllBodiesBelowPhysicsBlendWeight(NeckBone, 0.f, false, true);
 		return;
 	}
+	if (bActiveRagdoll)
+	{
+		// The active ragdoll: the whole body on muscles, the pelvis pinned to the clip (FootballActiveRagdoll).
+		ActiveRagdoll->Setup(Mesh, PhysicalAnimation);
+		ActiveRagdoll->Enable(BodyMassKg);
+		return;
+	}
 	auto Springs = [](float Orientation, float Damping) {
 		FPhysicalAnimationData D;
 		D.bIsLocalSimulation = true;
@@ -610,13 +622,26 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 	Mesh->SetAllBodiesBelowPhysicsBlendWeight(UpperBodyRoot, UpperBodyPhysicsWeight, false, false);
 }
 
+void AFootballPlayerVisual::SetActiveRagdoll(bool bOn)
+{
+	bActiveRagdoll = bOn && !OldLook();
+	if (bActiveRagdoll || !ActiveRagdoll->IsOn()) return;
+	ActiveRagdoll->Disable();
+	Mesh->SetAllBodiesSimulatePhysics(false);
+	Mesh->SetAllBodiesPhysicsBlendWeight(0.f);
+	EnableUpperBodyPhysics();
+}
+
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
 	PrevYaw = float(GetActorRotation().Yaw);
-	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f));
+	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
+	// Put somewhere new (the next snap's spot): his simulated bodies go with him (left behind, the active ragdoll's limbs
+	// snapped after its pinned pelvis at thousands of mph).
+	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f), false, nullptr,
+								bTeleported ? ETeleportType::TeleportPhysics : ETeleportType::None);
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	const bool bActions = A && !OldLook();
-	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
 	// How fast the sim moved him this frame (flat; the drawn speed the carry starts from).
 	FVector SimVel = bTeleported || DeltaSeconds <= 0.f ? FVector::ZeroVector : (Pose.Location - LastLocation) / DeltaSeconds;
 	SimVel.Z = 0.f;
@@ -777,6 +802,12 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 			Act.OutFrom = Act.T;
 			Act.End = Act.T + 0.2f; // the warp eases back out meanwhile (TickPair)
 		}
+		// The hit, felt through the whole body by a man who stays up (the active ragdoll).
+		if (!Act.bGoesDown && !Act.bBumped && Act.T >= Act.Contact && ActiveRagdoll->IsOn())
+		{
+			Act.bBumped = true;
+			ActiveRagdoll->Bump(0.7f);
+		}
 		if (TickAction(DeltaSeconds)) TickPair(DeltaSeconds, false);
 		else if (Act.bGoesDown && Act.bPartnerDown)
 		{
@@ -878,6 +909,9 @@ bool AFootballPlayerVisual::TickAction(float DeltaSeconds)
 void AFootballPlayerVisual::StopAction(float Blend)
 {
 	const bool bFeet = Act.Kind != EAction::Shove && Act.Kind != EAction::None;
+	LastActClip = Act.Clip;
+	LastActT = Act.T;
+	LastActRootZ = Act.RootZ;
 	Act = FAction();
 	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()))
 	{
@@ -898,8 +932,6 @@ UAnimSequence* AFootballPlayerVisual::ByDirection(const TObjectPtr<UAnimSequence
 	return Clips[i] ? Clips[i].Get() : Clips[0].Get();
 }
 
-// Step 3: he's going down. The clip of the hit from where the man is (the carrier tackled, a tackler diving in with
-// him, anyone else knocked over), its last half second or so; then the ragdoll.
 void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
 {
 	const FVector Push = Pose.Velocity * 0.01f + FVector(0, 0, -1);
@@ -920,6 +952,7 @@ void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
 	}
 	Act.Push = Push;
 	if (Act.Kind == EAction::None) return;
+	if (ActiveRagdoll->IsOn()) ActiveRagdoll->Fall(); // the clip is the muscles' target as they fade: he braces going down
 	LeanQuat = FQuat::Identity;
 	LeanPivot->SetRelativeRotation(LeanQuat);
 	Mesh->SetRelativeLocation(FVector::ZeroVector);
@@ -1277,6 +1310,7 @@ void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, con
 void AFootballPlayerVisual::Jolt(const FVector& Impulse)
 {
 	if (bRagdoll) return;
+	if (ActiveRagdoll->IsOn()) ActiveRagdoll->Bump(float(Impulse.Size()) / 120.f); // felt through the whole body
 	Mesh->AddImpulse(Impulse.GetClampedToMaxSize(120.f), ChestBone, true); // velocity change, cm/s
 }
 
@@ -1285,6 +1319,19 @@ void AFootballPlayerVisual::StartRagdoll(const FVector& Push, const FVector& Car
 	bRagdoll = true;
 	RagdollTime = 0.f;
 	bRagdollDamped = false;
+	if (ActiveRagdoll->IsOn())
+	{
+		// The active ragdoll: not limp - the muscles fade to their bracing floor (from the hit, if it began the fall), toward
+		// the clip's last pose, held; the body keeps the speed it has.
+		ActiveRagdoll->Fall();
+		if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()); A && LastActClip)
+			A->SetAction(LastActClip, LastActT, 0.f, false, LastActRootZ);
+		Mesh->SetSimulatePhysics(true);
+		Mesh->AddImpulse(Push.GetClampedToMaxSize(4.f) * 120.f, ChestBone, true);
+		Mesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		ClearCarry();
+		return;
+	}
 	PhysicalAnimation->SetStrengthMultiplyer(0.f);
 	Mesh->SetAllBodiesSimulatePhysics(true);
 	Mesh->SetAllBodiesPhysicsBlendWeight(1.f);
@@ -1411,5 +1458,9 @@ void AFootballPlayerVisual::EndRagdoll()
 	Mesh->SetAllBodiesPhysicsBlendWeight(0.f);
 	EnableUpperBodyPhysics();
 	PhysicalAnimation->SetStrengthMultiplyer(0.5f);
-	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance())) A->ResetFeet();
+	if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()))
+	{
+		if (ActiveRagdoll->IsOn() && Act.Kind == EAction::None) A->ClearAction(0.2f); // the fall's held pose
+		A->ResetFeet();
+	}
 }
