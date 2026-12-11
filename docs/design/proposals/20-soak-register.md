@@ -962,9 +962,9 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #132 Schedule review
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Division twice a season; cycles complete over 3 and 4 years; home and away 9 / 8 alternating | not audited | |
-| Thursday games at most one a team; no road Thursday after a road Sunday; primetime capped | not audited | |
-| Rest differentials and strength of schedule within the expected spread; final week all division games where possible | not audited | |
+| Division twice a season; cycles complete over 3 and 4 years; home and away 9 / 8 alternating | built 2026-12-11, measured at batch end | schedule: "Teams not playing a division rival twice", "Teams off the home split", "Teams missing an own-conference division over 3 seasons", "...other-conference division over 4 seasons" (all 0) |
+| Thursday games at most one a team; no road Thursday after a road Sunday; primetime capped | built 2026-12-11, measured at batch end | schedule: "Thursday games, most a team plays" (<= 1), "Second Thursdays or road Thursdays after a road game" (0), "Primetime games over the cap" (0), most / fewest a team (placeholder bands) |
+| Rest differentials and strength of schedule within the expected spread; weeks 1-2 and the last two weeks all division games (Rob: always) | built 2026-12-11, measured at batch end | schedule: rest differential spread, strength of schedule spread, short weeks, flagged teams (placeholder bands); "Teams without a division game in weeks 1-2 or the last two" (0); also road blocks (0), flex moves, solver shortfall (0 %) |
 
 ### #133 Individual training
 | Check (target) | Status | Row · verdict / note |

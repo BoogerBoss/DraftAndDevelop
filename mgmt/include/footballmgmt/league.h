@@ -65,8 +65,12 @@ struct ScheduleSettings {
     int byesPerTeam = 1;
     int byeWindowFirst = 1, byeWindowLast = 17;
     int maxByesPerWeek = 6;
-    bool noBackToBackTransatlantic = true;
-    bool byeAfterTransatlantic = false;
+    // #132: division games open and close the season (weeks 1..open and the last `close` weeks)
+    int divisionOpenWeeks = 2, divisionCloseWeeks = 2;
+    // #132 Q7 road blocks (replace the old no-back-to-back-transatlantic rule): see data/league/schedule.json
+    int northAmericaTrip = 2, europeSwingMin = 2, europeSwingMax = 3, maxTripGames = 3;
+    bool byeAfterTrip = true;   // a team on a road block takes its bye right after the trip when it can
+    Json slots, flex, fairness; // #132 Q2 slots, Q4 flex, Q5 fairness (the data blocks, read where used)
     int maxConsecutiveAway = 3;
     bool avoidBackToBackRematch = true;
     int searchIterations = 400000;

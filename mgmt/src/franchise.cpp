@@ -778,6 +778,144 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
 
 static std::vector<std::string> retiring;
 
+// ------------------------------------------------------------------ #132 the schedule review
+
+std::map<std::string, double> last_win_share(const World& w)
+{
+    std::map<std::string, double> out;
+    if (w.history.empty()) return out;
+    for (const auto& r : w.history.back().standings.teams) {
+        const int g = r.w + r.l + r.t;
+        if (g > 0) out[r.teamId] = (r.w + 0.5 * r.t) / g;
+    }
+    return out;
+}
+
+std::map<std::string, double> win_share_now(const World& w)
+{
+    std::map<std::string, std::pair<double, int>> acc;
+    for (const auto& r : w.season.results) {
+        const double h = r.homeScore > r.awayScore ? 1.0 : r.homeScore == r.awayScore ? 0.5 : 0.0;
+        acc[r.home].first += h;
+        acc[r.home].second++;
+        acc[r.away].first += 1.0 - h;
+        acc[r.away].second++;
+    }
+    std::map<std::string, double> out;
+    for (const auto& t : w.L.teams) {
+        const auto it = acc.find(t.id);
+        out[t.id] = it == acc.end() || it->second.second == 0 ? 0.5 : it->second.first / it->second.second;
+    }
+    return out;
+}
+
+bool schedule_released(const World& w)
+{
+    for (const auto& e : w.year.events)
+        if (e.id == "schedule_release") return w.today >= e.day;
+    return true;
+}
+
+ScheduleFairness schedule_fairness_now(const World& w) { return schedule_fairness(w.L, w.season.schedule, last_win_share(w)); }
+
+namespace {
+
+// The soak's per-season schedule counts (#132 soak checks), after the international games are placed.
+void record_schedule_soak(World& w)
+{
+    const Schedule& s = w.season.schedule;
+    seat_count(w, "sch:seasons");
+    for (const auto& p : check_schedule(w.L, s)) {
+        if (p.find("road block") != std::string::npos) seat_count(w, "sch:roadBlockBad");
+        else if (p.find("division game in week") != std::string::npos) seat_count(w, "sch:divEdgeBad");
+        else if (p.find("division rival") != std::string::npos) seat_count(w, "sch:divTwiceBad");
+        else if (p.find("Thursday") != std::string::npos) seat_count(w, "sch:thursdayBad");
+        else if (p.find("primetime") != std::string::npos) seat_count(w, "sch:primetimeBad");
+        else seat_count(w, "sch:otherBad");
+    }
+    if (s.ruleShortfall > 0) seat_count(w, "sch:shortfall");
+    // home and away: 9 / 8 alternating by conference (the formula; an even season splits evenly)
+    if (s.method == "rotation") {
+        const int G = w.rules.leagueAndCap.seasonGames;
+        const int ym = (((s.season - w.L.firstSeason) % 12) + 12) % 12;
+        const std::string hostConf = w.L.conferences[ym % 2 == 0 ? 0 : 1].id;
+        for (const auto& t : w.L.teams) {
+            int home = 0;
+            for (const Game* g : s.games_of(t.id)) home += g->home == t.id ? 1 : 0; // the host of a game abroad keeps it as its home game
+            const int want = G / 2 + (G % 2 == 1 && t.conferenceId == hostConf ? 1 : 0);
+            if (home != want) seat_count(w, "sch:nineEightBad");
+        }
+    }
+    const ScheduleFairness f = schedule_fairness_now(w);
+    double sosLo = 1, sosHi = 0;
+    for (const auto& r : f.rows) { sosLo = std::min(sosLo, r.sos); sosHi = std::max(sosHi, r.sos); }
+    seat_count(w, "sch:thursdayMax", f.thursdayMax);
+    seat_count(w, "sch:primetimeMax", f.primetimeMax);
+    seat_count(w, "sch:primetimeMin", f.primetimeMin);
+    seat_count(w, "sch:shortWeeksMax", f.shortWeeksMax);
+    seat_count(w, "sch:restSpread", f.restDiffMax - f.restDiffMin);
+    if (!w.history.empty()) { seat_count(w, "sch:sosSpread", sosHi - sosLo); seat_count(w, "sch:sosSeasons"); }
+    seat_count(w, "sch:flagged", f.flagged);
+}
+
+// Q6: the release day's news - the primetime games, the international games, each team's toughest stretch
+void schedule_release(World& w)
+{
+    const Schedule& s = w.season.schedule;
+    const ScheduleFairness f = schedule_fairness_now(w);
+    int prime = 0, intl = 0;
+    for (const auto& g : s.games) {
+        prime += is_primetime(g.slot) ? 1 : 0;
+        intl += g.site.empty() ? 0 : 1;
+    }
+    Json teams = Json::object();
+    for (const auto& r : f.rows)
+        teams[r.team] = {{"primetime", r.primetime}, {"toughFrom", r.toughFrom}, {"toughTo", r.toughTo}, {"restDiff", r.restDiff}, {"shortWeeks", r.shortWeeks}, {"miles", r.miles}};
+    std::string opener;
+    for (const auto& g : s.games)
+        if (g.week == 1 && g.slot == "thursday") opener = w.L.team(g.away).name + " at " + w.L.team(g.home).name;
+    const std::string text = "The " + std::to_string(s.season) + " schedule is out: " + std::to_string(prime) + " primetime games, " + std::to_string(intl) +
+                             " international game" + (intl == 1 ? "" : "s") + (opener.empty() ? "" : "; the season opens with " + opener);
+    league_event(w, "schedule_release", text, {{"season", s.season}, {"primetime", prime}, {"international", intl}, {"teams", teams}, {"fairness", fairness_json(f)}});
+    NewsItem n;
+    n.day = w.today;
+    n.kind = "schedule";
+    n.headline = text;
+    n.tier = "headline";
+    w.news.push_back(n);
+    for (const auto& r : f.rows) {
+        if (r.team != w.userTeam && r.flags.empty()) continue; // your team's draw, and any draw far out of line
+        NewsItem t;
+        t.day = w.today;
+        t.team = r.team;
+        t.kind = "schedule";
+        t.headline = w.L.team(r.team).fullName + "'s schedule: toughest stretch weeks " + std::to_string(r.toughFrom) + "-" + std::to_string(r.toughTo) + ", " +
+                     std::to_string(r.primetime) + " primetime game" + (r.primetime == 1 ? "" : "s") + ", " + std::to_string(r.miles) + " miles" +
+                     (r.flags.empty() ? "" : " (" + r.flags.front() + ")");
+        t.tier = r.team == w.userTeam ? "headline" : "feed";
+        w.news.push_back(t);
+    }
+}
+
+// Q4: late-season flex - `noticeWeeks` ahead, from `fromWeeksLeft` weeks before the end
+void schedule_flex(World& w, int playedWeek)
+{
+    const Json& FX = w.L.schedule.flex;
+    if (!FX.is_object() || FX.empty()) return;
+    const int W = w.season.schedule.weeks;
+    const int target = playedWeek + FX.value("noticeWeeks", 2);
+    if (target > W || target <= W - FX.value("fromWeeksLeft", 7)) return;
+    const std::string id = flex_week(w.L, w.season.schedule, target, win_share_now(w));
+    if (id.empty()) return;
+    seat_count(w, "sch:flex");
+    for (const auto& g : w.season.schedule.games)
+        if (g.id == id)
+            league_event(w, "flex", w.L.team(g.away).name + " at " + w.L.team(g.home).name + " moves to Sunday night in week " + std::to_string(g.week),
+                         {{"game", g.id}, {"week", g.week}, {"home", g.home}, {"away", g.away}});
+}
+
+} // namespace
+
 void begin_league_year(World& w, int season)
 {
     analytics_new_league_year(w); // #14: old game logs and halves go
@@ -872,6 +1010,7 @@ void begin_league_year(World& w, int season)
     committee_after_schedule(w, season); // #18: international games; the placeholder engine's league scoring
     w.year = resolve_year(w.yearData, season, w.rules.leagueAndCap.preseasonGames, s.schedule.weeks, playoff_rounds(w.L), w.rules.leagueAndCap.tradeDeadlineWeek);
     w.today = w.year.start;
+    record_schedule_soak(w); // #132: the schedule's rule and fairness counts (in the new season)
     w.log_tx("", "league_year", "", "League year " + std::to_string(season) + " begins");
     cap_economy_new_league_year(w, season); // group 10 M2 (#17): the save's TV deal at the start; then a new deal, talks
     office_new_league_year(w, season);      // group 10 M3 (#83): the commissioner in office; approval; retirement
@@ -1202,7 +1341,7 @@ void play_game_day(World& w)
             const auto& plans = w.teams.at(*side).plans;
             if (!plans.empty() && plans.back().week == wk && plans.back().season == w.year.season) withPlans[*side] += plans.back().edge;
             withPlans[*side] += install_edge(w, *side) - rust_penalty(w, *side); // MG25: install quality, starters' rust
-            if (*side == g.away && !g.neutral) withPlans[*side] -= travel_penalty(w, g.home, g.away); // MG26: travel fatigue
+            if (*side == g.away && !g.neutral) withPlans[*side] -= travel_penalty(w, g, *side); // MG26: travel fatigue; #132: the leg he flew
             withPlans[*side] += morale_strength(w, *side); // MG27: the starters' morale
             withPlans[*side] += chemistry_strength(w, *side); // MG28: chemistry and pairings
             if (*side == g.home && !g.neutral) withPlans[*side] += atmosphere_edge(w, *side); // MG32: the home crowd
@@ -1250,6 +1389,7 @@ void play_game_day(World& w)
     for (const auto& g : w.season.schedule.games)
         if (g.week == wk) scouting_after_game(w, g.home, g.away); // #36: games against him
     prof::mark("game:story_week"); story_week(w, wk); // MG30: the storyteller, press conferences, the recap
+    schedule_flex(w, wk); // #132 Q4: a better game into Sunday night, a few weeks ahead
     prof::mark("game:news_scan"); news_scan(w);
     prof::mark("game:power_rankings_week"); power_rankings_week(w, wk); // AV8 (#10 section 7): the media's power rankings
     prof::mark("game:rumour_week"); rumour_week(w);             // AV8 (#10 section 6): shopped players leak
@@ -1421,6 +1561,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("fa_negotiating_window"); fa_negotiating_window(W);
             }
             else if (e->id == "june1") fa_june1(W);
+            else if (e->id == "schedule_release") schedule_release(W); // #132 Q6
             else if (e->id == "minicamp") holdouts_minicamp(W); // #40 A9
             else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
             else if (e->id == "awards") { award_honours(W); committee_report(W); } // #18: the State of the League report

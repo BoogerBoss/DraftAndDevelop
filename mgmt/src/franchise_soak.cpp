@@ -2359,6 +2359,49 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                                 v.merchRatio.at(v.season) / v.merchRatio0, 1.03, 1.35, -1e18, 1e18);
                     }
                 }
+                // #132 the schedule review (proposal 132's soak checks; bands marked placeholder are to tune)
+                if (py("sch:seasons") > 0) {
+                    const double seasons = py("sch:seasons");
+                    const int cap = w.L.schedule.slots.is_object() ? w.L.schedule.slots.value("primetimeCap", 5) : 5;
+                    add("schedule", "Teams not playing a division rival twice (a season)", py("sch:divTwiceBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Teams off the home split (9 / 8 alternating by conference; a season)", py("sch:nineEightBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Teams without a division game in weeks 1-2 or the last two (a season)", py("sch:divEdgeBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Road-block problems: European trips not in blocks (a season)", py("sch:roadBlockBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Seasons the solver fell short of a schedule rule (%)", 100.0 * py("sch:shortfall") / seasons, 0, 0, -1e18, 0);
+                    add("schedule", "Thursday games, most a team plays (mean over seasons)", py("sch:thursdayMax") / seasons, 0, 1, -1e18, 1);
+                    add("schedule", "Second Thursdays or road Thursdays after a road game (a season)", py("sch:thursdayBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Primetime games over the cap (a season)", py("sch:primetimeBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Primetime games, most a team (mean over seasons; placeholder band)", py("sch:primetimeMax") / seasons, 3, cap, -1e18, cap);
+                    add("schedule", "Primetime games, fewest a team (mean over seasons; placeholder band)", py("sch:primetimeMin") / seasons, 0, 3, -1e18, 1e18);
+                    add("schedule", "Short weeks, most a team (mean over seasons; placeholder band)", py("sch:shortWeeksMax") / seasons, 0, 2, -1e18, 4);
+                    add("schedule", "Rest differential spread across teams, days (max - min; placeholder band)", py("sch:restSpread") / seasons, 0, 14, -1e18, 28);
+                    if (py("sch:sosSeasons") > 0)
+                        add("schedule", "Strength of schedule spread, last season's win share (max - min; placeholder band)", py("sch:sosSpread") / py("sch:sosSeasons"), 0.05, 0.3, -1e18, 0.45);
+                    add("schedule", "Teams flagged by the fairness report (a season; placeholder band)", py("sch:flagged") / seasons, 0, 4, -1e18, 10);
+                    add("schedule", "Flex moves into Sunday night a season", py("sch:flex") / seasons, 0, 4, -1e18, 8);
+                }
+                // the rotation's cycles: every own-conference division over 3 seasons, every other-conference division over 4
+                {
+                    std::vector<const Schedule*> rot;
+                    for (const auto& s : w.history)
+                        if (s.schedule.method == "rotation") rot.push_back(&s.schedule);
+                    for (int span : {3, 4}) {
+                        const std::string kind = span == 3 ? "conference_rotation" : "interconference_rotation";
+                        if (static_cast<int>(rot.size()) < span) continue;
+                        double missing = 0;
+                        int windows = 0;
+                        for (std::size_t i = 0; i + static_cast<std::size_t>(span) <= rot.size(); ++i, ++windows)
+                            for (const auto& t : w.L.teams) {
+                                std::set<std::string> met;
+                                for (int k = 0; k < span; ++k)
+                                    for (const Game* g : rot[i + static_cast<std::size_t>(k)]->games_of(t.id))
+                                        if (g->kind == kind) met.insert(w.L.team(g->home == t.id ? g->away : g->home).divisionId);
+                                missing += static_cast<int>(met.size()) < span ? 1 : 0;
+                            }
+                        add("schedule", span == 3 ? "Teams missing an own-conference division over 3 seasons (a window)" : "Teams missing an other-conference division over 4 seasons (a window)",
+                            windows ? missing / windows : 0.0, 0, 0, -1e18, 0);
+                    }
+                }
                 // group 10 M4 (#18): the committee, schedule changes, scheme trends, dynasties
                 if (w.committee.ready) {
                     const std::size_t nS = w.history.size();
@@ -2373,7 +2416,7 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                         add("committee", "Regular-season ties a season", py("cm:ties") / py("cm:ppgSeasons"), 0, 3, -1e18, 6);
                     }
                     add("committee", "International games a season", py("cm:intl"), 0, 4, -1e18, 8);
-                    add("committee", "International games breaking the travel rule", py("cm:travelBad"), 0, 0, -1e18, 0);
+                    add("committee", "International games breaking the road-block rule (#132)", py("cm:travelBad"), 0, 0, -1e18, 0);
                     // scheme families by season (the State of the League's counts)
                     std::vector<std::pair<int, std::map<std::string, int>>> shares;
                     std::map<int, std::string> champOff;

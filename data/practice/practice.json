@@ -219,6 +219,13 @@
     "bye": { "label": "Bye", "repPlan": "development", "days": [
       ["recovery:treatment", "classroom:own_film", "extra"], ["sc:conditioning", "helmets:standard", "extra"],
       ["classroom:own_film", "shells:standard", "extra"], ["off", "off", "off"], ["off", "off", "off"], ["off", "off", "off"], ["off", "off", "off"] ] },
+    // #132 Q2 the short week: a Thursday game straight after last week's game. Placeholder (#132): no pads, recovery
+    // first, two walkthrough days and the rest off (the sim plays every game on the week's game day, so the game block
+    // stays on Sunday; the week is shorter in load, not in days).
+    "short_week": { "label": "Short week (Thursday game)", "repPlan": "game_prep", "days": [
+      ["recovery:treatment", "classroom:own_film", "extra"], ["walkthrough:install", "classroom:opponent_film", "extra"],
+      ["walkthrough:situational", "classroom:opponent_film", "extra"], ["off", "off", "off"], ["off", "off", "off"],
+      ["walkthrough:standard", "classroom:opponent_film", "extra"], ["walkthrough:standard", "game", "post_game"] ] },
     // Camp (one padded block a day; Competition rep plan), run day by day from camp to the cut-down. The
     // first `campAcclimationDays` (rules) have helmets in place of pads.
     "camp_balanced": { "label": "Camp: balanced", "repPlan": "competition", "days": [
@@ -238,7 +245,7 @@
   // fatigue is above `tiredTeam`; the development preset once out of contention (from `outOfContentionWeek`,
   // win share below `outOfContentionShare`); otherwise standard when a padded practice is due, else no pads.
   // Padded practices are spread evenly over the weeks left (never spending the late ones early); the AI never
-  // takes a double-pads week.
+  // takes a double-pads week. #132: a Thursday game straight after last week's game takes the short_week preset.
   "ai": { "tiredTeam": 0.42, "outOfContentionWeek": 12, "outOfContentionShare": 0.3 },
 
   // Rust (#32 section 4): +perWeekIdle a week with no game snaps and no contact practice (shells or full

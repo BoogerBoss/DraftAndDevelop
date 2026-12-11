@@ -397,23 +397,22 @@ void nightly(World& w, const std::string& team, bool dayOff)
 void travel(World& w, const TeamCtx& c, const Game& g)
 {
     const Json& T = H(w).at("travel");
-    const bool home = g.home == c.team;
-    const std::string tier = g.transatlantic ? "intercontinental" : g.travelTier;
+    // #132 Q7 "where he flew from": the leg the team flies to this game - from home, or inside a road block across the
+    // Atlantic only the hop from the last game's city (the transatlantic load is the flight out's)
+    const TripLeg leg = trip_leg(w.L, w.season.schedule, g, c.team);
+    if (!leg.travels) return; // a home game: no flight (fix: a European club's home game against a North American club used to load it)
+    const bool across = leg.crosses;
+    const std::string tier = across ? "intercontinental" : w.L.tier_for(leg.km).id;
     double load = T.at("tierLoad").value(tier, 0.0);
-    if (!g.transatlantic) {
-        const City& h = w.L.city_of(g.home);
-        const City& a = w.L.city_of(g.away);
-        if (h.utcOffset - a.utcOffset >= T.value("eastHours", 2)) load *= T.value("eastBound", 1.25);
-    }
+    if (!across && leg.toUtc - leg.fromUtc >= T.value("eastHours", 2)) load *= T.value("eastBound", 1.25);
     const double ops = 1.1 - 0.2 * rating(w, staff_of(w, c.team, "Director of team operations"), "organisation") / 20.0;
     for (Player* p : c.people) {
         if (p->status != Status::Roster) continue;
         PlayerFile& f = w.file(p->id);
         const double adapt = 1.2 - 0.4 * hidden(w, *p, "adaptability") / 20.0;
         f.fatigue = std::min(1.0, f.fatigue + load * adapt * ops);
-        if (g.transatlantic) { f.wear = std::min(1.0, f.wear + T.value("wear", 0.03)); f.seasonPeakWear = std::max(f.seasonPeakWear, f.wear); }
+        if (across) { f.wear = std::min(1.0, f.wear + T.value("wear", 0.03)); f.seasonPeakWear = std::max(f.seasonPeakWear, f.wear); }
     }
-    (void)home;
 }
 
 // One day of three blocks.
@@ -666,8 +665,10 @@ PracticeWeek plan_practice_week(const World& w, const std::string& team, int wee
                 for (auto& b : d.blocks)
                     if (b.level == "full_pads") b.level = "shells";
     } else plan = practice_preset(w, padDue ? "standard" : "no_pads");
-    // travel: an away Saturday (both teams travel to a transatlantic game)
-    const bool travels = g->transatlantic || (g->away == team && !g->neutral);
+    // #132 Q2: a Thursday game straight after last week's game - the short-week preset (placeholder numbers)
+    if (short_week(w.L, w.season.schedule, *g, team) && P(w).at("presets").contains("short_week")) plan = practice_preset(w, "short_week");
+    // travel: an away Saturday (both teams travel to a neutral-site game; #132 fix: a home game never travels)
+    const bool travels = on_road(*g, team);
     if (travels) { plan.days[5].blocks[1] = {"travel", "", "normal"}; plan.days[5].blocks[2] = {"travel", "", "normal"}; }
     if (!check_practice_plan(w, team, plan, week).empty()) {
         plan = practice_preset(w, "no_pads");

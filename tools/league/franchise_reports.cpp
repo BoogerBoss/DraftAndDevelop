@@ -408,6 +408,21 @@ void soak_report(const std::string& outDir, const World& w, const FranchiseRun& 
            << ch.value("room_extension", 0) << " | " << ch.value("cash_floor", 0) << " |\n";
     }
     {
+        // #132 Q5: this season's schedule, as the league would publish it
+        const ScheduleFairness f = schedule_fairness_now(w);
+        md << "\n## Schedule fairness (#132), season " << w.season.schedule.season << "\n\nStrength of schedule on last season's records; rest differential = days of rest vs the "
+              "opponent over the season; short weeks = games on 5 days' rest or fewer; miles = every flight, out and home.\n\n"
+              "| Team | SOS | Rest diff | Short weeks | Primetime | Thursday | Miles | Trips abroad | Toughest stretch | Flags |\n|---|---|---|---|---|---|---|---|---|---|\n";
+        for (const auto& r : f.rows) {
+            std::string flags;
+            for (const auto& x : r.flags) flags += (flags.empty() ? "" : "; ") + x;
+            char sos[16];
+            std::snprintf(sos, sizeof sos, "%.3f", r.sos);
+            md << "| " << r.team << " | " << sos << " | " << r.restDiff << " | " << r.shortWeeks << " | " << r.primetime << " | " << r.thursday << " | " << r.miles << " | "
+               << r.trips << " | weeks " << r.toughFrom << "-" << r.toughTo << " | " << flags << " |\n";
+        }
+    }
+    {
         const Json M = market_report(w);
         md << "\n## Free-agent prices by position (MG24M, report only), seasons " << M.at("seasons")[0].get<int>() << "-" << M.at("seasons")[1].get<int>()
            << "\n\nAPY as % of the cap. Model = market.json's value for a player of the top five's overall at age 27.\n\n"

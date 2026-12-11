@@ -163,12 +163,25 @@ void season_report(const std::string& outDir, const LeagueReport& rep)
     md << "\n## Schedule check\n\n";
     const auto problems = check_schedule(L, s.schedule);
     md << "- Method: **" << s.schedule.method << "** (" << s.schedule.weeks << " weeks, " << s.schedule.games.size() << " games)\n";
-    md << "- Rule check: " << (problems.empty() ? "**all rules met** (games per team, division twice, byes in the window, no back-to-back transatlantic trips)" : std::to_string(problems.size()) + " problem(s)") << "\n";
+    md << "- Rule check: " << (problems.empty() ? "**all rules met** (games per team, division twice, byes in the window, division games in the first and last two weeks, European road blocks, one Thursday a team, primetime cap)" : std::to_string(problems.size()) + " problem(s)") << "\n";
     for (const auto& p : problems) md << "  - " << p << "\n";
     int ta = 0, ties = 0, pts = 0;
     for (const auto& g : s.schedule.games) ta += g.transatlantic;
     for (const auto& g : s.results) { ties += g.homeScore == g.awayScore; pts += g.homeScore + g.awayScore; }
     md << "- Transatlantic games: " << ta << " · ties: " << ties << " · points per team-game: " << fixed1(pts / (2.0 * std::max<std::size_t>(1, s.results.size()))) << "\n";
+    {
+        // #132 Q5: the fairness report (no last season here: strength of schedule reads 0.5)
+        const ScheduleFairness f = schedule_fairness(L, s.schedule, {});
+        md << "- Fairness: rest differential " << f.restDiffMin << " to " << f.restDiffMax << " days · short weeks at most " << f.shortWeeksMax << " · primetime "
+           << f.primetimeMin << "-" << f.primetimeMax << " a team · Thursday games at most " << f.thursdayMax << " · miles " << static_cast<int>(f.milesMean) << " a team (sd "
+           << static_cast<int>(f.milesSd) << ") · " << f.flagged << " team(s) flagged\n";
+        for (const auto& r : f.rows)
+            if (!r.flags.empty()) {
+                md << "  - " << L.team(r.team).fullName << ":";
+                for (const auto& x : r.flags) md << " " << x << ";";
+                md << "\n";
+            }
+    }
     md << "\nWeek-by-week schedule with scores: `schedule.csv`; standings: `standings.csv`.\n";
     write_file(outDir + "/season.md", md.str());
 
@@ -183,10 +196,10 @@ void season_report(const std::string& outDir, const LeagueReport& rep)
     std::map<std::string, const GameResult*> res;
     for (const auto& g : s.results) res[g.gameId] = &g;
     std::ostringstream sc;
-    sc << "game,week,home,away,home_score,away_score,travel_km,travel_tier,transatlantic,kind\n";
+    sc << "game,week,home,away,home_score,away_score,travel_km,travel_tier,transatlantic,kind,slot\n";
     for (const auto& g : s.schedule.games)
         sc << g.id << "," << g.week << "," << g.home << "," << g.away << "," << res[g.id]->homeScore << "," << res[g.id]->awayScore << "," << g.travelKm << "," << g.travelTier
-           << "," << (g.transatlantic ? "yes" : "no") << "," << g.kind << "\n";
+           << "," << (g.transatlantic ? "yes" : "no") << "," << g.kind << "," << g.slot << "\n";
     write_file(outDir + "/schedule.csv", sc.str());
 }
 
