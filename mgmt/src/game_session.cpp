@@ -655,6 +655,23 @@ void GameSession::after_day()
             add_todo(t);
         }
     hurt_ = now;
+    // #111: the season-end scouting review waits for you (a decision with your director's advice)
+    if (const ScoutReview* rev = open_scout_review(W, team_)) {
+        bool listed = false;
+        for (const auto& t : todos_) listed = listed || (t.kind == "scout_review" && t.created >= rev->day);
+        if (!listed) {
+            int changes = 0;
+            for (const auto& a : rev->advice) changes += a.advice != "keep";
+            TodoItem t;
+            t.kind = "scout_review";
+            t.decision = true;
+            t.text = "The season's scouting review: your scouts' records side by side";
+            t.recommendation = rev->advice.empty() ? "no director: the table alone (nothing changes)"
+                                                   : "your director's advice (" + std::to_string(changes) + " change" + (changes == 1 ? "" : "s") + ")";
+            add_todo(t);
+            if (delegated_.count("scout_review")) accept_scout_review(W, team_);
+        }
+    }
     for (auto& t : todos_) // an injury FYI closes when he's back
         if (t.open && t.kind == "injury" && !now.count(t.playerId)) { t.open = false; t.outcome = "back from injury"; }
     // Offers that waited too long: the staff decide
@@ -1502,6 +1519,7 @@ std::string GameSession::todo_accept(int itemId)
             replaying_ = replaying;
             if (!e.empty()) return e;
         }
+        if (t.kind == "scout_review") accept_scout_review(w(), team_); // #111: your director's advice for every scout
         t.open = false;
         t.outcome = t.decision ? "accepted: " + t.recommendation : "seen";
         return "";
@@ -1519,6 +1537,7 @@ std::string GameSession::todo_delegate(int itemId)
         if (t.kind == "trade_offer")
             for (auto& o : offers_)
                 if (o.id == t.offerId) return resolve_offer(o, o.staffAccept, "staff (delegated)");
+        if (t.kind == "scout_review") accept_scout_review(w(), team_); // #111: delegation hands it to him
         t.open = false;
         t.outcome = "delegated: " + t.recommendation;
         if (t.kind == "cover_ir" || t.kind == "cover_sign") { // the staff make every cover move from now on, this one first
@@ -1902,6 +1921,49 @@ std::string GameSession::set_community_programme(const std::string& choice)
     return err;
 }
 
+std::string GameSession::board_tier(const std::string& playerId, int tier)
+{
+    journal({{"op", "board_tier"}, {"player", playerId}, {"tier", tier}});
+    return set_board_tier(w(), team_, playerId, tier);
+}
+
+std::string GameSession::board_pin(const std::string& playerId, bool pin)
+{
+    journal({{"op", "board_pin"}, {"player", playerId}, {"on", pin}});
+    return pin_prospect(w(), team_, playerId, pin);
+}
+
+std::string GameSession::board_dont_draft(const std::string& playerId, bool flag)
+{
+    journal({{"op", "board_dont_draft"}, {"player", playerId}, {"on", flag}});
+    return set_dont_draft(w(), team_, playerId, flag);
+}
+
+std::vector<MockDraft> GameSession::latest_mocks() const
+{
+    std::map<std::string, MockDraft> last;
+    if (auto it = w().mocks.find(w().upcoming_draft_year()); it != w().mocks.end())
+        for (const auto& m : it->second) last[m.outlet] = m;
+    std::vector<MockDraft> out;
+    for (const auto& [o, m] : last) out.push_back(m);
+    return out;
+}
+
+std::string GameSession::scout_review_answer(const std::string& scoutId, const std::string& action)
+{
+    journal({{"op", "scout_review_answer"}, {"scout", scoutId}, {"action", action}});
+    return answer_scout_review(w(), team_, scoutId, action);
+}
+
+std::string GameSession::scout_review_accept()
+{
+    journal({{"op", "scout_review_accept"}});
+    const std::string err = accept_scout_review(w(), team_);
+    for (auto& t : todos_)
+        if (t.open && t.kind == "scout_review") { t.open = false; t.outcome = "the director's advice taken"; }
+    return err;
+}
+
 std::vector<BoardEntry> GameSession::draft_board() const
 {
     std::vector<BoardEntry> out;
@@ -2117,6 +2179,11 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "draft_pick") s->draft_pick(e.value("player", ""));
             else if (op == "set_social_line") s->set_social_line(e.value("line", ""));
             else if (op == "set_community_programme") s->set_community_programme(e.value("choice", ""));
+            else if (op == "board_tier") s->board_tier(e.value("player", ""), e.value("tier", 0));
+            else if (op == "board_pin") s->board_pin(e.value("player", ""), e.value("on", false));
+            else if (op == "board_dont_draft") s->board_dont_draft(e.value("player", ""), e.value("on", false));
+            else if (op == "scout_review_answer") s->scout_review_answer(e.value("scout", ""), e.value("action", ""));
+            else if (op == "scout_review_accept") s->scout_review_accept();
             else if (op == "propose_trade") {
                 std::string r;
                 s->propose_trade(proposal_from(e), r);

@@ -3,6 +3,9 @@
 #include "footballmgmt/audit.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/class_tiers.h"
+#include "footballmgmt/consensus.h"
+#include "footballmgmt/draft_ai.h"
+#include "footballmgmt/draft_grades.h"
 
 #include <algorithm>
 #include <cmath>
@@ -106,12 +109,6 @@ int healthy_at(const World& w, const std::string& team, const std::string& g)
     return n;
 }
 
-double need_bonus(const World& w, const std::string& team, const Player& p)
-{
-    // #44 A3: the audit's need at his group (AV7) at the GM's horizon (replaces need x win-now)
-    return draft_need_bonus(w, team, p);
-}
-
 // Scarcity (class-strength swings): how many prospects at a position the team's board rates in the
 // class's top 64, against what an average class would hold. A thin group lifts each of its prospects.
 double scarcity_bonus(const World& w, const std::string& team, const Player& p)
@@ -135,8 +132,10 @@ double ai_score(const World& w, const std::string& team, const BoardEntry& b)
     if (!p) return -1e9;
     const Philosophy& ph = w.teams.at(team).philosophy;
     // #44 A3: the GM's method acts through value: his sliders, his horizon's need, his tolerance for character risk and
-    // his trust in small-school reads
-    return b.value + ph.pos(p->group) + need_bonus(w, team, *p) + scarcity_bonus(w, team, *p) - draft_character_cost(w, team, *p) - draft_small_school_cost(w, team, *p);
+    // his trust in small-school reads. #109: the score rebuilt from those parts (need a capped tiebreak, settled
+    // positions and positions already picked push away, tier cliffs, an age tiebreak): draft_ai.h
+    (void)ph;
+    return pick_score(w, team, b).total;
 }
 
 std::set<std::string> drafted_ids(const World& w, int year)
@@ -148,6 +147,8 @@ std::set<std::string> drafted_ids(const World& w, int year)
 }
 
 } // namespace
+
+double draft_scarcity_bonus(const World& w, const std::string& team, const Player& p) { return scarcity_bonus(w, team, p); }
 
 // ------------------------------------------------------------------ picks
 void ensure_picks(World& w)
@@ -329,8 +330,8 @@ void junior_declarations(World& w)
     std::vector<const Player*> cls;
     for (const auto& p : w.st.players)
         if (p.status == Status::DraftProspect && p.classYear == y) cls.push_back(&p);
-    const auto board = public_board(w.fog, w.pd, cls, w.seed ^ Rng::hash("declare/" + std::to_string(y)));
-    const auto& d = w.draftData;
+    const auto board = consensus_on(w, y, -1); // #38: his public rank on the day (the full rank, hidden past 200)
+    (void)cls;
     Rng r = w.rng("declarations");
     int back = 0;
     for (const auto& b : board) {
@@ -352,7 +353,7 @@ void junior_declarations(World& w)
 // ------------------------------------------------------------------ boards
 std::vector<BoardEntry> consensus_board(const World& w)
 {
-    return public_board(w.fog, w.pd, current_class(w), w.seed ^ Rng::hash("consensus/" + std::to_string(w.upcoming_draft_year())));
+    return consensus_on(w, 0, -1); // #38: the crowd that learns (consensus.h)
 }
 
 namespace {
@@ -374,7 +375,10 @@ void build_boards(World& w)
     in.lowCertainty = &medical;
     in.world = &w; // FS2: the stored knowledge
     in.lowCertaintyMult = w.healthData.at("prospects").value("certainty", 0.7);
-    for (const auto& t : w.L.teams) w.boardCache[t.id] = build_team_knowledge(in, t.id, false).directorBoard;
+    for (const auto& t : w.L.teams) {
+        w.boardCache[t.id] = build_team_knowledge(in, t.id, false).directorBoard;
+        apply_blind_spots(w, t.id, w.boardCache[t.id]); // #38 7: the public's blind spots, by the team's scouting
+    }
 }
 
 } // namespace
@@ -461,6 +465,7 @@ void execute_pick(World& w, DraftPick& pk, const std::string& playerId, const st
     for (const auto& b : team_board(w, pk.owner))
         if (b.playerId == playerId) rec.boardRank = b.rank;
     w.draftHistory.push_back(rec);
+    grade_pick_night(w, w.draftHistory.back()); // #76: the instant grades on the pick's card
 }
 
 // The value the team's board puts on the k-th best still-available prospect.
@@ -577,6 +582,7 @@ void run_draft_rounds(World& w, int firstRound, int lastRound)
     }
     build_boards(w);
     auto order = draft_order(w, year);
+    if (opening) draft_ai_opening(w, year); // #109: each team's needs and settled positions before the draft
     std::set<std::string> gone = drafted_ids(w, year);
     const auto cls = current_class(w);
     std::set<std::string> eligible;
@@ -591,13 +597,27 @@ void run_draft_rounds(World& w, int firstRound, int lastRound)
         std::string pid;
         double bestS = -1e18;
         const auto board = team_board(w, team);
-        for (const auto& b : board) {
-            if (gone.count(b.playerId) || !eligible.count(b.playerId)) continue;
-            const double s = ai_score(w, team, b);
-            if (s > bestS) { bestS = s; pid = b.playerId; }
-        }
+        // #38 5: the team's marks on its board (the user's director picks by them): a pinned player still there first,
+        // never one flagged don't-draft
+        const BoardMarks* marks = w.boardMarks.count(team) ? &w.boardMarks.at(team) : nullptr;
+        bool pinned = false;
+        if (marks)
+            for (const auto& pin : marks->pins)
+                if (!gone.count(pin) && eligible.count(pin) && !marks->dontDraft.count(pin)) { pid = pin; pinned = true; break; }
+        if (pid.empty())
+            for (const auto& b : board) {
+                if (gone.count(b.playerId) || !eligible.count(b.playerId) || (marks && marks->dontDraft.count(b.playerId))) continue;
+                const double s = ai_score(w, team, b);
+                if (s > bestS) { bestS = s; pid = b.playerId; }
+            }
         if (pid.empty()) continue;
+        std::string why = pinned ? "pinned on the board" : "best on their board";
+        if (!pinned)
+            for (const auto& b : board)
+                if (b.playerId == pid) why = pick_score(w, team, b).reason;
         execute_pick(w, *pk, pid, pk->original != team ? "via " + pk->original : "");
+        w.draftHistory.back().reason = why; // #109 9: the pick's reason in the ticker
+        draft_ai_after_pick(w, team);       // #109 4: its needs recomputed now
         gone.insert(pid);
     }
     // true ranks for the report once the round range is done
@@ -619,6 +639,7 @@ std::string make_pick(World& w, const std::string& team, const std::string& play
     if (!p || p->status != Status::DraftProspect || p->classYear != year) return playerId + " is not in this draft";
     build_boards(w);
     execute_pick(w, *clock, playerId, "");
+    draft_ai_after_pick(w, team); // #109 4
     return "";
 }
 

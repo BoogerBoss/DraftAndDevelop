@@ -21,7 +21,11 @@
 
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/consensus.h"
+#include "footballmgmt/draft_ai.h"
+#include "footballmgmt/draft_grades.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/scout_review.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/negotiation.h"
@@ -319,6 +323,28 @@ public:
     std::string draft_pick(const std::string& playerId); // your pick (you must be on the clock)
     // Your director's board for this draft, players still there, best first.
     std::vector<BoardEntry> draft_board() const;
+    // #38 the draft page: the public top 200 (then Unranked), risers and fallers, your director's rows (tiers, versus
+    // the consensus, the scout split, the needs overlay) and your marks on them (each journalled)
+    std::vector<PublicRow> public_board(const std::string& group = "") const { return public_board_view(w(), group); }
+    std::vector<Mover> board_movers(bool risers) const { return risers_fallers(w(), risers); }
+    std::vector<DirectorRow> director_board() const { return director_rows(w(), team_); }
+    std::vector<ScoutView> scout_reads(const std::string& playerId) const { return scout_split(w(), team_, playerId); }
+    std::string board_tier(const std::string& playerId, int tier);           // 1-7 rounds, 8 priority FA, 9 don't draft, 0 clears
+    std::string board_pin(const std::string& playerId, bool pin);
+    std::string board_dont_draft(const std::string& playerId, bool flag);
+    // #38 6 / #76: each pick's tags (against the consensus and your board) and its grades; your staff's grade of a pick
+    // before you confirm it
+    PickTags pick_tags_of(const DraftRecord& r) const { return pick_tags(w(), r, team_); }
+    const PickGrade* pick_grades(const std::string& playerId) const { return pick_grade_of(w(), playerId); }
+    NightGrade pick_preview(const std::string& playerId) const { return preview_pick_grade(w(), team_, playerId); }
+    // #109 the analysts' latest mocks (one an outlet) and a team's post-draft page
+    std::vector<MockDraft> latest_mocks() const;
+    PostDraftPage post_draft(const std::string& team, int year) const { return post_draft_page(w(), team, year); }
+    // #111 your scouting review: the table, your answer for one scout (keep | let_go | extend | to_pro | to_college),
+    // or your director's advice for all (each journalled)
+    std::vector<ScoutRow> scout_review() const { return scout_review_table(w(), team_); }
+    std::string scout_review_answer(const std::string& scoutId, const std::string& action);
+    std::string scout_review_accept();
 
     // --- #56 / #121 / #122 the public voices (each journalled). The feeds are read through posts.h and fan_voice.h
     // (posts_feed, player_posts, fan_lines, latest_radio, community_events).

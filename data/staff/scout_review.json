@@ -1,0 +1,22 @@
+{
+  // #111 scouting staff review (proposals/111-scouting-staff-review.md). Every number is a placeholder to tune
+  // ("placeholder (#111)"); the staff cap stays as today (#159 open: "specifics TBD").
+  //
+  // The table says "too early" until a scout has `minReads` settled reads (the proposal's "about 15").
+  "minReads": 15,
+  // Pro reads (Q2): his read of a pro you looked at (a trade, a claim, a signing) against what the player did over the
+  // next `proSeasons` seasons (#72's measured value against the value his read priced). A read came true within a step
+  // when |log(actual / expected)| <= proStep (M26: the step for pro reads, about a letter band). Placeholder (#111).
+  "proSeasons": 2, "proStep": 0.35,
+  // The director's advice for each scout (point 3), on his percentile among the league's scouts (hit rate): extend at
+  // extendFrom+, let go at letGoBelow or less (with minReads), keep otherwise; "move to pro / college" when his pro and
+  // college hit percentiles differ by moveGap+. The director reads it through his own judging: his error = (20 - his
+  // judging) x adviceError percentile points (keyed noise). Placeholder (#111).
+  "extendFrom": 70, "letGoBelow": 25, "moveGap": 30, "adviceError": 2.0,
+  // The record moves pay and the market (point 4): his asking pay x (1 + payPerPct x (percentile - 50)), within
+  // [payMin, payMax]; his reputation moves repPerSeason x (percentile - 50) / 50 a season (1-20 scale).
+  "payPerPct": 0.004, "payMin": 0.8, "payMax": 1.25, "repPerSeason": 0.5,
+  // AI teams run the review at season end by their GM's analytics scale (an analytics GM leans on hit rates more): a
+  // scout at or under letGoBelow goes with odds letGoChance x (0.5 + analytics / 20), at most maxLetGo a club a year.
+  "letGoChance": 0.6, "maxLetGo": 2
+}

@@ -5,6 +5,7 @@
 #include <cmath>
 
 #include "footballmgmt/ladders.h"
+#include "footballmgmt/scout_review.h"
 
 namespace fmgmt {
 
@@ -262,6 +263,7 @@ long long market_value(const World& w, const Staff& s, const std::string& role)
     v *= 1.0 + M.value("moneyLean", 0.1) * std::clamp(0.5 * money + 0.5 * amb, -1.0, 1.0);
     if (s.age >= M.value("oldFrom", 62)) v *= M.value("oldMult", 0.9);
     if (const auto it = w.staffDemand.find(role); it != w.staffDemand.end()) v *= it->second;
+    v *= scout_pay_factor(w, s); // #111: a scout's record moves his pay (1 for everyone else)
     return static_cast<long long>(std::llround(v * 1e6 / 1000.0)) * 1000;
 }
 

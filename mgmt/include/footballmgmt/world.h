@@ -1349,6 +1349,23 @@ public:
     struct StarFa { std::string id; int age = 0, day = 0; };
     std::map<int, std::vector<StarFa>> starFaIds; // #185: the 85+ free agents at the opening, to split where they went
     std::map<int, Json> tierHistory; // MG24M: draft year -> tier -> {truth, public, teams{}} as seen on draft day
+    // #38 the public board: each class's refreshes (draft year -> monthly and event snapshots), real shocks (player ->
+    // shock), each team's marks on its director's board, the soak's draft-day gap check (draft year -> json)
+    std::map<int, std::vector<ConsensusSnap>> consensusSnaps;
+    std::map<std::string, ConsensusShock> consensusShocks;
+    std::map<std::string, BoardMarks> boardMarks;
+    std::map<int, Json> consensusChecks;
+    // #109: mock drafts (draft year -> every outlet's mocks, oldest first), each team's needs and settled positions
+    // before the draft (draft year -> json), the draft report (draft year -> json)
+    std::map<int, std::vector<MockDraft>> mocks;
+    std::map<int, Json> draftPre, draftReports;
+    // #76 draft grades and hindsight; #111 the scouts' reads and the season-end reviews
+    std::vector<PickGrade> pickGrades;
+    std::vector<ClassGrade> classGrades;
+    std::map<int, std::vector<std::string>> redrafts; // draft year -> player ids by 3-year value (after the lock)
+    std::vector<ScoutRead> scoutReads;
+    std::vector<ScoutReview> scoutReviews;
+    std::map<int, Json> scoutReviewStats;               // season -> soak counters (#111)
     // long-run health (MG23): one snapshot per season at week 1, every retirement, daily invariant results
     Json seasonSnapshots = Json::array();
     Json lastPracticeSummary;          // #22 / #32: the last finished season's practice and health summary (soak)

@@ -373,6 +373,19 @@ void grades_season_end(World& w)
     w.deals.erase(std::remove_if(w.deals.begin(), w.deals.end(), [&](const DealRecord& d) { return d.locked && d.season < s - 12; }), w.deals.end());
 }
 
+double season_market_value(const World& w, const Player& p, int season, int* missed)
+{
+    const auto f = w.files.find(p.id);
+    const SeasonLine* l = f == w.files.end() ? nullptr : f->second.line_of(season);
+    if (!l) { if (missed) *missed = 0; return 0.0; }
+    return actual_value(w, p, season, l->teamId, missed);
+}
+
+double read_season_value(const World& w, const Player& p, int season, double overall)
+{
+    return GR(w).value("expectedPlay", 0.85) * market_value(w, p, season, overall);
+}
+
 std::vector<const DealRecord*> best_deals(const World& w, const std::string& team, bool worst, bool thisSeason, int n)
 {
     std::vector<std::pair<double, const DealRecord*>> v;

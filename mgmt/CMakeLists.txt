@@ -54,6 +54,10 @@ add_library(footballmgmt
     src/contracts.cpp
     src/ai_contracts.cpp
     src/draft.cpp
+    src/consensus.cpp
+    src/draft_ai.cpp
+    src/draft_grades.cpp
+    src/scout_review.cpp
     src/gm_philosophy.cpp
     src/agents.cpp
     src/roster_view.cpp
@@ -216,6 +220,10 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_contracts.cpp
         tests/test_pay_cuts.cpp
         tests/test_draft.cpp
+        tests/test_consensus38.cpp
+        tests/test_draft_ai109.cpp
+        tests/test_draft_grades76.cpp
+        tests/test_scout_review111.cpp
         tests/test_gm_philosophy.cpp
         tests/test_agents.cpp
         tests/test_roster_mgmt.cpp

@@ -1788,9 +1788,19 @@ void App::draft_room()
     ImGui::BeginChild("board", ImVec2(wHalf, h));
     ImGui::TextColored(kGold, "Your board");
     ImGui::SameLine();
-    ImGui::TextColored(kDim, "(your scouts' order; players still there)");
-    if (ImGui::BeginTable("board", c.yours ? 7 : 6, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* col : {"#", "Player", "Pos", "Age", "Ovr", "Pot"}) ImGui::TableSetupColumn(col);
+    ImGui::TextColored(kDim, "(your scouts' order; players still there; Tier = his round grade, vs = the consensus rank minus yours)");
+    // #38: the public rank of each prospect (read once per pick, not every frame)
+    static int consDay = -1;
+    static std::size_t consPicks = 0;
+    static std::map<std::string, int> cons;
+    if (consDay != w().today || consPicks != w().draftHistory.size()) {
+        consDay = w().today;
+        consPicks = w().draftHistory.size();
+        cons.clear();
+        for (const auto& e : consensus_on(w(), 0, -1)) cons[e.playerId] = e.rank;
+    }
+    if (ImGui::BeginTable("board", c.yours ? 10 : 9, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* col : {"#", "Player", "Pos", "Age", "Ovr", "Pot", "Tier", "vs", "Grade"}) ImGui::TableSetupColumn(col);
         if (c.yours) ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 64);
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableHeadersRow();
@@ -1812,6 +1822,19 @@ void App::draft_room()
             ImGui::Text("%d", p->overall);
             ImGui::TableNextColumn();
             ImGui::Text("%d", p->potential(w().pd));
+            ImGui::TableNextColumn();
+            {
+                const int tier = tier_of_value(w(), b.value);
+                ImGui::TextUnformatted(tier <= 7 ? fmt("R%d", tier).c_str() : tier == 8 ? "PFA" : "-");
+            }
+            ImGui::TableNextColumn();
+            {
+                const int cr = cons.count(p->id) ? cons.at(p->id) : 0;
+                if (cr > 0 && cr <= 200) ImGui::TextColored(cr - b.rank >= 15 ? kGold : kDim, "%+d", cr - b.rank);
+                else ImGui::TextColored(kDim, "UR");
+            }
+            ImGui::TableNextColumn();
+            if (c.yours) ImGui::TextUnformatted(s->pick_preview(p->id).letter.c_str()); // #76 Q6: your staff's grade before you confirm
             if (c.yours) {
                 ImGui::TableNextColumn();
                 ImGui::PushID(p->id.c_str());
@@ -1832,8 +1855,8 @@ void App::draft_room()
     // the picks so far
     ImGui::BeginChild("picks", ImVec2(0, h));
     ImGui::TextColored(kGold, "The picks");
-    if (ImGui::BeginTable("picks", 5, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* col : {"Pick", "Rd", "Team", "Player", "Pos"}) ImGui::TableSetupColumn(col);
+    if (ImGui::BeginTable("picks", 8, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* col : {"Pick", "Rd", "Team", "Player", "Pos", "Tag", "Grades", "Why"}) ImGui::TableSetupColumn(col);
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableHeadersRow();
         const auto& hist = w().draftHistory;
@@ -1851,6 +1874,23 @@ void App::draft_room()
             player_link(d.playerId);
             ImGui::TableNextColumn();
             if (const Player* p = w().player(d.playerId)) ImGui::TextUnformatted(p->position.c_str());
+            // #38 6: reach or steal against the consensus and your board; #76: the instant grades; #109: the reason
+            ImGui::TableNextColumn();
+            const PickTags tags = s->pick_tags_of(d);
+            ImGui::TextColored(kDim, "%s%s%s", tags.consensus.c_str(), tags.yours.empty() ? "" : " / ", tags.yours.c_str());
+            ImGui::TableNextColumn();
+            std::string grades;
+            if (const PickGrade* g = s->pick_grades(d.playerId))
+                for (const auto& n : g->night) grades += (grades.empty() ? "" : " ") + n.grader.substr(0, 1) + ":" + n.letter;
+            ImGui::TextUnformatted(grades.c_str());
+            if (ImGui::IsItemHovered())
+                if (const PickGrade* g = s->pick_grades(d.playerId)) {
+                    std::string tip;
+                    for (const auto& n : g->night) tip += n.grader + " " + n.letter + ": " + n.reason + "\n";
+                    ImGui::SetTooltip("%s", tip.c_str());
+                }
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", d.reason.c_str());
         }
         ImGui::EndTable();
     }
@@ -1864,8 +1904,17 @@ void App::draft_results()
     for (const auto& d : w().draftHistory) year = std::max(year, d.year);
     if (!year) { ImGui::TextColored(kDim, "No draft yet."); return; }
     ImGui::Text("The %d draft: the first round and your picks", year);
-    if (ImGui::BeginTable("draft", 6, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* c : {"Pick", "Round", "Team", "Player", "Pos", "Note"}) ImGui::TableSetupColumn(c);
+    // #76 your class's grades; #109 the analysts' mocks against what happened
+    for (const ClassGrade* cg : team_classes(w(), me()))
+        if (cg->year == year) {
+            std::string line;
+            for (const auto& n : cg->night) line += (line.empty() ? "" : ", ") + n.grader + " " + n.letter;
+            ImGui::TextColored(kGold, "Your class on draft night: %s%s", line.c_str(), cg->locked ? (", 3-year hindsight " + cg->grade3).c_str() : "");
+        }
+    for (const auto& r : mock_track_records(w()))
+        if (r.mocks > 0) ImGui::TextColored(kDim, "%s: %.1f of 32 first-rounders right, %.1f exact (%d drafts)", r.name.c_str(), r.right, r.exact, r.mocks);
+    if (ImGui::BeginTable("draft", 8, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* c : {"Pick", "Round", "Team", "Player", "Pos", "Note", "Grades", "Why"}) ImGui::TableSetupColumn(c);
         ImGui::TableHeadersRow();
         for (const auto& d : w().draftHistory) {
             if (d.year != year || (d.team != me() && d.round > 1)) continue;
@@ -1882,6 +1931,15 @@ void App::draft_results()
             if (const Player* p = w().player(d.playerId)) ImGui::TextUnformatted(p->position.c_str());
             ImGui::TableNextColumn();
             ImGui::TextColored(kDim, "%s", d.note.c_str());
+            ImGui::TableNextColumn();
+            std::string grades;
+            if (const PickGrade* g = pick_grade_of(w(), d.playerId)) {
+                for (const auto& n : g->night) grades += (grades.empty() ? "" : " ") + n.grader.substr(0, 1) + ":" + n.letter;
+                if (!g->career.empty()) grades += "  hindsight " + (g->locked ? g->grade3 : g->career);
+            }
+            ImGui::TextUnformatted(grades.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", d.reason.c_str());
         }
         ImGui::EndTable();
     }

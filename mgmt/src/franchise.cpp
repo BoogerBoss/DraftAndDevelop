@@ -20,6 +20,10 @@
 #include "footballmgmt/roster_view.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/contract_grades.h"
+#include "footballmgmt/consensus.h"
+#include "footballmgmt/draft_ai.h"
+#include "footballmgmt/draft_grades.h"
+#include "footballmgmt/scout_review.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/contract_bets.h"
@@ -1524,6 +1528,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "draft_day3") {
                 prof::mark("run_draft_rounds"); run_draft_rounds(W, 4, W.draftData.rounds);
                 prof::mark("record_class_report"); record_class_report(W, W.year.season); // the progression soak: this class at its draft
+                prof::mark("draft_ai_close"); draft_ai_close(W, W.year.season);      // #109: the draft report, the mocks graded
+                prof::mark("draft_grades_close"); draft_grades_close(W, W.year.season);  // #76: class grades, the scouts' reads
                 W.boardCache.clear();
             }
             else if (e->id == "declare_deadline") { junior_declarations(W); record_declare_outcomes(W); } // Answers 5 soak
@@ -1602,6 +1608,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("sponsor_season_end"); sponsor_season_end(W);   // #49 B7: C13 and C14 settle into next year's letter; fans come back a step
                 prof::mark("owner_review"); owner_review(W);         // MG31
                 prof::mark("grades_season_end"); grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
+                prof::mark("draft_grades_season_end"); draft_grades_season_end(W);  // #76: hindsight, the redraft, the scouts' reads settle, draft bets
+                prof::mark("scout_review_season_end"); scout_review_season_end(W);  // #111: the scouting review (yours a to-do)
                 prof::mark("gm_philosophy_season_end"); gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)
                 prof::mark("directions_season_review"); directions_season_review(W); // #80: AI teams pick next season's direction (after the GM's drift)
                 prof::mark("hot_seat_season_review"); hot_seat_season_review(W); // #125: a hot seat that lasts is rolled again (after the direction pick)
@@ -1677,6 +1685,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             if (W.today == draft + D.value("proDaysFromDraft", -30)) scouting_pro_days(W);
             if (W.today == draft + D.value("visitsFromDraft", -21)) scouting_visits(W);
         }
+        prof::mark("consensus_daily"); consensus_daily(W); prof::mark("mocks_daily"); mocks_daily(W); prof::mark("draft_grades_daily"); draft_grades_daily(W); // #38 the public board; #109 mocks; #76 the undrafted
         prof::mark("health_daily"); health_daily(W);     // #32: the offseason's recovery, wear clearing and rust
         prof::mark("mood_scan_log"); mood_scan_log(W);    // MG27: reasons from the day's transactions
         prof::mark("relations_daily"); relations_daily(W);  // #5: reasons on ties from the day's transactions; monthly rivals and clashes; seeds
