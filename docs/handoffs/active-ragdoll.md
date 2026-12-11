@@ -111,6 +111,32 @@ Physics asset (PA_Mannequin, which the Meshy bodies use):
 | Collision, run (13 mph) | Carrier knocked back about 4½ ft onto his back, braced; tackler stays up |
 | Collision, sprint (20 mph) | Both go down; carrier driven back 2–5 ft (varies run to run) |
 | In game (seed 1, 420 carry frames) | No errors; no bodies flung after the two fixes; the pelvis-read check 0.0 in, 0° |
+| After the fling fixes (below): pass drill at 30 and 60 fps, seed-7 game to about 3 min | 0 flings (was 40+, the log's cap), no errors |
+
+## Fling fixes (2026-12-11, after 0f528c4; uncommitted until Rob says)
+
+The "3d build" session reported bodies flung at 100+ mph as falls began, drawn as long streaks (pass drill at 30 fps;
+seed-7 game at 41 s and 45 s). Four causes, all fixed:
+
+1. **A tackle pair going down together.** Every frame the player code zeroes the mesh's offset, then the pair re-applies
+   its offset (up to 5½ ft). On the frame the pair clip ends and both go down, the offset wasn't re-applied: the mesh
+   jumped back, the pinned (kinematic) pelvis went with it, and the rest of the body was left behind and yanked after it.
+   Fix: `TickPair` once more before `StartRagdoll` there.
+2. **A bump on his feet detached the mesh.** The pelvis is the mesh's root body, and by default the engine detaches a
+   mesh whose root body starts simulating. The player then left his body behind; the pelvis drive chased a target
+   that stopped moving. Fix: `SetInstanceSimulatePhysics(true, false, true)` (keep attachments). While the pelvis is
+   free the mesh rides it, so the clip's target is the mesh on its parent as it sat when let go (`MeshRel`). The mesh
+   is put back when the pelvis is pinned again, and the player doesn't move the mesh meanwhile (`IsPelvisFree`).
+3. **The pelvis drive was unstable at 30 fps.** A bumped man's spin went past 10,000 deg/s in 0.7 s. Fix: the stable
+   PD form (the push allows for the frame's length), damped against the whole body's mass-weighted motion (what it
+   pushes) instead of the pelvis's own. Same gains (400/40 place, 300/35 turn).
+4. **Players put a few feet away at a reset** (under the 150 cm teleport line) dragged the pinned pelvis kinematically.
+   Fix: any move over 45 mph in a frame (`max(25 cm, 2000 cm/s x dt)`) teleports the bodies. Also: the snap reset's
+   mesh and carry offsets teleport the bodies, and `EndRagdoll` teleports the kinematic bodies onto the mesh before
+   the active ragdoll simulates them again.
+
+Also kept as a guard: at a fall's start (and when the held pose takes over), the gap between the clip's pelvis and the
+body's is measured and kept, so the drive never pulls across a pose jump (`FallGap`).
 
 ## Open items
 
@@ -121,11 +147,11 @@ Physics asset (PA_Mannequin, which the Meshy bodies use):
    - error building up along the five-body spine chain, at 22000 per joint with 10° limits x2.
 
    Use `-FootballBumpRun` and the "by end" log line to measure.
-2. **A spike when a pair goes down together:** two or three frames of limbs at about 100 mph, as the overlapping
-   bodies are released. It's visible in the fling log; it's unclear whether you can see it. Possible fixes: release a
-   few frames before contact, or limit how fast bodies push apart (max depenetration velocity) on the active bodies.
-3. **Stay-up bumps aren't checked in a game.** No stay-up pair or jolt happened in the recorded plays. Find one (a QB
-   hit, the drill mode's jolts, or a held carrier) and record it.
+2. **The spike when a pair goes down together** (two or three frames of limbs at about 100 mph) was very likely fling
+   cause 1 above, not the bodies overlapping. The fling log is clean since that fix. Confirm it in a recording.
+3. **Stay-up bumps: the logs are clean, but nobody has watched one yet.** The pass drill (`-FootballMode=pass
+   -FootballEleven -FootballWatch`) has one at about 27 s, by FootballPlayerVisual_18. It's pinned again at 0.7–1.4 s
+   with a 1–2 in jump, and the pelvis stays within 4 in of the clip. Record it and look.
 4. **Not measured in game:** foot skate and IK feet locking with simulated legs, performance with 22 full ragdolls,
    blocking engagements (linemen are on muscles now), the QB's throw, and get-ups.
 5. Rob hasn't played it. Feel is his call: show captures and ask.

@@ -638,19 +638,23 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
 	// Put somewhere new (the next snap's spot): his simulated bodies go with him (left behind, the active ragdoll's limbs
 	// snapped after its pinned pelvis at thousands of mph).
+	// (Any move faster than a man runs - over 45 mph - is a teleport for the bodies: a reset a few feet away dragged the
+	// pinned pelvis and yanked the rest after it at 90-180 mph.)
+	const bool bJumped = bTeleported || FVector::Dist(Pose.Location, LastLocation) > FMath::Max(25.f, 2000.f * DeltaSeconds);
 	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f), false, nullptr,
-								bTeleported ? ETeleportType::TeleportPhysics : ETeleportType::None);
+								bJumped ? ETeleportType::TeleportPhysics : ETeleportType::None);
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	const bool bActions = A && !OldLook();
 	// How fast the sim moved him this frame (flat; the drawn speed the carry starts from).
 	FVector SimVel = bTeleported || DeltaSeconds <= 0.f ? FVector::ZeroVector : (Pose.Location - LastLocation) / DeltaSeconds;
 	SimVel.Z = 0.f;
 	LastLocation = Pose.Location;
-	if (bTeleported) ClearCarry();
+	// (Teleported, the offsets' reset takes the simulated bodies too: otherwise only the active ragdoll's pinned pelvis moved.)
+	if (bTeleported) ClearCarry(ETeleportType::TeleportPhysics);
 	if (Act.Kind != EAction::None && bTeleported)
 	{
 		StopAction(0.f);
-		Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+		Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f), false, nullptr, ETeleportType::TeleportPhysics);
 		QbTurn = QbTurnFix = 0.f;
 	}
 	if (A) A->SetStepOver(Pose.StepOver); // Part 6: his stride clears a body underfoot
@@ -786,7 +790,7 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	PhysicalAnimation->SetStrengthMultiplyer(0.65f + 0.35f * FMath::Clamp(Pose.Stability, 0.f, 1.f));
 	// A move cue from last frame is undone here; ShowMove re-applies it while the move lasts. (A get-up moves the mesh
 	// itself, back under the body.)
-	if (Act.Kind != EAction::GetUp) Mesh->SetRelativeLocation(FVector::ZeroVector);
+	if (Act.Kind != EAction::GetUp && !ActiveRagdoll->IsPelvisFree()) Mesh->SetRelativeLocation(FVector::ZeroVector);
 
 	PlayLocomotion(Pose);
 	if (Act.Kind == EAction::GetUp) TickGetUp(DeltaSeconds, false);
@@ -811,7 +815,10 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 		if (TickAction(DeltaSeconds)) TickPair(DeltaSeconds, false);
 		else if (Act.bGoesDown && Act.bPartnerDown)
 		{
-			// He went down with his man: limp where the clip leaves him (the sim has him up; the play's over).
+			// He went down with his man: limp where the clip leaves him (the sim has him up; the play's over). The mesh where
+			// the clip left it (it was zeroed above): pulled back without him, the active ragdoll's pinned pelvis went 5 ft from
+			// the rest of him and the joints flung him at 100+ mph.
+			TickPair(DeltaSeconds, true);
 			const FVector Going = CarryVel + PairPushVelocity();
 			StopAction(0.f);
 			StartRagdoll(FVector(0, 0, -1), Going);
@@ -1075,6 +1082,7 @@ void AFootballPlayerVisual::TickPair(float /*DeltaSeconds*/, bool /*bDown*/)
 		W = 1.f - FMath::SmoothStep(Out, Act.End, Act.T);
 	}
 	const float Turn = Act.WarpYaw * W;
+	if (ActiveRagdoll->IsPelvisFree()) return; // bumped: the mesh rides his pelvis (it's put back when pinned again)
 	Mesh->SetRelativeLocationAndRotation(Act.Warp * W + PairPush(Turn), FRotator(0.f, -90.f + Turn, 0.f));
 }
 
@@ -1392,12 +1400,12 @@ void AFootballPlayerVisual::TickCarry(const FFootballBodyPose& Pose, const FVect
 	LeanPivot->SetRelativeLocation(GetActorTransform().InverseTransformVectorNoScale(CarrySlide));
 }
 
-void AFootballPlayerVisual::ClearCarry()
+void AFootballPlayerVisual::ClearCarry(ETeleportType Teleport)
 {
 	CarrySlide = FVector::ZeroVector;
 	CarryVel = FVector::ZeroVector;
 	SlideLeader = nullptr;
-	LeanPivot->SetRelativeLocation(FVector::ZeroVector);
+	LeanPivot->SetRelativeLocation(FVector::ZeroVector, false, nullptr, Teleport);
 }
 
 // Player capsules Part 6: a fallen body lies along its capsule. The ragdoll starts from the game's slide (its push and
@@ -1455,6 +1463,9 @@ void AFootballPlayerVisual::EndRagdoll()
 	Mesh->SetAllBodiesSimulatePhysics(false);
 	Mesh->AttachToComponent(LeanPivot, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 	Mesh->SetRelativeLocationAndRotation(FVector::ZeroVector, FRotator(0.f, -90.f, 0.f));
+	// The bodies onto the mesh where it is now (a kinematic move waits for the next physics step: the active ragdoll
+	// simulates them again first, and a man stood up at the next snap was yanked there from where he lay, at 90-180 mph).
+	Mesh->UpdateKinematicBonesToAnim(Mesh->GetComponentSpaceTransforms(), ETeleportType::TeleportPhysics, true);
 	Mesh->SetAllBodiesPhysicsBlendWeight(0.f);
 	EnableUpperBodyPhysics();
 	PhysicalAnimation->SetStrengthMultiplyer(0.5f);

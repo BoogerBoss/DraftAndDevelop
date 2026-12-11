@@ -35,6 +35,7 @@ public:
 	void Disable();            // off: the physics asset's own limits, masses and damping back (the caller sets up the rest)
 	bool IsOn() const { return bOn; }
 	bool IsFalling() const { return bOn && State == EState::Fall; }
+	bool IsPelvisFree() const { return bOn && !bPinned; } // the mesh rides the pelvis: the player mustn't move it
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -58,4 +59,8 @@ private:
 	bool bWantWas = false;
 	int32 Checks = 0, Life = 0;
 	FTransform MeshWhenAttached = FTransform::Identity;
+	FTransform MeshRel = FTransform::Identity; // the mesh on its parent, as it was last pinned
+	FTransform FallGap = FTransform::Identity; // the body's pelvis from the clip's, as the fall began
+	bool bMeasureGap = false;
+	bool bFreeAttached = false; // the pelvis let go with the mesh attached (put back when it's pinned again)
 };

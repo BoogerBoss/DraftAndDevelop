@@ -171,13 +171,20 @@ void UFootballActiveRagdoll::PinPelvis(bool bPin)
 	{
 		PB->SetInstanceSimulatePhysics(false);
 		PB->PhysicsBlendWeight = 0.f;
+		// The mesh back where the player puts it (free, it rode the pelvis); the pinned pelvis jumps the last of the gap.
+		if (bFreeAttached && Mesh->GetAttachParent()) Mesh->SetRelativeTransform(MeshRel);
+		bFreeAttached = false;
 		return;
 	}
 	// Let go at the speed the body around it has (a kinematic body has none of its own).
 	const FBodyInstance* Spine = Mesh->GetBodyInstance(TEXT("spine_01"));
 	const FVector Vel = Spine ? Spine->GetUnrealWorldVelocity() : FVector::ZeroVector;
 	const FVector Spin = Spine ? Spine->GetUnrealWorldAngularVelocityInRadians() : FVector::ZeroVector;
-	PB->SetInstanceSimulatePhysics(true);
+	// Still attached: the pelvis is the mesh's root body, and by default the engine detaches a mesh whose root body starts
+	// simulating - a man bumped on his feet was left behind by his player (the drive chased a target that stopped moving
+	// and blew him apart).
+	PB->SetInstanceSimulatePhysics(true, false, true);
+	bFreeAttached = Mesh->GetAttachParent() != nullptr;
 	PB->PhysicsBlendWeight = 1.f;
 	PB->SetLinearVelocity(Vel, false);
 	PB->SetAngularVelocityInRadians(Spin, false);
@@ -195,7 +202,11 @@ void UFootballActiveRagdoll::Bump(float InHard)
 
 void UFootballActiveRagdoll::Fall()
 {
-	if (!bOn || State == EState::Fall) return;
+	if (!bOn) return;
+	// The pose he falls toward can jump off the body (the clip held as the ragdoll takes over turned the pelvis 15-30 deg):
+	// the pelvis is driven from where it is, the gap kept (measured on the next tick, again whenever Fall is called).
+	bMeasureGap = true;
+	if (State == EState::Fall) return;
 	UE_LOG(LogTemp, Verbose, TEXT("FootballActiveRagdoll fall at %llu %s"), uint64(GFrameCounter), *GetOwner()->GetName());
 	State = EState::Fall;
 	Since = 0.f;
@@ -204,8 +215,9 @@ void UFootballActiveRagdoll::Fall()
 	if (Muscles) Muscles->SetStrengthMultiplyer(1.f);
 }
 
-// The clip's pelvis in the world: its bone-space pose up the chain, on the mesh - on the mesh where it was last attached:
-// a ragdoll's mesh is detached and rides its own pelvis, and a target measured from it ran away ahead of him (flung him).
+// The clip's pelvis in the world: its bone-space pose up the chain, on the mesh where the player puts it. With the pelvis
+// free the mesh rides the pelvis (and a target measured from it ran away ahead of him, flinging him): then it's the mesh
+// on its parent as it sat when the pelvis was let go, and once a ragdoll's mesh is detached, where it was last attached.
 bool UFootballActiveRagdoll::AnimPelvis(FTransform& Out)
 {
 	const TArray<FTransform>& Local = Mesh->GetBoneSpaceTransforms();
@@ -215,7 +227,12 @@ bool UFootballActiveRagdoll::AnimPelvis(FTransform& Out)
 	FTransform T = Local[Pelvis];
 	for (int32 P = Ref.GetParentIndex(Pelvis); P != INDEX_NONE; P = Ref.GetParentIndex(P))
 		if (Local.IsValidIndex(P)) T = T * Local[P];
-	if (Mesh->GetAttachParent()) MeshWhenAttached = Mesh->GetComponentTransform();
+	if (const USceneComponent* Parent = Mesh->GetAttachParent())
+	{
+		if (bPinned) MeshRel = Mesh->GetRelativeTransform();
+		MeshWhenAttached = bPinned ? Mesh->GetComponentTransform() : MeshRel * Parent->GetSocketTransform(Mesh->GetAttachSocketName());
+	}
+	else bFreeAttached = false;
 	Out = T * MeshWhenAttached;
 	Out.RemoveScaling();
 	return true;
@@ -224,6 +241,9 @@ bool UFootballActiveRagdoll::AnimPelvis(FTransform& Out)
 // The pelvis muscle while it's free: a spring-damper toward the clip's pelvis (place, speed and turn), by PelvisStrength,
 // gravity held by GravityHeld - the same acceleration on every part (pushing the whole weight through the light pelvis
 // shook him apart), and the turn given to the body as one about the pelvis (the pelvis alone couldn't steer the rest).
+// Damped against the whole body's motion (what it pushes; the pelvis's own wobble fed back into the body), and in the
+// stable form (the push allows for the frame's length: at 30 fps the plain one overshot more every frame - a bumped man's
+// spin went past 10,000 deg/s in 0.7 s and blew him apart).
 void UFootballActiveRagdoll::DrivePelvis(const FTransform& Want, float Dt)
 {
 	FBodyInstance* B = Mesh->GetBodyInstance(PelvisBone);
@@ -232,8 +252,24 @@ void UFootballActiveRagdoll::DrivePelvis(const FTransform& Want, float Dt)
 	const FVector WantVel = bWantWas ? (Want.GetLocation() - WantWas) / Dt : B->GetUnrealWorldVelocity();
 	WantWas = Want.GetLocation();
 	bWantWas = true;
+	float Mass = 0.f;
+	FVector Vel = FVector::ZeroVector, Spin = FVector::ZeroVector;
+	for (const FBodyInstance* Part : Mesh->Bodies)
+		if (Part)
+		{
+			const float M = Part->GetBodyMass();
+			Mass += M;
+			Vel += M * Part->GetUnrealWorldVelocity();
+			Spin += M * Part->GetUnrealWorldAngularVelocityInRadians();
+		}
+	if (Mass <= 0.f) return;
+	Vel /= Mass;
+	Spin /= Mass;
 	const float S = PelvisStrength;
-	FVector Acc = 400.f * S * (Want.GetLocation() - Now.GetLocation()) + 40.f * FMath::Sqrt(S) * (WantVel - B->GetUnrealWorldVelocity());
+	// Stable PD: a = (Kp (err - relvel dt) - Kd relvel) / (1 + Kd dt).
+	const float Kp = 400.f * S, Kd = 40.f * FMath::Sqrt(S);
+	const FVector RelVel = Vel - WantVel;
+	FVector Acc = (Kp * (Want.GetLocation() - Now.GetLocation() - RelVel * Dt) - Kd * RelVel) / (1.f + Kd * Dt);
 	Acc.Z += 980.f * GravityHeld;
 	for (FBodyInstance* Part : Mesh->Bodies)
 		if (Part) Part->AddForce(Acc, false, true);
@@ -243,7 +279,8 @@ void UFootballActiveRagdoll::DrivePelvis(const FTransform& Want, float Dt)
 	float Angle;
 	Err.ToAxisAndAngle(Axis, Angle);
 	if (Angle > PI) Angle -= 2.f * PI;
-	const FVector AngAcc = (300.f * S * Angle) * Axis - 35.f * FMath::Sqrt(S) * B->GetUnrealWorldAngularVelocityInRadians();
+	const float KpA = 300.f * S, KdA = 35.f * FMath::Sqrt(S);
+	const FVector AngAcc = (KpA * (Angle * Axis - Spin * Dt) - KdA * Spin) / (1.f + KdA * Dt);
 	const FVector Pivot = Now.GetLocation();
 	for (FBodyInstance* Part : Mesh->Bodies)
 		if (Part)
@@ -260,6 +297,18 @@ void UFootballActiveRagdoll::TickComponent(float DeltaTime, ELevelTick TickType,
 	const float Dt = FMath::Min(DeltaTime, 1.f / 30.f);
 	FTransform Want;
 	if (!AnimPelvis(Want)) return;
+	if (State == EState::Fall)
+	{
+		const FBodyInstance* PB = Mesh->GetBodyInstance(PelvisBone);
+		if (bMeasureGap && PB)
+		{
+			FallGap = PB->GetUnrealWorldTransform().GetRelativeTransform(Want);
+			FallGap.RemoveScaling();
+			bWantWas = false; // no speed read from the jump
+		}
+		bMeasureGap = false;
+		Want = FallGap * Want;
+	}
 	// A check that the clip's pelvis is read right: pinned, the pelvis body is the clip's (a few players, once).
 	static int32 Logged = 0;
 	if (bPinned && Logged < 6 && ++Checks == 120)

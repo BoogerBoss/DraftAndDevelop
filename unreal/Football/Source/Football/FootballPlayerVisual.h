@@ -206,7 +206,7 @@ private:
 	// carries into the hit and the fall (the drawn body ahead of the sim's by the difference); handed to the ragdoll,
 	// eased back once he's up and free. SimVel: how fast the sim moved him this frame.
 	void TickCarry(const FFootballBodyPose& Pose, const FVector& SimVel, float Dt);
-	void ClearCarry();
+	void ClearCarry(ETeleportType Teleport = ETeleportType::None);
 	void TickDisc(bool bTeleported, float Dt);
 	// Part 6: down, the ragdoll is pulled softly onto the game's capsule - hips to his spot, head to its end.
 	void PullOntoCapsule(const FFootballBodyPose& Pose);
