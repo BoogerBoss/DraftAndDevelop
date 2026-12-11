@@ -1,5 +1,5 @@
 # Defender jobs and technique — research for bible [Proposed]
-Researched 2026-12-11. Counts: Zone and coverage jobs 23 · Man coverage technique 17 · Coverage calls 6 · Pass rush styles 4 · Coverage styles 4 · Nonstandard game names 12 notes · Uncertain section 10 notes.
+Researched 2026-12-11. Counts: Zone and coverage jobs 23 · Man coverage technique 19 · Coverage calls 6 · Pass rush styles 4 · Coverage styles 4 · Nonstandard game names 12 notes · Uncertain section 10 notes.
 Scope: the individual jobs and techniques inside coverages. The coverages themselves (Cover 0/1/2/3/4/6, Tampa 2, Palms, Rat, Robber, Buzz, Sky, Cloud as shells) are in 02-coverages.md, and blitzes and mugs are in 04-fronts-stunts-pressures.md. Where a call is already there, the entry here covers only the job it creates and points back.
 
 Notes on sources: every URL below was fetched and read for this file. Several coaching pages (MatchQuarters, X&O Labs) were paywalled past the intro; only the free part was used, and that's noted where it matters. Depths and landmarks vary by coach. Where two sources give different numbers, both are given. Coaching sources write about players as "he"; this file uses "the defender".
@@ -40,20 +40,20 @@ Notes on sources: every URL below was fetched and read for this file. Several co
 - Sources: https://fantasypoints.com/nfl/articles/2021/fantasy-shells-coverage-glossary, https://sumersports.com/the-zone/the-many-variations-of-cover-1/, https://bleacherreport.com/articles/2032934-nfl-101-introducing-the-basics-of-cover-1, https://bleacherreport.com/articles/2047445-nfl-101-introducing-the-basics-of-cover-3
 - In game: Robber
 
-### Rat / lurk (vision dropper) [Proposed — new]
+### Rat / lurk (vision dropper) [Proposed — new] (filled 2026-12-11)
 - Aliases: rat, lurk, hole player, "vision dropper", screen deterrent
 - Definition: An extra underneath defender in man coverage who has no man and sits in the short middle reading the QB and backfield.
-- Components: MatchQuarters' verbiage: Rat = the DE opposite the pressure becomes the vision dropper (a blitz tag); Lurk = the LB opposite the RB drops (four-man rush). SumerSports: in Lurk two linebackers lean on the RB and the one away from his release becomes the hole player; in Rat one becomes the hole player and the other takes the back or hug-rushes.
+- Components: MatchQuarters' verbiage: Rat = the DE opposite the pressure becomes the vision dropper (a blitz tag); Lurk = the LB opposite the RB drops (four-man rush). SumerSports: in Lurk two linebackers lean on the RB and the one away from his release becomes the hole player; in Rat one becomes the hole player and the other takes the back or hug-rushes. Depth and eyes (partial): SumerSports says the Lurk/hole player may read QB intentions before breaking on the ball, and a Robber safety may drop to the first-down marker; Coach Kou's rat stays near the line and jumps the passing lane, his lurk player reads crossers, and his "2 man hole" shows 2-high then one safety dives to the hole while the other takes the middle third. No source gave a yard depth for rat or lurk.
 - Beats / weak against: A "cut-off valve against crossers", and deters screens and QB scrambles. Costs one rusher or one man defender.
-- Sources: https://www.matchquarters.com/p/coverage-101-cover-1-tools-rat-lurk-cross-hole, https://sumersports.com/the-zone/the-many-variations-of-cover-1/
+- Sources: https://www.matchquarters.com/p/coverage-101-cover-1-tools-rat-lurk-cross-hole, https://sumersports.com/the-zone/the-many-variations-of-cover-1/, https://coachkoufootball.substack.com/p/man-free-variations-playing-man-free
 - In game: new as a job (Rat exists as a coverage call; see Coverage calls)
 
-### Apex [Proposed — In game: "Apex"]
+### Apex [Proposed — In game: "Apex"] (filled 2026-12-11)
 - Aliases: apex defender, overhang (close), nickel/star/walk position
 - Definition: A defender aligned between the edge of the box and the No. 2 receiver; it names a place and the space it controls, not a fixed zone.
-- Components: Played by a nickel, safety, or OLB. Run: part of force/alley, keeps outside leverage or spills a puller depending on the call. Pass: expands to curl/flat in spot zone, or carries No. 2 vertically in match. X&O Labs' "walk" overhang splits EMOL and No. 2 at about 5 yards.
+- Components: Played by a nickel, safety, or OLB. Run: part of force/alley, keeps outside leverage or spills a puller depending on the call. Pass: expands to curl/flat in spot zone, or carries No. 2 vertically in match. X&O Labs' "walk" overhang splits EMOL and No. 2 at about 5 yards. All Eyes DB Camp's alignment rule: midpoint between #2 and the box, about 5-6 yards off, leverage in or out by the call; eyes QB, then #2; a patient weave to hold leverage; call Banjo/Box vs stacks.
 - Beats / weak against: Lets the defense defend slot receivers and the run with one player. In conflict on every snap: RPOs, stick, bubble, glance and slant attack the apex player.
-- Sources: https://www.footballnationusa.com/post/what-is-an-apex-defender-football, https://www.xandolabs.com/?p=21237, https://throwdeeppublishing.com/blogs/news/one-coverage-that-solves-a-ton-of-problems
+- Sources: https://www.footballnationusa.com/post/what-is-an-apex-defender-football, https://www.xandolabs.com/?p=21237, https://throwdeeppublishing.com/blogs/news/one-coverage-that-solves-a-ton-of-problems, https://alleyesdbcamp.beehiiv.com/p/all-eyes-db-camp-news-your-technique-slot-d-why-off-man
 - In game: Apex
 
 ### Curl-flat [Proposed — In game: "CurlFlat"]
@@ -80,12 +80,12 @@ Notes on sources: every URL below was fetched and read for this file. Several co
 - Sources: https://bleacherreport.com/articles/2039934-nfl-101-introducing-the-basics-of-cover-2, https://bleacherreport.com/articles/2047445-nfl-101-introducing-the-basics-of-cover-3, https://en.wikipedia.org/wiki/Zone_defense_in_American_football, https://bleacherreport.com/articles/407426-football-101-the-cover-2-defense
 - In game: HardFlat
 
-### Deep third [Proposed — In game: "DeepThird"]
+### Deep third [Proposed — In game: "DeepThird"] (filled 2026-12-11)
 - Aliases: deep outside third, 1/3, "Read" 1/3, "Zebra" 1/3
 - Definition: One of three deep zones in Cover 3 or a fire zone, normally the corners outside and the free safety in the middle.
-- Components: Corners align 7–8 yards off, or press and bail. They take two verticals to their side and funnel deep in-breakers to the free safety. Seattle's 1/3 "Read" plays man on any route into the deep third; "Zebra" 1/3 reads midpoint between two verticals. Deep defenders break only on the throw and stay deep on scrambles.
+- Components: Corners align 7–8 yards off, or press and bail. They take two verticals to their side and funnel deep in-breakers to the free safety. Seattle's 1/3 "Read" plays man on any route into the deep third; "Zebra" 1/3 reads midpoint between two verticals. Deep defenders break only on the throw and stay deep on scrambles. Landmark: Throw Deep says each corner owns from the sideline in to the hash (hashes are the usual divider; the FS owns hash to hash), stays "deeper than the deepest", and bails or pedals rather than pressing. USA Football's Rip/Liz Cover 3 gives a numbers-based "divider" telling the corner whether the post safety can help: 5 yds inside the top of the numbers with the ball on the opposite hash, 1 yd inside the top of the numbers with the ball in the middle, on the bottom of the numbers with the ball on the near hash. Mable (Saban, Cover 3/6 vs 3x1): strong corner bails to the deep third, mans any #1 vertical, and if #1 is not vertical takes all of #2 vertical; the weak corner plays MEG.
 - Beats / weak against: Takes away go, fade, and deep comebacks. Weak against curls and outs in front of a bailing corner, and post-wheel or flea-flicker shots.
-- Sources: https://bleacherreport.com/articles/2047445-nfl-101-introducing-the-basics-of-cover-3, https://www.si.com/nfl/seahawks/news/seahawks-losing-the-tuff-cover-3-buzz-and-sky-scheme-battle, https://us.humankinetics.com/blogs/excerpt/zone-coverage-techniques
+- Sources: https://bleacherreport.com/articles/2047445-nfl-101-introducing-the-basics-of-cover-3, https://www.si.com/nfl/seahawks/news/seahawks-losing-the-tuff-cover-3-buzz-and-sky-scheme-battle, https://us.humankinetics.com/blogs/excerpt/zone-coverage-techniques, https://throwdeeppublishing.com/blogs/football-glossary/what-is-cover-3-in-football, https://blogs.usafootball.com/blog/7272/high-school-coordinator-explains-the-details-of-rip-liz-coverage, https://throwdeeppublishing.com/blogs/news/nick-saban-s-alabama-pass-coverages
 - In game: DeepThird
 
 ### Deep half [Proposed — In game: "DeepHalf"]
@@ -259,6 +259,22 @@ Notes on sources: every URL below was fetched and read for this file. Several co
 - Beats / weak against: Keeps up on verticals. Turning early gives up the comeback; a 90-degree turn lets the receiver stack the DB.
 - Sources: https://blogs.usafootball.com/blog/1047/reading-the-wide-receiver-s-hips-to-teach-man-coverage, https://www.viqtorysports.com/how-to-coach-off-man-coverage/, https://www.viqtorysports.com/how-to-play-in-phase-out-of-phase/
 - In game: Turn
+
+### Zone turn [Proposed — new] (filled 2026-12-11)
+- Aliases: zone turn (vs. man turn), open to the field
+- Definition: A DB turn in which the defender opens the hips to the field, back to the sideline, so he keeps facing the QB and backfield instead of the receiver.
+- Components: ITP: the opposite of a man turn, where the defender pivots to face the receiver with his back to the QB. In a zone turn he sees the QB, route concept and backfield and tracks the receiver by peripheral vision and route recognition; shown from about 4 yards off. Steelers Depot's bail is the same hip-open-to-the-field start, run without a backpedal.
+- Beats / weak against: Fits zone (Cover 2, Cover 3) where the eyes must stay on the QB; generally not taught for man. Cover 4 corners may still use man turns. A zone turn can tip zone to the QB.
+- Sources: https://scoutingacademy.com/itp-glossary-zone-turn/, https://steelersdepot.com/2016/02/football-101-bail-technique
+- In game: new; the game's "Turn" is the man turn
+
+### MEG (Man Everywhere he Goes) [Proposed — new] (filled 2026-12-11)
+- Aliases: MEG
+- Definition: A Saban corner tag: the corner mans #1 on every route, no exceptions, usually the single receiver opposite trips.
+- Components: Aligns like MOD (man on deep) but stays on #1 even on short and in-breaking routes. In Mable/Skate (Cover 3/6 vs 3x1) the weak corner plays MEG while the safety drops to help the trips side. Full coverage entry: MEG in 02-coverages.md.
+- Beats / weak against: Frees the safety and underneath players to help elsewhere. The corner is alone on the backside with no underneath help.
+- Sources: https://throwdeeppublishing.com/blogs/news/nick-saban-s-alabama-pass-coverages, https://blogs.usafootball.com/blog/7382/college-coach-details-quarters-coverage
+- In game: new
 
 ### Turn and run [Proposed — In game: "Run"]
 - Aliases: run, speed turn, carry
@@ -481,9 +497,9 @@ These calls are already full entries in 02-coverages.md. The entries below only 
 - **Hook and curl-flat depths.** Bleacher Report gives 10–12 yards for both in Cover 3; Viqtory's Tampa 2 page says underneath zones space "0–7 yards". Depth is coach-specific.
 - **Quarters vertical depth.** Bleacher Report says the safety carries No. 2 past 12 yards; PFN says the point is about 5, 7, or 10 yards by system.
 - **"Buzz" double meaning.** Bleacher Report and SI use Buzz for the safety-to-hook rotation; Pete Carroll calls the curl-flat player the "buzz" defender (SI). The game's Buzz call should follow the rotation meaning.
-- **Tampa Mike vs post safety as pole player.** Only the free intro of MatchQuarters' non-traditional Tampa article was readable.
-- **Rat/Lurk/Hole details** (depth, eyes) were behind MatchQuarters' paywall; SumerSports' definitions were used.
-- **Apex details.** The X&O Labs overhang report is paywalled past alignment rules; the main apex source is a footballnationusa.com explainer, not a coaching clinic.
+- **Tampa Mike vs post safety as pole player** (still unsourced after a second search). Bullock's Commanders Tampa 2 breakdown and the Buccaneers' "Red Chalk Talk" describe only the Mike as the deep-middle runner (Bullock: he opens to the 3-receiver side and gains depth reading the outside receiver's cross); no readable page explains the post-safety version.
+- **Rat/Lurk/Hole details** (partly filled 2026-12-11). Eyes and a robber depth (first-down marker) are now sourced (SumerSports, Coach Kou); no source gave a yard depth for rat or lurk, and MatchQuarters' detail is still paywalled.
+- **Apex details** (filled 2026-12-11). A DB-camp coaching newsletter (All Eyes DB Camp) now gives the alignment rule (midpoint of #2 and the box, 5-6 yds), eyes and leverage. The X&O Labs overhang report is still paywalled, so split-by-split adjustments remain unsourced.
 - **Shuffle.** MatchQuarters' full clinic is paywalled; the free summary and ITP were used.
 - **Hard flat landmark.** Sources agree the corner jams and plays the flat but differ on how deep it sinks (Bleacher Report: sink to cushion the 9/7 route; Bleacher Report 101: about four yards of cushion).
-- **Not included for lack of a readable source:** "zone turn" vs "man turn" naming, "MEG" (not found in fetched pages), "Mable" corner rules, and a sourced exact deep-third landmark for corners.
+- **Filled 2026-12-11:** zone turn vs man turn (new Zone turn entry), MEG (new entry), Mable corner rules and a deep-third landmark (added to Deep third: sideline-to-hash from Throw Deep, plus USA Football's numbers-based divider). No source gave a single yard landmark (such as "2 outside the numbers") for the corner's deep-third drop.

@@ -119,19 +119,19 @@ Notes on method: every entry cites at least one page that was actually fetched a
 - Beats / weak against: Built to beat Cover 3 (flat defender and corner both in conflict) and also used vs Cover 4. Weaker when the curl-flat defender sinks under the sail while another defender takes the flat (e.g., Cover 2 with a sinking corner).
 - Sources: https://scoutingacademy.com/itp-glossary-sail-concept/, https://coachkoufootball.substack.com/p/nfl-pass-concepts-4-sailflood-route
 
-### Levels [Proposed]
-- Aliases: In-dig, two-man high-low; some staffs call the shallow/dig version "Drive" (names overlap)
+### Levels [Proposed] (filled 2026-12-11)
+- Aliases: In-dig, two-man high-low; some staffs call the shallow/dig version "Drive" (names overlap). Naming used in this bible: Levels = two in-cuts at different depths (in/fin under a dig); see Drive and Shallow Cross for the other two
 - Definition: Two in-breaking routes at different depths on the same side (a ~5 yd in/"fin" under a ~10-15 yd dig) to high-low the underneath defender.
 - Components: 2x2: #1 runs a 5-yd fin/in, #2 runs a ~12-yd dig; 3x1: #1 and #2 run fins, #3 the deep in; RB check-down. QB: alert peek at the dig, then fin, dig, check-down; read the defender between the two routes.
-- Beats / weak against: Attacks two-high shells and the hook zone between safeties and linebackers. Weak vs Cover 2 man (inside leverage plus safety help; tag the dig with an out) and when spacing lets one defender cover both levels.
-- Sources: https://emorywilhite.substack.com/p/doing-more-with-one-concept-part, https://www.footballnationusa.com/post/what-is-levels-concept-football
+- Beats / weak against: Attacks two-high shells and the hook zone between safeties and linebackers. Weak vs Cover 2 man (inside leverage plus safety help; tag the dig with an out) and when spacing lets one defender cover both levels. SI's Colts breakdown (TE dig ~10 yds over a WR 5-yd in, from 2x2) calls it an early-down staple that can work vs any coverage if the QB moves the hook defender with his eyes; some variations swap the in for a drag.
+- Sources: https://emorywilhite.substack.com/p/doing-more-with-one-concept-part, https://www.footballnationusa.com/post/what-is-levels-concept-football, https://www.si.com/nfl/colts/film/colts-staples-levels-concept
 
-### Drive [Proposed]
-- Aliases: Shallow-dig, Drive tag; overlaps with "Levels" in some playbooks
+### Drive [Proposed] (filled 2026-12-11)
+- Aliases: Shallow-dig, Drive tag; overlaps with "Levels" in some playbooks. Naming used in this bible: Drive = shallow drag under a dig (four sources agree)
 - Definition: A Bill Walsh-era high-low on a linebacker: a 3-4 yd shallow drag underneath a 10-12 yd dig/basic in-cut.
 - Components: Slot or outside WR runs the shallow (drive); inside receiver/TE runs the dig ("basic"); X often a clear/go, Z a post; RB flare. QB: peek the post vs Cover 4, then read the hook linebacker: he drops under the dig = shallow; he collapses on the shallow = dig; RB last.
-- Beats / weak against: Good vs man (moving targets for linebackers) and Cover 4. Weak vs Cover 2/Cover 3 when 4-5 underneath defenders outnumber the routes.
-- Sources: https://scoutingacademy.com/itp-glossary-drive-concept/, https://throwdeeppublishing.com/blogs/football-glossary/drive-concept
+- Beats / weak against: Good vs man (moving targets for linebackers) and Cover 4. Weak vs Cover 2/Cover 3 when 4-5 underneath defenders outnumber the routes. Stanford Daily: vs zone the drag can settle as a hook in a soft spot; the action also clears space for screens and RB wheels. USA Football (Troxler) runs it as a full-field 2x2 progression Shallow, Dig, Swing, sliding protection toward the shallow, with the backside X on a post (or "China" route or fade) and calls it good vs zone or man.
+- Sources: https://scoutingacademy.com/itp-glossary-drive-concept/, https://throwdeeppublishing.com/blogs/football-glossary/drive-concept, https://stanforddaily.com/2022/11/23/stanford-film-study-drive-concept/, https://blogs.usafootball.com/blog/7300/coaches-notes-preview-adding-the-shallow-concept-to-your-passing-game
 
 ### Shallow Cross [Proposed]
 - Aliases: Shallow, Shallow cross
@@ -343,12 +343,12 @@ Notes on method: every entry cites at least one page that was actually fetched a
 - Beats / weak against: Man coverage (trailing defenders must chase over traffic); flood version vs zone and man in the red zone. Weaker vs zone with walled hook defenders.
 - Sources: https://syndication.bleacherreport.com/amp/2024638-nfl-101-introducing-the-basic-route-combinations.amp.html, https://cfbtrack.com/football-plays/pass-concepts
 
-### Hail Mary [Proposed]
-- Aliases: Hail Mary, jump ball
-- Definition: An end-of-half or end-of-game play sending multiple receivers deep for a contested throw into a crowd.
-- Components: Several receivers run deep to the same area; QB buys time and throws a high, deep pass for a tip or jump ball.
-- Beats / weak against: A last-resort play; low completion odds against a prevent shell.
-- Sources: https://cfbtrack.com/football-plays/pass-concepts
+### Hail Mary [Proposed] (filled 2026-12-11)
+- Aliases: Hail Mary, Hail Mary pass, jump ball; Wikipedia calls the usual kind the "alley-oop" variety
+- Definition: A very long forward pass thrown in desperation, usually at the end of a half when the offense is too far out for a normal play, with a very small chance of completion.
+- Components: Several receivers run deep to the same area; QB buys time and throws a high, deep pass for a tip or jump ball. One documented formation (the Schwarzkopf "Hail Mary" formation) put all the wide receivers on one side. Tipped balls decide many famous examples, but Wikipedia doesn't describe tipping as a designed part of the play. Name popularized by Roger Staubach after the December 1975 Cowboys-Vikings playoff game ("I closed my eyes and said a Hail Mary").
+- Beats / weak against: A last-resort play; low completion odds against a prevent shell. Wikipedia's "Hail Flutie" (1984) example: Miami's secondary sat on the goal line to keep receivers in front and left the post behind them open.
+- Sources: https://en.wikipedia.org/wiki/Hail_Mary_pass, https://cfbtrack.com/football-plays/pass-concepts
 
 ## Game names that look nonstandard
 
@@ -362,14 +362,14 @@ Notes on method: every entry cites at least one page that was actually fetched a
 
 ## Uncertain
 
-- **Seattle / 989**: Requested, but no page actually read described it. Commonly understood as four verticals with outside receivers converting to curls/comebacks (the "9" and "8" route numbers), but unsourced here, so not included.
-- **Ohio**: No reputable page found that defines it; skipped.
-- **China**: Only a thin FirstDown PlayBook editable play (X corner with seams, high-low read) was found; it may be the same as corner-flat/Flat-7 in some systems. Not listed as its own entry.
+- **Seattle / 989** (still unsourced after a second search): no readable page described it (searches returned only Seahawks articles; Coach Kou's Air Raid list doesn't include it). Commonly understood as four verticals with outside receivers converting to curls/comebacks, but not included.
+- **Ohio** (still unsourced after a second search): Eleven Warriors' Urban Meyer Ohio State route-combo article doesn't use the name; other hits were low-quality content sites. Skipped.
+- **China**: Only a thin FirstDown PlayBook editable play (X corner with seams, high-low read) was found; it may be the same as corner-flat/Flat-7 in some systems. USA Football's Drive install also lists a "China route" as a backside X option but doesn't define it. Not listed as its own entry (still unsourced after a second search).
 - **Bender**: Documented only as a four-verticals tag (No. 2 bends inside vs 2-high), so it is folded into Four Verticals rather than listed separately.
 - **Pin, Sucker, 999, Pump-Seam, Smash-Divide, 2122**: Each appears in one source (Matt Bowen's NFL 101 route-combinations article on Bleacher Report), and the names look staff-specific. Pin is very close to Mills (dig bait + dino-stem post); 999 is three verticals plus a TE deep over; Sucker is a curl bait plus deep dig vs Cover 2; Pump-Seam is a sluggo-pump then seam vs single-high; Smash-Divide is smash with a #3 seam/deep over; 2122 is slant-flat one side plus double slants the other. Could be added if the game wants more depth.
 - **Wolf, Hawk, Divide, Crease, Cab, Crash**: Switch-family names from one blog (Breakdown Sports); terminology is system-specific.
-- **Levels vs Drive vs Shallow**: Sources disagree on names. Win With The Pass calls shallow/dig/post "Levels"; Emory Wilhite says some coaches call the dig/shallow version "Drive"; ITP and Throw Deep call shallow-under-dig "Drive"; Bleacher Report's "Levels" is smash plus a TE dig. The bible should pick one route drawing per name.
+- **Levels vs Drive vs Shallow** (resolved 2026-12-11): sources still disagree, but the bible now uses one drawing per name: **Levels** = two in-cuts at different depths (in/fin under a dig; Emory Wilhite, footballnationusa, SI Colts); **Drive** = shallow drag under a dig (ITP, Throw Deep, Stanford Daily, USA Football); **Shallow Cross** = shallow with a hook/sit behind it (ITP). Win With The Pass's shallow/dig/post "Levels" and Bleacher Report's smash-plus-TE-dig "Levels" are the outliers.
 - **Spot vs Snag**: ITP's "Spot" is the flat/corner/hitch triangle (same as Snag); Coaches Insider uses "Y spot" for a TE settling over the center, which is a different thing.
-- **Hail Mary**: Only sourced from a general play-guide site (cfbtrack); it's common knowledge, but the source is thin.
+- **Hail Mary** (filled 2026-12-11): now sourced from Wikipedia as well; no coaching page describing a designed Hail Mary route layout was read.
 - **Flood/Sail aliases**: "Dover" is the Chiefs' route name reported by Coach Kou; treat as team-specific.
 - Several sources (Coach Kou substack, Football Film Room) were partly paywalled; their entries use only the visible text.

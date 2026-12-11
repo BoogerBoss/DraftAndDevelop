@@ -1,5 +1,5 @@
 # Coverages — research for bible [Proposed]
-Researched 2026-12-11. Count: 65 total, 16 already in game, 49 new.
+Researched 2026-12-11. Count: 66 total, 16 already in game, 50 new.
 
 Notes on scope and counting:
 - Each entry has its own heading. The 16 "already in game" are the 11 base coverages plus the 5 variant calls that are standard coverage terms (Rat, Robber, Buzz, Sky, Cloud). The other 3 game variants (Safeties, Double A, Nickel Edge) are not counted here. See "Game names that look nonstandard".
@@ -130,12 +130,12 @@ Notes on scope and counting:
 - Beats / weak against: Extra help on short middle routes and crossers, funneling receivers inside to the hole player and the FS. Only a four-man rush. Outside receivers remain one-on-one.
 - Sources: https://sumersports.com/the-zone/the-many-variations-of-cover-1/, https://www.matchquarters.com/p/coverage-101-cover-1-tools-rat-lurk-cross-hole
 
-### Cover 1 Hole [Proposed]
-- Aliases: 1 Hole
+### Cover 1 Hole [Proposed] (filled 2026-12-11)
+- Aliases: 1 Hole; "2 Man Hole" / "2 Man Lurk" (Coach Kou's name when it is shown from a 2-high shell: one safety dives to the hole, the other goes to the middle third)
 - Definition: Cover 1 in which the strong (passing-strength) safety drops as the free hole player, with the LBs staying in man.
 - Components: 1-high. The FS has the deep middle. The SS drops from the strength side into the hole. Four-man rush.
 - Beats / weak against: Helps against a tough matchup or a specific area on the strength side. Hard to tell apart from Robber, so many teams carry one call and tweak it weekly.
-- Sources: https://sumersports.com/the-zone/the-many-variations-of-cover-1/, https://www.matchquarters.com/p/coverage-101-cover-1-tools-rat-lurk-cross-hole
+- Sources: https://sumersports.com/the-zone/the-many-variations-of-cover-1/, https://www.matchquarters.com/p/coverage-101-cover-1-tools-rat-lurk-cross-hole, https://coachkoufootball.substack.com/p/man-free-variations-playing-man-free
 
 ### Cover 1 Cross [Proposed]
 - Aliases: 1 Cross
@@ -150,6 +150,13 @@ Notes on scope and counting:
 - Components: Shows 2-high. The safety away from the target rotates to the deep middle, and the safety on the target's side rotates down into a double with that receiver's man defender.
 - Beats / weak against: Takes away an elite receiver. Everyone else is in man with only a single high safety.
 - Sources: https://sumersports.com/the-zone/the-many-variations-of-cover-1/, https://fantasypoints.com/nfl/articles/2021/fantasy-shells-coverage-glossary
+
+### Cover 1 Bracket [Proposed] (filled 2026-12-11)
+- Aliases: 1 Bracket; overlaps Cover 1 Double and Robber
+- Definition: Cover 1 in which two defenders bracket the offense's top receiver while one safety stays in the deep middle and everyone else plays man.
+- Components: 1-high. Bullock's Patriots example (2016 dime vs Hopkins): the corner mans the receiver, a safety starts deep and steps up after the snap to bracket him, a third safety plays the deep middle, and the rest (corner on the No. 2 WR, safety on the TE) are in man. Coach Kou's examples: slot brackets are usually inside-outside (one defender takes him inside, the other outside, then the free one looks for work); outside receivers get over-under help, e.g. the corner trails with a safety over the top.
+- Beats / weak against: Takes away one elite receiver in man-heavy downs. Every other receiver is single-covered with only one deep player.
+- Sources: https://markbullock.substack.com/p/washington-coverages-part-3-man-coverage, https://coachkoufootball.substack.com/p/coaching-defense-effective-ways-to, https://sumersports.com/the-zone/the-many-variations-of-cover-1/
 
 ### Cover 1 Double Lurk / Mole [Proposed]
 - Aliases: 1 Double Lurk, 1 Mole (Belichick, when the down safety is the hole player off the RB's release)
@@ -254,7 +261,7 @@ Notes on scope and counting:
 - Definition: Pete Carroll's Cover 3 variant in which the down safety drops with the second seam to defend four verticals from a MOFC look.
 - Components: 1-high. The down safety plays a normal hook unless two seams release, then carries the second seam. The deep safety shades about 60/40 away and protects the boundary seam/post. Mostly against 2x2 with an inline TE, from an over front.
 - Beats / weak against: Beats four verticals against single-high. With no buzz defender on that side, the flat is open (attacked by dig-seam-flat play action), so it relies on rallying to the flat.
-- Sources: https://blogs.usafootball.com/blog/7141/soft-sky-how-pete-carroll-defends-four-verts-from-middle-of-the-field-close, https://blogs.usafootball.com/blog/7457/defensive-trends-coverages-fronts-and-pressures
+- Sources: https://blogs.usafootball.com/blog/7141/soft-sky-how-pete-carroll-defends-four-verts-from-middle-of-the-field-close, https://blogs.usafootball.com/blog/7457/defensive-trends-coverages-fronts-and-pressures, https://weeklyspiral.com/2022/02/17/nick-sabans-cover-7-defense-explained
 
 ### Cover 3 Squat [Proposed]
 - Aliases: 3 Squat
@@ -277,10 +284,10 @@ Notes on scope and counting:
 - Beats / weak against: Gives the offense a different look from the same Cover 3. The source gives no specific weaknesses.
 - Sources: https://throwdeeppublishing.com/blogs/football-glossary/what-is-cover-3-in-football
 
-### Mable / Skate [Proposed]
+### Mable / Skate [Proposed] (filled 2026-12-11)
 - Aliases: Mable (safety drops toward passing strength), Skate (safety drops away)
 - Definition: Saban's Cover 3/6 adjustments against 3x1 in which the weak corner plays MEG on the single receiver and the trips side gets the help.
-- Components: 1-high. The strong corner bails to the deep third. The strong hook takes #3 outside, and the weak hook defends inside and deep crossers. The weak corner plays MEG on #1. Mable and Skate differ only in which direction the safety drops.
+- Components: 1-high. ThrowDeep: "Mable" means the safety drops to the passing strength (strong apex or strong hook). The strong corner bails to the deep third, mans any vertical by #1, and if #1 is not vertical takes all of #2 vertical. The strong hook takes #3 outside, and the weak hook defends inside and deep crossers. The weak corner plays MEG on #1. Mable and Skate differ only in which direction the safety drops.
 - Beats / weak against: Keeps a 3-deep structure against trips without leaving the trips side short. The backside corner is isolated in man.
 - Sources: https://throwdeeppublishing.com/blogs/news/nick-saban-s-alabama-pass-coverages
 
@@ -298,7 +305,7 @@ Notes on scope and counting:
 - Beats / weak against: Hides a MOFC coverage, adds a box defender, caps verticals and dulls play action. The source gives no weaknesses.
 - Sources: https://www.matchquarters.com/p/fangio-cover-9-eagles-two-high-disguise
 
-### Cover 7 (man-match Quarters family) [Proposed]
+### Cover 7 (man-match Quarters family) [Proposed] (filled 2026-12-11)
 - Aliases: 7, Man-Match Quarters (Saban/Pruitt). Some sources use "Cover 7" for a different coverage (see Uncertain).
 - Definition: A call-based, split-field man-match Quarters family in which each side of the formation gets its own tag (MOD, Cut, Bracket, Cone and others), and defenders run tightly with receivers.
 - Components: 2-high. "7 X" sets the two-receiver side and defaults Cut to the one-receiver side. "77" uses the same rule on both sides. A "Triple" call sets the 3x1 coverage (default Stubbie). USA Football's Part 2 frames it as a weak rotation in which the boundary safety becomes the weak force player.
@@ -459,12 +466,12 @@ Notes on scope and counting:
 - Beats / weak against: Beats Scissors (post-corner) from tight alignments. The source gives no weaknesses.
 - Sources: https://bleacherreport.com/articles/2094989-nfl-101-introducing-the-basics-of-cover-4
 
-### Cover 8 [Proposed]
-- Aliases: Half-Quarter-Quarter (flipped Cover 6)
+### Cover 8 [Proposed] (filled 2026-12-11)
+- Aliases: Half-Quarter-Quarter (flipped Cover 6); "Trix" (Fangio tag putting the half to the passing strength or Nickel)
 - Definition: Cover 6's sister coverage in the Fangio system, putting the Cover 2 half to the strong (passing-strength) side and Quarters to the other.
-- Components: 2-high. Halves to strength, Quarters away. Detailed rules were not on the free page.
-- Beats / weak against: A disguise companion to Cover 6. The source gives no specific strengths or weaknesses.
-- Sources: https://www.matchquarters.com/p/what-is-cover-6-vs-cover-8-nfl-defense-explained-vic-fangio
+- Components: 2-high; aligns almost the same as Fangio's Cover 9 base. Cover 2 (half-field) side to the passing strength/Nickel, Quarter-Quarter on the other side. The weak safety is a Quarters player who can "poach" to the front side vs 3x1 (a backstop for deep crossers) or play vision. Underneath and corner rules were not on the free pages.
+- Beats / weak against: Gives a leveraged flat defender and a deep cap to the passing strength while disguising with Cover 6/9. Sources give no weaknesses.
+- Sources: https://www.matchquarters.com/p/what-is-cover-6-vs-cover-8-nfl-defense-explained-vic-fangio, https://www.matchquarters.com/p/fangios-cover-8-trix-poach-mechanics
 
 ## Game names that look nonstandard
 
@@ -478,15 +485,19 @@ Notes on scope and counting:
 
 ## Uncertain
 
-- **"Cover 7" means different things by source.** In Saban/Pruitt usage (ThrowDeep, USA Football) it is the man-match Quarters family. Wikipedia instead calls Cover 7 a Cover 1 variant with switching underneath. The entry follows the coaching sources.
+- **"Cover 7" means different things by source** (checked again 2026-12-11). Saban/Pruitt usage (ThrowDeep, USA Football, Weekly Spiral) is the man-match Quarters family; Wikipedia alone calls it a Cover 1 variant with switching underneath. Three coaching sources to one, so the entry keeps the Quarters meaning; Wikipedia's is the outlier.
 - **Palms vs. Trap.** FantasyPoints lists Palms as "aka 2-Trap". Bleacher Report and Breakdown Sports describe Trap as a corner squat reading #2 with the safety over #1, which is very close to Palms but often run one-sided or with pressure. They are kept as separate entries. The game may want to treat them as one.
 - **"Cloud" has two meanings.** It can mean Cover 3 Cloud (a roll to 3-deep with one hard corner) or, in 2-high split-field language, the corner being the flat player (Steal's "Cloud" = 2-Read, Coach Kou's Cloud concept). The game's "Cloud" tag should say which one it means.
 - **"Sky" has two meanings.** It can be a Cover 3 rotation (safety to curl-flat), a general alias for Cover 3 (FantasyPoints), or, in Steal, a Quarters triangle. Soft Sky is a separate Carroll concept.
 - **"Buzz" definitions.** Most sources (Bleacher Report, ThrowDeep, SI) define Buzz as the safety dropping to the hook. USA Football's Soft Sky article uses "buzz defenders" loosely for apex/curl-flat players.
 - **CC.** ThrowDeep (boundary coverage for compressed twins) and USA Football (Bracket Weak / double bracket) differ in detail.
 - **Lock vs. Solo vs. Poach vs. Steal.** Bleacher Report lumps Lock and Solo together. MatchQuarters treats Solo, Poach and Steal as related but distinct (passive vs. active safety technique, cheat steps), and its full explanations are paywalled. Lehigh's "Solo" (X&O Labs) uses the Mike on #3 instead.
-- **Cover 9 details.** Only the free MatchQuarters intro was readable: weak-rotation Cover 3 from a 2-high shell. The exact underneath rules were not confirmed.
-- **Cover 8 details.** Only a short summary was available (Cover 2 to strength, Quarters away).
+- **Cover 9 details** (still unsourced after a second search). A second MatchQuarters free intro again says only weak-rotation Cover 3 (away from passing strength) from a 2-high shell; which safety rotates and the underneath rules are behind the paywall.
+- **Cover 8 details** (partly filled 2026-12-11). The Trix/Poach free intro adds the weak-safety poach; underneath and corner rules are still paywalled.
 - **"Cover 5".** It means 2-Man in ITP, Viqtory and Saban sources, but some playbooks use the number differently. It is treated here as an alias of 2-Man.
 - **Weasel, Seahawk, Zeke, In-Out, Steeler, Tuff, Push, Zorro.** Each has only one source read. They are real staff terms but less universal. They can be dropped if the bible wants only widely used names.
-- **Not included for lack of a readable source:** 2-Man Robber (seen only as an episode title), Cover 1 Bracket as a separate call, Tampa 2 Man, Cover 4 "Country", Cover 3 Mable as a Quarters-side term, and "Cobra".
+- **Filled 2026-12-11:** Cover 1 Bracket (new entry); Mable as a Quarters-side term turned out to be a ThrowDeep Cover 3/6 call (safety to passing strength), now spelled out in Mable / Skate.
+- **2-Man Robber** (still unsourced after a second search): the only readable page using "2 man" this way (Coach Kou, "2 man hole/lurk") describes a one-deep rotation from a 2-high look, so it was added as an alias of Cover 1 Hole, not as a two-deep robber coverage.
+- **Tampa 2 Man** (still unsourced after a second search): Viqtory, Bullock's Commanders Tampa 2 and the Buccaneers' "Red Chalk Talk" describe only zone Tampa 2.
+- **Cover 4 "Country"** (still unsourced after a second search): MatchQuarters has a podcast page titled with "Country" (and a linked "Cover 2 ... country palms" title), but no readable text defines it; it may be a Cover 2 term there.
+- **"Cobra"** (still unsourced after a second search): no page found.

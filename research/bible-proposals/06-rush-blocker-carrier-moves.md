@@ -1,5 +1,5 @@
 # Rush moves, blocker counters, ball-carrier moves and jukes — research for bible [Proposed]
-Researched 2026-12-11. Counts: Pass-rush moves 26, Blocker counters 20, Ball-carrier moves 11, Juke and cut kinds 10, Uncertain items 12. Game match pending (names not supplied; the game has 4 rush moves, 4 blocker counters, 5 ball-carrier moves, 4 juke kinds).
+Researched 2026-12-11. Counts: Pass-rush moves 27, Blocker counters 20, Ball-carrier moves 11, Juke and cut kinds 10, Uncertain items 12. Game match pending (names not supplied; the game has 4 rush moves, 4 blocker counters, 5 ball-carrier moves, 4 juke kinds).
 
 Notes on sources: every URL listed was fetched and read. Several coaching pages give the name and hand action but no foot or hip detail; where a component is not in the source it says "not in source" rather than being filled in. "Rusher" means the defender; "blocker" the OL/TE/RB in protection. Directions assume an edge rusher on the outside shoulder unless noted.
 
@@ -29,12 +29,12 @@ Notes on sources: every URL listed was fetched and read. Several coaching pages 
 - Sources: https://blogs.usafootball.com/blog/2551/why-you-need-multiple-defensive-line-pass-rush-techniques, https://www.coachup.com/nation/?p=2399
 - In game: match pending
 
-### Swim [Proposed — match pending]
+### Swim [Proposed — match pending] (filled 2026-12-11)
 - Aliases: arm over (Aaron Donald's version), swim-over.
 - Definition: Rusher throws his arm over the blocker's shoulder in a freestyle-stroke motion and pulls himself past.
-- Components: Feet: often starts with a jab step to unbalance; step across the blocker with the swim-side foot at the same time as the arm. Hands: pin or chop the blocker's playside arm, then swing the swim arm just over the shoulder pad (staying low; a high swim lets the blocker push you back). Arm-over variant: one palm chops the hands down while the other swipes over the top.
+- Components: Feet: often starts with a jab step to unbalance; step across the blocker with the swim-side foot at the same time as the arm. Hands: pin or chop the blocker's playside arm, then swing the swim arm just over the shoulder pad (staying low; a high swim lets the blocker push you back). Arm-over variant: one palm chops the hands down while the other swipes over the top. Chop-swim (DeForest Buckner film): rise a little so either side is a threat, rocker/jab inside to pull the blocker over, then come back outside, outside arm chopping the blocker's shoulder or arm while the inside arm swims high over him. This is the nearest sourced form of a "slap-swim"; no source used that name.
 - Beats / countered by: Beats a blocker engaging with his arms or punching low; better for taller rushers. Weakness: it raises the rusher's own pad level, exposing his chest to a punch.
-- Sources: https://scoutingacademy.com/itp-glossary-swim-move/, https://www.coachup.com/nation/?p=2399, https://www.theringer.com/nfl/2017/8/25/16202270/pass-rushing-signature-moves, https://jayarnold.substack.com/p/the-beginners-guide-to-rushing-the
+- Sources: https://www.si.com/nfl/colts/film/film-room-dissects-deforest-buckners-swim-move, https://scoutingacademy.com/itp-glossary-swim-move/, https://www.coachup.com/nation/?p=2399, https://www.theringer.com/nfl/2017/8/25/16202270/pass-rushing-signature-moves, https://jayarnold.substack.com/p/the-beginners-guide-to-rushing-the
 - In game: match pending
 
 ### Club [Proposed — match pending]
@@ -165,12 +165,20 @@ Notes on sources: every URL listed was fetched and read. Several coaching pages 
 - Sources: https://dlineexamples.substack.com/p/pass-rush-moves-handbook, https://bleacherreport.com/articles/1239369-breaking-down-the-art-of-the-pass-rush-like-never-before
 - In game: match pending
 
-### Two-hand swipe (two-hand shuck / hand scissors) [Proposed — match pending]
-- Aliases: 2-hand shuck, hand scissors, double-hand swipe.
+### Two-hand swipe (two-hand shuck / hand scissors) [Proposed — match pending] (filled 2026-12-11)
+- Aliases: 2-hand shuck, hand scissors, double-hand swipe, double swipe (Arik Armstead). Possibly what some call a "double chop" (not confirmed by a source).
 - Definition: Both hands knock the blocker's hands away at once, clearing his punch so the rusher can attack the edge.
-- Components: Both hands chop/shuck the blocker's inside and outside hands away; then attack his outside leg / bend. Suited to very quick-handed rushers.
+- Components: Both hands chop/shuck the blocker's inside and outside hands away; then attack his outside leg / bend. Suited to very quick-handed rushers. Armstead's double swipe is planned from the snap: load the hands, bait the blocker into reaching, time a chop of both hands to pin his hands, and keep the feet moving upfield through it.
 - Beats / countered by: Beats a tackle with hands out waiting to absorb contact, especially once the rusher has upfield leverage. Countered by hand fighting.
-- Sources: https://www.viqtorysports.com/pass-rush-moves/, https://jayarnold.substack.com/p/the-beginners-guide-to-rushing-the
+- Sources: https://www.viqtorysports.com/pass-rush-moves/, https://jayarnold.substack.com/p/the-beginners-guide-to-rushing-the, https://firstdown.playbooktech.com/coaches-community/showcasing-arik-armsteads-double-swipe-pass-rush-move
+- In game: match pending
+
+### Stab (one-hand bull) [Proposed — match pending] (filled 2026-12-11)
+- Aliases: stab, one-arm stab. Not the same as the "Stab" DL stunt name in 04 (still unsourced there).
+- Definition: A bull-rush variant: the rusher plants his outside foot and drives one hand into the tackle to push him back, using leverage more than power.
+- Components: Feet: outside foot in the ground. Hands: one hand strikes and drives the tackle back. Often the setup for a swim or rip once the tackle leans into it.
+- Beats / countered by: Beats a tackle who sets soft or leans back; sets up finesse moves. The source names no counter; a blocker who anchors and re-strikes (see Anchor, Re-strike) is the general answer (inferred).
+- Sources: https://www.viqtorysports.com/pass-rush-moves/
 - In game: match pending
 
 ### Swipe-rip [Proposed — match pending]
@@ -549,11 +557,11 @@ Notes on sources: every URL listed was fetched and read. Several coaching pages 
 
 ## Uncertain
 - Dead leg: confirmed as a named running-back cut (Arian Foster's signature; Saquon Barkley highlight) at https://atozsports.com/nashville/volunteers/tennessee-vols-running-back-football-develop-famous-move-nfl/ and https://www.nfl.com/videos/can-t-miss-play-saquon-barkley-s-uses-filthy-dead-leg-move-for-67-yard-td, but no page I read described its mechanics. Commonly understood as a fake plant that doesn't change direction; not verified from a source, so no entry was written.
-- Hesitation / stutter step: named as an evasion move in https://www.theringer.com/nfl/2018/8/16/17703268/running-back-day-essential-traits but not described; partly covered by Stop-and-go.
-- Euro step for ball carriers: only found as a rusher footwork fake; no ball-carrier source read.
-- Double chop, slap-swim, cross-face, hand-swipe "ghost" naming: listed in brief but no fetched page described them separately (Brandon Thorn's pass-rush glossary at https://trenchwarfare.substack.com/p/pass-rush-glossary is paywalled). Two-hand swipe/hand scissors may be the same as "double chop".
-- Short set, settle set, power set: named in https://coachesinsider.com/football/the-elements-of-pass-protection-article/ without mechanics.
-- Dive / extend, wiggle, deke: not found in any source read.
+- Hesitation / stutter step: named as an evasion move in https://www.theringer.com/nfl/2018/8/16/17703268/running-back-day-essential-traits but not described; partly covered by Stop-and-go and Change of pace. Tim Horton's Human Kinetics excerpt doesn't name it either. (still unsourced after a second search)
+- Euro step for ball carriers: only found as a rusher footwork fake (the Ngakoue cross-chop piece and Jab and go). No ball-carrier source read. (still unsourced after a second search)
+- Double chop, slap-swim, cross-face, hand-swipe "ghost" naming: listed in brief but no fetched page described them separately (Brandon Thorn's pass-rush glossary at https://trenchwarfare.substack.com/p/pass-rush-glossary is paywalled). Two-hand swipe/hand scissors may be the same as "double chop". Second search: Armstead's "double swipe" (now in Two-hand swipe) is the nearest named move; a chop-then-swim from the Buckner film is now in Swim as the nearest "slap-swim"; the SI Ngakoue piece uses only "cross-chop", not "cross-face"; Ghost rush already covers the dip-under-the-punch ghost. Double chop, slap-swim and cross-face as names: still unsourced after a second search.
+- Short set, settle set, power set: named in https://coachesinsider.com/football/the-elements-of-pass-protection-article/ without mechanics (the author teaches power, vertical, settle, short and jump sets). Brandon Thorn's USA Football piece covers only 45, vertical, jump and fake jump sets, and an OL training manual has a "power step" (six-inch lateral step inside) but no power set. (still unsourced after a second search)
+- Dive / extend, wiggle, deke: not found in any source read. Tim Horton's running-back excerpt (Human Kinetics) covers juke, spin, stiff arm and high step only. (still unsourced after a second search)
 - Ball switch: PSU RB fundamentals says switch to the outside arm on cuts (never during a jump cut); Michigan State article says never switch. Bible should pick one.
 - Speed cut is sourced from a receiver-route article, not a ball-carrier article.
 - Several rush-move entries (stutter bull, bull slip, counter club, pull slide, chop-club, chop-spin) come from one substack coach page (dlineexamples); good mechanics but single-source.

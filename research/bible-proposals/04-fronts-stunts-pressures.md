@@ -1,7 +1,7 @@
 # Fronts, stunts and pressure looks — research for bible [Proposed]
-Researched 2026-12-11. Count: 56 total, 9 already in game, 47 new.
+Researched 2026-12-11. Count: 59 total, 9 already in game, 50 new.
 - Fronts: 20 total, 0 confirmed in game, 20 new. The game's 6 front names were not given, so every front is marked "Unknown". Some of the 20 are probably already in the game.
-- Stunts and games: 19 total, 3 in game (Tex, E-T, Twist), 16 new.
+- Stunts and games: 22 total, 3 in game (Tex, E-T, Twist), 19 new.
 - Pressure looks: 17 total, 6 in game (mug single, mug double, zone exchange, creeper, press-bail, robber blitz), 11 new.
 
 Every source URL below is a page I fetched and read. Several MatchQuarters, X&O Labs and Coach Kou pages are partly paywalled, so I only used their free text. Where a source left something out, the entry says so and doesn't fill the gap with guesses.
@@ -221,6 +221,30 @@ Every source URL below is a page I fetched and read. Several MatchQuarters, X&O 
 - Beats / weak against: Upfield leverage that cuts off run angles and forces cutbacks; confuses zone blocking. A flat (horizontal) slant gets collected and driven by the blocker, and crossing over on the second step ruins it.
 - Sources: https://www.viqtorysports.com/how-to-coach-your-players-to-slant/, https://coachkoufootball.substack.com/p/georgia-3-4-mint-front-games-pressures
 - In game: No.
+
+### Spike (one-gap-inside calls: Punch, Pinch, Nail, Spike) [Proposed] (filled 2026-12-11)
+- Aliases: Spike (3-technique), Punch (strong-side end), Pinch (weak-side end), Nail (nose). From the Darkside 4-2-5 system.
+- Definition: One-man DL calls that send a single lineman one gap inside at the snap. Spike is the call for the 3-technique.
+- Components: Spike, Punch and Pinch each move their player one gap inside. Nail is the exception: the nose crosses the center's face. Each can be paired with others to make multi-man games.
+- Beats / weak against: The clinic gives only general reasons for stunts: confuse blocking, help against QB runs, and open lanes for blitzers. Weaknesses not stated. Note the Darkside "Pinch" (one end, one gap) differs from Coach Hoover's Pinch below (both wide-5 ends to the B gaps).
+- Sources: https://www.glazierclinics.com/football-coach-resources/cause-confusion-with-5-stunts-involving-multiple-d-linemen
+- In game: No
+
+### Angle (Okie angle stunt) [Proposed] (filled 2026-12-11)
+- Aliases: Angle, "Okie" angle (from a 3-4 Okie system).
+- Definition: The whole line angles away from the formation's strength at the snap, changing their gaps, and the linebackers shift their fits to match.
+- Components: All linemen move together away from strength (the page gives no per-player gaps); LBs adjust to the new gaps. Coaching points: keep leverage, know the new gap, stay in it. The same page's Pinch has the nose two-gapping the center while the end and nose attack the B gap.
+- Beats / weak against: Meant to disrupt the OL's blocking and free the LBs to make plays. Weaknesses not stated. Overlaps the generic Slant entry above; Angle is the strength-based, whole-front version.
+- Sources: https://www.glazierclinics.com/football-coach-resources/create-chaos-penetration-and-confusion-with-pinch-and-angle-stunts
+- In game: No
+
+### Named slant calls (Ron/Lynn, Rhino/Lion, River/Lake) [Proposed] (filled 2026-12-11)
+- Aliases: Ron/Lynn (nose only), Rhino/Lion (end and nose), River/Lake (nose and 3/4i). Right/left pairs named by first letter.
+- Definition: Slant calls named by who moves. Ron/Lynn: only the nose slants right or left. Rhino/Lion: the strong end and the nose slant the called way. River/Lake: the nose and the 3 or 4i shade-slant the called way.
+- Components: Ron/Lynn works head-up or shaded, from a Bear front or inside a pressure with an LB blitzing across the center's face. Rhino/Lion turns a Tite look (4i-0-4i or 4-0-4) into an Under front after the snap, mainly vs 11, 12 and 21 personnel. River/Lake flips Over and Under after the snap, alone or inside sims, creepers and blitzes. Slanters read "heads/tails": cross the face of a blocker coming at you, chase the hip of one moving away.
+- Beats / weak against: Rhino/Lion takes away a TE's down block, keeps LBs clean and closes the C gap. River/Lake is a changeup that opens rush lanes. A fourth slant category is behind the X&O Labs paywall.
+- Sources: https://www.xandolabs.com/?p=137938
+- In game: No
 
 ### Slash [Proposed]
 - Aliases: Slash.
@@ -459,14 +483,14 @@ Every source URL below is a page I fetched and read. Several MatchQuarters, X&O 
 - In game: No
 
 ### Linebacker blitz (red dog) [Proposed]
-- Aliases: LB blitz, red dog (older term), dog (common slang; not confirmed by a source I read).
+- Aliases: LB blitz, red dog (older term; Wikipedia: a rushing linebacker that created a six-on-five), dog (common slang; not confirmed by a source I read).
 - Definition: The most common blitz: a linebacker rushes as an extra man, historically making a six-on-five with the line.
 - Components: One or more LBs rush; coverage behind is man or zone depending on the call.
 - Beats / weak against: Disrupts plays before they develop. Protections can ID and slide to it, the QB can audible to more protection, and it leaves a coverage hole.
 - Sources: https://en.wikipedia.org/wiki/Blitz_(gridiron_football)
+- In game: No
 
 ---
-- In game: No
 
 ## Game names that look nonstandard
 - **Press-bail** is a cornerback technique and coverage disguise, not a pressure. Corners show press, then bail to deep thirds. It is standard as the shell behind fire zones and as a disguise, and could be renamed something like "show press, bail to 3" in the coverage or disguise list rather than the pressure list.
@@ -477,13 +501,15 @@ Every source URL below is a page I fetched and read. Several MatchQuarters, X&O 
 - **Mug single / mug double** are fine. "Mug" (an LB walked into the A gap) and "double mug" are current NFL/college terms. Single mug is less often named on its own; sources describe sugaring one or two A gaps.
 
 ## Uncertain
-- Not sourced (left out on purpose): Ram, Stab, Angle, Spike, Knife, Me-Too, Wrap, Fist stunts; Cat/Dog as named blitz families; Bear pressure as a named pressure; Even / 4-3 Stack front; Dime front. Searches turned up only video-game guides or paywalled clinics. "Wrap" appears only as a path word (the Exit DT "wraps" to the C gap).
+- Filled on the second search: Spike (with Punch, Pinch, Nail) and Angle, from Glazier clinic pages, plus the X&O Labs named slant calls (Ron/Lynn, Rhino/Lion, River/Lake).
+- Still not sourced (left out on purpose, still unsourced after a second search): Ram, Stab, Knife, Me-Too, Wrap, Fist stunts; Cat/Dog as named blitz families; Bear pressure as a named pressure; Even / 4-3 Stack front; Dime front. Searches turned up only video-game guides, paywalled clinics, Scribd playbooks or pages that don't name them. "Wrap" appears only as a path word (the Exit DT "wraps" to the C gap). "Stab" was found only as an individual pass-rush move (a one-hand bull, now in 06-rush-blocker-carrier-moves.md), not a stunt. "Red dog" is sourced (Wikipedia: a rushing linebacker); "Cat" turned up only as a counter-trap run name (On3), not a DB blitz. Viqtory's fronts guide has a 3-man Stack (0 with 4/5 ends) but no 4-3 Stack, Even, Double Eagle or Dime front. A Bronco "44" playbook on SlideShare defines X, Gap, Slant, Loop and Fire stunts but none of these names.
 - Game-guide-only stunt names (College Football 26 guides, not coaching sources): Tempe, El Paso, Texas, Tom. The guide at https://cfb.fan/news/complete-guide-to-d-line-stunts-in-college-football-26/ lists them, but I didn't use it as a definition source.
-- Double Eagle: Coaches Insider describes it as a nose plus two 4-techs on the ball. Common coaching usage often means a 0 plus two 3-techs covering the center and guards, which overlaps Bear. Verify before finalising.
+- Double Eagle: Coaches Insider describes it as a nose plus two 4-techs on the ball. Common coaching usage often means a 0 plus two 3-techs covering the center and guards, which overlaps Bear. Verify before finalising. (still unresolved after a second search: no second page defined it)
 - 6-technique: GoRout's table puts it head-up on the TE but its FAQ puts it on the tackle's outside edge. ITP and Bleacher Report use 6 = on the TE.
 - 1-technique: some sources say "shade on the guard's inside shoulder", GoRout says "either side of the center". Both describe an A-gap shade.
 - Mint vs Tite: MatchQuarters says Mint is Saban's name for the Tite alignment package but separates it from the "literal" Tite; the differences are paywalled.
-- Penny and Eat fronts: exact techniques are paywalled. Eat (a 49ers 4-3 reduction to a five-man surface) was named but not described, so it was left out.
-- Tap, Toc and Nitro (Coach Hoover's ricochet/redirect DT run stunts) were named but barely described, so they were left out.
+- Penny and Eat fronts: exact techniques are paywalled. Eat (a 49ers 4-3 reduction to a five-man surface) was named but not described, so it was left out. (still unsourced after a second search)
+- Tap, Toc and Nitro (Coach Hoover's ricochet/redirect DT run stunts) were named but barely described, so they were left out. (still unsourced after a second search; the run-stunt pages read name none of the three)
 - Sim vs creeper: some sources treat a creeper as a type of sim; Coach Kou separates them. The game has both, so keep both and define the difference: a creeper uses the fire-zone look and comes from a mug; a sim is any four-man exchange.
-- Front "in game" status: the game's 6 front names weren't given, so none are marked in game. The likely matches are Over, Under, Tite/Okie, Bear, Nickel 4-2-5 and Wide 9 or 3-4 Eagle.
+- Pinch has two meanings: Coach Hoover (both wide-5 ends pinch to the B gaps) and the Darkside 4-2-5 clinic (the weak-side end alone goes one gap inside). Pick one.
+- Front "in game" status: the game's 6 front names weren't given, so none are marked in game. (The game's defensive packages are base_def 4-3, nickel 4-2-5, dime 4-1-6 and big nickel; see 07. Nickel 4-2-5 here lines up with "nickel".) The likely matches are Over, Under, Tite/Okie, Bear, Nickel 4-2-5 and Wide 9 or 3-4 Eagle.

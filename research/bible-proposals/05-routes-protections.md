@@ -377,12 +377,12 @@ Route-number note: numbering differs by system. Matt Bowen (Bleacher Report, Cor
 - Sources: https://markring1961.blogspot.com/2014/01/pass-protection-scheme-101-part-2.html, https://queerfootballbreakdowns.substack.com/p/west-coast-offense-definition-and, https://www.nfl.com/news/more-than-just-a-pocket-inside-look-at-nfl-pass-protections-0ap3000000796282
 - In game: match pending
 
-### Man / BOB (big on big) [Proposed — match pending]
+### Man / BOB (big on big) [Proposed — match pending] (filled 2026-12-11)
 - Aliases: BOB, big on big / back on backer, 5-0 (five-man version)
 - Definition: Linemen block down linemen man-to-man; backs block linebackers.
-- Components: Tackles on ends, guards on tackles, center on the Mike if he blitzes; RBs on outside linebackers (block or release to draw them). Each lineman checks inside gap first, then outside.
-- Beats / weak against: Easy to install and understand. Weak: stunts, twists, and odd alignments break it (e.g., center on blitzing Mike leaves a guard alone vs a 1-tech).
-- Sources: https://markring1961.blogspot.com/2014/01/pass-protection-scheme-101-part-1.html, https://www.viqtorysports.com/pass-protections/, https://queerfootballbreakdowns.substack.com/p/west-coast-offense-definition-and
+- Components: Tackles on ends, guards on tackles, center on the Mike if he blitzes; RBs on outside linebackers (block or release to draw them). Each lineman checks inside gap first, then outside. A Ravens film blog's version vs a six-man front: center and a guard combo the DT and Mike (the "read" LB), the other guard takes his DT, tackles take the edges, and the back check-releases on the weak ILB (blocks him if he comes, runs his route if not), sometimes crossing the QB's face. Vs a seven-man front the center blocks the walked-up Mike alone and the back reads two LBs and a safety; if two come, the QB throws hot.
+- Beats / weak against: Keeps backs off elite edge rushers and gets them into routes more often (Ravens blog). Easy to install and understand. Weak: stunts, twists, and odd alignments break it (e.g., center on blitzing Mike leaves a guard alone vs a 1-tech).
+- Sources: https://markring1961.blogspot.com/2014/01/pass-protection-scheme-101-part-1.html, https://www.viqtorysports.com/pass-protections/, https://queerfootballbreakdowns.substack.com/p/west-coast-offense-definition-and, https://ravensall-22.blogspot.com/2014/05/playbook-bob-pass-protection.html
 - In game: match pending
 
 ### Full slide [Proposed — match pending]
@@ -409,12 +409,12 @@ Route-number note: numbering differs by system. Matt Bowen (Bleacher Report, Cor
 - Sources: https://queerfootballbreakdowns.substack.com/p/half-slide-protection-review-and, https://www.viqtorysports.com/pass-protections/, https://markring1961.blogspot.com/2014/01/pass-protection-scheme-101-part-2.html
 - In game: match pending
 
-### Jet (2/3 Jet, 200/300 Jet) [Proposed — match pending]
+### Jet (2/3 Jet, 200/300 Jet) [Proposed — match pending] (filled 2026-12-11)
 - Aliases: 2 Jet / 3 Jet, 200/300 Jet (3-step, aggressive), Fox 2/3 (Denver predecessor)
 - Definition: The West Coast six-man half slide: five linemen plus the back, four receivers out.
 - Components: Line slides to the called side, solid side blocks the man over; back dual-reads the two most dangerous second-level rushers inside-out and checks out if none come. Calls: Joker (shift slide out one), Base (shift in), Gap (back and solid guard swap), 5-0 (all OL on DL, back takes most dangerous), Squeeze (double-A fronts), Ali (back walks into the A gap), back "wrap".
 - Beats / weak against: Slide side handles pressure and dominant ends. Weak: solid side overload (two rushers vs the back) forces hot; Ali can tip run/pass.
-- Sources: https://alexbyrne.substack.com/p/jet-protection, https://queerfootballbreakdowns.substack.com/p/west-coast-offense-definition-and, https://www.49erswebzone.com/articles/2397-how-kyle-shanahans-seven-man-protections-work-49ers-offense/
+- Sources: https://www.espn.com/nfl/story/_/id/49640128 (ESPN, Aug. 2026: "the offensive line will slide to block any defenders and the running back picks up an extra blitzer"), https://alexbyrne.substack.com/p/jet-protection, https://queerfootballbreakdowns.substack.com/p/west-coast-offense-definition-and, https://www.49erswebzone.com/articles/2397-how-kyle-shanahans-seven-man-protections-work-49ers-offense/
 - In game: match pending
 
 ### Turn protection [Proposed — match pending]
@@ -563,12 +563,12 @@ Route-number note: numbering differs by system. Matt Bowen (Bleacher Report, Cor
 
 ## Uncertain
 
-- Scan: the game has a "scan" protection/back rule, but I found no page I read that defines "scan" as a named protection or back rule. Closest sourced ideas are check-release and dual read (above). Match manually.
-- Turnback: X&O Labs describes "turn" protection; I did not find a fetched page that defines "turnback" by that name. Some playbooks may use the two interchangeably; not confirmed.
-- Bob/Ted play-action protections: not found on any page I read; skipped.
-- Corner-post, blaze, flag as a separate route from corner: not sourced on a fetched page (Bowen calls "flag" an older name for the corner), so corner-post and blaze are skipped and flag is folded into Corner.
+- Scan: the game has a "scan" protection/back rule, but I found no page I read that defines "scan" as a named protection or back rule. Closest sourced ideas are check-release and dual read (above). Match manually. Second search: The Ringer uses "scan the line" only as a back's skill, and Jon Svec's "blitz and engage" is a defensive answer, not a protection. (still unsourced after a second search)
+- Turnback: X&O Labs describes "turn" protection; I did not find a fetched page that defines "turnback" by that name. Some playbooks may use the two interchangeably; not confirmed. Second search: the X&O Labs page uses only "turn protection", and NFL.com's protections explainer names only pocket and slide. (still unsourced after a second search)
+- Bob/Ted play-action protections: "BOB" was found only as Big-on-Big / Back-on-Backer, a dropback man scheme (now added to the Man / BOB entry from a Ravens film blog). No page read pairs Bob with "Ted" or uses either as a play-action protection name. Viqtory and an X&O Labs excerpt list play-action protection only generically. (still unsourced after a second search)
+- Corner-post, blaze, flag as a separate route from corner: not sourced on a fetched page (Bowen calls "flag" an older name for the corner), so corner-post and blaze are skipped and flag is folded into Corner. Wikipedia's route page names neither. (still unsourced after a second search)
 - Bender: only one read source (X&O Labs, paywalled excerpt) mentions it in passing; definition is thin.
-- Juke (Patriots TE/slot route): named in the Patriots piece but not defined, so skipped.
+- Juke (Patriots TE/slot route): named in the Patriots piece but not defined, so skipped. (still unsourced after a second search)
 - Route numbers: two different numbering systems appear in sources (see note at top); the game should pick one.
 - Some depths conflict between sources (e.g., dig 7-10 vs 10-15, post 7 vs 10-20 yards); the game should pick one value per route.
 - The ESPN back-shoulder fade page returned empty; the Back-shoulder fade entry relies on the Houston Texans explainer instead.

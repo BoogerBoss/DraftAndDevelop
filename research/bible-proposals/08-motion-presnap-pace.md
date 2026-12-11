@@ -1,5 +1,5 @@
 # Motion, pre-snap looks, protection tags and pace — research for bible [Proposed]
-Researched 2026-12-11. Counts: Motion and shifts 12 · Defensive reactions to motion 3 · Pre-snap defensive disguises and looks 10 · Pass-protection tags and adjustments 12 · Pace and tempo 13 · Snap count and cadence 5 · Total 55 entries · Nonstandard game names 8 notes · Uncertain 13 notes.
+Researched 2026-12-11. Counts: Motion and shifts 14 · Defensive reactions to motion 3 · Pre-snap defensive disguises and looks 10 · Pass-protection tags and adjustments 12 · Pace and tempo 13 · Snap count and cadence 5 · Total 57 entries · Nonstandard game names 8 notes · Uncertain 13 notes.
 
 Game members checked against: section "08 Motion, pre-snap, pace" of game-categories-remaining.md (shift, jet, orbit, across, return, snap set / moving; MugLook Single, MugLook Double, press_bail, creeper, Exotic ZoneExchange, bracket; scan, chip, hot count, sight routes, check-release; hurry-up, normal (huddle), burn / milk). Every one appears below as a matched entry, a "close to" entry, in Nonstandard game names, or in Uncertain.
 
@@ -59,13 +59,29 @@ Overlap with earlier files: 04-fronts-stunts-pressures.md already has Single mug
 - Sources: https://blogs.usafootball.com/blog/7279/learn-how-nfl-offenses-use-multiple-motions-to-attack-defenses, https://www.viqtorysports.com/pre-snap-movement-in-the-offense/
 - In game: "across"
 
-### Return motion [Proposed — In game: "return"]
-- Aliases: orbit return (flexbone form); "yo-yo" is used by some coaches but no fetched page used it (see Uncertain)
+### Return motion [Proposed — In game: "return"] (filled 2026-12-11)
+- Aliases: orbit return (flexbone form); "Zap" in one playbook (Z goes to the offside guard, then reverses back to his spot); "yo-yo" is used by some coaches but no fetched page used it (see Uncertain)
 - Definition: A player starts across the formation as if to cross, then reverses and goes back toward where he started at the snap.
 - Components: Built on across/over motion. Chiefs' Super Bowl LVII touchdowns: the outside receiver started across, then came back to his original spot.
 - Beats / weak against: Beats man and switch coverage that expects the cross: the Eagles' corner and post safety planned to swap jobs when the receiver crossed, so when he returned the defender lost him. Also pulls linebacker eyes off the play. Weak: a defense that stays with him (no switch) takes away the easy throw; it costs time on the play clock.
-- Sources: https://sports.yahoo.com/xs-os-chiefs-won-super-110132971.html, https://www.viqtorysports.com/pre-snap-movement-in-the-offense/, https://www.inkl.com/news/summer-study-orbit-motion-in-the-flexbone-option-offense
+- Sources: https://sports.yahoo.com/xs-os-chiefs-won-super-110132971.html, https://www.viqtorysports.com/pre-snap-movement-in-the-offense/, https://www.inkl.com/news/summer-study-orbit-motion-in-the-flexbone-option-offense, https://www.oocities.org/theprez98/fb/motshi.html
 - In game: "return"
+
+### Zip motion [Proposed — new] (filled 2026-12-11)
+- Aliases: "Zip to <formation>" (a motion-to call that names where the Z ends up, e.g. "Zip to Pro Right")
+- Definition: The Z (flanker) motions into the formation, but not across it.
+- Components: Part of a letter-plus-keyword motion system: the first letter names the player (Z), the word says where he goes. In Rick Bouch's system, Zip = into the formation, Zap = across it, and "Z" alone = into the backfield. Michael Schearer's playbook page uses Zip as a motion-to call placed at the start of the play.
+- Purpose / weak against: Sources give no purpose or weakness beyond changing the formation. It works like Short motion when snapped on the move (inferred).
+- Sources: https://gridironstrategies.com/article/an-effective-motion-system-for-your-offense, https://www.oocities.org/theprez98/fb/motshi.html
+- In game: new (close to Short motion)
+
+### Zap / Zoom motion [Proposed — In game: close to "across"] (filled 2026-12-11)
+- Aliases: Zap (Bouch), Zoom (Schearer); "Zoom 11" sends the Z to an imaginary hole outside the widest receiver on the far side
+- Definition: The Z motions across the formation to the matching spot on the other side.
+- Components: Names conflict between the two playbooks read. Bouch: Zap = Z motion across the formation. Schearer: Zoom = Z across the formation to the matching position on the other side, while his Zap = Z to the offside guard and back to his own spot (see Return motion). Both can take a hole number as the target.
+- Purpose / weak against: Changes strength and gives a man/zone tell like Across motion (inferred from Across). Sources state no weakness.
+- Sources: https://gridironstrategies.com/article/an-effective-motion-system-for-your-offense, https://www.oocities.org/theprez98/fb/motshi.html
+- In game: close to "across" (a Z-only across motion); Schearer's Zap is close to "return"
 
 ### Short motion [Proposed — new]
 - Aliases: "Z Short", glide is used by some coaches (not sourced, see Uncertain)
@@ -91,12 +107,13 @@ Overlap with earlier files: 04-fronts-stunts-pressures.md already has Single mug
 - Sources: https://blogs.usafootball.com/blog/7279/learn-how-nfl-offenses-use-multiple-motions-to-attack-defenses
 - In game: new
 
-### Cheat motion [Proposed — new]
+### Cheat motion [Proposed — new] (filled 2026-12-11)
 - Aliases: speed motion; Match Quarters lists "burst motion" with it (name only)
 - Definition: A short, fast motion toward the line, often behind a teammate, with the snap timed to the receiver's running start. Popularized by the 2023 Dolphins with Tyreek Hill; Kyle Shanahan coined the name.
 - Components: Runs the opposite way to most outside-in motions; sometimes snapped on a silent count when the receiver hits a spot; depends on center ball placement and timing.
 - Beats / weak against: Gives a running start that takes away a corner's physical edge at the line; crossing behind a teammate works like a rub and forces switches, busting coverage. Weak: needs an elite-speed receiver who won't hesitate; precise center-QB-receiver timing; false start, illegal formation or illegal motion wipes out the play.
-- Sources: https://amp.foxsports.com/stories/nfl/how-dolphins-hc-mike-mcdaniels-innovative-cheat-motion-is-changing-the-nfl, https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/cheat-motion-is-now-officially-cheating
+- Rule status: The 2024 NFL rule added a sentence for eligible backfield players who change stance: they need not come to a complete stop before the snap, as long as the movement is not abrupt or forward (abrupt = false start, forward = illegal motion). Referee Shawn Hochuli and Sean McVay said officiating didn't really change; the league message was to flag it when it is actually illegal. No later change found: the 2025 rule changes (touchbacks, onside, Hawk-Eye first downs, replay assist, overtime, celebrations) and the 2026 changes (kickoff alignment, 50-yard-line touchback spot, onside any time, league input on disqualifications) don't touch motion. The NFL's rule-change page still lists illegal motion as 7-4-8 and illegal shift as 7-4-7. The video rulebook says no player may be moving toward the line at the snap, only one backfield player may be in motion (sideways or backward), and a player under or behind center must stop for a full second.
+- Sources: https://amp.foxsports.com/stories/nfl/how-dolphins-hc-mike-mcdaniels-innovative-cheat-motion-is-changing-the-nfl, https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/cheat-motion-is-now-officially-cheating, https://nbcsports.com/nfl/profootballtalk/rumor-mill/news/shawn-hochuli-sean-mcvay-downplay-new-language-aimed-at-cheat-motion, https://operations.nfl.com/rules-officiating/2025-nfl-rulebook, https://www.cbssports.com/nfl/news/five-new-nfl-rules-to-know-heading-into-week-1-of-preseason-here-are-the-biggest-changes-for-2025, https://www.aol.com/news/know-nine-rule-changes-coming-184203784.html, https://operations.nfl.com/the-rules/nfl-video-rulebook/illegal-motion
 - In game: new
 
 ### Motion read (man/zone tell) [Proposed — new]
@@ -486,16 +503,16 @@ Overlap with earlier files: 04-fronts-stunts-pressures.md already has Single mug
 
 ## Uncertain
 
-- NASCAR: no fetched page defined it as a tempo name. Searches turned up K-Gun, one-word calls and Gailey's gears instead. Left out.
-- Freeze / "freeze play": no fetched page defined it. The closest sourced ideas are Check-with-me (look to the sideline after a cadence) and Hard count (trying to draw offside). Left out.
-- Yo-yo motion: no fetched page used the term. It is probably another name for Return motion; not confirmed.
-- Glide motion: no fetched page defined it; Short motion is the nearest sourced idea.
-- Zip, Zin (Z-In), Zap, Burst, Flare motion: named only on the Match Quarters podcast page and a related-post title, with no definitions. Not given entries.
-- Rocket motion: not defined on any fetched page ("rocket toss" appears only as a run design paired with orbit).
+- NASCAR: no fetched page defined it as a tempo name. Searches turned up K-Gun, one-word calls and Gailey's gears instead. On the second search, X&O Labs (https://www.xandolabs.com/?p=19955) names a "NASCAR period" as one up-tempo practice segment, but its definition is behind the paywall. Left out (still unsourced after a second search).
+- Freeze / "freeze play": no fetched page defined it. The closest sourced ideas are Check-with-me (look to the sideline after a cadence) and Hard count (trying to draw offside). Left out (still unsourced after a second search).
+- Yo-yo motion: no fetched page used the term. It is probably another name for Return motion; not confirmed. One playbook calls a go-and-come-back Z motion "Zap" (now under Return motion). (still unsourced after a second search)
+- Glide motion: no fetched page defined it; Short motion is the nearest sourced idea. (still unsourced after a second search)
+- Zip and Zap are now filled from two playbook sources (see Zip motion, Zap / Zoom motion); the two disagree on Zap. Zin (Z-In), Burst and Flare motion are still named only on the Match Quarters podcast page and a related-post title, with no definitions (still unsourced after a second search). Other names seen in one Substack system: "Float" (fly to the outside WR spot) and "Missile" (snap as the Z enters the core), at https://widezonewarriors.substack.com/p/installing-pre-snap-movement-in-spring; not given entries.
+- Rocket motion: not defined on any fetched page ("rocket toss" appears only as a run design paired with orbit). (still unsourced after a second search)
 - Scan: sourced only as the back's inside-to-outside read order and as "scan the line" pre-snap. No fetched page defines "scan" as a named protection or tag, so the game's "scan" is a partial match (05-routes-protections.md reached the same conclusion).
 - Hot count: exact phrase not found (see Nonstandard game names).
 - Max tag: the one protection-term glossary read defines "Max" in an unusual way (all backs and TEs release); the general max-protect meaning comes from The Ringer and 05-routes-protections.md. Treat that glossary's "Max" line as playbook-specific.
 - Walk-up looks other than A-gap mugs (e.g., apex/overhang walk-ups): not separately sourced; folded into Single mug / Show and bail.
 - Cover 2 "roll", sky/buzz/cloud rotation names: belong to coverage calls (section 11) and were not researched here.
-- Cheat-motion rules after 2024: the NBC/PFT page confirms the 2024 Rule 7 change about backfield players changing stance. A later rule-language story (also on PFT) appeared in search but was not fetched, so any 2025-26 change is not covered.
+- Cheat-motion rules after 2024: filled. The 2025 and 2026 rule-change lists read show no motion change (see Cheat motion). The full 2026 rulebook PDF was not read, so the exact current Rule 7-4 wording is taken from the 2024 PFT report and the video rulebook.
 - Bump defensive reaction: the only source is a reader comment on the Svec article, not the author.

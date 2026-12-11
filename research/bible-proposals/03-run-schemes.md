@@ -1,5 +1,5 @@
 # Run schemes — research for bible [Proposed]
-Researched 2026-12-11. Count: 62 total, 9 already in game, 53 new.
+Researched 2026-12-11. Count: 65 total, 9 already in game, 56 new.
 
 Notes on sourcing: every URL below was fetched and read during this research. Wording is paraphrased. Abbreviations: OL offensive line, PS playside, BS backside, EMOL/EMLOS end man on the line of scrimmage, LB linebacker, DE defensive end, DT defensive tackle, 3-tech/1-tech/5-tech defensive line alignments, A/B/C/D gap = gaps counted out from the center.
 
@@ -88,6 +88,14 @@ Notes on sourcing: every URL below was fetched and read during this research. Wo
 - Components: Center + BS guard double the nose, center works off to the Will; PS guard + tackle double the PS DT; TE blocks the PS end; FB (if any) goes to the Sam. RB presses the B gap reading the Mike — Mike flows over, cut back inside the first double; Mike fills, bounce off the TE block.
 - Beats / weak against: Aggressive LBs, odd/light boxes, two-high looks; pairs with play action since linemen don't release. Weak vs. DTs who hold up doubles, slants/movement into doubles, Bear fronts covering C and both guards, and a lost TE edge block.
 - Sources: https://mgoblog.com/comment/4450558, https://cfbtrack.com/football-plays/run-plays/duo
+
+### Kick (Duo-Power hybrid) [Proposed] (filled 2026-12-11)
+- Aliases: Kick concept (Harvard)
+- In game: No
+- Definition: A Power-family run that adds pullers to Duo's double-team structure, so the offense keeps Duo's look but traps defenders inside.
+- Components: Built on Duo's doubles plus a puller; play direction is set by the leverage of the "minus one" linebacker (Duo's usual read), which frees the RB from that read so he can run it like a gap scheme. Harvard installs it on Power day, not with Duo. Exact blocking rules, puller technique and RB footwork are behind X&O Labs' paywall.
+- Beats / weak against: Built for odd fronts and quick-trigger linebackers that beat plain Duo, and to get explosive runs Duo alone wasn't giving. Weaknesses not in the free text.
+- Sources: https://www.xandolabs.com/?p=156327
 
 ### Power Lead (H-Lead variants of Power) [Proposed]
 - Aliases: Power O H Lead, Power O Lead, Lead Power O.
@@ -285,6 +293,14 @@ Notes on sourcing: every URL below was fetched and read during this research. Wo
 - Beats / weak against: Ends who close tight to spill. Weaknesses not stated.
 - Sources: https://coachhoover.blogspot.com/2019/05/read-tags-in-shotgun-run-game.html
 
+### Bluff (Zone Bluff / bluff tag) [Proposed] (filled 2026-12-11)
+- Aliases: Zone Bluff, bluff block, "Bluff It" (power bounce); a different youth-coaching "bluff tag" exists (see Components).
+- In game: No
+- Definition: A tag where a blocker who would normally kick out or block the end man fakes that block and goes past him to block someone else, leaving the end unblocked (read or ignored).
+- Components: Zone Bluff (49ers): back runs tight inside zone; the fullback crosses the formation and seals the scraping linebacker instead of blocking the end, so a QB keep has a lane; the read can be the end man or a linebacker; an arc-releasing TE pulls the safety with him. NDSU power "Bluff It": vs. an end who wrong-arms the kick-out, the fullback fakes the kick-out and loops around the end, so the fullback and the pulling guard both lead on the edge and the back bounces outside. Youth Football Online uses "bluff tag" for something else: the QB fakes the inside zone mesh, then runs speed option to the read side, pitching to the back.
+- Beats / weak against: Built to beat the scrape exchange (end crashes, LB scrapes over for the QB) and ends who wrong-arm kick-outs. Sources give no stated weaknesses; the bluffed end is left free, so it needs a read or a ball carrier who can get outside him.
+- Sources: https://dblcoverage.blogspot.com/2013/02/know-your-options-zone-bluff.html, https://blogs.usafootball.com/blog/7204/creative-uses-of-the-power-scheme, https://youthfootballonline.com/using-the-bluff-tag-off-of-the-inside-zone-play/
+
 ### Toss Read tag [Proposed]
 - Aliases: Power Toss, Q Counter Toss.
 - In game: No
@@ -367,13 +383,13 @@ Notes on sourcing: every URL below was fetched and read during this research. Wo
 - Beats / weak against: Gets the back upfield fast. Fewer play-fake pairings than buck sweep.
 - Sources: https://en.wikipedia.org/wiki/Sweep_(football_play), https://en.wikipedia.org/wiki/Football_playbook
 
-### Crack Toss / Crack Sweep [Proposed]
-- Aliases: crack sweep, crack toss jet.
+### Crack Toss / Crack Sweep [Proposed] (filled 2026-12-11)
+- Aliases: crack sweep, crack toss jet; outside zone "crack" tag (the toss version paired with outside zone).
 - In game: No
 - Definition: Toss outside where receivers crack inside on the end/LB and linemen pull outside to the force/DB.
-- Components: Slot cracks the DE, outside WR cracks LB or DB; PS tackle (and/or guard/TE) pulls to the corner; RB presses wide.
-- Beats / weak against: Defenses focused inside, man coverage, overplay to one side. Weak vs. corners who squeeze downhill at the right angle, ends who shed cracks.
-- Sources: https://blogs.usafootball.com/blog/4521/find-out-how-nfl-teams-make-the-crack-toss-play-succeed, https://scoutingacademy.com/itp-glossary-crack-sweep/, https://bleacherreport.com/articles/2064621-nfl-101-introducing-the-power-running-game
+- Components: Slot cracks the DE, outside WR cracks LB or DB; PS tackle (and/or guard/TE) pulls to the corner; RB presses wide. Alert The Post's Ben Johnson (Lions/Bears) version: the key block is a receiver's crack on the EMOL, who must not get upfield or need a second blocker; the PS tackle pulls for the force defender (or, when a TE/FB also pulls, the TE takes the force and the tackle leads up the alley); the rest of the line "essentially" blocks outside zone, so it pairs with the outside zone series.
+- Beats / weak against: Defenses focused inside, man coverage, overplay to one side; Alert The Post calls it a strong call vs. a Mug front (LBs walked up on the line give the OL better angles). Weak vs. corners who squeeze downhill at the right angle, ends who shed cracks.
+- Sources: https://blogs.usafootball.com/blog/4521/find-out-how-nfl-teams-make-the-crack-toss-play-succeed, https://scoutingacademy.com/itp-glossary-crack-sweep/, https://bleacherreport.com/articles/2064621-nfl-101-introducing-the-power-running-game, https://alertthepost.substack.com/p/utilizing-crack-toss-with-ben-johnson
 
 ### Buck Sweep [Proposed]
 - Aliases: Wing-T sweep.
@@ -438,6 +454,14 @@ Notes on sourcing: every URL below was fetched and read during this research. Wo
 - Components: Normal outside zone rules; RB leads.
 - Beats / weak against: Short and medium yardage. Not stated.
 - Sources: https://coachad.com/?p=5536
+
+### QB Counter [Proposed] (filled 2026-12-11)
+- Aliases: QB counter (shotgun).
+- In game: No
+- Definition: Shotgun QB run where the back fakes one way and the QB follows a pulling guard back the other way, cutting inside his kick-out.
+- Components: TB fakes the handoff and fills the pulling guard's vacated gap; QB takes a short lateral fake step (not an over-fake), keeps the ball high and tight, then gets right behind the puller. Backside guard pulls and kicks out the widest end man (DE or a second-level LB), aiming at his inside hip. C, PS guard and tackle block down (guard can combo to the Mike); wing blocks down on the first lineman inside the TE, TE climbs to a LB, split end stalks/runs off the corner. This source shows one puller (no wrapper).
+- Beats / weak against: Misdirection: defenders flow with the fake and lose leverage, making the down blocks easier. Source gives front-by-front adjustments (44, 62, 3-5-3, 53) but no stated weaknesses; timing depends on a clean snap.
+- Sources: https://youthfootballonline.com/quarterback-running-plays-qb-counter/
 
 ### QB Sneak [Proposed]
 - Aliases: none.
@@ -527,5 +551,10 @@ Note: the game has 3 pull types with no names given. The first three entries bel
 - Stick RPO: the only source read describes the stick route as a common RPO pass but gives no run pairing or read; thin.
 - Duo: one of the two sources (cfbtrack.com) is a less established site; the mgoblog breakdown carries most of the detail.
 - mgoblog and breakdownsports are fan/analyst blogs (detailed coaching content), not official coaching outlets; used where X&O Labs was paywalled.
-- Not included because no page read supported them well: QB counter as its own play, now/hitch RPO, load option, Power BOSS as a separate entry, "bluff" read, Posse (Coach Hoover's inside-zone veer read — mentioned with little detail), duo-power hybrid ("Kick" concept, paywalled), outside zone crack tag, belly in the Wing-T sense (only belly zone was sourced).
-- Game's 3 pull types: names not given, so the mapping to kick-out / wrap / trap (or edge) is a guess.
+- Filled on 2026-12-11: QB counter (new entry), "bluff" read (new Bluff entry), duo-power Kick (new entry, from X&O Labs' free intro only; blocking detail still paywalled), outside zone crack tag (added to Crack Toss / Crack Sweep from Alert The Post; the crack tag found is the toss version that rides with outside zone, not a separate zone play).
+- Load option (still unsourced after a second search): the only readable page was a Glazier summary of Air Force's "Load Trap" (H-back leads on the perimeter, frontside guard pulls, pitch back keeps a 4-yard-front, 2-yard-back relationship), but it never says who the QB reads or what "load" means, so no entry. The Wikipedia option page doesn't mention load option.
+- Power BOSS (still unsourced after a second search): no readable page defined the BOSS block; USA Football's power variations page has no "Boss".
+- Now/hitch RPO (still unsourced after a second search): Wikipedia's RPO page names only a slant paired with inside zone read.
+- Posse (Coach Hoover's inside-zone veer read) (still unsourced after a second search): the search turned up no page describing it.
+- Belly in the Wing-T sense: not re-searched; only belly zone is sourced.
+- Game's 3 pull types: names not given, so the mapping to kick-out / wrap / trap (or edge) is a guess. This is a question about the game's own data, not something a web source can fill.
