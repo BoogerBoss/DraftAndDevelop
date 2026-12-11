@@ -6198,3 +6198,66 @@ instead carries that era on into the save until its shift fades).
 **Not built**: records pages and the Hall of Fame (they read the index when built); coaching trees for coaches (#16's
 trees are executives'); era rates for the sim (#141's motion and blitz by era, #147's caller table by era) are the sim's
 calibration card. Measured at batch end.
+
+## 71. Season in review (#124, built 2026-12-11)
+
+Nothing is simulated: a tabbed page read from what the season recorded. Data: `data/league/season_review.json`; code:
+`mgmt/include/footballmgmt/season_review.h`. The proposal gives three numbers (3 upsets, 3 breakouts, 3 disappointments,
+"at least one per side of the ball"); every other number is marked "placeholder (#124)" in the data.
+
+**When and where**: built the day after the awards (year.json `season_review`, 28 days before the new league year) and
+kept for the almanac's season page (`World::seasonReviews`, every season). A headline goes in the news (kind
+`season_review`, "The 2031 season in review: Boston Harbor on top", #118's Results and awards group) and on the league
+timeline; the session stops the next morning (stop "Season in review") with an FYI to-do. The proto's League > Season
+review shows it (season picker = the almanac's seasons), the export's `seasonReviews`, the front's `FrontView::review`.
+
+**The tabs**, in order, a section with nothing in it left out, a tab with no sections left out:
+1. **Your team** (first; a team picker reads any club's season the same way): your record, division finish and points;
+   against expectation; the playoffs (seed and how it ended); your stand-outs (top 3 WAR on the club, its all-league
+   picks); breakouts and disappointments (yours of the league's); your best and worst moves (2 each, #72 season grades);
+   your rookies (3); records and milestones set by your players; the questions for next season: expiring stars (deals
+   ending this season with an honour or WAR above 0, top 3), the cap (room under next season's cap as it stands), the
+   draft spot (your place in each round of next year's draft, and who holds your first-round pick if it's gone).
+2. **The season**: the champion's story (the record; the turning point = its longest run of straight wins, 3+, with the
+   record before it; the playoff run; the final); stand-out teams (the 3 biggest win totals above expectation, the
+   champion, the best offence and defence by EPA a play, by points a game without the sim's games); the highest-scoring
+   game (regular season and playoffs); the biggest upsets (the 3 lowest closing-line win chances that won, under 40 %;
+   #126's closing line, betting lines on only).
+3. **Players**: stand-out players (top 6 by WAR, at least 1 a side of the ball, then every all-league pick; without WAR
+   the all-league picks alone); breakouts and disappointments (the 3 biggest WAR rises and falls on last season, at least
+   0.5; a disappointment had 1.0+ WAR last season); the rookie class (top 5 by #76's measured value this season, with the
+   media's draft-night grade and the running hindsight grade).
+4. **Coaches and front offices**: stand-out coaches (2 head coaches by wins above expectation; 2 coordinators a side by
+   their unit's rise in rank on last season, 3+ places, by EPA a play or points a game); the best hire at each major
+   position (head coach, offensive and defensive coordinator, GM: a first-season hire whose season beat expectation by
+   the most, a coordinator by his unit's rise); #16's Executive of the Year; best and worst moves (3 each, #72 season
+   grades: a steal produced more than it cost, a miss less).
+5. **Records and milestones**: league records (single-season player records in ten box-score stats and career records,
+   from the sim's counts once 3 seasons are recorded, "counted since" the first; club seasons from the results: most
+   points, fewest allowed, most wins, once 3 seasons are in the books); club records (a club's single-season best by one
+   of its players); milestones (career marks crossed this season: passing yards every 10,000, passing TDs every 100,
+   rushing and receiving yards 5,000 / 10,000 / 15,000, catches 500 / 1,000, sacks 50 / 100 / 150, interceptions 25 /
+   50, games 100-250, a head coach's wins every 50).
+6. **Farewells**: retirements of note (10+ seasons or any Pro Bowl or all-league honour; head coaches with 5+ seasons in
+   the job; 8 at most), read again whenever the page opens, so the league year's retirements join it; the Hall of Fame
+   class elected in that season's vote (#119).
+7. **Trends**: scheme shares and eras (#123: the era the season belongs to, eras that ended, the top four families a
+   side); stand-out schemes (#18's measure: the 2 best families a side by win share, 2+ clubs; families that gained or
+   lost 2+ clubs on last season); the style numbers (pass rate, points a team-game, play-action share, man rate, beside
+   last season); next year's rules (the State of the League report's changes coming and this season's measured; the new
+   ballot is published at the combine).
+8. **Predictions**: left out (below).
+
+**Expectation** (a team's preseason expectation in wins): #126's preseason win total with betting lines on; otherwise last
+season's win share times this season's games (the power rankings' own preseason read); none in the league's first
+season with lines off.
+
+**Blurbs**: facts only, from the card's own numbers ("5.2 WAR; 4,300 passing yards, 33 TD, 9 INT", "12-5 against 7.5
+expected wins (the book's preseason win total): +4.5"). Never a true rating: WAR and EPA (#14), results, honours, #72 and
+#76's recorded grades, closing lines, scheme seasons, eras, careers and the Hall of Fame's vote.
+
+**Not built** (each listed on the page): #55's national voices' bylines on the blurbs and every team's beat writer's
+verdict (the reporters as people don't exist yet); the game of the year (every game's win-probability swing isn't
+stored); the biggest upsets with betting lines off (no stored pre-game win chance); the media's preseason picks, graded
+(the Predictions tab: #55's experts' picks are empty); breakouts and coaches against a preseason player or unit
+expectation (none recorded: last season stands in). Measured at batch end.

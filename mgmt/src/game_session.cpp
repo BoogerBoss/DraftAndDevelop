@@ -31,6 +31,7 @@
 #include "footballmgmt/fan_voice.h"
 #include "footballmgmt/posts.h"
 #include "footballmgmt/hall_of_fame.h"
+#include "footballmgmt/season_review.h"
 #include "footballmgmt/legacy.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/franchise.h"
@@ -56,6 +57,7 @@ const char* to_string(StopKind k)
     case StopKind::TradeDeadline: return "Trade deadline";
     case StopKind::Playoffs: return "Playoffs";
     case StopKind::SeasonOver: return "Season over";
+    case StopKind::SeasonReview: return "Season in review";
     case StopKind::Expiring: return "Expiring contracts";
     case StopKind::PreseasonPlan: return "Preseason plan";
     case StopKind::DepthChart: return "Depth chart";
@@ -340,6 +342,8 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     if (day == W.year.tradeDeadline) return {StopKind::TradeDeadline, day, true, day_name(day) + ": trade deadline (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front()) return {StopKind::Playoffs, day, true, day_name(day) + ": the playoffs (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front() + 1) return {StopKind::SeasonOver, day, false, day_name(day) + ": season review"};
+    // #124: the morning after the review is built (the day after the awards)
+    if (has_event(W, day - 1, "season_review")) return {StopKind::SeasonReview, day, false, day_name(day) + ": the season in review"};
     // #99 / #16: out of work, an interview to answer or an offer waiting stops the clock
     if (out_of_work()) {
         for (const auto& iv : W.youInterviews)
@@ -476,6 +480,10 @@ std::string GameSession::start_just_hired(const std::string& name)
 OJson GameSession::hall_of_fame() const { return hall_of_fame_json(w()); }
 
 OJson GameSession::legacy(const std::string& id) const { return legacy_json(w(), id); }
+
+OJson GameSession::season_review(int season, const std::string& team) const { return season_review_view(w(), season, team.empty() ? team_ : team); }
+
+std::vector<int> GameSession::season_reviews() const { return season_review_seasons(w()); }
 
 Stop GameSession::advance()
 {
@@ -673,7 +681,7 @@ void GameSession::after_day()
         static const std::set<std::string> fyi = {"cap_projection", "cap_day", "tv_talks", "tv_deal", "commissioner", "commissioner_retires", "commissioner_vote",
                                                   "committee_proposals", "committee_vote", "committee_override", "state_of_league", "international_game",
                                                   "international_refused", "identity_unveiled", "stadium_announced", "stadium_opened",
-                                                  "relocation_vote", "relocated"};
+                                                  "relocation_vote", "relocated", "season_review"};
         if (!fyi.count(e.kind)) continue;
         // #104: your owner's stadium letter and its opening are yours only (others are news); the owners' votes on a move
         // and every move reach everyone
@@ -692,6 +700,9 @@ void GameSession::after_day()
         } else if (e.kind == "committee_vote") {
             t.kind = "committee_result";
             t.recommendation = "overriding a result (committee_override) switches the save to Commissioner mode for good";
+        } else if (e.kind == "season_review") {
+            t.kind = "season_review"; // #124
+            t.recommendation = "League > Season review: the tabs, your team first; the team picker reads any club's season";
         } else if (e.kind == "international_game")
             t.recommendation = "a home game abroad: no home edge, the league's fee covers the gate, international fans grow; refusing needs a reason (once in 4 seasons)";
         if (e.kind == "cap_projection" && W.capEco.ready) {

@@ -102,6 +102,7 @@ add_library(footballmgmt
     src/prof.cpp
     src/committee.cpp
     src/eras.cpp
+    src/season_review.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
@@ -224,6 +225,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     tests/test_session_decisions.cpp
     tests/test_committee18.cpp
     tests/test_eras123.cpp
+    tests/test_season_review124.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp

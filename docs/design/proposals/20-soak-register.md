@@ -904,9 +904,9 @@ Areas 1-8 built 2026-12-11 (`mgmt/src/sense_soak.cpp`; `league --rows sense`, `f
 ### #124 Season in review
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Every card's picks traceable to recorded data; none from true ratings (fog) | not audited | |
-| Every season produces a review; sections left out only when empty | not audited | |
-| Over 20 seasons, stand-out lists spread across many teams | not audited | |
+| Every card's picks traceable to recorded data; none from true ratings (fog) | not audited |page built 2026-12-11 (rulebook 71; season_review.h); no soak row yet |
+| Every season produces a review; sections left out only when empty | not audited |page built 2026-12-11 (rulebook 71; season_review.h); no soak row yet |
+| Over 20 seasons, stand-out lists spread across many teams | not audited |page built 2026-12-11 (rulebook 71; season_review.h); no soak row yet |
 
 ### #125 GM hot seat
 | Check (target) | Status | Row · verdict / note |

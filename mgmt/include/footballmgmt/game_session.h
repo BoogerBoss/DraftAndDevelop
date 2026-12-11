@@ -42,7 +42,7 @@ namespace fmgmt {
 // your chart has a hole (fill it or hand the chart to the head coach)
 // CheckIn (Rob 2026-12-08): your regular-season game day's morning: the doctor's report is in, set your 48 (held until set
 // or handed to the head coach)
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket };
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket, SeasonReview };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -186,6 +186,11 @@ public:
     // --- #119 / #100 pages
     OJson hall_of_fame() const;                                // the almanac: every class, every vote's public ballots
     OJson legacy(const std::string& id = "you") const;         // a legacy page (you, or any executive)
+    // #124 the season in review (season_review.h): a season's page (0 = the latest) read for a team ("" = yours; the
+    // team picker), null before the first; the seasons with one (the almanac's season pages). The day after the awards
+    // the session stops there (StopKind::SeasonReview) and a to-do (kind season_review) points to it.
+    OJson season_review(int season = 0, const std::string& team = "") const;
+    std::vector<int> season_reviews() const;
 
     // --- what happened
     const std::vector<TodoItem>& todos() const { return todos_; }

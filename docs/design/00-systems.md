@@ -1601,11 +1601,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     alert when a coordinator you like becomes available or changes jobs).
 102. **Compare staff** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
     player compare (09 6d), on the shared page's ratings and history.
-103. **Owner budget news** (**approved 2026-12-01**, proposals/101-small-extras.md; **built 2026-12-11**, rulebook 64) (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
+103. **Owner budget news** (**approved 2026-12-01**, proposals/101-small-extras.md; **built 2026-12-11**, rulebook 65) (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
     wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
-104. **New stadium and relocation** (**approved 2026-12-01**; **built 2026-12-11**, rulebook 64; proposals/104-stadium-and-season-tickets.md: the owner dictates a new stadium, no say for you; upgraded facilities by odds; budget limits and maybe money goals during the build; maybe a new budget style after; relocation rare, AI owners only, 3/4 vote; Commissioner mode can relocate any team any time) (Rob 2026-11-26, from #78).
-105. **Season tickets** (**approved 2026-12-01**; **built 2026-12-11**, rulebook 64; proposals/104-stadium-and-season-tickets.md: holder shares inside each fan type, spring renewals by their mood, a waiting list, prices by seat tier, business staff by default; no seat licences) (Rob 2026-11-26, from #78).
-106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md; **built 2026-12-11**, rulebook 64) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
+104. **New stadium and relocation** (**approved 2026-12-01**; **built 2026-12-11**, rulebook 65; proposals/104-stadium-and-season-tickets.md: the owner dictates a new stadium, no say for you; upgraded facilities by odds; budget limits and maybe money goals during the build; maybe a new budget style after; relocation rare, AI owners only, 3/4 vote; Commissioner mode can relocate any team any time) (Rob 2026-11-26, from #78).
+105. **Season tickets** (**approved 2026-12-01**; **built 2026-12-11**, rulebook 65; proposals/104-stadium-and-season-tickets.md: holder shares inside each fan type, spring renewals by their mood, a waiting list, prices by seat tier, business staff by default; no seat licences) (Rob 2026-11-26, from #78).
+106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md; **built 2026-12-11**, rulebook 65) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
 107. ~~**Team discipline decisions**~~ **Done: approved 2026-12-01** (Rob 2026-11-27, from #83;
      proposals/107-team-discipline.md): within-team issues only (league matters stay #83); the code
      of conduct at camp states a fine and an optional benching (quarters or games) per infraction, with repeat-
@@ -1728,7 +1728,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      eras.h, data/league/eras.json, rulebook 70; era rates for the sim (#141 motion/blitz, #147 caller table) not yet)
      (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
      spread era) from coordinators' success (#13) and #117's college trends; the almanac shows each era.
-124. **Season in review** (Rob 2026-12-01, from #123; **approved 2026-12-02**, proposals/124-season-in-review.md): a **Year in review page with tabs** at season end
+124. **Season in review** (Rob 2026-12-01, from #123; **approved 2026-12-02**, proposals/124-season-in-review.md; **built 2026-12-11**, season_review.h, data/league/season_review.json, rulebook 71; #55 bylines, beat writers and preseason picks, and the game of the year, not yet): a **Year in review page with tabs** at season end
      (Rob 2026-12-02: not an article; **your team is the first tab, with a team picker for any other team**; eight tabs of
      cards picked by data rules, blurbs bylined by #55's national voices), linked from the news and kept in the almanac per season. Rob's sections: stand-out players, coaches, teams and schemes; the
      highest-scoring game; records set; the game of the year (biggest win-probability swings); biggest upsets;

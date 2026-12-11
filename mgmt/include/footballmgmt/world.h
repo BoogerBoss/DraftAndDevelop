@@ -1177,6 +1177,7 @@ public:
     LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
     LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
     std::map<std::string, int> erasKnown;                  // #123 (eras.h): "key@from" -> its end season (0 running), as the timeline has told it
+    std::map<int, OJson> seasonReviews;                    // #124 (season_review.h): season -> its review, built the day after the awards (the almanac keeps it)
     SpringLeague spring;                                   // group 10 M5 (#84): the spring league
     BrandState brand;                                      // group 10 M6 (#23): identities by season, rebrands
     StadiumLeague stadiums;                                // #104-#106: new stadiums, relocations, the news caps

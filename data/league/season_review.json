@@ -1,0 +1,67 @@
+{
+  // #124 Season in review (proposals/124-season-in-review.md, approved 2026-12-02; built 2026-12-11; season_review.h;
+  // rulebook 71). Nothing is simulated: the page reads what the season recorded. The proposal gives three numbers (the
+  // 3 biggest upsets, 3 breakouts and 3 disappointments, "at least one per side of the ball"); every other number here
+  // is marked "placeholder (#124)" and waits for Rob.
+  "players": {
+    "standOuts": 6,                 // placeholder (#124): the season's top players by WAR
+    "perSide": 1,                   // the proposal: at least one per side of the ball
+    "breakouts": 3,                 // the proposal: 3
+    "disappointments": 3,           // the proposal: 3
+    "disappointmentFrom": 1.0,      // placeholder (#124): last season's WAR a disappointment had at least
+    "moveAtLeast": 0.5,             // placeholder (#124): the WAR rise or fall that counts at all
+    "rookies": 5,                   // placeholder (#124): the top rookies by value
+    "yourTeam": 3                   // placeholder (#124): stand-outs, breakouts, rookies on the Your team tab
+  },
+  "teams": {
+    "standOuts": 3,                 // placeholder (#124): the biggest win totals against expectation
+    "upsets": 3,                    // the proposal: 3
+    "upsetUnder": 0.40,             // placeholder (#124): a winner's closing chance below this is an upset at all
+    "streakFrom": 3                 // placeholder (#124): the champion's turning point is a run of this many straight wins
+  },
+  "coaches": {
+    "headCoaches": 2,               // placeholder (#124): head coaches by wins over expectation
+    "coordinators": 2,              // placeholder (#124): coordinators by their unit's rise in rank
+    "rankRiseFrom": 3,              // placeholder (#124): a unit's rank rise that counts at all
+    "moves": 3                      // placeholder (#124): best and worst moves (#72 season grades), each
+  },
+  "schemes": {
+    "best": 2,                      // placeholder (#124): the best families a side by win share
+    "minTeams": 2,                  // placeholder (#124): a family needs this many clubs to be judged
+    "shareMove": 2                  // placeholder (#124): clubs gained or lost that make a family rise or fall
+  },
+  "records": {
+    // single-season and career player records (the analytics counts; only once this many seasons are recorded)
+    "minSeasons": 3,                // placeholder (#124)
+    "stats": {                      // stat id -> its label (analytics counts)
+      "pass_yards": "passing yards", "pass_td": "touchdown passes", "rush_yards": "rushing yards", "rush_td": "rushing touchdowns",
+      "receptions": "catches", "rec_yards": "receiving yards", "rec_td": "touchdown catches", "sacks": "sacks",
+      "interceptions": "interceptions", "tackles": "tackles"
+    },
+    "career": ["pass_yards", "pass_td", "rush_yards", "rec_yards", "sacks", "interceptions"] // placeholder (#124)
+  },
+  "milestones": {                   // career marks: every mark below, placeholder (#124)
+    "pass_yards": [10000, 20000, 30000, 40000, 50000, 60000],
+    "pass_td": [100, 200, 300, 400, 500],
+    "rush_yards": [5000, 10000, 15000],
+    "rec_yards": [5000, 10000, 15000],
+    "receptions": [500, 1000],
+    "sacks": [50, 100, 150],
+    "interceptions": [25, 50],
+    "games": [100, 150, 200, 250],
+    "coachWins": [50, 100, 150, 200, 250]
+  },
+  "farewells": {
+    "seasonsFrom": 10,              // placeholder (#124): a retirement of note: this many seasons, or any honour
+    "honoursFrom": 1,               // placeholder (#124): Pro Bowls + all-league selections
+    "coachSeasonsFrom": 5,          // placeholder (#124): a head coach's seasons in the job
+    "most": 8                       // placeholder (#124)
+  },
+  "questions": {
+    "expiringStars": 3              // placeholder (#124): your expiring stars listed
+  },
+  "news": {
+    "headline": "The {season} season in review: {champion} on top",
+    "group": "results_awards"
+  }
+}

@@ -78,7 +78,7 @@ const std::vector<Section> kSections = {
     {"Staff", {"Staff chart", "Staff log"}},
     {"Scouting", {"Draft room", "Draft results"}},
     {"Transactions", {"Expiring contracts", "Negotiation", "Free agency", "Trades", "Transaction log"}},
-    {"League", {"Standings", "Schedule and results", "Futures", "News", "Voices"}},
+    {"League", {"Standings", "Schedule and results", "Futures", "News", "Voices", "Season review"}},
     {"Data hub", {"Leaders", "Team stats"}},
 };
 
@@ -223,6 +223,11 @@ struct App {
     std::string player;     // a player page is open (over the screen), "" = none
     std::string boxGame;    // a box score is open (over the screen)
     std::string recapView = "Our game";
+    // #124 the season in review: the season (0 = the latest), the club the first tab reads ("" = yours), the page cached
+    int reviewSeason = 0;
+    std::string reviewTeam;
+    OJson reviewPage;
+    std::string reviewKey;
     std::string playerView = "Ratings";
     bool sidebarOpen = true, detailOpen = false, keepDetail = false; // keepDetail: the screenshot check (popups close when the window isn't focused)
     // the sim runs on a worker; the window shows only a progress line meanwhile (it never reads the World mid-day)
@@ -324,6 +329,7 @@ struct App {
         case StopKind::SeasonOver: go("League", "Standings"); break;
         case StopKind::Draft: go("Scouting", "Draft room"); break;
         case StopKind::Expiring: go("Transactions", "Expiring contracts"); break;
+        case StopKind::SeasonReview: go("League", "Season review"); reviewSeason = 0; reviewTeam.clear(); break;
         default: go("Home", "Calendar"); break;
         }
     }
@@ -488,6 +494,7 @@ struct App {
     void futures_screen();
     void news();
     void voices();
+    void season_review_screen();
     void player_page();
     void box_score(const std::string& gameId);
     void stop_banner();
@@ -765,6 +772,7 @@ void App::stop_banner()
     case StopKind::TradeDeadline: ImGui::TextWrapped("Trade deadline day: the last day for trades this season (Transactions > Trades)."); break;
     case StopKind::Playoffs: ImGui::TextWrapped("The playoffs: Continue plays every round (management plays them in one day)."); break;
     case StopKind::SeasonOver: ImGui::TextWrapped("The season is over: the bracket and the final standings. Continue goes into the offseason."); break;
+    case StopKind::SeasonReview: ImGui::TextWrapped("The season in review: flip through the tabs, your team first (the picker reads any club's season). The almanac keeps it (League > Season review)."); break;
     case StopKind::Start: ImGui::TextWrapped("Your league is ready. Continue sims to the next stop; your staff handle what the prototype doesn't hand you."); break;
     default: break;
     }
@@ -839,6 +847,7 @@ void App::main_area()
     else if (screen == "Futures") futures_screen();
     else if (screen == "News") news();
     else if (screen == "Voices") voices();
+    else if (screen == "Season review") season_review_screen();
     ImGui::End();
 }
 
@@ -2433,8 +2442,65 @@ void App::news()
             ImGui::TextUnformatted(it.team.c_str());
             ImGui::TableNextColumn();
             ImGui::TextColored(it.tier == "headline" ? kGold : ImVec4(1, 1, 1, 1), "%s", it.headline.c_str());
+            if (it.kind == "season_review") { // #124: the headline links to the review
+                ImGui::SameLine();
+                ImGui::PushID(static_cast<int>(i));
+                if (ImGui::SmallButton("Read it")) { go("League", "Season review"); reviewSeason = 0; reviewTeam.clear(); }
+                ImGui::PopID();
+            }
         }
         ImGui::EndTable();
+    }
+}
+
+// #124 the season in review: the tabs (the first a club's season, with the team picker), the almanac's seasons
+void App::season_review_screen()
+{
+    const std::vector<int> seasons = s->season_reviews();
+    if (seasons.empty()) { ImGui::TextColored(kDim, "The season in review opens the day after the awards."); return; }
+    const std::string key = std::to_string(reviewSeason) + "|" + reviewTeam + "|" + std::to_string(w().today);
+    if (key != reviewKey) { reviewPage = s->season_review(reviewSeason, reviewTeam); reviewKey = key; }
+    if (!reviewPage.is_object()) return;
+    const OJson& r = reviewPage;
+    ImGui::SetNextItemWidth(120);
+    if (ImGui::BeginCombo("Season", std::to_string(r.value("season", 0)).c_str())) {
+        for (auto it = seasons.rbegin(); it != seasons.rend(); ++it)
+            if (ImGui::Selectable(std::to_string(*it).c_str(), *it == r.value("season", 0))) reviewSeason = *it;
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine(0, 20);
+    ImGui::SetNextItemWidth(260);
+    const std::string team = r.value("team", "");
+    if (ImGui::BeginCombo("Team", team.empty() ? "-" : tname(team).c_str())) {
+        for (const auto& t : r.at("picker"))
+            if (ImGui::Selectable(t.value("name", "").c_str(), t.value("id", "") == team)) reviewTeam = t.value("id", "");
+        ImGui::EndCombo();
+    }
+    ImGui::TextColored(kGold, "%s", r.value("title", "").c_str());
+    if (ImGui::BeginTabBar("##review")) {
+        for (const auto& t : r.at("tabs")) {
+            if (!ImGui::BeginTabItem((t.value("title", "") + "##" + t.value("id", "")).c_str())) continue;
+            ImGui::BeginChild("##reviewTab", ImVec2(0, ImGui::GetContentRegionAvail().y));
+            int k = 0;
+            for (const auto& sec : t.at("sections")) {
+                ImGui::SeparatorText(sec.value("title", "").c_str());
+                if (sec.contains("note")) ImGui::TextColored(kDim, "%s", sec.value("note", "").c_str());
+                for (const auto& c : sec.at("cards")) {
+                    ImGui::PushID(k++);
+                    ImGui::TextColored(kGold, "%s", c.value("title", "").c_str());
+                    ImGui::TextWrapped("%s", c.value("blurb", "").c_str());
+                    for (const auto& l : c.value("links", OJson::array()))
+                        if (l.value("kind", "") == "player") { ImGui::SameLine(); player_link(l.value("id", "")); }
+                    ImGui::PopID();
+                }
+            }
+            if (ImGui::CollapsingHeader("Not built yet")) {
+                for (const auto& n : r.at("notBuilt")) ImGui::BulletText("%s", n.get<std::string>().c_str());
+            }
+            ImGui::EndChild();
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
     }
 }
 

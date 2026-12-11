@@ -137,6 +137,30 @@ struct FrontCampTheme {
     std::string report;                  // the end-of-camp line
 };
 
+// #124 the season in review: the tabbed page (Your team first, with a team picker), each section's cards with their
+// one- or two-line blurbs and links (kind, id: player | team | staff | you | game | deal | person).
+struct FrontReviewCard {
+    std::string title, blurb;
+    std::vector<std::pair<std::string, std::string>> links;
+};
+struct FrontReviewSection {
+    std::string id, title, note;
+    std::vector<FrontReviewCard> cards;
+};
+struct FrontReviewTab {
+    std::string id, title;
+    std::vector<FrontReviewSection> sections;
+};
+struct FrontSeasonReview {
+    int season = 0;                         // 0 = no review yet
+    std::string title, team;                // the team the first tab reads
+    bool yours = false;                     // the first tab is your team's
+    std::vector<FrontTeam> picker;          // every club (id, name)
+    std::vector<FrontReviewTab> tabs;       // the first: the team's; then The season, Players, ... (empty ones left out)
+    std::vector<std::string> notBuilt;      // the sections whose source isn't built yet
+    std::vector<int> seasons;               // every season with a review (the almanac's season pages)
+};
+
 struct FrontView {
     int version = 0;            // grows with every change; a UI redraws when it moves
     bool ready = false;         // a league exists
@@ -178,6 +202,7 @@ struct FrontView {
     bool plansOpen = false;                  // #128: the plan step has come and the plans run (to the end of OTAs)
     std::vector<FrontPlan> plans;            // #128: your roster's offseason plans
     FrontCampTheme campTheme;                // #127: your camp theme and position battles
+    FrontSeasonReview review;                // #124: the latest season in review (or the one season_review picked)
 
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
@@ -276,6 +301,8 @@ public:
     void set_camp_theme(const std::string& themeId);
     void name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& playerIds);
     void drop_battle(const std::string& package, const std::string& slot);
+    // #124 the season in review: which season (0 = the latest) and which club's season the first tab reads ("" = yours)
+    void season_review(int season, const std::string& teamId = "");
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

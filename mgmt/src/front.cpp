@@ -32,6 +32,8 @@ struct Front::Impl {
     std::deque<std::pair<std::string, std::function<void()>>> jobs; // (what it's doing, the job)
     FrontView view;
     bool quit = false;
+    int reviewSeason = 0;    // #124: the review the view shows (0 = the latest) and the club it reads ("" = yours)
+    std::string reviewTeam;
     std::thread worker;
     // the match out in the engine (guarded by m)
     std::shared_ptr<FrontMatch> match;   // waiting for take_match
@@ -384,6 +386,34 @@ struct Front::Impl {
             x.report = c.value("report", "");
         }
 
+        // #124: the season in review
+        if (chosen) {
+            const OJson r = s->season_review(reviewSeason, reviewTeam);
+            FrontSeasonReview& x = v.review;
+            x.seasons = s->season_reviews();
+            if (r.is_object()) {
+                x.season = r.value("season", 0);
+                x.title = r.value("title", "");
+                x.team = r.value("team", "");
+                x.yours = r.value("yours", false);
+                for (const auto& t : r.at("picker")) x.picker.push_back({t.value("id", ""), t.value("name", ""), ""});
+                for (const auto& t : r.at("tabs")) {
+                    FrontReviewTab ft{t.value("id", ""), t.value("title", ""), {}};
+                    for (const auto& sec : t.at("sections")) {
+                        FrontReviewSection fs{sec.value("id", ""), sec.value("title", ""), sec.value("note", ""), {}};
+                        for (const auto& c : sec.at("cards")) {
+                            FrontReviewCard fc{c.value("title", ""), c.value("blurb", ""), {}};
+                            for (const auto& l : c.value("links", OJson::array())) fc.links.push_back({l.value("kind", ""), l.value("id", "")});
+                            fs.cards.push_back(std::move(fc));
+                        }
+                        ft.sections.push_back(std::move(fs));
+                    }
+                    x.tabs.push_back(std::move(ft));
+                }
+                for (const auto& n : r.at("notBuilt")) x.notBuilt.push_back(n.get<std::string>());
+            }
+        }
+
         if (chosen && s->stop().kind == StopKind::GameDay) {
             const GameSession::NextGame ng = s->next_game();
             if (ng.week > 0 && ng.day == w.today) {
@@ -687,6 +717,14 @@ void Front::name_battle(const std::string& package, const std::string& slot, con
         if (!p_->s) return;
         const std::string why = p_->s->name_battle(package, slot, playerIds);
         if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::season_review(int season, const std::string& teamId)
+{
+    p_->push("Opening the season in review", [this, season, teamId] {
+        p_->reviewSeason = season;
+        p_->reviewTeam = teamId;
     });
 }
 

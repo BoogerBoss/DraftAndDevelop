@@ -1,6 +1,7 @@
 #include "footballmgmt/agency.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/eras.h"
+#include "footballmgmt/season_review.h"
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/season_tickets.h"
 #include "footballmgmt/stadium.h"
@@ -278,6 +279,10 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["committee"] = OJson::parse(committee_view(w).dump());
         // #123: the almanac's Eras page - scheme shares and style by season, each era, its teams, coaches, rules and stars
         j["schemeEras"] = OJson::parse(era_view(w).dump());
+        // #124: every season in review as your team reads it (the almanac's season pages)
+        OJson reviews = OJson::array();
+        for (int season : season_review_seasons(w)) reviews.push_back(season_review_view(w, season, w.userTeam));
+        j["seasonReviews"] = std::move(reviews);
         // group 10 M5 (#84): the Other leagues page - the spring league's standings, results, leaders, top FLA prospects
         // (your scouts' read), champions and this spring's lines
         OJson spr = OJson::parse(spring_view(w, w.userTeam).dump());
