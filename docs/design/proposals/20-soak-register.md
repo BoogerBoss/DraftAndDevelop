@@ -835,30 +835,34 @@ Runs once #108's roles and play styles are built (#113's status line).
 | Careers: style changes a few per cent a season, mostly at the age turns; the spread holds after 10 seasons | not audited | |
 
 ### #114 AI roster cuts (3 seeds × 20 seasons)
+The cuts report built 2026-12-11 (`mgmt/src/sense_soak.cpp`; `league --rows cuts`, `franchise/cuts.md`); #114 points 2-7 (ranges, pick protection, special-teams tiebreak, cut-down trades, veteran timing, stash tuning) not built.
+
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Roster shape: QB about 2.4 (no team with 1, about 1 a year with 4), OL about 9, WR about 6, offence and defence about 25 and 25 | not audited | |
-| Draft picks cut at final cuts: rounds 1–4 almost never, round 6 about 15 %, round 7 about 25 %; about 15–25 a year, over half the teams none | not audited | |
-| Undrafted rookies on the 53 about 1.5–2 a team | not audited | |
-| Cut-down claims about 25–35, most by top-of-order teams; practice squads filled with own cuts about 70–85 % | not audited | overlaps #58's cut-down claims row |
-| In season: players used about 60–75 a team; roster kept into next year ~70 % | not audited | |
-| No team at the cut-down with 1 QB or 2 kickers (unless one's hurt) | not audited | |
-| #21's draft hit rates unchanged; the odd-moves list short, every entry explained | not audited | |
+| Roster shape: QB about 2.4 (no team with 1, about 1 a year with 4), OL about 9, WR about 6, offence and defence about 25 and 25 | built, measured at batch end | cuts · QBs on the 53; Teams with 1 QB / 4+ QBs; OL, WR, Offence, Defence on the 53; every group's team spread in franchise/cuts.md |
+| Draft picks cut at final cuts: rounds 1–4 almost never, round 6 about 15 %, round 7 about 25 %; about 15–25 a year, over half the teams none | built, measured at batch end | cuts · Picks cut, rounds 1-4 / round 6 / round 7 (%); Picks cut a season; Teams cutting none (%); Recent round 1-3 picks cut (3-6, #114 point 3); by round in cuts.md |
+| Undrafted rookies on the 53 about 1.5–2 a team | built, measured at batch end | cuts · Undrafted rookies on the 53 per team |
+| Cut-down claims about 25–35, most by top-of-order teams; practice squads filled with own cuts about 70–85 % | built, measured at batch end | cuts · Claims at the cut-down; by the top quarter of the order (%); Most claims by one team (3-6); Stashes lost (%); Practice squads filled with own cuts (%). Overlaps #58's cut-down claims row |
+| In season: players used about 60–75 a team; roster kept into next year ~70 % | built, measured at batch end | cuts · Players used per team; Elevations and IR placements per team (measured, no target in #114); Week-1 53 kept into next year (%) |
+| No team at the cut-down with 1 QB or 2 kickers (unless one's hurt) | built, measured at batch end | cuts · Teams with 1 QB; Teams with two healthy kickers |
+| #21's draft hit rates unchanged; the odd-moves list short, every entry explained | partly (built, measured at batch end) | cuts · Odd moves a season (each listed in cuts.md with the cut's logged reason); #21's hit rates: see #02 / #21 |
 
 ### #115 AI sense audit (3 seeds × 20 seasons; the research files hold the sources)
+Areas 1-8 built 2026-12-11 (`mgmt/src/sense_soak.cpp`; `league --rows sense`, `franchise/sense.md`); areas 9-10 are sim work, still open.
+
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| 1 Free agency: new FA money ~19 % of cap a team (most 15–26 %); 10–24 signings (median 13); cap room at season start ~6–9 % (3–4 teams under 2 %); no team over the cap at week 1 | not audited | |
-| 2 Re-signings: tags 2–9 a year; fifth-year options ~57 % (picks 1–10 ~75 %, 26–32 ~25 %, RBs lowest); drafted stars extended after year 3; few stars reach the open market | not audited | |
-| 3 AI–AI trades: in-season ~25 a year; deadline sellers mostly .300 or worse, buyers .600 or better | not audited | |
-| 4 Depth charts: top-3 rookie QBs start week 1 ~70 %, picks 4–12 ~17 %; 5–7 week-1 QBs benched for play a season; the best player usually starts | not audited | |
-| 5 Cap health: dead money median ~15 % of cap (6–9 teams above 25 %); cap styles stable per team, different across teams | not audited | |
-| 6 Rebuild or contend: 4+ new playoff teams a season; ~1 worst-to-first division a year; direction follows record and roster | not audited | worst-to-first: #20 R3 has 0.5–1.5 a season |
-| 7 In-season replacements: an injured starter's spot filled the same week; IR use and churn in #114's ranges | not audited | |
-| 8 Staff: ~6 HC firings a season (4–8, as #13; Rob 2026-12-03), ~25 % within two seasons, ~1 one-and-done, 2–3 interims (~1 in 9 keep the job), ~4 GM firings, about half the coordinator jobs change; hires a third each former HCs, OCs, DCs | not audited | matches #13 (Rob 2026-12-03) |
+| 1 Free agency: new FA money ~19 % of cap a team (most 15–26 %); 10–24 signings (median 13); cap room at season start ~6–9 % (3–4 teams under 2 %); no team over the cap at week 1 | built, measured at batch end | sense · #115 1 rows: new FA money % of cap, signings (medians), cap room at week 1 (median), teams under 2 %, over the cap; odd: starter money for a backup QB behind a young starter |
+| 2 Re-signings: tags 2–9 a year; fifth-year options ~57 % (picks 1–10 ~75 %, 26–32 ~25 %, RBs lowest); drafted stars extended after year 3; few stars reach the open market | built, measured at batch end | sense · #115 2 rows: tags a year; fifth-year options all / picks 1-10 / 26-32 / RBs; own picks extended after year 3 (all, QBs); odd: a young top-5 player let walk with room (room read at week 1). Few stars reaching the market: ai · Top-10 … reaching free agency |
+| 3 AI–AI trades: in-season ~25 a year; deadline sellers mostly .300 or worse, buyers .600 or better | built, measured at batch end | sense · #115 3 rows: in-season player trades a year; sellers at .300 or worse (%), buyers at .600 or better (%), by record on the trade day |
+| 4 Depth charts: top-3 rookie QBs start week 1 ~70 %, picks 4–12 ~17 %; 5–7 week-1 QBs benched for play a season; the best player usually starts | built, measured at batch end | sense · #115 4 rows: rookie QBs picked 1-3 / 4-12 starting week 1; week-1 QBs benched (healthy, still there); clearly better players who sat all season (odd list) |
+| 5 Cap health: dead money median ~15 % of cap (6–9 teams above 25 %); cap styles stable per team, different across teams | built, measured at batch end | sense · #115 5 rows: dead money median at week 1, teams above 25 %, styles differ (90th / 10th), styles stable (r); odd: over the cap two week-1s running |
+| 6 Rebuild or contend: 4+ new playoff teams a season; ~1 worst-to-first division a year; direction follows record and roster | built, measured at batch end | sense · #115 6 rows: new playoff teams, worst-to-first; direction follows record: direction rows; odd: .600+ team selling a starter for picks, .300 team buying a veteran (worst-to-first: #20 R3 has 0.5–1.5 a season) |
+| 7 In-season replacements: an injured starter's spot filled the same week; IR use and churn in #114's ranges | built, measured at batch end | sense · #115 7 rows: team game days with a group below its minimum (odd list), base starting slots with no healthy player; IR and churn: cuts rows |
+| 8 Staff: ~6 HC firings a season (4–8, as #13; Rob 2026-12-03), ~25 % within two seasons, ~1 one-and-done, 2–3 interims (~1 in 9 keep the job), ~4 GM firings, about half the coordinator jobs change; hires a third each former HCs, OCs, DCs | partly (built, measured at batch end) | sense · #115 8 rows: HC firings, GM firings, in-season HC firings (interims), fired within two seasons, one-and-done, hire backgrounds (former HC / OC / DC), coordinator jobs changing; odd: firing after a winning record. Interims keeping the job and scheme clashes not measured (matches #13 (Rob 2026-12-03)) |
 | 9 Play-calling: run-pass mix by down, distance, score and clock (e.g. neutral 1st-and-10 49 % pass, 3rd-and-4–6 93 %, trailing 9+ in the 4th 81 %); 4th-down go rates by the decision model (4th-and-1 ~70 %, plus territory ~88 %); two-point tries ~10 % of touchdowns | not audited | tactic rates and team spreads (blitz, two-high, play-action, motion) are superseded: see the calibration card (#141 / #147); the run-pass mix is checked against #147's dropback rates |
 | 10 Game planning: plans answer the opponent (fewer blitzes against an elite QB, a weak corner targeted ~20–24 % vs 15 %, help against an elite rusher); coverage mix moves week to week | not audited | |
-| Odd-moves list short, every entry explained; team spreads inside the real ones | not audited | |
+| Odd-moves list short, every entry explained; team spreads inside the real ones | partly (built, measured at batch end) | sense · Odd moves a season, areas 1-8 (listed in franchise/sense.md with reasons); team spreads in sense.md (no target rows yet) |
 
 ### #116 Faster rating-effect test (the tool itself)
 | Check (target) | Status | Row · verdict / note |

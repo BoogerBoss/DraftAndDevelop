@@ -1,6 +1,7 @@
 #include "franchise_reports.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <map>
 #include <sstream>
 
@@ -10,6 +11,7 @@
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/franchise_soak.h"
+#include "footballmgmt/sense_soak.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/roster.h"
 #include "reports.h"
@@ -453,8 +455,70 @@ void soak_report(const std::string& outDir, const World& w, const FranchiseRun& 
     write_file(outDir + "/franchise/soak.md", md.str());
 }
 
+// #114 / #115: one sense report (rows against the proposal's targets, team spreads, the odd-moves list with reasons)
+void sense_md(const std::string& outDir, const World& w, const FranchiseRun& run, const Json& R, const std::string& file, const std::string& title,
+              const std::string& intro)
+{
+    std::ostringstream md;
+    md << fheader(w, run, title) << intro << "\n\n";
+    md << "Seasons recorded: " << R.value("seasons", 0) << ". Targets are the proposal's first pass (placeholders to tune); "
+       << "a row outside its target is a finding to propose to Rob, not a fix.\n\n";
+    md << "| Check (target) | Value | Range | Verdict |\n|---|---|---|---|\n";
+    for (const auto& r : R.at("rows")) {
+        const std::string v = r.at("verdict").get<std::string>();
+        char b[32];
+        std::snprintf(b, sizeof b, "%.2f", r.at("value").get<double>());
+        md << "| " << r.at("check").get<std::string>() << " | " << b << " | " << r.at("target").get<std::string>() << " | " << (v == "ok" ? v : "**" + v + "**") << " |\n";
+    }
+    auto spread = [&](const char* key, const std::string& label) {
+        if (!R.contains(key) || !R.at(key).contains("median")) return;
+        const Json& s = R.at(key);
+        md << "| " << label << " | " << s.at("min") << " | " << s.at("p10") << " | " << s.at("median") << " | " << s.at("p90") << " | " << s.at("max") << " |\n";
+    };
+    md << "\n## Team spread (each team's mean over the seasons)\n\n| Measure | Min | 10th | Median | 90th | Max |\n|---|---|---|---|---|---|\n";
+    if (R.contains("shape"))
+        for (auto it = R.at("shape").begin(); it != R.at("shape").end(); ++it)
+            if (it.value().contains("median")) {
+                const Json& s = it.value();
+                md << "| On the 53: " << it.key() << " (league mean " << s.value("mean", 0.0) << ") | " << s.at("min") << " | " << s.at("p10") << " | " << s.at("median") << " | "
+                   << s.at("p90") << " | " << s.at("max") << " |\n";
+            }
+    spread("claimsPerTeam", "Cut-down claims");
+    spread("playersUsedPerTeam", "Players used a season");
+    spread("elevationsPerTeam", "Elevations a season");
+    spread("irPerTeam", "IR placements a season");
+    spread("faMoneyPct", "New FA money, % of cap");
+    spread("faSignings", "FA signings");
+    spread("capRoomPct", "Cap room at week 1, % of cap");
+    spread("deadPct", "Dead money at week 1, % of cap");
+    if (R.contains("picksCutByRound")) {
+        md << "\n## Draft picks cut at the cut-down, by round\n\n| Round | Drafted | Cut | % |\n|---|---|---|---|\n";
+        for (auto it = R.at("picksCutByRound").begin(); it != R.at("picksCutByRound").end(); ++it)
+            md << "| " << it.key() << " | " << it.value().at("drafted") << " | " << it.value().at("cut") << " | " << it.value().at("cutPct") << " |\n";
+    }
+    for (const char* k : {"fifthYear", "ownPickExtensionsByYear", "hcHireBackground"})
+        if (R.contains(k) && !R.at(k).empty()) {
+            md << "\n**" << k << ":**";
+            for (auto it = R.at(k).begin(); it != R.at(k).end(); ++it) md << " " << it.key() << " " << it.value() << ";";
+            md << "\n";
+        }
+    const Json& odd = R.at("odd");
+    md << "\n## Odd moves (" << odd.size() << "), each with the deciding code's reason\n\n| Season | Team | Move | Reason |\n|---|---|---|---|\n";
+    for (const auto& o : odd)
+        md << "| " << o.value("season", 0) << " | " << o.value("team", std::string()) << " | " << o.value("what", std::string()) << " | " << o.value("why", std::string()) << " |\n";
+    write_file(outDir + "/franchise/" + file, md.str());
+}
+
 void write_franchise_reports(const std::string& outDir, const World& w, const FranchiseRun& run)
 {
+    sense_md(outDir, w, run, cuts_report(w), "cuts.md", "AI roster cuts check (#114)",
+             "_The cut-down's roster shapes, picks cut by round, undrafted rookies kept, claims, stashes and practice squads, "
+             "in-season churn and the roster kept into next year, against docs/research/ai-roster-cuts.md. AI teams only. "
+             "Soak rows: `league --rows cuts`._");
+    sense_md(outDir, w, run, sense_report(w), "sense.md", "AI sense audit, areas 1-8 (#115)",
+             "_Free agency, re-signings, trades, depth charts, cap health, direction, in-season replacements and staff, against "
+             "docs/research/ai-sense-front-office.md. Areas 9-10 (play-calling, game planning) are sim work and not here. AI teams "
+             "only. Soak rows: `league --rows sense`._");
     soak_report(outDir, w, run);
     roster_report(outDir, w, run);
     depth_report(outDir, w, run);
@@ -473,6 +537,8 @@ void write_franchise_reports(const std::string& outDir, const World& w, const Fr
     md << "| [free-agency.md](free-agency.md) | Free agency day by day: signings per day, the biggest deals with who else was in the running, offer sheets |\n";
     md << "| [trades.md](trades.md) | Every trade with each side's valuation; one team's head pro scout report |\n";
     md << "| [soak.md](soak.md) | League health season by season: ages, rosters, cap, churn, retirements; sanity checks and daily legality |\n";
+    md << "| [cuts.md](cuts.md) | #114 AI roster cuts: shapes, picks cut by round, claims, churn, odd moves with reasons |\n";
+    md << "| [sense.md](sense.md) | #115 AI sense audit, areas 1-8: free agency, re-signings, trades, depth, cap, direction, replacements, staff |\n";
     md << "| [draft.md](draft.md) | Class strength by position across seasons (truth vs pundits), each draft's first round with ranks, draft-day trades, GM philosophies |\n";
     md << "\nSeasons played:\n\n| Season | Champion |\n|---|---|\n";
     for (const auto& s : w.history) md << "| " << s.season << " | " << w.L.team(s.bracket.champion).fullName << " |\n";

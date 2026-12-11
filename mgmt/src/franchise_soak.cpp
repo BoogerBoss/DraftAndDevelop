@@ -10,6 +10,7 @@
 #include "footballmgmt/culture.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
+#include "footballmgmt/sense_soak.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/likelihood.h"
 #include "footballmgmt/draft.h"
@@ -1288,6 +1289,7 @@ void take_season_snapshot(World& w)
     if (!w.lastPracticeSummary.is_null()) s["practice"] = w.lastPracticeSummary; // #22 / #32: the season before
     s["progression"] = progression_snapshot(w); // the progression rebuild's soak measures
     w.seasonSnapshots.push_back(s);
+    sense_week1(w); // #114 / #115: the week-1 reads (roster kept, free agency, cap room, starting QBs)
 }
 
 Json market_report(const World& w, int lastSeasons)
@@ -2569,6 +2571,7 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("trend", "Mean overall change a season", slope([](const Json& s) { return s.at("meanOverall").get<double>(); }), -0.1, 0.1, -0.4, 0.4);
     // invariants: every day legal
     add("invariants", "Days checked with a roster or cap violation", static_cast<double>(w.invariantViolations), 0, 0, -1e18, 0);
+    append_cuts_sense_rows(w, out); // #114 AI roster cuts (group "cuts"), #115 AI sense audit areas 1-8 (group "sense")
     return out;
 }
 
