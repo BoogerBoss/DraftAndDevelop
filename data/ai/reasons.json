@@ -60,8 +60,9 @@
   "publicProfile": { "perCapPercent": 1.0, "proBowl": 2.5, "proBowlMax": 6, "allPro": 4.0, "allProMax": 4, "starter": 4.0, "starterGames": 8,
                      "firstRound": 4.0, "secondRound": 2.0, "qb": 2.0 },
   // Rumours (#10 section 6): each real activity leaks with leak[kind] (x offseasonBoost out of season); the likelihood word
-  // comes from chance[kind] or the activity's own chance; keep the last `keep`.
-  "rumours": { "leak": { "trade_talks": 0.25, "fa_interest": 0.15, "extension_stalled": 0.5, "holdout": 0.6, "shopping": 0.05, "cut_candidate": 0.04 },
+  // comes from chance[kind] or the activity's own chance; keep the last `keep`. cryptic_post (#56): a cryptic or negative
+  // post is already public, so it always becomes a hint (placeholder (#56)).
+  "rumours": { "leak": { "trade_talks": 0.25, "fa_interest": 0.15, "extension_stalled": 0.5, "holdout": 0.6, "shopping": 0.05, "cut_candidate": 0.04, "cryptic_post": 1.0 },
                "chance": { "shopping": 0.4, "cutCandidate": 0.5 }, "offseasonBoost": 1.3, "keep": 400 },
   // Power rankings (#10 section 7): the media's weekly order from public facts: record, point differential per game
   // (/14), schedule strength, the public roster view (top 24 public profiles against the league's mean), the last

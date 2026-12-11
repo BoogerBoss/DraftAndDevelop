@@ -214,6 +214,11 @@ public:
     // Your director's board for this draft, players still there, best first.
     std::vector<BoardEntry> draft_board() const;
 
+    // --- #56 / #121 / #122 the public voices (each journalled). The feeds are read through posts.h and fan_voice.h
+    // (posts_feed, player_posts, fan_lines, latest_radio, community_events).
+    std::string set_social_line(const std::string& line);           // Q6 code of conduct: open | careful | locked (before the season)
+    std::string set_community_programme(const std::string& choice); // #122 the club programme: run | skip | staff
+
     // --- the game plan
     const PlanChoice& plan_choice() const { return plan_; }
     std::string set_plan(const PlanChoice& c);           // "" or why not (values out of range)

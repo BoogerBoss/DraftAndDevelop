@@ -14,7 +14,9 @@
 #include <thread>
 
 #include "footballmgmt/dates.h"
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/posts.h"
 
 namespace fmgmt {
 
@@ -195,6 +197,19 @@ struct Front::Impl {
         const auto& log = s->staff_log();
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);
+        { // #56 / #121 / #122: your team's voices, newest first
+            std::vector<std::pair<int, std::string>> vs;
+            for (const Post* p : posts_feed(w, me, 12))
+                if (const Player* pl = w.player(p->playerId)) vs.push_back({p->day, pl->name() + ": \"" + p->text + "\""});
+            for (const FanLine* f : fan_lines(w, me, 12)) vs.push_back({f->day, "Fans (" + f->type + "): \"" + f->text + "\""});
+            for (const CommunityEvent* e : community_events(w, me, w.year.season)) vs.push_back({e->day, e->text});
+            std::stable_sort(vs.begin(), vs.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            for (std::size_t i = 0; i < vs.size() && v.voices.size() < 12; ++i) v.voices.push_back(date_label(vs[i].first).substr(0, 6) + "  " + vs[i].second);
+            if (const RadioShow* r = latest_radio(w, me))
+                for (const auto& c : r->calls) v.radio.push_back(c.second);
+            v.socialLine = social_line_label(w, social_line(w, me));
+            v.programme = community_programme_choice(w, me);
+        }
 
         if (chosen && s->stop().kind == StopKind::GameDay) {
             const GameSession::NextGame ng = s->next_game();
@@ -338,6 +353,24 @@ void Front::todo_delegate(int id)
     p_->push("Handing it to the staff", [this, id] {
         if (!p_->s) return;
         const std::string why = p_->s->todo_delegate(id);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::set_social_line(const std::string& line)
+{
+    p_->push("Setting the social media line", [this, line] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_social_line(line);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::set_community_programme(const std::string& choice)
+{
+    p_->push("Setting the community programme", [this, choice] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_community_programme(choice);
         if (!why.empty()) throw std::runtime_error(why);
     });
 }

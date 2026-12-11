@@ -69,6 +69,8 @@ add_library(footballmgmt
     src/talks.cpp
     src/mentoring.cpp
     src/escalation.cpp
+    src/posts.cpp
+    src/fan_voice.cpp
     src/tendencies.cpp
     src/staff_career.cpp
     src/staff_life.cpp
@@ -204,6 +206,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_talks.cpp
         tests/test_mentoring.cpp
         tests/test_escalation.cpp
+        tests/test_voices.cpp
         tests/test_approval41.cpp
         tests/test_injury_report94.cpp
         tests/test_rookie_scale.cpp tests/test_coach_tendencies95.cpp

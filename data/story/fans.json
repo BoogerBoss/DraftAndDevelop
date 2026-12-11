@@ -1,0 +1,76 @@
+{
+  // #121 the fans' voice and #122 community work (docs/design/proposals/121-fans-voice-and-community.md; code
+  // mgmt/src/fan_voice.cpp). Nothing new is measured: a fan line is the face of a fan type's mood (business.cpp's
+  // satisfaction), with no extra effect. EVERY NUMBER HERE IS A PLACEHOLDER (#121: "every number is a placeholder to tune").
+  //
+  // Fan lines: after each game week, a fan type whose satisfaction moved `notable` points or more since its last line
+  // speaks (at most `maxPerWeek` lines a team-week, biggest moves first). The cause is what moved it, in the type's
+  // own order of what it cares about (`cares`), falling back to the results. Lines that move `headline` points or
+  // more also reach the news feed (#118's Voices group); every line is in the fans' feed.
+  "voice": { "notable": 4.0, "maxPerWeek": 3, "headline": 8.0, "favouriteProfile": 6, "streak": 3, "priceRise": 1.05, "recentDays": 7, "keep": 2000 },
+  "cares": {
+    "hardcore":      ["favourite_traded", "favourite_cut", "big_signing", "losing_streak", "winning_streak"],
+    "core":          ["favourite_traded", "prices", "losing_streak", "winning_streak", "big_signing"],
+    "family":        ["prices", "new_facility", "favourite_traded", "winning_streak"],
+    "fairweather":   ["losing_streak", "winning_streak", "big_signing"],
+    "corporate":     ["new_facility", "winning_streak", "losing_streak"],
+    "casual":        ["big_signing", "favourite_traded", "winning_streak", "losing_streak"],
+    "international": ["big_signing", "favourite_traded", "winning_streak"]
+  },
+  // Which way each cause pushes (a line names a cause only when it agrees with the move's direction).
+  "causeSign": { "favourite_traded": -1, "favourite_cut": -1, "big_signing": 1, "losing_streak": -1, "winning_streak": 1, "prices": -1, "new_facility": 1 },
+  // Tokens: {player} the favourite or the signing, {team} the nickname, {city}, {streak} the games in the streak.
+  "lines": {
+    "favourite_traded": { "hardcore": ["Trading {player}? For what? Unreal."], "core": ["{player} was the heart of this team. Sad day."],
+                          "family": ["My kids have {player} jerseys. Now what?"], "casual": ["Wait, they traded {player}?"],
+                          "international": ["{player} was why I started watching the {team}."] },
+    "favourite_cut":    { "hardcore": ["Cutting {player} after everything he gave this city. Classless."] },
+    "big_signing":      { "hardcore": ["{player}! Finally somebody upstairs is trying."], "fairweather": ["OK, {player}? Now I'm paying attention."],
+                          "core": ["{player} is a real get. Good move."], "casual": ["Getting a {player} jersey. Big signing."],
+                          "international": ["{player} to the {team}! Watching every game now."] },
+    "losing_streak":    { "hardcore": ["{streak} straight losses. Somebody needs to answer for this."], "core": ["{streak} in a row. I've seen this movie before."],
+                          "fairweather": ["Selling my tickets. {streak} straight? I'm out."], "corporate": ["Hard to bring clients to watch {streak} losses in a row."],
+                          "casual": ["Are the {team} still playing?"] },
+    "winning_streak":   { "hardcore": ["{streak} straight! This is our year."], "core": ["{streak} in a row. Feels like the old days."],
+                          "family": ["Kids are loving this run."], "fairweather": ["{streak} straight? Count me in, {team}!"],
+                          "corporate": ["Every suite's full. Great time to be a {team} partner."], "casual": ["The {team} are fun again!"],
+                          "international": ["{streak} wins in a row, watching from across the ocean!"] },
+    "prices":           { "core": ["Tickets went up again. Thirty years I've had these seats."], "family": ["Tickets went up again. Hard to bring the whole family now."] },
+    "new_facility":     { "corporate": ["The new suites are worth it."], "family": ["The new place is great for the kids."] },
+    "results_up":       { "hardcore": ["That's football, {team}!"], "core": ["Good to see. Keep it going."], "family": ["Fun day at the stadium."],
+                          "fairweather": ["Maybe I'll come back to a game."], "corporate": ["Clients are happy. Good season so far."],
+                          "casual": ["The {team} look good!"], "international": ["Up early for the {team}. Worth it."] },
+    "results_down":     { "hardcore": ["This isn't {team} football."], "core": ["I'll be here. But this is hard to watch."], "family": ["Tough afternoon for the kids."],
+                          "fairweather": ["Wake me when they win again."], "corporate": ["Hard sell to clients right now."],
+                          "casual": ["Not watching next week."], "international": ["Up at 2am for that?"] }
+  },
+  // Monday talk radio (Q2): after each game, a call-in recap for your market: 3-5 calls, the loudest fan types first
+  // (furthest from 50 satisfaction, x their share); one more call for each type past `loudFrom` from 50, up to
+  // maxCalls. Each call is on the game, a player or a decision; its mood is happy (satisfaction >= 60), angry (<= 40)
+  // or mixed.
+  "radio": { "minCalls": 3, "maxCalls": 5, "loudFrom": 15, "happy": 60, "angry": 40, "keep": 40,
+    "callers": { "hardcore": "a season-ticket holder from the upper deck", "core": "a long-time fan", "family": "a parent of three",
+                 "fairweather": "a fan who's been away a while", "corporate": "a suite holder", "casual": "a first-time caller",
+                 "international": "a fan calling from overseas" },
+    "game":     { "happy": ["What a game yesterday. {result}."], "mixed": ["{result}. I don't know what to make of this team."], "angry": ["{result}. Embarrassing."] },
+    "player":   { "happy": ["{player} is the best thing about this team."], "mixed": ["{player} needs to step up."], "angry": ["Why are we paying {player}?"] },
+    "decision": { "happy": ["{decision} - smart move."], "mixed": ["{decision}? We'll see."], "angry": ["{decision}? Who signs off on this?"] },
+    "noDecision": "the front office stood pat"
+  },
+  // #122 community work. Players' own (Q3): each in-season week a Content or Happy player holds an event with chance
+  // `chance` x (1 + traitPer x (max(loyalty, media) - 10)), clamped traitMin..traitMax. #6's Community favourite is one
+  // of them too. Each event is posted (#56) and in the news (feed); he has goodwill this season and next
+  // (`goodwillSeasons`): fans' confidence falls `goodwill` less for his own negative posts (it never hides anything).
+  "community": { "chance": 0.005, "traitPer": 0.12, "traitMin": 0.3, "traitMax": 2.2, "goodwillSeasons": 2, "goodwill": 0.3, "keep": 1000,
+    "kinds": { "youth_camp": "a youth camp", "hospital_visit": "a hospital visit", "charity_drive": "a charity drive" },
+    // The club's programme (Q4): at the offseason programme's end (#49's slot; the slot system itself is not built),
+    // a team that runs it holds `events` events: Family and Core satisfaction +fansLift each (fading through the weeks
+    // as fan moods do) and players with loyalty or media >= moraleTrait who take part get the community_work mood
+    // reason; others shrug. AI business staff (and yours on "staff") run it when Family + Core make up `aiFanShare` of
+    // the base or the owner's motive is `aiPrideMotive` or lower (Pride).
+    "programme": { "events": 2, "fansLift": 3.0, "moraleTrait": 13, "aiFanShare": 0.48, "aiPrideMotive": 6 },
+    // The earned identity "Community club" (05 S8, data locker/culture.json): a season's fit = base + programme (ran
+    // it) + perEvent x players' events, capped at 1 (culture.cpp's identity rules do the rest).
+    "identity": { "base": 0.2, "programme": 0.2, "perEvent": 0.05 }
+  }
+}

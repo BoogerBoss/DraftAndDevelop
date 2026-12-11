@@ -38,6 +38,7 @@
 #include "footballmgmt/story.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/business.h"
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/generator.h"
 
 #include <algorithm>
@@ -910,6 +911,7 @@ void play_game_day(World& w)
         flagrant_fouls(w, team);
         post_game_meeting(w, team);
         fans_week(w, team);     // MG32: fan types, confidence, merchandise
+        voices_week(w, team);   // #56 posts, #121 fan lines and talk radio, #122 community work
         approval_week(w, team);
         owner_week(w, team); // MG31: standing, the emergency meeting, firing
     }
@@ -1101,7 +1103,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 update_reputation_tags(W);
                 exit_interviews(W);      // MG29
                 knowledge_meeting(W);    // FS3 (#36): the exit interview
-                identity_season_end(W);  // MG29
+                voices_season_end(W);    // #56: the champions' and playoff exits' posts
+                identity_season_end(W);  // MG29 (#122: Community club reads the season's community work)
                 business_season_end(W);  // MG32: the books close before the owner reads them
                 owner_review(W);         // MG31
                 grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
@@ -1152,7 +1155,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             const Json& O = W.practiceData.at("offseason");
             int weeks = 0;
             for (const auto& x : O.at("phaseWeeks")) weeks += x.get<int>();
-            if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); } // attendance and focus for the programme's weeks (progression section 8)
+            if (W.today == W.year.start + O.value("startDays", 35)) { step = "offseason_programme"; offseason_programme_end(W); voices_programme(W); /* #122: the community programme */ } // attendance and focus for the programme's weeks (progression section 8)
             (void)weeks;
         }
         knowledge_daily(W);  // FS2: who joined a team since yesterday (your physical, his arrival band)
@@ -1173,6 +1176,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         league_discipline_daily(W); // MG29: rulings
         rivalry_scan(W);            // MG29: trades and departures between teams
         news_scan(W);               // MG30: the news feed
+        voices_daily(W);            // #56: players' posts from the day's transactions
         step = "plan_daily";
         plan_daily(W); // #54: dated plan lines
         step = "agents_daily";

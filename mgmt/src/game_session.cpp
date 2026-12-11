@@ -16,6 +16,8 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/scoutjobs.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/fan_voice.h"
+#include "footballmgmt/posts.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/rng.h"
 
@@ -1089,6 +1091,22 @@ std::string GameSession::draft_pick(const std::string& playerId)
     return err;
 }
 
+std::string GameSession::set_social_line(const std::string& line)
+{
+    journal({{"op", "set_social_line"}, {"line", line}});
+    const std::string err = fmgmt::set_social_line(w(), team_, line);
+    if (err.empty()) note("Code of conduct: social media line " + social_line_label(w(), line));
+    return err;
+}
+
+std::string GameSession::set_community_programme(const std::string& choice)
+{
+    journal({{"op", "set_community_programme"}, {"choice", choice}});
+    const std::string err = fmgmt::set_community_programme(w(), team_, choice);
+    if (err.empty()) note("Community programme: " + choice);
+    return err;
+}
+
 std::vector<BoardEntry> GameSession::draft_board() const
 {
     std::vector<BoardEntry> out;
@@ -1262,6 +1280,8 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "draft_next") s->draft_next();
             else if (op == "draft_to_mine") s->draft_to_mine();
             else if (op == "draft_pick") s->draft_pick(e.value("player", ""));
+            else if (op == "set_social_line") s->set_social_line(e.value("line", ""));
+            else if (op == "set_community_programme") s->set_community_programme(e.value("choice", ""));
             else if (op == "propose_trade") {
                 std::string r;
                 s->propose_trade(proposal_from(e), r);

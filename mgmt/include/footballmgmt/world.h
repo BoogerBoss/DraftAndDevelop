@@ -247,6 +247,43 @@ struct Rumour {
     std::string source;   // #42: "agent" for an agent's leak ("" = from the activity itself)
     bool accurate = true; // #42: an agent's leak may be inflated
 };
+// #56 / #121 / #122 the public voices (posts.h, fan_voice.h): players' posts, the fans' lines, Monday talk radio and
+// community work. Each is the public face of something that already happened (its `cause`).
+struct Post {
+    int day = 0;
+    std::string team, playerId, trigger, tone, text; // tone: positive | neutral | cryptic | negative
+    std::string cause;                               // what happened (a transaction kind, a result, a break's form)
+    std::string about;                               // a teammate, coach or friend the post names ("" = none)
+    bool major = false;                              // a #6 break or a big-name move: it also reaches the headlines
+};
+struct FanLine {
+    int day = 0;
+    std::string team, type, cause, text; // type: a fan type (business.json); cause: what moved their mood
+    double moved = 0;                    // satisfaction points since the type's last line
+};
+struct RadioShow {
+    int day = 0;
+    std::string team;
+    std::vector<std::pair<std::string, std::string>> calls; // fan type, the call
+};
+struct CommunityEvent {
+    int day = 0, season = 0;
+    std::string team, playerId, kind, text; // playerId "" = the club's programme
+};
+struct SocialState {
+    std::vector<Post> posts;
+    std::vector<FanLine> fanLines;
+    std::vector<RadioShow> radio;
+    std::vector<CommunityEvent> community;
+    std::size_t logCursor = 0;                                   // transactions already read for posts
+    std::map<std::string, std::string> line;                     // team -> the social media line: open | careful | locked (absent: careful)
+    std::map<std::string, std::string> programme;                // team -> the community programme: run | skip | staff (absent: staff)
+    std::map<std::string, std::map<std::string, double>> fanBase; // team -> fan type -> satisfaction at its last line
+    std::map<std::string, std::string> role;                     // player -> starter | benched, as last seen after a game
+    std::map<std::string, int> goodwillSeason;                   // player -> the last season he did community work
+    std::set<std::string> friendCalls;                           // "poster|free agent|season": one "come home" each
+    std::map<std::string, double> soak;                          // running counters (franchise_soak.cpp)
+};
 // #72 one grader's grade of a deal at signing (staff | media | fans).
 struct DealGrade {
     std::string grader, letter, reason;
@@ -1001,6 +1038,7 @@ public:
     std::vector<WeekRecap> recaps;
     std::vector<std::string> cast;
     std::vector<Rumour> rumours;         // AV8
+    SocialState social;                  // #56 posts, #121 fans' voice, #122 community work
     std::vector<PowerWeek> powerRankings; // AV8
     Json reasonData;                      // AV8: data/ai/reasons.json
     Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h)

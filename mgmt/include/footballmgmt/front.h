@@ -66,6 +66,11 @@ struct FrontView {
     std::vector<FrontTodo> todos;            // open to-do items
     std::vector<FrontStanding> division;     // your division, today
     std::vector<std::string> staffLog;       // the staff's latest moves (newest first, up to 12)
+    // News -> Voices (#56 / #121 / #122): your team's latest posts, fans' lines and community work (newest first, up to
+    // 12, "Jan 3  Name: text"), the latest Monday talk-radio calls, and your settings (Q6 line, #122 programme)
+    std::vector<std::string> voices;
+    std::vector<std::string> radio;
+    std::string socialLine, programme;       // "Careful", "staff"
 
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
@@ -116,6 +121,8 @@ public:
     void cancel_match();                  // the engine gives up: the sim plays the game from the kickoff
     void todo_accept(int id);
     void todo_delegate(int id);
+    void set_social_line(const std::string& line);           // open | careful | locked (before the season)
+    void set_community_programme(const std::string& choice); // run | skip | staff
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

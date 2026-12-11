@@ -1,0 +1,72 @@
+{
+  // #56 Players' posts (docs/design/proposals/56-players-posts.md; code mgmt/src/posts.cpp). A post is the public face
+  // of something that already happened: it never starts from nothing and never carries a second effect for something
+  // another system already counts. EVERY NUMBER HERE IS A PLACEHOLDER (#56: "every number is a placeholder to tune").
+  //
+  // Who posts: `chance` is a trigger's odds for a player with media 10; x (1 + mediaPer x (media - 10)), clamped to
+  // mediaMin..mediaMax (a low media trait rarely posts). Tone: Happy / Content -> positive; Unsettled -> neutral;
+  // Unhappy or worse -> cryptic when media >= crypticMedia, else he stays quiet; his own exit (cut, traded) turns
+  // negative when he is Unhappy and ego >= negativeEgo; a farewell to a friend turns cryptic when his tie with the
+  // decision-maker is badTie or worse.
+  "chance": {
+    "signed": 0.6, "drafted": 0.7, "traded": 0.55, "cut": 0.35, "extended": 0.6, "award": 0.6, "returned": 0.3,
+    "friend_moved": 0.25, "welcome": 0.3, "friend_fa": 0.1, "big_win": 0.02, "champion": 0.15, "playoff_exit": 0.05,
+    "promoted": 0.25, "benched": 0.35, "fine_complaint": 0.3
+  },
+  "mediaPer": 0.12, "mediaMin": 0.15, "mediaMax": 2.2,
+  "crypticMedia": 12, "negativeEgo": 14, "complainEgo": 15, "badTie": -15, "friendTie": 15,
+  "friendsMax": 2,        // farewells a moved player gets at most
+  "bigWinMargin": 14,     // a result post needs a win by this much
+  "starProfile": 8,       // public profile (news.cpp) from which a post is a star's: it nudges fan confidence; his moves are major
+  // Effects (Part B), all through existing channels:
+  // - cryptic / negative (not a #6 break): a #63 public hint (a rumour, source "player", leak 1 in ai/reasons.json)
+  //   with the likelihood `hintChance`;
+  // - praise of a teammate, coach or friend: a small Good reason on the praised man's tie with the poster (`praiseTie`);
+  // - a star's post about his own team: fan confidence +starFans (positive) / -starFans (cryptic, negative), the
+  //   negative softened by #122's goodwill;
+  // - a #6 break: exactly #6's effects (nothing here).
+  "hintChance": 0.35, "praiseTie": 4, "starFans": 0.3,
+  // Q6 the social media line (a #107 code of conduct line, set before the season): crypticMult scales cryptic odds,
+  // buzz scales positive fan nudges; Locked down makes a post against the team an infraction (a team fine of
+  // `lockedFine` and the "fined" mood reason; #107's benching is not built), and high-media / high-ego players chafe
+  // (standing reason social_line_locked at media or ego >= chafeTrait); Open pleases high-media players
+  // (social_line_open at media >= chafeTrait).
+  "lines": {
+    "open":    { "label": "Open",        "crypticMult": 1.3, "buzz": 1.25 },
+    "careful": { "label": "Careful",     "crypticMult": 1.0, "buzz": 1.0 },
+    "locked":  { "label": "Locked down", "crypticMult": 0.5, "buzz": 0.75 }
+  },
+  "lockedFine": 10000, "chafeTrait": 14,
+  "keep": 3000,           // posts kept (the oldest drop past twice this)
+  // Templated lines. Tokens: {team} his team's nickname, {city} its city, {old} the team he left, {friend} the man
+  // named, {new} a newcomer. One is picked at random (seeded).
+  "text": {
+    "signed":   { "positive": ["Let's work, {city}!", "Blessed to be part of the {team} family.", "New city, same grind. Let's go {team}!"],
+                  "neutral": ["Signed. Back to work."] },
+    "drafted":  { "positive": ["Dream come true. Thank you {city}!", "Draft day. Family, I made it. {team}, let's go."],
+                  "neutral": ["Ready to work."] },
+    "traded":   { "positive": ["Grateful for my time in {old}. {city}, let's work.", "Thank you {old} for everything. On to {city}."],
+                  "neutral": ["Business is business. On to {city}."],
+                  "negative": ["Funny how loyalty only goes one way.", "You learn who's real in this league."] },
+    "cut":      { "positive": ["Thank you {old}. Next chapter loading.", "Grateful. The work doesn't stop."],
+                  "neutral": ["On to the next one."],
+                  "negative": ["Remember this moment.", "Some people show you who they are."] },
+    "extended": { "positive": ["Home. {city} isn't done with me yet.", "Not going anywhere. {team} for life!"] },
+    "award":    { "positive": ["Couldn't do it without my guys up front.", "Grateful. This one's for my teammates."] },
+    "returned": { "positive": ["Back where I belong.", "Missed this. Let's go {team}!"] },
+    "friend_moved": { "positive": ["Gonna miss you, {friend}. Brother for life.", "Love you {friend}. Go be great."],
+                      "cryptic": ["They don't make them like {friend} anymore. Business, right?"] },
+    "welcome":  { "positive": ["Welcome to {city}, {new}! Let's work.", "Big addition. Welcome {new}!"] },
+    "friend_fa":{ "positive": ["Come home, brother. {city} has a spot for you, {friend}.", "{friend}, you know where I'll be. Just saying."] },
+    "big_win":  { "positive": ["That's {team} football!", "Statement game. On to the next.", "Shoutout {friend}, unreal today."] },
+    "champion": { "positive": ["CHAMPIONS. {city}, this is for you!", "We did it. Every rep was worth it."] },
+    "playoff_exit": { "positive": ["We'll be back.", "Hurts. We'll be back, {city}."], "neutral": ["Long offseason. Back to work."] },
+    "promoted": { "positive": ["Worked for this. Let's go.", "Time to show what I can do."] },
+    "benched":  { "neutral": ["Keep working. That's all I know."], "cryptic": ["Interesting.", "Patience is a virtue... for now.", "Everything happens for a reason I guess."] },
+    "fine_complaint": { "negative": ["Fined for that? Unreal.", "Rules for some, I guess."] },
+    "break":    { "negative": ["Something has to change here.", "I've been quiet long enough.", "I'm done pretending everything's fine."] },
+    "community":{ "positive": ["Best part of the job. Thank you to everyone who came out.", "These kids are the real stars."] }
+  },
+  // A #6 break's form shown as the post (Q3: one public face). Only the public forms post.
+  "breakForms": ["speaks out", "criticises a teammate", "demands a trade publicly"]
+}

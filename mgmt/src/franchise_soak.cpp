@@ -1058,6 +1058,15 @@ void take_season_snapshot(World& w)
         for (const auto& [k, v] : w.soakEsc) ej[k] = v;
         s["esc6"] = ej;
     }
+    // #56 posts, #121 fan lines, #122 community work (running totals) and the teams holding "Community club" now
+    {
+        Json vj = Json::object();
+        for (const auto& [k, v] : w.social.soak) vj[k] = v;
+        int club = 0;
+        for (const auto& t : w.L.teams) club += team_identity(w, t.id).first == "Community club";
+        vj["communityClubTeams"] = club;
+        s["voices"] = vj;
+    }
     // #41 approval groups (now): each group's spread across the five words, players vs buy-in
     {
         Json aj = Json::object();
@@ -1718,6 +1727,24 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("escalation", "Good events per team a season", d("good"), 2, 5, 0, 12);
             add("escalation", "Ultimatums per team a season", d("ultimatum"), 0, 1, 0, 3);
             add("escalation", "Holdouts turned public trade demands (league a season)", d("trade_demand") * teams, 0, 4, 0, 15);
+        }
+        // #56 players' posts, #121 fans' voice and #122 community work (20-soak-register: built 2026-12-11, not yet run;
+        // the bands are the proposals' own words, the FAIL bounds placeholders)
+        if (snaps.size() >= 2 && snaps.back()->contains("voices") && snaps.front()->contains("voices")) {
+            const Json& A = snaps.front()->at("voices");
+            const Json& B = snaps.back()->at("voices");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double tw = std::max(1.0, d("team_weeks")), posts = d("posts_in_season");
+            add("posts", "Posts a team-week in season", posts / tw, 2, 5, 0.5, 12);
+            add("posts", "Negative or cryptic posts (% of in-season posts)", posts > 0 ? 100.0 * d("neg_in_season") / posts : 0.0, 10, 20, 0, 40);
+            add("posts", "Negative posts with no traceable reason", d("neg_untraced"), 0, 0, 0, 0);
+            add("posts", "Fan-confidence movement from posts (% of all movement)", d("fan_move_abs") > 0 ? 100.0 * d("post_fan_abs") / d("fan_move_abs") : 0.0, 0, 15, 0, 35);
+            add("fans", "Fan lines a team-week", d("fan_lines") / tw, 1, 4, 0.1, 10);
+            add("fans", "Fan lines with no notable mood move", d("fan_lines_untraced"), 0, 0, 0, 0);
+            add("fans", "Community events per team a season", (d("community_player") + d("community_programme_events")) / seasons / teams, 2, 6, 0.5, 12);
+            add("fans", "Teams holding the Community club identity", avg([](const Json& x) { return x.contains("voices") ? x.at("voices").value("communityClubTeams", 0.0) : 0.0; }), 1, 6, 0, 12);
+            add("fans", "Goodwill (% of fan-confidence drops)", d("fan_drop") > 0 ? 100.0 * d("goodwill_saved") / d("fan_drop") : 0.0, 0, 10, 0, 25);
         }
         // #41 approval groups
         if (snaps.size() >= 2 && snaps.back()->contains("approval41")) {

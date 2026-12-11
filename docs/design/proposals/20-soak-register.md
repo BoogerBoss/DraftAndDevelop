@@ -517,9 +517,9 @@ not "approved"; it stays in the tables as before, review M14.)
 ### #56 Players' posts
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Posts a team-week about 2–5; share negative about 10–20 % | not audited | |
-| Every negative post traceable to a reason (a break, a benching, a friend cut) | not audited | |
-| Fan-confidence movement from posts a small share of the total | not audited | |
+| Posts a team-week about 2–5; share negative about 10–20 % | built (2026-12-11, not yet run) | posts · "Posts a team-week in season", "Negative or cryptic posts (% of in-season posts)" |
+| Every negative post traceable to a reason (a break, a benching, a friend cut) | built (2026-12-11, not yet run) | posts · "Negative posts with no traceable reason" (0) |
+| Fan-confidence movement from posts a small share of the total | built (2026-12-11, not yet run) | posts · "Fan-confidence movement from posts (% of all movement)"; "small" read as 0–15 %, placeholder (#56) |
 
 ### #57 Rating ranges
 | Check (target) | Status | Row · verdict / note |
@@ -876,9 +876,9 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #121 Fans' voice and community
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Fan lines a team-week a few; every line traceable to a mood move | not audited | |
-| Community events per team about 2–6 a season; "Community club" identity held by a handful of teams | not audited | |
-| Goodwill never more than a small share of a fan-confidence drop | not audited | |
+| Fan lines a team-week a few; every line traceable to a mood move | built (2026-12-11, not yet run) | fans · "Fan lines a team-week" ("a few" read as 1–4, placeholder (#121)), "Fan lines with no notable mood move" (0) |
+| Community events per team about 2–6 a season; "Community club" identity held by a handful of teams | built (2026-12-11, not yet run) | fans · "Community events per team a season", "Teams holding the Community club identity" ("a handful" read as 1–6, placeholder (#121)) |
+| Goodwill never more than a small share of a fan-confidence drop | built (2026-12-11, not yet run) | fans · "Goodwill (% of fan-confidence drops)" ("small" read as 0–10 %, placeholder (#121)) |
 
 ### #123 Scheme eras (long saves)
 | Check (target) | Status | Row · verdict / note |
