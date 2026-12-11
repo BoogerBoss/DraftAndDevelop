@@ -8,6 +8,7 @@
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/escalation.h"
 #include "footballmgmt/culture.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
 #include "footballmgmt/knowledge.h"
@@ -991,6 +992,14 @@ void take_season_snapshot(World& w)
                           {"heldWeeks", w.heldWeeks}, {"heldPlayers", w.heldPlayers}, {"dressedGames", games}, {"dressedFull", full},
                           {"dressedThin", thin}, {"teams", w.L.teams.size()}};
     }
+    // #107 team discipline (running totals; the register's three rows)
+    {
+        const DisciplineSoak& k = w.discipline.soak;
+        s["discipline"] = Json{{"infractions", k.infractions}, {"lowProf", k.lowProf}, {"benchings", k.benchings}, {"starterBenchings", k.starterBenchings},
+                               {"down", k.adjustedDown}, {"up", k.adjustedUp}, {"doubleStandards", k.doubleStandards}, {"teamSeasons", k.teamSeasons},
+                               {"followerSeasons", k.followerSeasons}, {"followerBuyIn", k.followerBuyIn}, {"patternSeasons", k.patternSeasons},
+                               {"patternBuyIn", k.patternBuyIn}};
+    }
     // #80 team direction: the mix now (AI teams), changes and flip-flops (running totals), each team's direction, and
     // the young (25 and under) share of its starters' snaps this season
     {
@@ -1783,6 +1792,20 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("cover", "Signings to the 53 from outside in season a team", d("signed") / seasons / teams, 2, 10);
             if (d("heldWeeks") > 0) add("cover", "Injured players held on the 53 a team-week", d("heldPlayers") / d("heldWeeks"), 1.5, 4);
             add("cover", "Camp bodies a team a camp", d("campBodies") / seasons / teams, 3, 12);
+        }
+        // #107 team discipline over the window (register rows; targets are the proposal's, "a handful" read as 2-8: placeholder (#107))
+        if (snaps.size() >= 2 && snaps.back()->contains("discipline") && snaps.front()->contains("discipline")) {
+            const Json& A = snaps.front()->at("discipline");
+            const Json& B = snaps.back()->at("discipline");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double teamSeasons = d("teamSeasons");
+            if (teamSeasons > 0) {
+                add("discipline", "Team-code infractions a team a season", d("infractions") / teamSeasons, 2, 8, 0.5, 15);
+                add("discipline", "Starter benchings (team discipline) a team a season", d("starterBenchings") / teamSeasons, 0, 3, 0, 6);
+            }
+            if (d("infractions") >= 20) add("discipline", "Infractions by low-professionalism players (8 or less, %)", 100.0 * d("lowProf") / d("infractions"), 50, 100, 30, 100);
+            if (d("followerSeasons") >= 3) add("discipline", "Buy-in change over a season, code-followers", d("followerBuyIn") / d("followerSeasons"), 0, 100, -5, 100);
+            if (d("patternSeasons") >= 3) add("discipline", "Buy-in change over a season, double-standard patterns", d("patternBuyIn") / d("patternSeasons"), -100, 0, -100, 5);
         }
         // #80 team direction over the window
         if (snaps.size() >= 2 && snaps.back()->contains("direction") && snaps.front()->contains("direction")) {

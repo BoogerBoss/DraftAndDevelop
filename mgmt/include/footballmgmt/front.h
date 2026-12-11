@@ -40,7 +40,9 @@ struct FrontTodo {
     int id = 0;
     std::string text, recommendation;
     bool decision = false;      // a decision waits for you (else an FYI)
-    std::string kind;           // "depth_holes": your chart's empty starting spots (accepting hands it to the head coach)
+    std::string kind;           // "depth_holes": your chart's empty starting spots (accepting hands it to the head coach);
+                                // "discipline" (#107): a case - accept sticks to the code, delegate hands every card to the
+                                // head coach, discipline_answer adjusts it
 };
 
 struct FrontStanding {
@@ -97,6 +99,12 @@ struct FrontView {
     std::vector<std::string> voices;
     std::vector<std::string> radio;
     std::string socialLine, programme;       // "Careful", "staff"
+
+    // #107 your code of conduct this season: its word (Lenient .. Iron-fisted), the staff's read of the room, whether it's
+    // announced (then fixed), and one line per infraction ("Missed practice: $25,000 and 2 quarters | $50,000 and 1 game | ...")
+    std::string codeWord, codeRead, disciplineMode; // mode: ask | head_coach | apply_code
+    bool codeAnnounced = false;
+    std::vector<std::string> code;
 
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
@@ -177,6 +185,10 @@ public:
     void job_decline(int offerId);
     void job_sit_out(bool out);
     void bundle_answer(int id, bool accept); // #65 A5: an agent's package in your talks (GameSession::bundle_answer)
+    // #107: a discipline card - choice code | head_coach | adjust (with the fine in dollars, quarters, games and a reason
+    // id: first_in_years | family | done_before | none); the mode for every later card: ask | head_coach | apply_code
+    void discipline_answer(int id, const std::string& choice, long long fine = 0, int quarters = 0, int games = 0, const std::string& reason = "");
+    void discipline_mode(const std::string& mode);
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

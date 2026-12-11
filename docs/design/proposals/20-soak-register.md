@@ -796,9 +796,9 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #107 Team discipline
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Infractions per team a handful a season, mostly low-professionalism players | not audited | |
-| Benchings of starters rare (0–3 per team a season) | not audited | |
-| A consistent code-follower's buy-in ends a season level or higher; a double-standard pattern's lower | not audited | |
+| Infractions per team a handful a season, mostly low-professionalism players | built (not run) | discipline · "Team-code infractions a team a season" (2–8, "a handful" read as placeholder (#107)) and "Infractions by low-professionalism players (8 or less, %)" (50+) |
+| Benchings of starters rare (0–3 per team a season) | built (not run) | discipline · "Starter benchings (team discipline) a team a season" (0–3; quarter benchings count though they aren't served yet) |
+| A consistent code-follower's buy-in ends a season level or higher; a double-standard pattern's lower | built (not run) | discipline · "Buy-in change over a season, code-followers" (0+) and "…, double-standard patterns" (below 0); each shows once 3+ such team-seasons exist |
 
 ### #109 AI draft logic (3 seeds × 20 seasons)
 | Check (target) | Status | Row · verdict / note |

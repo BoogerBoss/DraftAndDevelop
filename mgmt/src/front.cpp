@@ -214,6 +214,18 @@ struct Front::Impl {
         }
         for (const auto& t : s->todos())
             if (t.open) v.todos.push_back({t.id, t.text, t.recommendation, t.decision, t.kind});
+        { // #107 your code of conduct
+            const TeamCode& code = s->discipline_code();
+            v.codeWord = s->discipline_code_word();
+            v.codeRead = s->discipline_code_read();
+            v.disciplineMode = s->discipline_mode();
+            v.codeAnnounced = code.announced;
+            for (const auto& [k, row] : code.rows) {
+                std::string line = infraction_label(w, k) + ":";
+                for (std::size_t i = 0; i < row.cells.size(); ++i) line += (i ? " | " : " ") + code_cell_text(row.cells[i]);
+                v.code.push_back(line);
+            }
+        }
         const auto& log = s->staff_log();
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);
@@ -423,6 +435,15 @@ void Front::set_social_line(const std::string& line)
     });
 }
 
+void Front::discipline_answer(int id, const std::string& choice, long long fine, int quarters, int games, const std::string& reason)
+{
+    p_->push("Deciding the case", [this, id, choice, fine, quarters, games, reason] {
+        if (!p_->s) return;
+        const std::string why = p_->s->discipline_answer(id, choice, fine, quarters, games, reason);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
 void Front::set_community_programme(const std::string& choice)
 {
     p_->push("Setting the community programme", [this, choice] {
@@ -482,6 +503,15 @@ void Front::bundle_answer(int id, bool accept)
     p_->push(accept ? "Taking the package" : "Turning the package down", [this, id, accept] {
         if (!p_->s) return;
         const std::string why = p_->s->bundle_answer(id, accept);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::discipline_mode(const std::string& mode)
+{
+    p_->push("Setting how discipline cards are handled", [this, mode] {
+        if (!p_->s) return;
+        const std::string why = p_->s->delegate_discipline(mode);
         if (!why.empty()) throw std::runtime_error(why);
     });
 }

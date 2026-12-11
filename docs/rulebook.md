@@ -6052,3 +6052,81 @@ agents, clients and trend (growing, steady, shrinking, new), the independents, t
 **Not built:** #101's follow bell (switches and agency moves as FYI alerts) waits for #101; #118's news filters wait for
 #118 (the news kinds are `agent_switch` and `agency_move`). The notice blocks free-agency and negotiated signings; the
 other signing paths (minimum deals, the practice squad, waiver claims) don't check it.
+
+## 68. Team discipline: the code of conduct's fines and benchings (#107, approved 2026-12-01)
+
+The proposal is `docs/design/proposals/107-team-discipline.md`. Numbers are `data/locker/discipline.json` (every one a
+placeholder to tune; the ones the proposal didn't give are marked "placeholder (#107)" there). Within-team only: arrests,
+substances, flagrant fouls and suspensions stay with the league office (section 48). Code: `mgmt/src/discipline.cpp`.
+
+- **The code (one row per infraction; 1st, 2nd, 3rd+ offence this season).** The league's usual code is the
+  proposal's table: late $5,000 / $10,000 / $20,000 + 1 quarter; missed meeting $15,000 / $30,000 + 1 quarter /
+  $45,000 + 2 quarters; missed practice $25,000 + 2 quarters / $50,000 + 1 game / $75,000 + 1 game; missed treatment
+  or rehab $10,000 / $20,000 / $30,000 + 1 quarter; curfew $10,000 / $20,000 + 1 quarter / $30,000 + 2 quarters;
+  failed conditioning test (camp) $5,000 a day until passed; conduct detrimental to the team $25,000 + 1 game /
+  $50,000 + 1 game / $75,000 + 2 games; a post against the team (only under Locked down) $10,000 / $20,000 / $30,000 +
+  1 quarter (placeholder). Weight clauses are dropped (person Bible): the camp test is conditioning only, and nothing
+  fines a missed weight. A fine runs $0 to the team maximum ($100,000, placeholder; the CBA's schedule to check); a
+  benching none, 1-3 quarters, or whole games (up to 4; 4 quarters count as a game).
+- **The head coach writes it** at the new league year by his coaching style: fines x (1 + 0.05 x (style - 10.5)); a
+  Taskmaster (style 16+, or the Taskmaster trait) adds a benching step to every cell that benches, a Player's coach
+  (5 or less) takes one off. Steps: none, 1, 2, 3 quarters, 1, 2, 3, 4 games. You take it, edit any cell, refill a
+  row's repeat columns from the ladder (x2 then x3 the 1st fine, the benching a step longer each column), set the
+  social media line (Open, Careful (default), Locked down; one line for the team, #56's: the same setting drives the
+  posts) or hand it back to him (the social line stays as set). Your code carries over as next year's draft. **Announced
+  at camp and fixed for the season** (the social line too).
+- **The strictness word:** the code's weight (fine / $10,000 + quarters, a game 4, over every cell) against the usual
+  code's, x the social line (Open 0.95, Careful 1, Locked down 1.1): under 0.85 Lenient, under 1.15 Standard, under
+  1.5 Strict, else Iron-fisted. The staff's read: "your captains will like it; 3 players will chafe".
+- **Every player's standing reason from the code** (announced at camp; mood "The team's code", 1.5 x): (level - 1,
+  within +-1) x (standards pull - leash pull), each (average - 10) / 10 - standards: professionalism, work ethic,
+  competitiveness; leash: ego and 20 - coachability. x1.5 for a starter; resilience shrinks it (x (1 - 0.03 x
+  (resilience - 10))). It spreads through ties as other mood reasons do.
+- **Who breaks it (weekly, after each team's game):** #83's base rate (0.15 % a player-week) x the professionalism
+  curve, x deterrence (1 - 0.3 x (level - 1) x (20 - professionalism) / 19, within 0.6-1.4): a strict code deters
+  mostly the low-professionalism players. The kind by weight: late 35, missed meeting 20, curfew 15 (only after a road
+  game), missed practice 10, missed treatment 10 (only a hurt player), conduct 5. A post against the team is not drawn here:
+  under Locked down, each negative or cryptic post a player makes (#56) opens a case on the code's post row. At camp
+  whoever reported out of shape fails the conditioning test: 3 days (a little) or 7 (out of shape) at $5,000 a day.
+  #5's escalated practice fights and #6's walk-outs are conduct detrimental, on the code's line (the walk-out's old
+  $50,000 to the team's cash is unchanged).
+- **A case** is his nth of that kind this season; the counts reset at the new league year. **Your team:** a decision
+  card ("QB Marcus Webb: missed practice (2nd this season). The code says $50,000 and 1 game.") with the head coach's
+  advice. Stick to the code (accept; also what happens when nobody answers by your next game day), take the head
+  coach's call, or adjust: a fine from $0 to the maximum and a benching, with a reason - first time in years (true
+  only for his first offence with nothing in the two seasons before), a family matter (true in 10 % of cases, hidden),
+  he's done this before (true for a repeat), no reason. Hand the cards to the head coach, or tell him to apply the
+  code without asking (no card). **AI clubs and delegated cards:** the head coach sticks to the code 75 % of the time;
+  otherwise a Player's coach goes easier (fine x0.5, a benching step off), a Taskmaster harder (x1.5, a step on), a
+  balanced one either way; a Player's coach (8 or less) goes easy on his favourites (a leader or voice, or a Good tie
+  with him) 30 % more often.
+- **What a decision moves:** a fine is the "fined" mood reason as before (x1.5 for a high-ego player, 14+, under a
+  Strict or Iron-fisted code; x0.5 for a professional player, 14+, held to the code). A benching is "Benched by the
+  team" (-3, 6 weeks), x1.5 for a starter, x1.5 high-ego. Going easier than the code: his tie with you +3; harder -3.
+  The room: sticking to the code (or harder on a repeat) is +0.15 buy-in; harder on a first offence -0.3; a Team
+  leader or voice held to a benching +0.6 ("the code applies to everyone"). Going easier upsets professional players:
+  "Standards slipping" (-0.8) for every teammate whose professionalism, work ethic and competitiveness average 13+,
+  x (average - 12) / 4, x1.5 if he's a starter, x1.5 a repeat, x0.3 for a high-ego teammate, x0.4 with a reason that
+  fits. You overrule the head coach's advice: "overruled" on his morale (-1, 8 weeks).
+- **The double standard:** each decision against the team's earlier cases of the same infraction at the same offence
+  number (this season and last), each relative to its own code line (severity: fine / $10,000 + quarters). Softer
+  on a higher-standing player (Team leaders > Locker room voices > Core players > Low sway) is favouritism, harsher on
+  a lower-standing one scapegoating, when the gap is over 0.5 and the softer case had no fitting reason. Size = the
+  gap x (1 + 0.5 x (standing gap - 1)). The player who got the harsher deal: "A double standard" (-2 x size) and -15
+  on his tie with you, -5 toward the favoured player; his social group and players at his standing -1 x size ("rules
+  are for the backups here"); professional players "Standards slipping" x0.5 x size; every player -0.8 x size on his
+  tie with you, fading over a season. 3+ cases this season and last are a pattern: x1.5, remembered 2 seasons, and a
+  locker voice says it out loud. Repeat offenders treated harder than first-timers and the code's own ladder don't count.
+- **Benchings are served** from his team's next regular-season game: whole games through the game-day depth chart
+  (he's dressed but off the chart; his backup starts; the chart's usual fallback). **Quarter benchings are recorded
+  and felt, but not yet served on the field** (the sim hook, #107 point 6, isn't built). A benching left at the
+  season's end is dropped at the new league year. Benchings are public (the news feed); fines stay internal.
+- **Fog and history:** your players' cases are exact; his history follows him ("Fined 4 times; benched 1 game in 3
+  seasons"), and another team sees only his benchings.
+- **Not built:** quarter benchings on the field (sim hook); the media panel's question about a benching (#55) and a
+  high-ego player's public complaint (#56); the head coach's discipline record on his review; a pattern tipping The Room
+  to Tense beyond what the buy-in cost does by itself.
+- **Soak checks** (#20 register; the league soak's "discipline" rows): infractions a team a season 2-8 (the
+  proposal's "a handful", placeholder); of them by low-professionalism players (8 or less) 50 %+; starter benchings
+  0-3 a team a season; buy-in over a season level or higher for code-followers, lower for double-standard patterns.
+  Measured at batch end.

@@ -283,6 +283,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     w().planHook = [this](World&, int week) { apply_plan(week); };
     w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && fa_held(id); };
     w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
+    w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
     logCursor_ = w().log.size();
     timelineCursor_ = w().timeline.size();
     floorSeason_ = w().year.season;
@@ -300,6 +301,7 @@ GameSession::~GameSession()
         w().planHook = nullptr;
         w().faOfferHold = nullptr;
         w().coverGate = nullptr;
+        w().disciplineGate = nullptr;
     }
 }
 
@@ -727,6 +729,9 @@ void GameSession::after_day()
     for (auto& t : todos_)
         if (t.open && (t.kind == "cover_ir" || t.kind == "cover_sign") && (delegated_.count("roster_cover") || today >= t.expires))
             cover_apply(t, "", delegated_.count("roster_cover") ? "staff (delegated)" : "staff (no answer by game day)");
+    // #107 discipline cards nobody answered by game day: the code
+    for (auto& t : todos_)
+        if (t.open && t.kind == "discipline" && today >= t.expires) discipline_apply(t, "code", 0, 0, 0, "", "the code (no answer by game day)");
     // Old FYIs close themselves after a week
     for (auto& t : todos_)
         if (t.open && !t.decision && today - t.created > 7) { t.open = false; t.outcome = "expired"; }
@@ -1204,6 +1209,115 @@ std::string GameSession::delegate_cover(bool toStaff)
     return "";
 }
 
+// ---------------------------------------------------------------- team discipline (#107)
+
+std::string GameSession::discipline_mode() const
+{
+    return delegated_.count("discipline_code") ? "apply_code" : delegated_.count("discipline") ? "head_coach" : "ask";
+}
+
+std::string GameSession::discipline_gate(const DisciplineCase& c)
+{
+    if (c.team != team_ || !in_seat()) return ""; // an AI club's (or yours while out of work): the head coach decides
+    const std::string mode = discipline_mode();
+    if (mode == "apply_code") return "code";
+    if (mode == "head_coach") return "";
+    World& W = w();
+    TodoItem t;
+    t.kind = "discipline";
+    t.decision = true;
+    t.caseId = c.id;
+    t.playerId = c.playerId;
+    t.key = "case:" + std::to_string(c.id);
+    t.text = case_card_text(W, c);
+    t.recommendation = "stick to the code (" + code_cell_text(c.code) + ")" +
+                       (c.advice == c.code ? "; the head coach agrees" : "; the head coach would make it " + code_cell_text(c.advice));
+    t.options = {"code", "head_coach", "adjust"};
+    // no answer by your next game day: the code (an open decision stops Continue the day before: you always see it)
+    t.expires = W.today + opt_.offerDays;
+    for (int d : W.year.weekGames)
+        if (d > W.today) { t.expires = std::max(t.expires, d); break; }
+    add_todo(t);
+    return "hold";
+}
+
+std::string GameSession::discipline_apply(TodoItem& t, const std::string& choice, Money fine, int quarters, int games, const std::string& reason,
+                                          const std::string& who)
+{
+    if (!t.open) return "already closed";
+    World& W = w();
+    const DisciplineCase* c = find_case(W, t.caseId);
+    if (!c) return "no such case";
+    std::string e, outcome;
+    if (choice == "code") {
+        const CodeCell code = c->code;
+        e = decide_case(W, t.caseId, code, "", who == "you" ? "you" : "code");
+        outcome = "the code: " + code_cell_text(code);
+    } else if (choice == "head_coach") {
+        std::string why;
+        const CodeCell call = head_coach_call(W, *c, &why);
+        e = decide_case(W, t.caseId, call, why == "none" ? "" : why, "head_coach");
+        outcome = "the head coach's call: " + code_cell_text(call);
+    } else if (choice == "adjust") {
+        const CodeCell cell{fine, quarters, games};
+        e = decide_case(W, t.caseId, cell, reason, "you");
+        outcome = "adjusted: " + code_cell_text(cell);
+    } else return "answer code, head_coach or adjust";
+    if (!e.empty()) return e;
+    t.open = false;
+    t.outcome = who + ": " + outcome;
+    note(who + ": " + t.text + " Done: " + outcome);
+    return "";
+}
+
+std::string GameSession::discipline_answer(int todoId, const std::string& choice, Money fine, int quarters, int games, const std::string& reason)
+{
+    journal({{"op", "discipline_answer"}, {"id", todoId}, {"choice", choice}, {"fine", fine}, {"quarters", quarters}, {"games", games}, {"reason", reason}});
+    for (auto& t : todos_)
+        if (t.id == todoId) {
+            if (t.kind != "discipline") return "not a discipline card";
+            return discipline_apply(t, choice, fine, quarters, games, reason, "you");
+        }
+    return "no such item";
+}
+
+std::string GameSession::delegate_discipline(const std::string& mode)
+{
+    if (mode != "ask" && mode != "head_coach" && mode != "apply_code") return "ask, head_coach or apply_code";
+    journal({{"op", "delegate_discipline"}, {"mode", mode}});
+    delegated_.erase("discipline");
+    delegated_.erase("discipline_code");
+    if (mode == "ask") return "";
+    delegated_.insert(mode == "head_coach" ? "discipline" : "discipline_code");
+    for (auto& t : todos_)
+        if (t.open && t.kind == "discipline") {
+            if (mode == "head_coach") discipline_apply(t, "head_coach", 0, 0, 0, "", "head coach (delegated)");
+            else discipline_apply(t, "code", 0, 0, 0, "", "the code (applied without asking)");
+        }
+    return "";
+}
+
+std::string GameSession::code_set(const std::string& kind, int offence, Money fine, int quarters, int games)
+{
+    journal({{"op", "code_set"}, {"kind", kind}, {"offence", offence}, {"fine", fine}, {"quarters", quarters}, {"games", games}});
+    if (!in_seat()) return "you're out of work";
+    return code_set_cell(w(), team_, kind, offence, CodeCell{fine, quarters, games});
+}
+
+std::string GameSession::code_fill(const std::string& kind)
+{
+    journal({{"op", "code_fill"}, {"kind", kind}});
+    if (!in_seat()) return "you're out of work";
+    return code_fill_ladder(w(), team_, kind);
+}
+
+std::string GameSession::code_head_coach()
+{
+    journal({{"op", "code_head_coach"}});
+    if (!in_seat()) return "you're out of work";
+    return code_to_head_coach(w(), team_);
+}
+
 // ---------------------------------------------------------------- your seat (Rob 2026-12-09)
 
 void GameSession::follow_seat()
@@ -1563,6 +1677,7 @@ std::string GameSession::todo_accept(int itemId)
             after_check_in();
         }
         if (t.kind == "cover_ir" || t.kind == "cover_sign") return cover_apply(t, "", "you (staff recommendation)");
+        if (t.kind == "discipline") return discipline_apply(t, "code", 0, 0, 0, "", "you"); // #107: stick to the code
         if (t.kind == "actives") { // the staff's 48 for today (Rob 2026-12-08)
             const bool replaying = replaying_;
             replaying_ = true; // (the accept is journalled; the set it makes isn't)
@@ -1595,6 +1710,14 @@ std::string GameSession::todo_delegate(int itemId)
             t.open = true;
             delegated_.insert("roster_cover");
             return cover_apply(t, "", "staff (delegated)");
+        }
+        if (t.kind == "discipline") { // #107: the head coach decides this card and every later one
+            t.open = true;
+            delegated_.erase("discipline_code");
+            const std::string e = discipline_apply(t, "head_coach", 0, 0, 0, "", "head coach (delegated)");
+            for (auto& o : todos_)
+                if (o.open && o.kind == "discipline") discipline_apply(o, "head_coach", 0, 0, 0, "", "head coach (delegated)");
+            return e;
         }
         if (t.kind == "actives") { // the head coach sets the 48 from now on: today's game is ready to play
             w().teams.at(team_).activesOwned = false;
@@ -2226,6 +2349,11 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "delegate_actives") s->delegate_actives(e.value("toHeadCoach", true));
             else if (op == "cover_answer") s->cover_answer(e.value("id", -1), e.value("choice", ""));
             else if (op == "delegate_cover") s->delegate_cover(e.value("toStaff", true));
+            else if (op == "discipline_answer") s->discipline_answer(e.value("id", -1), e.value("choice", ""), e.value("fine", Money(0)), e.value("quarters", 0), e.value("games", 0), e.value("reason", ""));
+            else if (op == "delegate_discipline") s->delegate_discipline(e.value("mode", "ask"));
+            else if (op == "code_set") s->code_set(e.value("kind", ""), e.value("offence", 1), e.value("fine", Money(0)), e.value("quarters", 0), e.value("games", 0));
+            else if (op == "code_fill") s->code_fill(e.value("kind", ""));
+            else if (op == "code_head_coach") s->code_head_coach();
             else if (op == "job_interest") s->job_interest(e.value("team", ""));
             else if (op == "job_interview") s->job_interview(e.value("id", -1), e.value("answers", std::map<std::string, std::string>{}));
             else if (op == "job_accept") s->job_accept(e.value("id", -1), std::stoll(e.value("salary", std::string("0"))));

@@ -31,6 +31,11 @@
     "captain":          { "label": "Named captain",              "size": 3.0,  "fadeWeeks": 26 },
     "fined":            { "label": "Fined by the team",          "size": -1.5, "fadeWeeks": 4 },
     "suspended":        { "label": "Suspended by the league",    "size": -3.0, "fadeWeeks": 8 },
+    // #107 team discipline (locker/discipline.json; sizes placeholder (#107))
+    "team_benched":     { "label": "Benched by the team",        "size": -3.0, "fadeWeeks": 6 },
+    "standards":        { "label": "Standards slipping",         "size": -0.8, "fadeWeeks": 4 },
+    "double_standard":  { "label": "A double standard",          "size": -2.0, "fadeWeeks": 8 },
+    "team_code":        { "label": "The team's code",            "size": 1.5,  "fadeWeeks": 52, "standing": true },
     "called_out":       { "label": "Called out by the coach",    "size": -1.0, "fadeWeeks": 2 },
     "exit_interview":   { "label": "Heard in his end-of-season interview", "size": 1.5, "fadeWeeks": 12 },
     "hurt_sat":         { "label": "Sat while he wanted to play hurt", "size": -1.5, "fadeWeeks": 3, "pref": "playing_time" },

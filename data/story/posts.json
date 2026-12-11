@@ -27,8 +27,8 @@
   // - a #6 break: exactly #6's effects (nothing here).
   "hintChance": 0.35, "praiseTie": 4, "starFans": 0.3,
   // Q6 the social media line (a #107 code of conduct line, set before the season): crypticMult scales cryptic odds,
-  // buzz scales positive fan nudges; Locked down makes a post against the team an infraction (a team fine of
-  // `lockedFine` and the "fined" mood reason; #107's benching is not built), and high-media / high-ego players chafe
+  // buzz scales positive fan nudges; Locked down makes a post against the team an infraction (a #107 case on the
+  // code's "social_post" row: its fine, benching and decision card, locker/discipline.json), and high-media / high-ego players chafe
   // (standing reason social_line_locked at media or ego >= chafeTrait); Open pleases high-media players
   // (social_line_open at media >= chafeTrait).
   "lines": {
@@ -36,7 +36,7 @@
     "careful": { "label": "Careful",     "crypticMult": 1.0, "buzz": 1.0 },
     "locked":  { "label": "Locked down", "crypticMult": 0.5, "buzz": 0.75 }
   },
-  "lockedFine": 10000, "chafeTrait": 14,
+  "chafeTrait": 14,
   "keep": 3000,           // posts kept (the oldest drop past twice this)
   // Templated lines. Tokens: {team} his team's nickname, {city} its city, {old} the team he left, {friend} the man
   // named, {new} a newcomer. One is picked at random (seeded).

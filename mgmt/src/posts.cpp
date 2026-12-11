@@ -6,6 +6,7 @@
 
 #include "footballmgmt/business.h"
 #include "footballmgmt/dates.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/fan_voice.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/news.h"
@@ -89,11 +90,10 @@ void hint(World& w, const Player& p, const std::string& team, const Post& post)
 
 void infraction(World& w, const Player& p, const std::string& team)
 {
-    // Q6 Locked down: a post against the team is an infraction with its own code line (#107's fine; its benching and
-    // decision card are not built). Fines stay internal (no incident for the media).
-    const long long fine = static_cast<long long>(num(P(w), "lockedFine", 10000));
-    w.log_tx(team, "conduct_fine", p.id, "social_media: fined $" + std::to_string(fine) + " (a post against the team)");
-    add_mood_reason(w, p.id, "fined", "social media line");
+    // Q6 Locked down: a post against the team is an infraction on #107's code, its "social_post" row: a case like any
+    // other (the code's fine and benching by offence number, your decision card, the "fined" mood reason). The fine is
+    // logged with the "social_media" tag and stays internal (no incident for the media, no complaint post).
+    discipline_infraction(w, team, p.id, "social_post", "a post against the team");
     w.social.soak["infractions"] += 1;
 }
 
@@ -167,6 +167,9 @@ std::string set_social_line(World& w, const std::string& team, const std::string
     if (!w.teams.count(team)) return "unknown team " + team;
     if (!P(w).at("lines").contains(line)) return "the social media line is open, careful or locked";
     if (w.regular_or_playoffs()) return "the code of conduct is set before the season (it is announced at camp)";
+    // #107: the line is part of the team's code of conduct, fixed once the code is announced at camp
+    if (auto it = w.discipline.codes.find(team); it != w.discipline.codes.end() && it->second.announced && it->second.season == w.year.season)
+        return "the code was announced at camp: it stays fixed for the season";
     w.social.line[team] = line;
     return "";
 }

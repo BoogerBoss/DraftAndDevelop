@@ -1,0 +1,109 @@
+{
+  // #107 Team discipline: the code of conduct's fines and benchings (proposals/107-team-discipline.md, approved
+  // 2026-12-01). Within-team only: league matters (arrests, substances, flagrant fouls, suspensions) stay with the
+  // league office (#83, league/office.json). Every number here is the proposal's placeholder to tune; numbers the
+  // proposal didn't give are marked "placeholder (#107)".
+  //
+  // The code: one row per infraction, cells for the 1st, 2nd and 3rd+ offence this season: [fine $, quarters, games].
+  // Quarters (1-3) are recorded and felt (mood, buy-in) but not yet served on the field: that needs the sim hook (#107
+  // point 6). Whole games are served through the game-day depth chart (he's active but off the chart; his backup starts).
+  // `usual` is the proposal's table: the league's usual code (the strictness word compares against it) and the line
+  // a balanced head coach writes. `perDay`: the fine is charged every day until passed (the 1st cell only).
+  // Weight clauses are dropped (person Bible), so the camp test is conditioning only: no fine for a missed weight.
+  "infractions": [
+    { "id": "late", "label": "Late (meeting, practice, treatment, travel)", "weight": 0.35,
+      "usual": [[5000, 0, 0], [10000, 0, 0], [20000, 1, 0]] },
+    { "id": "missed_meeting", "label": "Missed meeting", "weight": 0.20,
+      "usual": [[15000, 0, 0], [30000, 1, 0], [45000, 2, 0]] },
+    { "id": "missed_practice", "label": "Missed practice", "weight": 0.10,
+      "usual": [[25000, 2, 0], [50000, 0, 1], [75000, 0, 1]] },
+    // only a player who is hurt (in treatment or rehab) can miss it
+    { "id": "missed_treatment", "label": "Missed treatment or rehab", "weight": 0.10, "hurtOnly": true,
+      "usual": [[10000, 0, 0], [20000, 0, 0], [30000, 1, 0]] },
+    // only the week after a road game (a road trip) or in camp
+    { "id": "curfew", "label": "Curfew (road trips, camp)", "weight": 0.15, "roadOnly": true,
+      "usual": [[10000, 0, 0], [20000, 1, 0], [30000, 2, 0]] },
+    // at camp: whoever reports out of shape fails it (health.json outOfShape) and pays every day until he passes
+    { "id": "conditioning", "label": "Failed conditioning test (camp)", "weight": 0, "perDay": true, "camp": true,
+      "usual": [[5000, 0, 0], [5000, 0, 0], [5000, 0, 0]] },
+    // insubordination, a fight with a teammate (#5's escalated practice fights and walk-outs come here)
+    { "id": "conduct", "label": "Conduct detrimental to the team", "weight": 0.05,
+      "usual": [[25000, 0, 1], [50000, 0, 1], [75000, 0, 2]] },
+    // only under the Locked down social media line (#56 Q6): opened by the post itself (posts.cpp), never drawn weekly
+    // (its weight is unused). The fines and benching are placeholder (#107).
+    { "id": "social_post", "label": "A post against the team (Locked down)", "weight": 0.05, "lockedOnly": true,
+      "usual": [[10000, 0, 0], [20000, 0, 0], [30000, 1, 0]] }
+  ],
+  // the team maximum for one infraction (the CBA's schedule, to check): placeholder (#107)
+  "maxFine": 100000,
+  "maxGames": 4,
+  // a conditioning failure runs this many days: little / out of shape (placeholder (#107))
+  "conditioningDays": { "little": 3, "out": 7 },
+  // Repeat columns fill from a ladder (Q3): about x2, then x3, the benching a step longer each time. The benching steps
+  // in order ([quarters, games]).
+  "ladder": { "fine": [1, 2, 3], "steps": [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [0, 2], [0, 3], [0, 4]] },
+  // Your staff advise: the head coach writes the code by his coaching style (1 Player's coach .. 20 Taskmaster).
+  // Fines x (1 + finePerPoint x (style - 10.5)); a Taskmaster (style strictFrom+, or the Taskmaster trait) adds a
+  // benching step to every cell that has one, a Player's coach (softTo or less) takes one off. Placeholder (#107).
+  "staff": { "finePerPoint": 0.05, "strictFrom": 16, "softTo": 5, "round": 1000 },
+  // The strictness word: the code's weight (fine / fineUnit + quarters, a game = 4 quarters, over every cell) against
+  // the usual code's, times the social line. Placeholder (#107).
+  "strictness": { "fineUnit": 10000, "social": { "open": 0.95, "careful": 1.0, "locked": 1.1 },
+                  "words": [[0.85, "Lenient"], [1.15, "Standard"], [1.5, "Strict"], [99, "Iron-fisted"]] },
+  // Deterrence (point 5; review M18: #83's base rate and professionalism curve, league/office.json teamConduct,
+  // shifted by the code): odds x (1 - deterrence x (level - 1) x (20 - professionalism) / 19), clamped. Placeholder (#107).
+  "deterrence": { "per": 0.3, "min": 0.6, "max": 1.4 },
+  // Adjustment reasons (point 2). `fits`: the game's check (first_in_years: no infraction the two seasons before and
+  // his first this season; family: a family matter is true in this case, `familyChance`; repeat: he's done this
+  // before). A fitting reason shrinks the "standards" reaction (x fitShrink) and excuses a double standard.
+  "reasons": [
+    { "id": "first_in_years", "label": "First time in years", "fits": "first_in_years" },
+    { "id": "family", "label": "A family matter", "fits": "family" },
+    { "id": "done_before", "label": "He's done this before", "fits": "repeat" },
+    { "id": "none", "label": "No reason given", "fits": "never" }
+  ],
+  "familyChance": 0.1, "fitShrink": 0.4,
+  // The head coach's call (delegated cards, AI clubs): he sticks to the code with `stick`; otherwise a Player's coach
+  // goes easier (fine x down, a benching step off), a Taskmaster harder (x up, a step on), a balanced one either way.
+  // A Player's coach (style easyTo or less) goes easy on his favourites (a leader or voice, or a Good tie with him)
+  // with `favourite` more. Placeholder (#107).
+  "headCoach": { "stick": 0.75, "down": 0.5, "up": 1.5, "easyTo": 8, "favourite": 0.3, "favouriteTie": 15 },
+  // What a decision moves (point 4). Mood kinds are locker/mood.json's (fined, team_benched, standards,
+  // double_standard, team_code). Placeholder (#107) except where the proposal said.
+  "effects": {
+    "egoFrom": 14, "egoSting": 1.5,                 // fines and benchings under a Strict+ code sting high-ego players more
+    "benchStarter": 1.5, "benchEgo": 1.5,           // a benching is a bigger mood reason, bigger for a starter or a high-ego player
+    "professionalFrom": 14, "fairProfessional": 0.5, // a fair call (the code) on a professional player barely stings
+    "tieDown": 3, "tieUp": -3,                      // adjusting down nudges his tie with you up a little; up, down
+    "stickBuyIn": 0.15,                             // sticking to the code earns buy-in slowly (buy-in points, the whole team)
+    "harshFirstBuyIn": -0.3,                        // harsher than the code on a first offence reads as harsh
+    "starHeldBuyIn": 0.6,                           // a leader or voice held to a benching: "the code applies to everyone"
+    // going easier than the code: a "standards" reason for players whose professionalism, work ethic and
+    // competitiveness average standardsFrom+, x (average - standardsFrom + 1) / standardsSpan; x starter / repeat;
+    // high-ego players (egoFrom+) x egoShrug
+    "standardsFrom": 13, "standardsSpan": 4, "standardsStarter": 1.5, "standardsRepeat": 1.5, "egoShrug": 0.3
+  },
+  // The double standard (point 4a): each decision against the team's earlier cases of the same infraction at the same
+  // offence number (this season and last), relative to the code each was under. Severity = fine / fineUnit +
+  // quarters (a game 4). Favouritism: softer on a higher-standing player; scapegoating: harsher on a lower-standing one;
+  // counts when the gap is over `tolerance`. Size = gap x (1 + standingStep x (standing gap - 1)). Placeholder (#107).
+  "doubleStandard": {
+    "tolerance": 0.5, "standingStep": 0.5,
+    "harshMood": 1.0,          // the player who got the harsher deal: double_standard x size
+    "harshWary": -15,          // and a step toward Wary with you (#5; tie points)
+    "harshFavoured": -5,       // and a small one toward the favoured player
+    "groupMood": 0.5,          // his social group and players at his standing
+    "professionalMood": 0.5,   // professional players (standardsFrom+) across the room
+    "buyIn": -0.4,             // a buy-in cost (tie points with the decision-maker, every player) x size, fading over a season
+    "fadeSeasons": 1.0,
+    "patternFrom": 3, "patternMult": 1.5, "patternSeasons": 2.0, // the room remembers a pattern (3+ cases) longer
+    "overruled": 1.0           // the head coach overruled on a card he advised: career.json morale "overruled" x this
+  },
+  // Every player's standing reason from the code for the season (point 5): the code's level against the usual (dev =
+  // level - 1, clamped to +-1) x (standards pull - leash pull), both (average - 10) / 10: standards = professionalism,
+  // work ethic, competitiveness; leash = ego and 20 - coachability. x starter, resilience shrinks it either way.
+  // mood.json "team_code" x this. Placeholder (#107).
+  "codeReason": { "starter": 1.5, "resiliencePer": 0.03, "chafeBelow": -0.15, "likeAbove": 0.15 },
+  // soak (#20 register rows): low professionalism is lowProfTo or less
+  "soak": { "lowProfTo": 8 }
+}

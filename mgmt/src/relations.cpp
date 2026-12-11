@@ -1,6 +1,7 @@
 // #5 Relationships and memory (relations.h).
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/relations.h"
+#include "footballmgmt/discipline.h"
 
 #include <algorithm>
 #include <cmath>
@@ -499,7 +500,7 @@ void practice_fights(World& w, const std::string& team, double intensity, bool c
                 // your call (Fine the instigator, Fine both, Let it go, Address the team): the head coach's default
                 // for now, the instigator the less professional of the two
                 const Player* inst = trait(w, *x, "professionalism") <= trait(w, *y, "professionalism") ? x : y;
-                w.log_tx(team, "conduct_fine", inst->id, "practice fight escalated: fined", "");
+                discipline_infraction(w, team, inst->id, "conduct", "a fight with a teammate at practice"); // #107: the code's line
                 if (r.chance(F.value("leakChance", 0.3))) w.log_tx(team, "fight_leak", a, line + " came to blows at practice (leaked)", "");
             } else {
                 w.log_tx(team, "practice_fight", a, line + " fought in practice", "");

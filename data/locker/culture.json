@@ -1,10 +1,10 @@
 {
   // Discipline, meetings, approval, team identity and rivalries (Topic 5 C-D, S5-S8, L6, L8; MG29).
   //
-  // Code of conduct (#10): each game week a player breaks it with chance league/office.json rates.teamConduct x the
-  // professionalism curve (#83: a 20 never, a 1 often); the team fines him automatically (kinds, $); a strict head coach
-  // (a Taskmaster) fines more and irritates high-ego players more. The fine is a mood reason ("fined").
-  "conduct": { "kinds": { "late": 5000, "missed_meeting": 15000, "missed_practice": 40000 }, "strictMult": 1.5 },
+  // Code of conduct (#10, #107): the team's code - its infractions, fines, benchings, repeat ladder, the head coach's
+  // version by coaching style, the per-case decisions and the double standard - is locker/discipline.json
+  // (discipline.cpp). Each game week a player breaks it with chance league/office.json rates.teamConduct x the
+  // professionalism curve (#83), shifted by the code's strictness.
   // League discipline (S5, L8): realistic, never lurid. Incidents per player-week: conduct (a minor arrest)
   // and substances; the rates, the professionalism curve and the rulings are the league office's (#83,
   // data/league/office.json): incident -> investigation (`investigationDays`) -> the commissioner's ruling (final:
