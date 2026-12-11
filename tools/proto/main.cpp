@@ -33,6 +33,7 @@
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/fa_engine.h"
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/franchise.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/roster.h"
@@ -850,7 +851,8 @@ void App::context()
     ImGui::Text("Roster %d / %d   PS %d", roster_count(w(), me()), roster_limit(w()), w().count(me(), Status::PracticeSquad));
     ImGui::Text("Cap room %s of %s", money(cap_room(w(), me(), cs)).c_str(), money(league_cap(w(), cs)).c_str());
     const auto ng = s->next_game();
-    if (ng.week) ImGui::Text("Next game: week %d, %s %s (%s)", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str(), record(ng.opponent).c_str());
+    if (ng.week && !ng.released) ImGui::Text("Next game: %s %s (dates at the schedule release)", ng.home ? "vs" : "at", tname(ng.opponent).c_str()); // #132 Q6
+    else if (ng.week) ImGui::Text("Next game: week %d, %s %s (%s)", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str(), record(ng.opponent).c_str());
     if (const GameResult* g = s->last_game()) {
         const bool home = g->home == me();
         const int us = home ? g->homeScore : g->awayScore, them = home ? g->awayScore : g->homeScore;
@@ -1254,7 +1256,8 @@ void App::game_plan()
         planEditing = true;
     }
     const auto ng = s->next_game();
-    if (ng.week) ImGui::Text("Next game: week %d, %s %s", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str());
+    if (ng.week && !ng.released) ImGui::Text("Next game: %s %s (dates at the schedule release)", ng.home ? "vs" : "at", tname(ng.opponent).c_str());
+    else if (ng.week) ImGui::Text("Next game: week %d, %s %s", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str());
     else ImGui::TextColored(kDim, "No regular-season game left this season.");
     ImGui::TextColored(kDim, "Each part you set is used for every game until you hand it back; the rest stays your staff's call.");
     ImGui::TextColored(kDim, "Your staff draw up their plan on game day; the table below shows the last one beside what was used.");
@@ -2211,6 +2214,34 @@ void App::schedule()
 {
     const int weeks = static_cast<int>(w().year.weekGames.size());
     if (weeks == 0) { ImGui::TextColored(kDim, "No schedule yet."); return; }
+    if (!schedule_released(w())) {
+        // #132 Q6: before the release day the opponents are known (the formula) but not the dates
+        int release = 0;
+        for (const auto& e : w().year.events)
+            if (e.id == "schedule_release") release = e.day;
+        ImGui::TextColored(kDim, "The schedule is released on %s. Your opponents are set by the formula; the dates come then.", date_label(release).c_str());
+        if (ImGui::BeginTable("opponents", 2, kTable)) {
+            ImGui::TableSetupColumn("Home", ImGuiTableColumnFlags_WidthFixed, 300);
+            ImGui::TableSetupColumn("Away", ImGuiTableColumnFlags_WidthFixed, 300);
+            ImGui::TableHeadersRow();
+            std::vector<std::string> home, away;
+            for (const auto& g : w().season.schedule.games) {
+                if (g.home == me()) home.push_back(tname(g.away));
+                if (g.away == me()) away.push_back(tname(g.home));
+            }
+            std::sort(home.begin(), home.end());
+            std::sort(away.begin(), away.end());
+            for (std::size_t i = 0; i < std::max(home.size(), away.size()); ++i) {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::TextUnformatted(i < home.size() ? home[i].c_str() : "");
+                ImGui::TableNextColumn();
+                ImGui::TextUnformatted(i < away.size() ? away[i].c_str() : "");
+            }
+            ImGui::EndTable();
+        }
+        return;
+    }
     schedWeek = std::clamp(schedWeek, 1, weeks);
     ImGui::SetNextItemWidth(200);
     ImGui::SliderInt("Week", &schedWeek, 1, weeks);
@@ -2218,9 +2249,10 @@ void App::schedule()
     if (ImGui::SmallButton("This week")) schedWeek = std::max(1, w().current_week());
     ImGui::SameLine();
     ImGui::TextColored(kDim, "%s", date_label(w().year.weekGames[static_cast<std::size_t>(schedWeek - 1)]).c_str());
-    if (ImGui::BeginTable("sched", 3, kTable)) {
+    if (ImGui::BeginTable("sched", 4, kTable)) {
         ImGui::TableSetupColumn("Away", ImGuiTableColumnFlags_WidthFixed, 300);
         ImGui::TableSetupColumn("Home", ImGuiTableColumnFlags_WidthFixed, 300);
+        ImGui::TableSetupColumn("Slot", ImGuiTableColumnFlags_WidthFixed, 120); // #132 Q2
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 80);
         ImGui::TableHeadersRow();
         for (const auto& g : w().season.schedule.games) {
@@ -2234,6 +2266,8 @@ void App::schedule()
             ImGui::TextColored(c, "%s%s", tname(g.away).c_str(), r ? fmt("  %d", r->awayScore).c_str() : "");
             ImGui::TableNextColumn();
             ImGui::TextColored(c, "%s%s", tname(g.home).c_str(), r ? fmt("  %d", r->homeScore).c_str() : "");
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s%s", g.slot.c_str(), g.flexed ? " (flexed)" : "");
             ImGui::TableNextColumn();
             ImGui::PushID(g.id.c_str());
             if (r && s->engine().box(g.id) && ImGui::SmallButton("box score")) boxGame = g.id;

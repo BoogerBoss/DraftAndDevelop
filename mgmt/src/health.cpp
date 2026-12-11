@@ -772,6 +772,17 @@ double travel_penalty(const World& w, const std::string& home, const std::string
     return pen * std::max(0.0, 1.0 - facility_value(w, away, "roadRest")); // #78: the team charter and road hotels
 }
 
+double travel_penalty(const World& w, const Game& g, const std::string& team)
+{
+    const TripLeg leg = trip_leg(w.L, w.season.schedule, g, team);
+    if (!leg.travels) return 0.0;
+    const Json& T = H(w).at("travel");
+    const TravelTier& tier = w.L.tier_for(leg.km);
+    double pen = T.at("tierPenalty").value(tier.id, 0.0);
+    if (leg.toUtc - leg.fromUtc >= T.value("eastHours", 2)) pen *= T.value("eastBound", 1.25);
+    return pen * std::max(0.0, 1.0 - facility_value(w, team, "roadRest")); // #78: the team charter and road hotels
+}
+
 double rotation_backup_share(const World& w, const std::string& team, const std::string& group)
 {
     const auto& plans = w.teams.at(team).plans;

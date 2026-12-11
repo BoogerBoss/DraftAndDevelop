@@ -1224,6 +1224,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["retirementColumns"] = OJson::array({"season", "id", "group", "position", "age", "careerSeasons", "peakAge", "peakOverall", "overall"});
         j["invariants"] = {{"daysChecked", w.invariantDays}, {"daysWithViolation", w.invariantViolations}, {"samples", w.invariantSamples}};
         j["market"] = OJson::parse(market_report(w).dump()); // MG24M
+        j["scheduleFairness"] = OJson::parse(fairness_json(schedule_fairness_now(w)).dump()); // #132 Q5: this season's schedule
         OJson cr = OJson::object(); // the progression soak: each class at its draft (#2 sections 5, 8)
         for (const auto& [y, r] : w.classReports) cr[std::to_string(y)] = OJson::parse(r.dump());
         j["classReports"] = cr;

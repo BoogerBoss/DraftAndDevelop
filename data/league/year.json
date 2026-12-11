@@ -21,6 +21,7 @@
     { "id": "udfa",                 "name": "Undrafted free agency",                               "anchor": "fixed", "month": 4, "day": 26 },
     { "id": "comp_pick_deadline",   "name": "Compensatory-pick signing deadline",                  "anchor": "fixed", "month": 5, "day": 5 },
     { "id": "rookie_minicamp",      "name": "Rookie minicamp",                                     "anchor": "fixed", "month": 5, "day": 8 },
+    { "id": "schedule_release",     "name": "Schedule release: dates, times and primetime games (#132; mid-May, placeholder day)", "anchor": "fixed", "month": 5, "day": 13 },
     { "id": "offseason_phase3",     "name": "Offseason programme phase 3 (OTAs)",                  "anchor": "fixed", "month": 5, "day": 11 },
     { "id": "june1",                "name": "June 1: post-June-1 cuts count; UFA tender deadline", "anchor": "fixed", "month": 6, "day": 1 },
     { "id": "june1_relief",         "name": "June 2: post-June-1 designation relief",              "anchor": "fixed", "month": 6, "day": 2 },

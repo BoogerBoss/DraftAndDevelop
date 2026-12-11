@@ -226,16 +226,17 @@ std::map<std::string, OJson> export_json(const LeagueReport& r)
     {
         const Schedule& s = r.season.schedule;
         OJson j;
-        j["meta"] = meta(r, "schedule", "Generated with the " + s.method + " method; every rule checked (games, division twice, byes, no back-to-back transatlantic trips).");
+        j["meta"] = meta(r, "schedule", "Generated with the " + s.method + " method; every rule checked (games, division twice, byes, division games opening and closing the season, European road blocks, Thursday and primetime limits).");
         j["weeks"] = s.weeks;
         j["method"] = s.method;
         OJson games = OJson::array();
         for (const auto& g : s.games)
             games.push_back({{"id", g.id}, {"week", g.week}, {"home", g.home}, {"away", g.away}, {"neutral", g.neutral}, {"travelKm", g.travelKm},
-                             {"travelTier", g.travelTier}, {"transatlantic", g.transatlantic}, {"kind", g.kind}});
+                             {"travelTier", g.travelTier}, {"transatlantic", g.transatlantic}, {"kind", g.kind}, {"slot", g.slot}, {"flexed", g.flexed}});
         for (std::size_t i = 0; i < s.games.size(); ++i)
             if (!s.games[i].site.empty()) { games[i]["site"] = s.games[i].site; games[i]["siteName"] = s.games[i].siteName; }
         j["games"] = games;
+        j["fairness"] = OJson::parse(fairness_json(schedule_fairness(r.state.league, s, {})).dump()); // #132 Q5 (no last season here: strength of schedule 0.5)
         OJson byes = OJson::object(), byeWeeks = OJson::object();
         for (const auto& [t, w] : s.byes) {
             if (!w.empty()) byes[t] = w.front();

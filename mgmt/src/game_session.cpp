@@ -775,7 +775,7 @@ GameSession::NextGame GameSession::next_game() const
         bool played = false;
         for (const auto& r : W.season.results) played = played || r.gameId == g.id;
         if (played) continue;
-        return {g.week, day, g.home == team_ ? g.away : g.home, g.home == team_};
+        return {g.week, day, g.home == team_ ? g.away : g.home, g.home == team_, schedule_released(W), g.slot};
     }
     return {};
 }

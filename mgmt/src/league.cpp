@@ -293,8 +293,21 @@ League load_league_config(const DataDir& dir, const Json& cfg)
             p.add("schedule.byeWindow must be [first, last]");
         }
         S.maxByesPerWeek = get_int(s, "maxByesPerWeek", p, 6);
-        S.noBackToBackTransatlantic = get_bool(s, "noBackToBackTransatlantic", p, true);
-        S.byeAfterTransatlantic = get_bool(s, "byeAfterTransatlantic", p, false);
+        S.divisionOpenWeeks = s.value("divisionOpenWeeks", 2);
+        S.divisionCloseWeeks = s.value("divisionCloseWeeks", 2);
+        if (s.contains("roadBlocks")) {
+            const Json& rb = s["roadBlocks"];
+            S.northAmericaTrip = rb.value("northAmericaTrip", 2);
+            S.europeSwingMin = rb.value("europeSwingMin", 2);
+            S.europeSwingMax = rb.value("europeSwingMax", 3);
+            S.maxTripGames = rb.value("maxTripGames", 3);
+        }
+        S.byeAfterTrip = s.value("byeAfterTrip", true);
+        S.slots = s.value("slots", Json::object());
+        S.flex = s.value("flex", Json::object());
+        S.fairness = s.value("fairness", Json::object());
+        if (S.northAmericaTrip < 1 || S.europeSwingMin < 1 || S.europeSwingMax < S.europeSwingMin || S.maxTripGames < S.europeSwingMax)
+            p.add("schedule.roadBlocks: trips need 1 <= europeSwingMin <= europeSwingMax <= maxTripGames");
         S.maxConsecutiveAway = get_int(s, "maxConsecutiveAway", p, 3);
         S.avoidBackToBackRematch = s.value("avoidBackToBackRematch", true);
         S.searchIterations = get_int(s, "searchIterations", p, 400000);

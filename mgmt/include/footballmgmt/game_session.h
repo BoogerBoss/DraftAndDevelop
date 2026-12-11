@@ -172,7 +172,9 @@ public:
     // Your latest game (regular season), nullptr before the first.
     const GameResult* last_game() const;
     // Your next scheduled regular-season game (week, opponent, home); week 0 = none left.
-    struct NextGame { int week = 0, day = 0; std::string opponent; bool home = false; };
+    // released (#132 Q6): the schedule is out (mid-May); before it a UI shows the opponent but not the week or date.
+    // slot: thursday | holiday | saturday | sunday_early | sunday_late | sunday_night | monday.
+    struct NextGame { int week = 0, day = 0; std::string opponent; bool home = false; bool released = true; std::string slot; };
     NextGame next_game() const;
     // The standings as of today (the World keeps them only at season end).
     Standings standings_now() const;

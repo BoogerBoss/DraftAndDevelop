@@ -5038,8 +5038,10 @@ change in or keep a passed one out. The save switches to Commissioner mode for g
 - **International games:** each season's games go to North American clubs (the European clubs' home games are
   international already): volunteers first (an AI club volunteers 15 % of the time, more with a profit owner), then
   the clubs that hosted longest ago; no club hosts twice in 4 seasons. The game is one of the host's home games after
-  week 1, at a neutral city with no league team (Mexico City, Dublin, Frankfurt, Berlin, Barcelona, Sao Paulo). No
-  club makes transatlantic trips in consecutive games (an international game is a trip for both clubs). No home
+  week 1 (never a Thursday game), at a neutral city with no league team (Mexico City, Dublin, Frankfurt, Berlin,
+  Barcelona, Sao Paulo). A placement that would break a schedule rule that held before it is refused (#132: the road
+  blocks of section 64 replaced the old "no transatlantic trips in consecutive games"; a game abroad is a road game for
+  both clubs). A game in Europe moves to Sunday early (never primetime abroad). No home
   edge; the host's gate is paid as the league's fee; both clubs' international fans grow (the fan model's abroad game).
   A club may refuse once in 4 seasons with a reason; the league moves the game to the next club.
   (The 11v11 engine still gives the host its home side; a neutral-site flag is the sim session's work.)
@@ -5710,3 +5712,70 @@ session's list). Pressure came into range and sacks over it in 11-on-11, while g
 pass-rush proposals decide it. The slow set at this point: 70 of 84 pass; the 14 are #184 rating effects waiting on
 tuning proposals, QB realism's sacks (failing on main too), and three (the bell cow's share, scheme discipline's busts
 and freelancing) that moved with the tuning undone on 2026-12-09 (catch shift, batted balls, the pull read).
+
+## 64. The schedule (#132 schedule review, built 2026-12-11)
+
+Management (`mgmt/src/schedule.cpp`, `data/league/schedule.json`). Numbers marked placeholder are to tune; measured at
+batch end.
+
+**Opponents (the formula, 16-20 games, 2 conferences x 4 divisions x 4 teams).**
+- Division rivals twice (6); one own-conference division in full on a 3-year cycle (4); one other-conference division
+  in full on a 4-year cycle (4); the same-finish teams of the two other own-conference divisions (2).
+- **17th game:** the same-finish team of the other-conference division the club plays in full two years on. Home and
+  away 9 / 8: the first conference hosts the 17th game in even league years (counted from the first season), the second
+  in odd ones.
+- **Games 18-20** (#18's votes; judgement call, the proposal named no rule): same-finish games against the other
+  conference's two divisions still unplayed (one and three years on), then the opposite-finish team of the 17th game's
+  division. The 3- and 4-year cycles are unchanged.
+- Other league shapes: the balanced generator (division twice, the rest spread evenly).
+
+**Weeks.**
+- One bye (two at 18+ games, #18) in weeks 5-14; at most 6 clubs on a bye a week.
+- **Weeks 1-2 and the last two weeks are division games for every club** (Rob: always). Hard for the formula; the
+  balanced generator only tries.
+- **European road blocks** (replace "no back-to-back transatlantic away trips"). A trip is a run of road games in
+  consecutive weeks on the far side of the Atlantic; a bye or a game at home ends it. A North American club's European
+  club road games come in blocks of 2 back to back (one left over when it has an odd number); a European club's North
+  American road games come in swings of 2-3; no trip is longer than 3 games (international games included). Hard for the
+  formula; custom leagues (balanced generator) are held only to the length caps.
+- A division back from a road block takes its bye right after it where it can; otherwise the whole division rests the
+  same week (soft).
+- Soft: road trips at most 3 games, no rematch two weeks running, the holiday hosts at home in the holiday week.
+- The solver keeps the best schedule that meets the base rules (games, no clashes, byes); a road block or division week
+  it can't meet is reported (`check_schedule`, the soak's "fell short" row), never a crash.
+
+**Game days and slots** (all placeholder). The sim plays every game of a week on its game day; the slot bills it,
+sets rest days and the short-week preset.
+- Thursday night: one game a week (not the last week); a holiday week (week 12) gives the two traditional hosts (DET,
+  DAL) a Thursday day game when they are home. A club plays at most **one Thursday game** (holiday included), never a
+  road Thursday straight after a road game, never a Thursday after Monday night or a trip abroad, never in Europe. A
+  club off a bye isn't paired with one on a short week where avoidable.
+- Sunday night: one game; Monday night: one (two in week 1); late-season Saturdays: 2 games in each of the last 3 weeks.
+- **Primetime** (Thursday, Sunday night, Monday night) by draw: market (1-5) + last season's finish (4 - place) +
+  2 for rivals + 1 for a division game + a 0-3 random draw; at most **5 a club** (the design: about 5-6). Games in
+  Europe are Sunday early, never primetime.
+- The rest: Sunday early, or late when the home club sits 2+ hours west of the visitor; otherwise 35 % late.
+- Rest days: Thursday -3, Saturday -1, Sunday 0, Monday +1 from the week's Sunday.
+
+**Short week.** A Thursday game straight after last week's game takes the `short_week` practice preset (placeholder:
+recovery, two walkthrough days, Thursday-Friday off, no pads).
+
+**Travel ("where he flew from").** The travel penalty and the practice week's travel load use the leg the club flies
+to the game: from home; or, inside a road block, only the hop from the last game's city (no transatlantic flight).
+The transatlantic flight is paid once a trip, on the flight out (it stands for the flight home too). A home game never
+travels (fix: a European club's home game against a North American club used to load its practice week with an
+intercontinental travel day).
+
+**Flex (late season).** From 7 weeks before the end, 2 weeks ahead, the league moves a better Sunday afternoon game
+into Sunday night when its two clubs' win share beats the current game's by 0.15 (both under the primetime cap, not in
+Europe); once a week.
+
+**Release day.** Mid-May (May 13, placeholder): the schedule's news (primetime games, international games, the opener;
+your club's toughest stretch and any club whose draw is far out of line). Before it the opponents are known, the dates
+aren't (the UI shows the opponents only).
+
+**The fairness report** (`schedule_fairness`; the league tool's season report, the franchise export's
+`scheduleFairness`, the release news): per club the strength of schedule (opponents' win share last season), the rest
+differential (days of rest vs the opponent, summed), short weeks (5 days' rest or fewer), primetime and Thursday games,
+miles (every flight, out and home), trips abroad, the toughest 4-game stretch. Flags (placeholder): rest differential
+6+ days, 3+ short weeks, more than 5 primetime games, strength of schedule or miles 2 sd out of line.
