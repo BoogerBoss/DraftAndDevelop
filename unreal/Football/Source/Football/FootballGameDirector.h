@@ -219,7 +219,11 @@ private:
 	{
 		FString Text;
 		double ShowAt = 0.0;
+		int32 Index = -1;        // booth plan 7a: its place in the booth's lines (to tell the booth it was cut)
+		int32 Snap = -1;         // the play it is about
+		bool bDroppable = false; // optional, and its rule doesn't survive the snap: dropped if the next snap starts first
 	};
+	int32 BoothLinesDropped = 0; // booth plan 7b (the log's count)
 	TArray<FBoothLine> BoothQueue;
 	double BoothClock = 0.0;
 	fsim::GameState SnapState;       // the situation at this snap (for the HUD and field)

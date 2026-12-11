@@ -1867,3 +1867,84 @@ TEST_CASE("the three-and-out count: drives in a row, reset by any other drive en
     for (const auto& p : punts) said += p.second > 0;
     CHECK(said == 1);
 }
+
+// Booth plan 1e (commit only what plays): a line chosen and then let go by the angle-repeat check leaves no trace. Two
+// angle rules name the quarterback: the first, then a once-a-game line that waits for it. Chosen a snap or two after the
+// first (the same man), the second is let go; if the drop had recorded it, once-a-game would keep it silent for good.
+TEST_CASE("commit only what plays: an angle let go by the repeat check records nothing")
+{
+    RuleSet rs;
+    Booth::declare(rs);
+    rs.load_json(R"({"rules": [
+        {"id": "t.first", "event": "Angle", "speaker": "analyst", "slot": "angle", "when": {"said_t_first": 0}, "set": {"said_t_first": [1, 0]}, "lines": ["{qb} first."]},
+        {"id": "t.once", "event": "Angle", "speaker": "analyst", "slot": "angle", "when": {"said_t_first": 1}, "once_per_game": true, "lines": ["{qb} once."]}
+    ]})", "t.json");
+    rs.validate();
+    REQUIRE(rs.errors().empty());
+    int dropped_games = 0;
+    for (std::uint64_t seed = 31; seed <= 40; ++seed) {
+        BoothInfo bi = info(seed);
+        int asked = 0; // angle queries once the first line is said: the second rule holds on each
+        bi.query_log = [&](const std::string& event, const Facts& f) {
+            const auto it = f.find("said_t_first");
+            if (event == "Angle" && it != f.end() && it->second == 1) ++asked;
+        };
+        const Broadcast b = broadcast_game(setup(seed), rs, bi);
+        int first = 0, once = 0, first_snap = -1, once_snap = -1;
+        for (const Line& l : b.booth->lines()) {
+            if (l.rule == "t.first") ++first, first_snap = l.snap;
+            if (l.rule == "t.once") ++once, once_snap = l.snap;
+        }
+        if (first == 0 || asked == 0) continue;
+        CHECK(once == 1); // every query found it; a drop recorded nothing, so it is said at the next one that plays
+        if (asked > 1) { // it was let go at least once before it was said
+            ++dropped_games;
+            CHECK(once_snap - first_snap > 2);
+        }
+    }
+    MESSAGE("games with a let-go angle: " << dropped_games);
+    CHECK(dropped_games > 0);
+}
+
+TEST_CASE("booth plan 7: a story the ticker cuts at the snap comes back at a later set-up, or lapses; uncut, none does")
+{
+    const RuleSet rs = load_rules();
+    REQUIRE(rs.errors().empty());
+    int resumed = 0, cut = 0;
+    for (std::uint64_t seed : {23ULL, 24ULL, 25ULL, 26ULL}) {
+        BoothInfo b = info(seed);
+        b.season[0].facts = {{"wins", 6}, {"losses", 2}, {"games", 8}, {"streak", 3}, {"last_result", 1}, {"last_pf", 31}, {"last_pa", 10},
+                             {"div_rank", 1}, {"week", 9}};
+        b.season[0].tokens = {{"last_opponent", "Comets"}};
+        b.season[1].facts = {{"wins", 2}, {"losses", 6}, {"games", 8}, {"streak", -4}, {"last_result", -1}, {"last_pf", 17}, {"last_pa", 20},
+                             {"div_rank", 3}, {"week", 9}};
+        b.season[1].tokens = {{"last_opponent", "Pilots"}};
+        std::size_t seen = 0;
+        std::vector<std::string> cut_texts;
+        // the 3D ticker: every story still "waiting" from before this snap is dropped
+        auto ticker = [&](Booth& booth) {
+            const std::vector<Line>& all = booth.lines();
+            for (; seen < all.size(); ++seen)
+                if (all[seen].event == "Story" && all[seen].snap >= 0 && all[seen].optional && !all[seen].survives_snap) { // (cut keeps only those naming a team)
+                    booth.cut(seen);
+                    cut_texts.push_back(all[seen].text);
+                }
+        };
+        const Broadcast g = broadcast_game(setup(seed), rs, b, true, {}, ticker);
+        cut += static_cast<int>(cut_texts.size());
+        for (const Line& l : g.booth->lines()) {
+            if (l.event != "Resume") continue;
+            ++resumed;
+            bool names_one = false;
+            for (const std::string& t : cut_texts) names_one = names_one || l.text.find(t) != std::string::npos;
+            CHECK_MESSAGE(names_one, l.text);
+            MESSAGE(l.text);
+        }
+        const Broadcast plain = broadcast_game(setup(seed), rs, b, true);
+        for (const Line& l : plain.booth->lines()) CHECK(l.event != "Resume");
+    }
+    MESSAGE("stories cut " << cut << ", resumed " << resumed);
+    REQUIRE(cut > 0);
+    CHECK(resumed > 0);
+    CHECK(resumed <= cut);
+}

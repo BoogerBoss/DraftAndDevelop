@@ -1289,10 +1289,15 @@ void GameSession::journal(Json entry)
     journal_.push_back(std::move(entry));
 }
 
-void GameSession::record_played(const SimBoxScore& box)
+void GameSession::record_played(const SimBoxScore& box, const std::vector<std::string>& boothSaid)
 {
     if (replaying_) return;
     Json j = box_json(box);
+    if (!boothSaid.empty()) {
+        Json said = Json::array();
+        for (const std::string& k : boothSaid) said.push_back(k);
+        j["boothSaid"] = said;
+    }
     j["day"] = w().today;
     journal_.push_back(std::move(j));
 }
@@ -1407,11 +1412,18 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
                     return nullptr;
                 }
                 s->played_[b.gameId] = b;
+                if (e.contains("boothSaid"))
+                    for (const auto& k : e.at("boothSaid")) s->playedSaid_[b.gameId].push_back(k.get<std::string>());
             }
         GameSession* self = s.get();
         if (!s->played_.empty()) {
             s->engine_.mine = [self](const GameRequest& g) { return self->played_.count(g.id) > 0; };
-            s->engine_.human = [self](const SimMatch& m) { return self->played_.at(m.request.id); };
+            s->engine_.human = [self](const SimMatch& m) {
+                // the booth's season memory from that game, as game day wrote it (booth plan 4a)
+                if (const auto it = self->playedSaid_.find(m.request.id); it != self->playedSaid_.end())
+                    for (const std::string& k : it->second) self->w().boothSaid[k] = self->w().year.season; // apply_booth_said
+                return self->played_.at(m.request.id);
+            };
         }
         s->replaying_ = true;
         for (const auto& e : journal) {

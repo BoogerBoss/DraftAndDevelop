@@ -296,7 +296,7 @@
   {"id": "call.run.short_yardage.stop", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"kind_run": 1, "has_carrier": 1, "down": [3, 4], "first_down": 0, "distance": {"max": 2}, "near_line": 0},
    "lines": [
      "{carrier}... stopped short! {gain_said}.",
-     "{carrier} into the line... {def.s} hold! {gain_said}.",
+     "{carrier} into the line... and {def.s} hold! {gain_said}.",
      "{down_distance}, and {carrier} is denied. {gain_said}.",
      "{carrier} can't find a hole. {gain_said}."]},
   {"id": "call.run.td.goal_line", "event": "PlayCall", "speaker": "pbp", "slot": "live", "when": {"kind_run": 1, "has_carrier": 1, "td": 1, "to_goal": {"max": 3}}, "priority": 6,

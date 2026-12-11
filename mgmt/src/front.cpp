@@ -48,7 +48,8 @@ struct Front::Impl {
     }
 
     // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
-    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {})
+    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {},
+                          std::shared_ptr<std::vector<std::string>> said = nullptr)
     {
         auto fm = std::make_shared<FrontMatch>();
         fm->booth = std::move(booth);
@@ -81,7 +82,8 @@ struct Front::Impl {
             sim_rest_of_game(game, t);
             box = finish_sim_match(sm, game, t);
         }
-        if (s) s->record_played(box); // a save keeps the game as played
+        // a save keeps the game as played, and what the booth told for the season (booth plan 4a)
+        if (s) s->record_played(box, said ? *said : std::vector<std::string>{});
         return box;
     }
 
@@ -269,7 +271,7 @@ void Front::play_game()
             // The booth's snapshot (#110), taken here on the worker that owns the World; what it says comes back after.
             auto said = std::make_shared<std::vector<std::string>>();
             fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
-            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth));
+            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), said);
             apply_booth_said(s.w(), *said);
             return box;
         };

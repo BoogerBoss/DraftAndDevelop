@@ -578,6 +578,26 @@ static std::string weight_words(int lb)
     return fcall::number_words(h) + " " + fcall::number_words(rest);
 }
 
+// Booth plan 4b: each rule's last airing this season, in weeks before `week` (the season memory holds
+// "rule|<id>|w<week>" -> season; a rule heard in several weeks keeps the latest).
+static std::map<std::string, int> rule_memory(const World& w, int week)
+{
+    std::map<std::string, int> ago;
+    const std::string prefix = "rule|";
+    for (auto it = w.boothSaid.lower_bound(prefix); it != w.boothSaid.end() && it->first.compare(0, prefix.size(), prefix) == 0; ++it) {
+        if (it->second != w.year.season) continue;
+        const std::size_t bar = it->first.rfind("|w");
+        if (bar == std::string::npos || bar <= prefix.size()) continue;
+        const int k = std::atoi(it->first.c_str() + bar + 2);
+        if (k <= 0 || k >= week) continue;
+        const std::string id = it->first.substr(prefix.size(), bar - prefix.size());
+        const auto [at, fresh] = ago.emplace(id, week - k);
+        if (!fresh) at->second = std::min(at->second, week - k);
+    }
+    return ago;
+}
+static std::string rule_key(const std::string& id, int week) { return "rule|" + id + "|w" + std::to_string(week); }
+
 fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine)
 {
     fcall::BoothInfo info;
@@ -972,6 +992,16 @@ fcall::BoothInfo booth_info(World& w, const SimMatch& m, const SimEngine* engine
         const Player* p = who(*wp, mc, side, person);
         if (p) wp->boothSaid[p->id + "|" + topic] = season;
     };
+    const int week = m.request.week; // 0 in the playoffs: no rule memory there
+    info.rule_heard_ago = [wp, week](const std::string& rule) {
+        if (week <= 0) return -1;
+        const auto ago = rule_memory(*wp, week);
+        const auto it = ago.find(rule);
+        return it == ago.end() ? -1 : it->second;
+    };
+    info.mark_rule_heard = [wp, season, week](const std::string& rule) {
+        if (week > 0) wp->boothSaid[rule_key(rule, week)] = season;
+    };
     return info;
 }
 
@@ -1078,6 +1108,16 @@ fcall::BoothInfo booth_snapshot(World& w, const SimMatch& m, const SimEngine* en
         if (it == people->end()) return;
         it->second.said.insert(topic);
         if (said) said->push_back(it->second.id + "|" + topic);
+    };
+    // booth plan 4b: the rules' last airings, copied now; a rule heard goes into `said` like any season mark
+    const int week = m.request.week;
+    auto ruleAgo = std::make_shared<const std::map<std::string, int>>(week > 0 ? rule_memory(w, week) : std::map<std::string, int>{});
+    info.rule_heard_ago = [ruleAgo](const std::string& rule) {
+        const auto it = ruleAgo->find(rule);
+        return it == ruleAgo->end() ? -1 : it->second;
+    };
+    info.mark_rule_heard = [said, week](const std::string& rule) {
+        if (said && week > 0) said->push_back(rule_key(rule, week));
     };
     return info;
 }

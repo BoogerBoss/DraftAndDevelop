@@ -431,3 +431,36 @@ after it, even when the line itself is the same.
   down). Week 14 Q4 8:02: "I'd want a quarterback sneak", then "Not the sneak I wanted, but the Forge got it. Birchland
   threw it on fourth and one, and the chains move." (the final replay draws the other wording: "I'd have run the
   sneak. The Forge threw it instead, and it worked.")
+
+## Fixed since (Session B2: momentum cause, the post-score window, postgame facts, 2026-12-10)
+
+Booth tests pass (56 cases). Built on Phase 1d/1e (seeds per draw, commit only what plays), so the golden diff is
+small; see the last point for the numbers after the full-name coin fix. The golden set is updated with B2.
+
+- **A5, momentum cause:** new Momentum facts `mom_cause` (what the side the note names did last since the previous
+  note: a score, a takeaway, a stop forced (a punt, downs or a missed field goal), a big play of 20+ yards) and
+  `mom_cause_ago` (plays since). `mom.over` is split: `mom.over.stop` ("stops them cold", a stop or a takeaway in the
+  last two plays), `mom.over.score` (a score in the last two plays: the touchdown, the try, the kickoff), and the
+  generic `mom.over` keeps the two lines that fit any cause. In the 20 tune games: 4 stop lines, 2 score lines, and 18
+  generic notes (no stop, takeaway or score in the last two plays). The note's timing (one record late, the sim's meter) is
+  unchanged. Week 14's Q2 6:06 note no longer fires since 1d (its chance roll), so there is no before/after there.
+- **B2, the missed extra point:** the post-score window: on a try, the analyst's room runs 40 s past the try's line,
+  so the touchdown's lines no longer use it up. `xp.miss` hands off to `KickFollow`, with `kf.xp.miss`,
+  `kf.xp.miss.late` (six minutes or less, close), `kf.xp.miss.three` (now up three: a field goal ties) and
+  `kf.xp.miss.short` (still down one). New fact `td_result` on every snap and kick event: what a touchdown and the
+  kick would do for the offense (lead, tie, not enough). Four two-minute `ClockNote` rules use it, once a game each:
+  `clock.td.wins` (down 4-5), `clock.td.six`, `clock.td.ties` (down 7), `clock.td.short` (down 8). Week 14: Q4 4:34
+  "Think about what that does. The Skyline only need a field goal to tie it now, not a touchdown."; on the last drive
+  "They need a touchdown. Get it, make the kick, and they're ahead."
+- **B4, postgame:** new GameEnd / SegmentFollow facts `pass_leader_yds`, `rush_leader_yds`, `rec_leader_yds`,
+  `rec_leader_catches`, `to_margin` (the winner's) and `open_take`. Seven rules: big days (`seg.end.analyst.pass.big`
+  350+, `.rush.big` 130+, `.rec.big` 150+), the turnover battle (`.to.won` by 2+, `.to.lost`), and the pregame
+  turnovers take proved right or wrong (`.take.right`, `.take.wrong`; not heard in the golden games). Week 14: "The
+  Skyline won the turnover battle and still lost. You don't see that very often." Only one postgame analyst line
+  plays, so Jimenez's 218 yards still go unsaid there; no PlayerOfGame event was added.
+- **The full-name coin (fixed after B2, Rob 2026-12-11):** off the field a man is named in full about half the time
+  by `coin()`, which hashed the game's running line count, so any line added or dropped earlier flipped later coins
+  (the 5 far-off changes, up to 71 plays away). It is now a draw keyed like the city turn: the record, the event, the
+  follow-up depth, the man and his place among the names drawn on the line. On its own it changed 108 golden lines,
+  each a full name for a surname or back. With it, B2's diff is 50 lines: 44 the new rules' own and 6 the next line's
+  team name form. The golden set is updated with both (152 lines in 21 games).

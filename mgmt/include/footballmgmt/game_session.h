@@ -246,8 +246,9 @@ public:
     Advice advice(const AnSituation& s, const std::string& kind) const { return game_day_advice(w(), team_, s, kind); }
     bool advice_on() const { return w().analytics.adviceOn; }
     void set_advice_on(bool on) { w().analytics.adviceOn = on; }
-    // A game played outside the engine: its box score goes in the journal, so a load replays it as played.
-    void record_played(const SimBoxScore& box);
+    // A game played outside the engine: its box score goes in the journal, so a load replays it as played; with what
+    // the booth told that game for the season (booth plan 4a: World::boothSaid's keys, applied again on the replay).
+    void record_played(const SimBoxScore& box, const std::vector<std::string>& boothSaid = {});
     std::size_t journal_size() const { return journal_.size(); }
     std::uint64_t fingerprint() const;  // every player's team, status and ratings, the day and the log length
 
@@ -282,6 +283,7 @@ private:
     bool replaying_ = false;             // load is replaying the journal (nothing is journalled twice)
     int replayEnd_ = -1;                 // load: the day the command being replayed ended on
     std::map<std::string, SimBoxScore> played_; // load: games played outside the engine, by game id
+    std::map<std::string, std::vector<std::string>> playedSaid_; // load: the booth's season memory from those games
     PlanChoice plan_;                    // your game plan (unset parts: the staff's)
     std::vector<PlanRecord> planRecords_;
     struct FaBid { int season = 0; bool done = false; };

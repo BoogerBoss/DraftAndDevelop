@@ -608,6 +608,28 @@ struct LeagueGame {
     fsim::GameSetup setup;
     std::array<SimRoster, 2> roster; // 0 home, 1 away
 };
+// #74: one game's style line into a player's season style stats (a game, the sums).
+inline void add_style_stats(StyleStats& s, const fsim::StyleLine& l)
+{
+    ++s.games;
+    s.dropbacks += l.dropbacks;
+    s.throws += l.throws;
+    s.scrambles += l.scrambles;
+    s.throwaways += l.throwaways;
+    s.throwDepth += static_cast<double>(l.throw_depth);
+    s.timeToThrow += static_cast<double>(l.time_to_throw);
+    s.missedTackles += l.missed_tackles;
+    s.forcedFumbles += l.forced_fumbles;
+    s.interceptions += l.interceptions;
+    s.bigPlaysAllowed += l.big_plays_allowed;
+    s.targetsAllowed += l.targets_allowed;
+    s.carries += l.carries;
+    s.outsideRuns += l.outside_runs;
+    s.beforeContact += static_cast<double>(l.before_contact);
+    s.puntsFielded += l.punts_fielded;
+    s.fairCatches += l.fair_catches;
+}
+
 // #74: a played game's style lines into each player's season style stats (games, sums), by person.
 inline void record_style_lines(World& w, const LeagueGame& g, const fsim::Game& game)
 {
@@ -616,25 +638,7 @@ inline void record_style_lines(World& w, const LeagueGame& g, const fsim::Game& 
         for (int i = 0; i < fsim::kPeople; ++i) {
             const std::string& id = g.roster[static_cast<std::size_t>(side)].person[static_cast<std::size_t>(i)];
             if (id.empty()) continue;
-            const fsim::StyleLine& l = game.style(side, i);
-            StyleStats& s = w.file(id).style[season];
-            ++s.games;
-            s.dropbacks += l.dropbacks;
-            s.throws += l.throws;
-            s.scrambles += l.scrambles;
-            s.throwaways += l.throwaways;
-            s.throwDepth += static_cast<double>(l.throw_depth);
-            s.timeToThrow += static_cast<double>(l.time_to_throw);
-            s.missedTackles += l.missed_tackles;
-            s.forcedFumbles += l.forced_fumbles;
-            s.interceptions += l.interceptions;
-            s.bigPlaysAllowed += l.big_plays_allowed;
-            s.targetsAllowed += l.targets_allowed;
-            s.carries += l.carries;
-            s.outsideRuns += l.outside_runs;
-            s.beforeContact += static_cast<double>(l.before_contact);
-            s.puntsFielded += l.punts_fielded;
-            s.fairCatches += l.fair_catches;
+            add_style_stats(w.file(id).style[season], game.style(side, i));
         }
 }
 

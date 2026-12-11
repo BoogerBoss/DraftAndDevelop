@@ -24,9 +24,32 @@ rule can't guarantee, a duplicate id).
   "set": {"said_x": [1, 10]}, // memory: value, and snaps it lasts (0 or a bare value: the rest of the game)
   "then": "Follow",       // a follow-up event, looked up when this line ends (often the other speaker)
   "says": ["turnovers"],  // the line link: subjects this line leaves on the table                 [optional]
-  "after": {"turnovers": ["..."]} // variants that pick a subject up, said instead of `lines` [optional]
+  "after": {"turnovers": ["..."]}, // variants that pick a subject up, said instead of `lines` [optional]
+  "fit": {"team_week": {"ideal": 17, "span": 10}}, // a story's ideal state: ranks rules tied on score [optional]
+  "survives_snap": false, // an optional line the 3D ticker still shows after the next snap   [optional]
+  "dormant": "never fires: ... Wakes with ..." // a rule kept although nothing produces its moment yet [optional]
 }
 ```
+
+**Fit** (booth plan 6a, after SCoReS). `fit` gives a rule's ideal state, one fact at a time: a number (span 8) or
+`{"ideal": x, "span": s}`. Each fact's closeness is 1 - |value - ideal| / span (at least 0); the rule's fit is the mean.
+Fit only ranks rules tied on score, and only when one of them has a fit; a rule without one counts 0.5. A winner on an
+optional event whose fit is below 0.25 stays quiet (6b). The decision log shows each candidate's fit (`[id, score,
+fit]`). In use: `story.season.race` (fits better the later the week), `ranks.scoring` and `ranks.power` (the better
+the rank, the better the fit).
+
+**Dormant rules** (booth plan 2, Rob 2026-12-11). A rule whose moment the sim or management never produces yet is
+kept, with `dormant` saying why it never fires and what would wake it (the AI throwing a lob, the sim recording contact
+on catches, a head coach being replaced). The loader ignores the field; `tools/commentary/coverage.py` reports such a
+rule as dormant instead of dead, so the dead list stays the rules that need a look.
+
+**Stale lines in 3D** (booth plan 7). The 3D ticker queues lines to their moments; when the next snap starts, an
+optional line still waiting (`optional_line`: the analyst, angles, stories, notes, tallies, momentum, sifted
+stories) is dropped unless its rule has `survives_snap`, so a line about one play never starts after the next
+snap. A dropped story that names one of the two teams comes back at the next set-up with time to talk (not a hurry-up,
+the two-minute drill or fourth down), within 6 snaps: event `Resume` (facts `quarter`, `clock`, `margin`,
+`late_close`, `blowout`, `cut_pbp`: the play-by-play man was telling it; token `{cut_line}`: the story as it was
+written), told by the same speaker. Headless games never cut a line, so nothing here changes them.
 
 **The line link** (voice bible, 2026-12-04: a line answers the line before it). A rule's `says` names the subjects
 its line leaves on the table. The next line on the same snap sees each as the fact `after_<subject>` = 1. A rule with
@@ -150,6 +173,7 @@ plain `completed: 1` rule, then `completed: 1, down: 3`, then `completed: 1, dow
 | down, distance, yardline, to_goal | before the snap; yardline from the offense's own goal (1-99) |
 | red_zone, goal_to_go, two_minute, hurry, late_close, blowout, early, overtime, playoff | 0/1 |
 | margin, wp | the offense's lead before the snap; its win probability (0-1) |
+| td_result | what a touchdown and the extra point would do now, for the offense: `lead` 1 (down 1-6), `tie` 2 (down 7), `not_enough` 3 (down 8 or more), `none` 0 (not behind). On kick events too, for the kicking team |
 | going_for_it, home_offense | 4th down and not kicking; the home team has it |
 | kind_pass, kind_run, kind_scramble, kind_sack | what the snap was |
 | thrown, has_target, completed, incomplete, intercepted, sacked, dropped, throwaway, contested, tipped | pass result |
@@ -221,7 +245,7 @@ the one-line `an.*` reads, topic `breakdown`). Facts:
 | fooled, press_bail, mugged | before the snap: a disguise fooled the QB; the corners showed press and bailed; A-gap pressure shown (1 single, 2 double) |
 | box, align_errors | defenders in the box at the snap; defenders lined up wrong |
 | pump_bit | defenders who bit on the QB's pump fake (0 no pump) |
-| ttt, blockers, chipped | time to throw (s, -1 none); who blocked (the line plus anyone kept in); the back's chip landed |
+| ttt, blockers, chipped | time to throw (s; on a sack, time to the sack; -1 none); who blocked (the line plus anyone kept in); the back's chip landed |
 | coverer_pos_group, breaker_pos_group | (managed games) the man in coverage's / the breakup man's position: 1 cornerback, 2 safety, 3 linebacker, 4 defensive lineman; tokens `{coverer_pos_words}`, `{breaker_pos_words}` (need `<role>_known: 1`). Every role has `_pos_group` and `{_pos_words}` |
 
 Memory: `said_def_cov3` (the first cover-three breakdown in a game says what cover three is; later ones don't).
@@ -244,14 +268,18 @@ none.
 overtime, kick_result, touchback, fair_catch, returned, return_td, kick_out, downed, muffed, blocked, made, short,
 kick_distance, net, inside20, return_yards, big_return, first_down, td, turnover, points, tied_now, lead_change,
 lead_taken, foul, foul_on_offense, kind_kickoff, kind_punt, kind_fg, kind_xp, kind_two, kind_onside, angle_top, angle_drive,
-angle_three_out. Tokens: `{kicking} {receiving} {kicker}
+angle_three_out, td_result. A try (extra point or two) leaves room for the analyst's `KickFollow` (the post-score window: the
+touchdown's lines no longer use up the break). Tokens: `{kicking} {receiving} {kicker}
 {returner} {distance} {ret} {spot_next} {next_down_distance} {lead_score} {leader} {trailer} {foul_words} {flagged}
 {pbp} {analyst} {angle_team} {angle_other} {drive_plays} {drive_yards} {drive_time}` (returner and ret need
 `returned: 1`).
 
 **Segments** - `GameOpen`, `QuarterEnd`, `Halftime`, `TwoMinute`, `GameEnd`, `SegmentFollow`. Facts: quarter,
 clock (seconds left in the quarter: 900 at the open, 120 at the two-minute warning, 0 at a quarter's end and the final), tied_now, margin_abs, playoff, overtime, late_close, blowout, points_total, has_pass_leader, has_rush_leader,
-has_rec_leader. Tokens: `{home} {away} {home_city} {away_city} {pbp} {analyst} {leader} {trailer} {lead_score}
+has_rec_leader. At `GameEnd` / `SegmentFollow` after the final: `pass_leader_yds`, `rush_leader_yds`, `rec_leader_yds`,
+`rec_leader_catches` (the leaders' numbers), `to_margin` (the winner's takeaways less its giveaways; 0 in a tie) and
+`open_take` (the analyst's pregame take: `qbs` 1 and `playoff` 2 are turnovers; `streaks` 3, `gap` 4, `shootout` 5,
+`defences` 6, `opener` 7; 0 none). Tokens: `{home} {away} {home_city} {away_city} {pbp} {analyst} {leader} {trailer} {lead_score}
 {quarter} {pass_leader} {pass_line} {rush_leader} {rush_line} {rec_leader} {rec_line} {key_play}`.
 
 ## People (management's background; #110 C3/C8)
@@ -492,9 +520,11 @@ kicking team (the receiver of the first half kicks to start the second, as after
 
 **Momentum** (#90; event `Momentum`, slot `note`, before a snap; follow-up `MomentumFollow`): what the sim's momentum
 level shows, never the meter. `mom_kind` 1 a team got rolling (its level 3 or more; `mom_swung` 1 when it had been the
-other side's), 2 the run is over (back to even; `{mom_team}` is the side that stopped it); `mom_level` (the team's
+other side's, now or with their run ended in the last 15 plays), 2 the run is over (back to even; `{mom_team}` is the side that stopped it); `mom_level` (the team's
 level), `mom_home` (the team is at home: the crowd), `mom_margin`, `blowout`, `late`, `quarter`, `clock` (as the line is said), `playoff`; tokens
-`{mom_team} {mom_other} {home_city}`. Read after the play (the next record's level) and said before the next snap;
+`{mom_team} {mom_other} {home_city}`. `mom_cause` (A5) is what `{mom_team}` did last since the previous note: `score` 1,
+`takeaway` 2, `stop` 3 (a punt, downs or a missed field goal forced), `big_play` 4 (20 yards or more), `none` 0;
+`mom_cause_ago` the plays since (a touchdown's kickoff is 2; 99 with no cause). Read after the play (the next record's level) and said before the next snap;
 a caller that gives no level after the play (the 3D game today) gets it from each record's own level, a play later.
 Each momentum rule at most twice a game. A timeout called while the other side is rolling: `caller_against` on
 `Timeout` / `TimeoutFollow` (`to.momentum`, once a game).
@@ -626,6 +656,60 @@ report)`) to `presnap()`, so `Read` rules speak there too. When you call the off
 
 ## Memory facts
 Rules may test and `set` any `said_*` or `mem_*` fact (0 until set).
+
+`self.games_since_heard` (booth plan 4b): the weeks since this rule last aired, this season (99 if it hasn't). A rule
+with a `topic` shares the memory with the topic's other rules, so a callback can follow another line on the topic:
+`res.safety.again` (`"self.games_since_heard": 1`, topic `safety`) says "a safety for the second week in a row" when
+last week's game had one. Only league games keep it (management's season memory); `tune --booth` games never have it.
+
+Each Story family (its rules with one `story` value) should keep a rule that can come back: not `once_per_game`, no
+`max_per_game`, and not held back by a `said_` mark it sets itself. The loader warns (`no_repeatable_story`) when
+every rule in a family is limited (booth plan 4c, Hades' pattern: most lines once, a repeatable pool for the gaps).
+
+## Story sifting (booth plan 5)
+Stories that take several plays come from patterns in `data/commentary/patterns/*.json` (their own folder; the
+loader checks them with the line files). The booth writes a chronicle of small events as the game goes; each pattern
+watches it.
+
+| Event | Numbers |
+| --- | --- |
+| `pass` | `team`, `completed`, `throwaway` (a counted pass) |
+| `carry` | `team`, `who`, `drive`, `gain` (a designed run) |
+| `turnover` | `team` (who gave it away), `other` |
+| `possession` | `team` (who has it now), `other`, `turnover` (it came off a takeaway) |
+| `drive_end` | `team`, `three_out` (a punt after three snaps or fewer; 0 for any other drive end) |
+| `red_trip` | `team`, `other`, `td` (a drive that reached the 20, when it ends) |
+| `score` | `team`, `other`, `points`, `td` |
+| `margin` | `team`, `other`, `margin` (from `team`'s side; both sides after every score) |
+| `td_catch` | `team`, `who` (the catcher), `who_cover` (the man covering him) |
+| `interception` | `team` (the defense), `who` (the interceptor), `who_target` (the man it was meant for) |
+
+Teams are 0 home, 1 away; a person (`who...`) is team * 100 + his index in the game.
+
+```
+{"id": "answer_drive",
+ "stages": [{"bind": "first", "type": "score", "when": {"td": 1}, "vars": {"team": "?other"}},
+            {"bind": "answer", "type": "score", "when": {"td": 1}, "vars": {"team": "?team", "other": "?other"}}],
+ "unless_between": [{"from": "first", "to": "answer", "type": "possession", "vars": {"team": "?other"}}],
+ "max_plays": 14}
+```
+
+A stage is one event (`type`, `when` like a rule's, `vars`: `"?v"` binds the variable the first time and must
+match after, `"!?v"` must differ); `repeat` N needs N such events. Events between stages are ignored unless an
+`unless_between` clause catches one (`from` / `to` stage names; left out: from the start / to the end), which kills
+the match. `max_plays`: a match older than that many records dies. A match counts once: a new one starts only when no
+live match holds the same bindings, and a finished match whose pattern has an `unless` with no `to` stays (spent)
+until that breaks it, so "five straight" fires once a streak. `each`: a spent match fires again on every further
+event that fits its last stage. `brewing_at` N: N stages done reports the story early. `hand_off` `"angle"`: the
+booth's own code takes it (the ported QB streaks and three-and-outs, `10-ported.json`).
+
+Every other finished, brewing or dead-while-brewing match raises event `Sifted` (slot `angle`), with `sift_kind`
+(1 finished, 2 brewing, 3 called wrong), `now.<id>` (this raise's story), `quarter`, `clock`, `margin`, `late_close`,
+`playoff`, and tokens `story_<variable>` (a team for `team...`/`other`, a person for `who...`: `{story_team.s}`,
+`{story_player}`). Every query also carries `story.<id>` (the record it finished on and the next), `brewing.<id>`
+(while it brews) and `called_wrong.<id>` (the rest of the game, after a brewing match died: the analyst can own the
+miss). `tune --booth N --booth-sift` prints game 1's matches play by play and, per pattern, the games it finished in
+and the furthest stage it reached.
 
 ## Editing in a spreadsheet
 `py tools/commentary/lines_csv.py export` writes `data/commentary/lines.csv` (one row a line); edit it in Excel and

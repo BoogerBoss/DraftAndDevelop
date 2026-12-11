@@ -449,7 +449,20 @@ void AFootballGameDirector::ShowNextSnap()
 	Play = MakeUnique<fsim::PassPlay>(Call); // the formation, shown before the snap
 	if (Booth) // the booth's set-up for the snap about to happen
 	{
-		for (const FBoothLine& L : BoothQueue) Ticker.Add(L.Text); // whatever the last play still had waiting goes now
+		// Whatever the last play still had waiting: a call the play needed shows now; an optional line about an earlier
+		// play is dropped (booth plan 7b: a line about play N never starts after play N+1 snaps), and a dropped story
+		// can come back at a later set-up (7c).
+		for (const FBoothLine& L : BoothQueue)
+		{
+			if (L.bDroppable)
+			{
+				Booth->cut(size_t(L.Index));
+				++BoothLinesDropped;
+				UE_LOG(LogTemp, Log, TEXT("Booth: dropped a line about play %d at the next snap (%d so far): %s"), L.Snap, BoothLinesDropped, *L.Text);
+				continue;
+			}
+			Ticker.Add(L.Text);
+		}
 		BoothQueue.Reset();
 		// What the defense shows, for the analyst's read: only when the AI's call stands (you calling the offense can
 		// change the personnel after this).
@@ -628,7 +641,8 @@ void AFootballGameDirector::FeedBooth()
 		// (The game leaves seconds between snaps, not a broadcast's 35: the waits are kept within 2 s.)
 		const double Wait = L.snap == SnapRecord && L.slot != "set-up" ? FMath::Clamp(L.at - PlayEnd, 0.0, 2.0) : 0.0;
 		Last = FMath::Max(Last, BoothClock + Wait); // (in order: never ahead of a line queued before it)
-		BoothQueue.Add({FString::Printf(TEXT("%s: %s"), UTF8_TO_TCHAR(Who.c_str()), UTF8_TO_TCHAR(L.text.c_str())), Last});
+		BoothQueue.Add({FString::Printf(TEXT("%s: %s"), UTF8_TO_TCHAR(Who.c_str()), UTF8_TO_TCHAR(L.text.c_str())), Last, k, L.snap,
+		                L.optional && !L.survives_snap});
 	}
 	BoothLinesShown = BoothLinesShown >= 0 ? int32(Lines.size()) : -int32(Lines.size()) - 1;
 	PumpBooth(0.f);

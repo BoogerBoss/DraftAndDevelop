@@ -16,10 +16,13 @@
 #include <vector>
 
 #include "footballcall/rules.h"
+#include "footballcall/sifter.h"
 #include "footballsim/events.h"
 #include "footballsim/game.h"
 
 namespace fcall {
+
+struct Decision; // booth plan 2a, below
 
 struct BoothInfo {
     std::array<std::string, 2> team;   // nicknames as said: "Freedom", "Founders" (0 home, 1 away)
@@ -44,6 +47,12 @@ struct BoothInfo {
     // Season memory (#110 C8): has the booth told this story (topic) about him this season? / it just did.
     std::function<bool(int team, int person, const std::string& topic)> said_this_season;
     std::function<void(int team, int person, const std::string& topic)> mark_said;
+    // A rule's own last airing (booth plan 4b): the weeks since the booth said this rule (by heard_key: its topic, or its
+    // id) this season (none: -1), and "it just did". Asked only for the keys of rules that test self.games_since_heard.
+    std::function<int(const std::string& rule)> rule_heard_ago;
+    std::function<void(const std::string& rule)> mark_rule_heard;
+    // Tools: the sifter's news as it happens (booth plan 5f, --booth-sift): the record index and "complete <id> ?v=x".
+    std::function<void(int index, const std::string& what)> sift_log;
     // The game's stories (#110 C3 stories; management fills these, all optional): what the booth knows away from the field.
     // A team's season so far (facts, per team: wins, losses, ties, games, streak (+ won N straight, - lost N),
     // last_result (1 won, -1 lost, 0.5 tied, 0 no game yet), last_pf / last_pa / last_home (its last game), div_rank,
@@ -87,6 +96,22 @@ struct BoothInfo {
     // Tools and tests only (the fog test, fact observation): every query the booth makes - the event and its whole
     // fact bag, just before a line is chosen for it. Reads only; empty in a game.
     std::function<void(const std::string& event, const Facts& facts)> query_log;
+    // Tools only (booth plan 2a, the decision log): every decision the booth makes, said or silent, right after it.
+    std::function<void(const Decision&)> decision_log;
+};
+
+// One booth decision (booth plan 2a): the event raised, where, what select() saw, and the outcome - the rule said and
+// its variant, or why it stayed silent (select's reason, or "angle_repeat": the pick let go by the repeat check).
+struct Decision {
+    const std::string* event = nullptr;
+    const std::string* slot = nullptr;
+    int snap = 0, quarter = 1, depth = 0;
+    double clock = 0;
+    const Facts* facts = nullptr;
+    const SelectTrace* trace = nullptr;
+    const Rule* said = nullptr;
+    int variant = -1;
+    std::string silent;
 };
 
 // The facts' types (fact_types.cpp, booth plan 1a): enums with their labels, bools, the ranges the README states and
@@ -164,6 +189,8 @@ struct Line {
     std::vector<std::string> says; // the subjects it left on the table (the next line may pick one up)
     std::string link;            // the subject it picked up from the line before ("" none)
     std::string restates;        // its rule's restates tag (the next line may not restate it)
+    bool optional = false;       // booth plan 7: silence would do (optional_line); the 3D ticker may drop it
+    bool survives_snap = false;  // ... unless its rule says it still stands after the next snap
 };
 
 class Booth {
@@ -228,6 +255,7 @@ private:
         int snaps = 0; // the counted snaps (plays: every record, a flag before the snap too)
         int counted_at = -1; // the snap index last counted in snaps (drive_facts may come before or after)
         bool punted = false; // it ended in a punt (the three-and-out count is kept by the punt itself)
+        bool td = false;     // it scored a touchdown (the red-zone trip's result, booth plan 5)
     };
     // A team's game in numbers (#110 group 1, the broadcast's graphics): third downs, red-zone trips, giveaways and
     // the points scored off the other side's, accepted flags against it, yards, time of possession, field goals.
@@ -304,7 +332,7 @@ private:
     // quarterback"), .p possessive; a capital base ({Off.s}) starts the sentence. Says "the " + the nickname.
     std::string team_form(std::string base, char form);
     std::string person(int team, int p, bool full);
-    bool coin(int who) const;
+    bool coin(int who);
     struct Background {
         Facts facts;
         Tokens tokens;
@@ -330,7 +358,14 @@ private:
     const RuleSet& rules_;
     BoothInfo info_;
     Memory mem_;
-    fsim::Pcg32 rng_;
+    std::string draw_event_;    // the event being said (a draw key)
+    int team_names_in_line_ = 0; // fresh team mentions drawn for on this line (a draw key)
+    int person_names_in_line_ = 0;
+    std::map<std::string, double> heard_ago_; // booth plan 4b: weeks since each self-referencing key aired // full-name coins drawn on this line (a draw key)
+    static constexpr int kCityShare = 24; // percent of fresh mentions that take the city
+    bool city_turn(int team);
+    std::set<std::pair<int, int>> men_in(const std::string& raw) const;
+    int depth_ = 0; // how deep in follow-ups ("then") the current choice is: part of its draw key (booth plan 1d)
     std::vector<Line> lines_;
     int snaps_ = 0;          // records seen
     int index_ = 0;          // the current record's index
@@ -394,6 +429,13 @@ private:
     int last_kind_ = -1;                           // the last record's PlayKind
     std::pair<int, int> last_down_{-1, -1};        // the last record's (offense, down)
     int mom_rolling_ = -1;                         // #90: the team the booth said has the momentum (-1 none)
+    int mom_ended_ = -1, mom_ended_at_ = 0;         // the team whose run last ended, and the record it ended on
+    static constexpr int kSwingSnaps = 15;         // a run that ended this many records ago or fewer still swings
+    // A5: what moved the meter each side's way since the last momentum note (mom_cause): 1 a score, 2 a takeaway, 3 a
+    // stop (a punt, downs or a missed field goal forced), 4 a big play (20+ yards); the latest (on one play, the
+    // strongest in that order); mom_cause_ago: records since it
+    std::array<int, 2> mom_cause_{}, mom_cause_at_{}; // the latest cause each side's way, and the record it came on
+    void momentum_cause(const fsim::PlayRecord& rec, const After& after);
     std::array<int, 2> visible_run_{};             // good snaps in a row the viewer saw (first downs, big plays, takeaways, sacks, stops)
     void momentum_note(int level, const fsim::PlayRecord& rec, const std::array<int, 2>& score, bool now);
     void momentum_flush(const fsim::PlayRecord& rec); // the note held from the last play, before this snap
@@ -410,7 +452,6 @@ private:
         std::size_t line = std::size_t(-1);
         char kind = 0;
         char last_tag = 0; // what the last droppable tag said ('d' left out)
-        int since_city = 0;
     };
     bool team_rotation_ = true;
     std::array<TeamVoice, 2> voice_{};
@@ -419,6 +460,24 @@ private:
     bool omitted_ = false; // a team name was left out of the line being filled (tidy the space before the stop)
     std::vector<TeamName> team_names_;
     void team_named(int team, char kind); // any token that said a game team's nickname or city
+    // Everything a said line records (booth plan 1e), kept so a line that is said and then taken back (the open's
+    // hand-off when nobody answers) leaves no trace.
+    struct Committed {
+        Memory mem;
+        std::array<TeamVoice, 2> voice{};
+        int last_team = -1, subject_team = -1;
+        std::size_t subject_line = 0, team_names = 0, spotted = 0;
+        std::set<std::pair<int, int>> mentioned, angle_named;
+        std::set<std::string> named_full;
+        std::vector<Setup> setups;
+        int hedges = 0, angle_snap = 0;
+        std::array<int, 3> dd_said{};
+        std::size_t dd_said_at = 0;
+        std::vector<Angle> angles;
+        std::array<std::map<int, Tally>, 2> tally;
+    };
+    Committed committed() const;
+    void restore(const Committed& c);
     bool full_names_ = false; // the line being chosen may introduce a man by his full name (stories, segments)
     std::pair<int, int> spot_said_{-1, -1}; // (offense, yard line) the last result line gave
     std::array<int, 3> dd_said_{-1, -1, -1};
@@ -437,8 +496,31 @@ private:
     int last_quarter_ = 1;
     double last_clock_ = 900;
     bool warned_[2] = {false, false};
-    int qb_streak_ = 0, qb_cold_ = 0, qb_team_ = -1;
-    std::array<int, 2> sacks_allowed_{}, three_outs_{};
+    std::array<int, 2> sacks_allowed_{};
+    // Story sifting (booth plan 5): the chronicle's matches. A pattern handed to the booth's code (hand_off "angle":
+    // the QB streaks, three-and-outs) comes back from chron(); the rest raise Sifted with facts story.<id> (two
+    // records), brewing.<id> (while it brews) and called_wrong.<id> (the rest of the game).
+    Sifter sifter_;
+    struct SiftNote {
+        std::string fact;
+        int until = 0; // the last record index it holds on
+    };
+    std::vector<SiftNote> sift_notes_;
+    std::vector<SiftResult> sifted_; // completions waiting for this record's Sifted event
+    int drive_no_ = 0;
+    std::vector<SiftResult> chron(const std::string& type, const Facts& at);
+    std::string cut_line_;  // booth plan 7c: a story the ticker dropped, and the snap it lapses at
+    int cut_until_ = -1;
+    bool cut_pbp_ = false;
+public:
+    const Sifter& sifter() const { return sifter_; } // tools (--booth-sift)
+    // Booth plan 7c: the 3D ticker dropped line `index` (lines()) unsaid when the next snap started. A story remembers
+    // it: at the next set-up with time to talk (event Resume, token cut_line) the analyst can come back to it, or it
+    // lapses after kResumeSnaps snaps.
+    void cut(std::size_t index);
+    static constexpr int kResumeSnaps = 6;
+private:
+    void raise_sifted(const fsim::PlayRecord& rec, double clock);
     std::array<double, 2> min_wp_{1, 1};
     Drive drive_;
     double last_wp_ = 0.5;

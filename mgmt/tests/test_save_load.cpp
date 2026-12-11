@@ -160,6 +160,51 @@ TEST_CASE("save and load: a game you played comes back with its score, not the s
     std::remove(path.c_str());
 }
 
+TEST_CASE("save and load: the booth's season memory from a game you played comes back (booth plan 4a) [slow]")
+{
+    GameSession s(opts(8104));
+    const std::string me = s.team();
+    s.fast_forward(first_game_day(s) - 1);
+    // your game, played "outside" with the booth: it told two of your players' stories, as game day writes them back
+    std::vector<std::string> told;
+    s.engine().mine = [&](const GameRequest& g) { return g.home == me || g.away == me; };
+    s.engine().human = [&](const SimMatch& m) {
+        fsim::Game game(m.setup);
+        SimGameTracker t(game);
+        sim_rest_of_game(game, t);
+        SimBoxScore b = finish_sim_match(m, game, t);
+        for (const auto& p : s.w().st.players) {
+            if (told.size() == 2) break;
+            if (p.teamId == me) told.push_back(p.id + "|debut");
+        }
+        for (const std::string& k : told) s.w().boothSaid[k] = s.w().year.season; // apply_booth_said, as front.cpp does
+        s.record_played(b, told);
+        return b;
+    };
+    s.advance(); // game day
+    s.advance(); // the recap
+    s.engine().mine = nullptr;
+    s.engine().human = nullptr;
+    REQUIRE(told.size() == 2);
+    REQUIRE(s.w().boothSaid.size() >= 2);
+
+    const std::string path = temp_file("fsim_save_booth.json");
+    REQUIRE(s.save(path).empty());
+    std::string err;
+    auto l = GameSession::load(path, err);
+    REQUIRE_MESSAGE(l, err);
+    CHECK(l->w().boothSaid == s.w().boothSaid);
+    for (const std::string& k : told) CHECK(l->w().boothSaid.count(k) == 1);
+    // and one more game on both: the memory still matches
+    s.advance();
+    l->advance();
+    s.advance();
+    l->advance();
+    CHECK(l->w().boothSaid == s.w().boothSaid);
+    CHECK(l->fingerprint() == s.fingerprint());
+    std::remove(path.c_str());
+}
+
 TEST_CASE("save and load: a save that doesn't match this game is refused, and says why")
 {
     GameSession s(opts(8103));
