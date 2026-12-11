@@ -14,6 +14,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "Misc/ScopeExit.h"
 #include "UnrealClient.h"
 
 #include "FootballField.h"
@@ -1082,6 +1083,12 @@ void AFootballGameDirector::Tick(float DeltaSeconds)
 
 void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 {
+	// Once every placing of the frame is done (the pose, the pairs, the shoves, the reaches): their jumps eased.
+	ON_SCOPE_EXIT
+	{
+		for (int32 i = 0; i < NumBodies; ++i)
+			if (Visuals.IsValidIndex(i) && Visuals[i]) Visuals[i]->EaseJumps(DeltaSeconds);
+	};
 	// Animation step 2: the look-ahead (a copy of the play or kick run 0.6 s ahead; nothing goes back into the sim).
 	bool bPaths = UFootballAnimInstance::MatchingAvailable();
 	bool bLooked = true;
@@ -1121,6 +1128,7 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 		if (bPath) Coast.Apply(i, P, &Path);
 		Visuals[i]->SetPath(Path, bPath);
 	}
+	AFootballPlayerVisual::TouchCrowded(Visuals, Visuals.Num()); // contact the visuals' own lists don't cover
 	if (bFieldGoal || Stage == EStage::Replay) return;
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
@@ -1179,6 +1187,7 @@ void AFootballGameDirector::PlaceBall(float Alpha)
 	if (Curr.Holder >= 0 && (Curr.BallState == fsim::BallState::Held || Coast.Moving(Curr.Holder)))
 	{
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
+		BallLastHolder = Curr.Holder;
 		const FVector At = V->GetBallLocation();
 		BallHandOff.Held(At);
 		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
@@ -1199,6 +1208,13 @@ void AFootballGameDirector::PlaceBall(float Alpha)
 		}
 		else if (!bFlight) bBallWobble = false;
 		BallMesh->SetWorldLocationAndRotation(BallHandOff.Free(Pos + FVector(0, 0, 9.f), bFlight, GetWorld()->GetDeltaSeconds() * SimSpeed), Rot);
+		// A free ball through a man (a deflection, a ball off his body or hands, a bounce into him) is contact: his active
+		// ragdoll's ramp (the ball has no collision of its own).
+		const FVector B = BallMesh->GetComponentLocation();
+		// (Not the man it just left: the snapper, the passer, the kicker.)
+		AFootballPlayerVisual* BallLeft = BallLastHolder >= 0 && BallLastHolder < Visuals.Num() ? Visuals[BallLastHolder].Get() : nullptr;
+		for (AFootballPlayerVisual* V : Visuals)
+			if (V && V != BallLeft && B.Z < V->GetActorLocation().Z + 215.f && FVector::Dist2D(B, V->GetActorLocation()) < 55.f) V->Touch(0.5f);
 	}
 }
 

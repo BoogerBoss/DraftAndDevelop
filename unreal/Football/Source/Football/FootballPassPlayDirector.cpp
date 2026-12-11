@@ -303,6 +303,7 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 		const bool bPath = bPaths && LookAhead.Trajectory(i, P.Location, P.Yaw, Path);
 		Visuals[i]->SetPath(Path, bPath);
 	}
+	AFootballPlayerVisual::TouchCrowded(Visuals, NumBodies); // contact the visuals' own lists don't cover
 	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(Play->world(), Visuals, NumBodies, Play->contact(), bPaths && !Play->over() ? &LookAhead.Down() : nullptr); // animation step 3: who knocked a man down
 	if (!Play->over() && int32(Play->qb()) < NumBodies) QbAnim.Tick(*Play, Visuals[int32(Play->qb())], DeltaSeconds); // the QB's drop and throw
@@ -330,6 +331,7 @@ void AFootballPassPlayDirector::UpdateBall(float Alpha)
 	{
 		// In the carrier's hand, pointing the way he runs.
 		AFootballPlayerVisual* V = Visuals[Curr.Holder];
+		BallLastHolder = Curr.Holder;
 		const FVector At = V->GetBallLocation();
 		BallHandOff.Held(At);
 		BallMesh->SetWorldLocationAndRotation(At, V->GetActorRotation());
@@ -342,6 +344,12 @@ void AFootballPassPlayDirector::UpdateBall(float Alpha)
 		const bool bFlight = Curr.BallState == fsim::BallState::InFlight;
 		const FRotator Rot = bFlight && !Vel.IsNearlyZero() ? Vel.Rotation() : FRotator::ZeroRotator;
 		BallMesh->SetWorldLocationAndRotation(BallHandOff.Free(Pos + FVector(0, 0, 9.f), bFlight, GetWorld()->GetDeltaSeconds()), Rot);
+		// A free ball through a man is contact: his active ragdoll's ramp (as the game director).
+		const FVector B = BallMesh->GetComponentLocation();
+		// (Not the man it just left: the snapper, the passer, the kicker.)
+		AFootballPlayerVisual* BallLeft = BallLastHolder >= 0 && BallLastHolder < Visuals.Num() ? Visuals[BallLastHolder].Get() : nullptr;
+		for (AFootballPlayerVisual* V : Visuals)
+			if (V && V != BallLeft && B.Z < V->GetActorLocation().Z + 215.f && FVector::Dist2D(B, V->GetActorLocation()) < 55.f) V->Touch(0.5f);
 	}
 
 	// Trace the flight so the arc stays on screen (throw demos only).
@@ -409,6 +417,17 @@ void AFootballPassPlayDirector::UpdateCamera(float DeltaSeconds)
 	else if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
 	Focus.Z = 0.f;
 	CameraFocus = FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
+	// -FootballCatchCam (review: hands at the catch): a long lens close on the ball, then its catcher, from the side.
+	static const bool bCatchCam = FParse::Param(FCommandLine::Get(), TEXT("FootballCatchCam"));
+	if (bCatchCam && (Curr.BallState == fsim::BallState::InFlight || Curr.Holder > 0))
+	{
+		CameraFocus = Focus; // on the ball itself (the eased focus trailed it off the catch)
+		const FVector Loc = CameraFocus + FVector(-700.f, 1500.f, 300.f);
+		const FVector LookAt = CameraFocus + FVector(0.f, 0.f, 120.f);
+		Camera->SetActorLocationAndRotation(Loc, (LookAt - Loc).Rotation());
+		Camera->GetCameraComponent()->SetFieldOfView(22.f);
+		return;
+	}
 
 	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
 	const FVector LookAt(CameraFocus.X + 1000.f, CameraFocus.Y * 0.6f, 0.f);

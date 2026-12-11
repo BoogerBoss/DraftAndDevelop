@@ -19,9 +19,9 @@ It refuses to start while another UnrealEditor is running (two at once share the
 """
 import argparse, os, re, shutil, subprocess, sys, time
 
-UE = r"E:\Unreal Engine\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe"
+UE = r"D:\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe"
 PROJECT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Football.uproject"))
-BLENDER = r"E:\Blender\blender.exe"
+BLENDER = r"D:\Blender-5.3.1\blender.exe"
 DEBUGVIEW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "build", "all", "tools", "debugview", "Release", "debugview.exe"))
 
 SHEET = r'''

@@ -97,6 +97,9 @@ public:
 	// Where the held ball is drawn: 8 cm ahead of the right wrist (the way he faces), or in the mocap throw, in his palm.
 	FVector GetBallLocation() const;
 	void ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds);
+	// The snap fix (Rob 2026-12-11): after everything has placed his mesh this frame, a jump in it (a slide taken over, a
+	// pair's warp, a fall's start, a frame the game ran ahead) is shown as a quick ease from where he was, not a snap.
+	void EaseJumps(float DeltaSeconds);
 	// Animation step 2: the body's path for motion matching (world space, -1 s .. +1 s: the actor's location and yaw;
 	// FootballLookAhead). bValid false: no path (pre-snap): step 1's clips play.
 	void SetPath(const FTransformTrajectory& Path, bool bValid);
@@ -104,6 +107,11 @@ public:
 	void ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds);
 	// A jolt to the upper body (a punch landing, a move hitting), world-space impulse in N*s.
 	void Jolt(const FVector& Impulse);
+	// Contact the visual's own list doesn't cover (the ball through him, ...): the active ragdoll's ramp up to Strength
+	// (0..1) for Hold s (FootballActiveRagdoll::Touch).
+	void Touch(float Strength, float Hold = 0.4f);
+	// Any two men closer than a body's width (teammates too: a pile, a crowd after the whistle) are in contact: Touch both.
+	static void TouchCrowded(const TArray<TObjectPtr<AFootballPlayerVisual>>& Visuals, int32 Num);
 	// The ball carrier's move as a procedural cue (until real animations): Move is fsim::CarrierMove
 	// (1 juke, 2 spin, 3 stiff-arm, 4 truck, 5 dive), Progress 0..1 through it, Side +1 his left,
 	// ToTackler the world direction to the nearest opponent. Call after ApplyPose each frame.
@@ -224,6 +232,13 @@ private:
 	void EndRagdoll();
 	void PlayLocomotion(const FFootballBodyPose& Pose);
 	bool bWasOver = false; // stepping over a body last frame (the review log's StepOver line)
+	// EaseJumps: the mesh as the game placed it (to put back before the next frame's placing), as shown, and the offset
+	// still being eased out.
+	bool bEaseHas = false, bEaseMoved = false, bEaseReset = false;
+	FTransform EaseWantRel = FTransform::Identity, EaseWantWas = FTransform::Identity, EaseShownWas = FTransform::Identity;
+	FVector EaseWantVel = FVector::ZeroVector, EaseShownVel = FVector::ZeroVector, EaseOff0 = FVector::ZeroVector;
+	FQuat EaseRot0 = FQuat::Identity;
+	float EaseT = 0.f, EaseFor = 0.f, EaseTurnWas = 0.f;
 
 	// Step 3's actions (docs/handoffs/animation-review.md): a clip over the locomotion on a timeline kept here.
 	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair, Qb };

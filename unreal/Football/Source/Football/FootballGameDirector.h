@@ -251,6 +251,7 @@ private:
 	float SnapSpeed = 1.f;           // -FootballSpeed: the watched snaps between kicks
 
 	UPROPERTY() TArray<TObjectPtr<AFootballPlayerVisual>> Visuals;
+	int32 BallLastHolder = -1; // who last had the ball (a free ball doesn't touch him: PlaceBall)
 	UPROPERTY() TArray<TObjectPtr<UTextRenderComponent>> Labels;
 	UPROPERTY() TArray<TObjectPtr<AActor>> FieldActors;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> BallMesh;

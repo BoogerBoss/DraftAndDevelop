@@ -518,7 +518,6 @@ void AFootballPlayerVisual::SetBodySize(float HeightM, float MassKg, float ArmM,
 	// across and front to back only (the square root: half the mass difference in each), kept within x0.85 .. x1.30.
 	const float Tall = HeightM * 100.f / AssetHeightCm;
 	BodyMassKg = MassKg;
-	if (ActiveRagdoll->IsOn() && !bRagdoll && Act.Kind == EAction::None) ActiveRagdoll->Enable(BodyMassKg);
 	const float Bmi = MassKg / (HeightM * HeightM);
 	const float Wide = FMath::Clamp(FMath::Sqrt(Bmi / AssetBmi), 0.85f, 1.30f);
 	Mesh->SetRelativeScale3D(FVector(Tall * Wide, Tall * Wide, Tall));
@@ -527,6 +526,13 @@ void AFootballPlayerVisual::SetBodySize(float HeightM, float MassKg, float ArmM,
 	ArmScale = ArmM > 0.f ? FMath::Clamp(ArmM / (0.44f * HeightM), 0.9f, 1.1f) : 1.f;
 	HandScale = HandIn > 0.f ? FMath::Clamp(HandIn / 9.5f, 0.85f, 1.15f) : 1.f;
 	PushBuild();
+	// His weight on the bodies, after the new scale (it rebuilds them): and they start from his pose at rest - re-armed
+	// before it, a quarterback resized at the next snap had his calf whipped at 133 mph.
+	if (ActiveRagdoll->IsOn() && !bRagdoll && Act.Kind == EAction::None)
+	{
+		ActiveRagdoll->Enable(BodyMassKg);
+		ActiveRagdoll->NewSpot();
+	}
 }
 
 void AFootballPlayerVisual::SetLeftHanded(bool bLeft)
@@ -654,7 +660,13 @@ void AFootballPlayerVisual::SetActiveRagdoll(bool bOn)
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
 	PrevYaw = float(GetActorRotation().Yaw);
+	if (bEaseMoved) // the mesh back where the game put it: this frame's placing starts from its own (not a ragdoll's)
+	{
+		if (!bRagdoll && Mesh->GetAttachParent() && !ActiveRagdoll->IsPelvisFree()) Mesh->SetRelativeTransform(EaseWantRel);
+		bEaseMoved = false;
+	}
 	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
+	if (bTeleported) bEaseReset = true;
 	// Put somewhere new (the next snap's spot): his simulated bodies go with him (left behind, the active ragdoll's limbs
 	// snapped after its pinned pelvis at thousands of mph).
 	// (Any move faster than a man runs - over 45 mph - is a teleport for the bodies: a reset a few feet away dragged the
@@ -670,6 +682,7 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	LastLocation = Pose.Location;
 	// (Teleported, the offsets' reset takes the simulated bodies too: otherwise only the active ragdoll's pinned pelvis moved.)
 	if (bTeleported) ClearCarry(ETeleportType::TeleportPhysics);
+	if (bTeleported && !bRagdoll && ActiveRagdoll->IsOn()) ActiveRagdoll->NewSpot();
 	if (Act.Kind != EAction::None && bTeleported)
 	{
 		StopAction(0.f);
@@ -795,6 +808,18 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 		}
 	}
 	if (bRagdoll) EndRagdoll();
+	// The active ragdoll's contact ramp (the hunch fix, FootballActiveRagdoll::SetNear): near contact, all of the physics
+	// shows; away from it, only the base layer.
+	if (ActiveRagdoll->IsOn())
+	{
+		const float Near = Pose.ToOpponent.IsNearlyZero() ? 1.e6f : float(Pose.ToOpponent.Size2D());
+		const float DriveShare = FMath::Clamp(float(Pose.Drive.Size2D()) / FMath::Max(1.f, Pose.MaxDrive), 0.f, 1.f);
+		ActiveRagdoll->SetNear(Act.Kind == EAction::Pair || Act.Kind == EAction::Shove
+			|| Pose.Role == 2                                       // a tackler on the carrier
+			|| (Pose.Role == 1 && (Pose.bHeld || Near < 137.f))     // the carrier, a tackler on him or within 1.5 yd
+			|| (Near < 120.f && DriveShare > 0.25f)                 // driving into a man (a block, a rush)
+			|| Near < 75.f);                                        // brushing an opponent
+	}
 
 	// Lean into the push: the drive force tips the body around the feet (slightly exaggerated).
 	const FVector LocalDrive = GetActorRotation().UnrotateVector(Pose.Drive);
@@ -1020,7 +1045,10 @@ void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
 	}
 	Act.Push = Push;
 	if (Act.Kind == EAction::None) return;
-	if (ActiveRagdoll->IsOn()) ActiveRagdoll->Fall(); // the clip is the muscles' target as they fade: he braces going down
+	// The clip is the muscles' target as they fade: he braces going down. His free arms catch the fall: a tackler's stay
+	// wrapped round the carrier, the carrier's ball arm stays tucked (the ball rides his throwing hand).
+	if (ActiveRagdoll->IsOn())
+		ActiveRagdoll->Fall(Pose.Role == 2 ? false : Pose.Role == 1 ? !bLeftHanded : true, Pose.Role == 2 ? false : Pose.Role == 1 ? bLeftHanded : true);
 	LeanQuat = FQuat::Identity;
 	LeanPivot->SetRelativeRotation(LeanQuat);
 	Mesh->SetRelativeLocation(FVector::ZeroVector);
@@ -1376,6 +1404,26 @@ void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, con
 	Mesh->SetRelativeLocation(Offset);
 }
 
+void AFootballPlayerVisual::Touch(float Strength, float Hold)
+{
+	if (!bRagdoll && ActiveRagdoll->IsOn()) ActiveRagdoll->Touch(Strength, Hold);
+	static int32 Logged = 0; // (review: the ball's contact arrives)
+	if (!bRagdoll && ActiveRagdoll->IsOn() && Logged < 400 && ++Logged) UE_LOG(LogTemp, Display, TEXT("FootballActiveRagdoll touch (%.1f) at %llu %s, show %.2f"), Strength, uint64(GFrameCounter), *GetName(), ActiveRagdoll->GetShow());
+}
+
+void AFootballPlayerVisual::TouchCrowded(const TArray<TObjectPtr<AFootballPlayerVisual>>& Visuals, int32 Num)
+{
+	constexpr float Touching = 60.f; // cm between two men's centres (about 2 ft): shoulders or hips meet
+	Num = FMath::Min(Num, Visuals.Num());
+	for (int32 I = 0; I < Num; ++I)
+		for (int32 J = I + 1; J < Num; ++J)
+			if (Visuals[I] && Visuals[J] && FVector::Dist2D(Visuals[I]->GetActorLocation(), Visuals[J]->GetActorLocation()) < Touching)
+			{
+				Visuals[I]->Touch(0.6f);
+				Visuals[J]->Touch(0.6f);
+			}
+}
+
 void AFootballPlayerVisual::Jolt(const FVector& Impulse)
 {
 	if (bRagdoll) return;
@@ -1395,10 +1443,12 @@ void AFootballPlayerVisual::StartRagdoll(const FVector& Push, const FVector& Car
 		ActiveRagdoll->Fall();
 		if (UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance()); A && LastActClip)
 			A->SetAction(LastActClip, LastActT, 0.f, false, LastActRootZ);
+		ActiveRagdoll->TraceBodies(TEXT("ragdoll-before"));
 		Mesh->SetSimulatePhysics(true);
 		Mesh->AddImpulse(Push.GetClampedToMaxSize(4.f) * 120.f, ChestBone, true);
 		Mesh->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
 		ClearCarry();
+		ActiveRagdoll->TraceBodies(TEXT("ragdoll-after"));
 		return;
 	}
 	PhysicalAnimation->SetStrengthMultiplyer(0.f);
@@ -1459,6 +1509,72 @@ void AFootballPlayerVisual::TickCarry(const FFootballBodyPose& Pose, const FVect
 	}
 	else CarryVel = SimVel;
 	LeanPivot->SetRelativeLocation(GetActorTransform().InverseTransformVectorNoScale(CarrySlide));
+}
+
+// A jump: the placed mesh's speed changing faster than a man's can - by EaseJumpCmPerS in one frame (13 mph; 10 cm off
+// his line at 60 fps) or its turn by EaseJumpDegPerS (12 deg a frame more than the last). He's shown going on as he was going, and the gap closes over EaseFor
+// (the gap at EaseCmPerS, its turn at EaseDegPerS - about as fast as a player turns: a 150 deg gap closed in 0.12 s still
+// read as a spin - EaseMin..EaseMax s), eased in and out: what games call inertialization. A gap over EaseFarCm is a new
+// spot, not a jump (shown there at once). -FootballNoEase: the snaps as they were.
+constexpr float EaseJumpCmPerS = 600.f, EaseJumpDegPerS = 720.f, EaseCmPerS = 600.f, EaseDegPerS = 400.f, EaseMin = 0.12f, EaseMax = 0.45f,
+				EaseFarCm = 400.f;
+
+void AFootballPlayerVisual::EaseJumps(float Dt)
+{
+	static const bool bOff = FParse::Param(FCommandLine::Get(), TEXT("FootballNoEase"));
+	if (bOff || Dt <= 0.f) return;
+	// (Not a ragdoll's mesh, nor one riding his freed pelvis through a bump: physics places those.)
+	if (bRagdoll || !Mesh->GetAttachParent() || ActiveRagdoll->IsPelvisFree() || bEaseReset)
+	{
+		bEaseHas = bEaseReset = false;
+		EaseFor = EaseTurnWas = 0.f;
+		return;
+	}
+	const FTransform Want = Mesh->GetComponentTransform();
+	const FVector WantVel = bEaseHas ? (Want.GetLocation() - EaseWantWas.GetLocation()) / Dt : FVector::ZeroVector;
+	if (bEaseHas)
+	{
+		const float Kick = float((WantVel - EaseWantVel).Size());
+		const float Turn = FMath::RadiansToDegrees(EaseWantWas.GetRotation().AngularDistance(Want.GetRotation()));
+		const bool bTurnJump = Turn - EaseTurnWas > EaseJumpDegPerS * Dt;
+		EaseTurnWas = Turn;
+		if (Kick > EaseJumpCmPerS || bTurnJump)
+		{
+			// Shown going on as he was, the gap to be eased out.
+			const FVector At = EaseShownWas.GetLocation() + EaseShownVel * Dt;
+			const FVector Off = At - Want.GetLocation();
+			if (Off.Size() > EaseFarCm) EaseFor = 0.f;
+			else
+			{
+				EaseOff0 = Off;
+				EaseRot0 = (EaseShownWas.GetRotation() * Want.GetRotation().Inverse()).GetNormalized();
+				const float Deg = FMath::RadiansToDegrees(EaseRot0.AngularDistance(FQuat::Identity));
+				EaseFor = FMath::Clamp(FMath::Max(float(Off.Size()) / EaseCmPerS, Deg / EaseDegPerS), EaseMin, EaseMax);
+				EaseT = 0.f;
+				static int32 Logged = 0;
+				if (Logged < 300 && ++Logged)
+					UE_LOG(LogTemp, Display, TEXT("Football ease at %llu %s: %.0f in, %.0f deg over %.2f s"), uint64(GFrameCounter), *GetName(), Off.Size() / 2.54f,
+						   FMath::RadiansToDegrees(EaseRot0.AngularDistance(FQuat::Identity)), EaseFor);
+			}
+		}
+	}
+	EaseWantWas = Want;
+	EaseWantVel = WantVel;
+	FTransform Shown = Want;
+	if (EaseFor > 0.f)
+	{
+		EaseT += Dt;
+		const float K = 1.f - FMath::SmoothStep(0.f, 1.f, EaseT / EaseFor);
+		Shown.SetLocation(Want.GetLocation() + EaseOff0 * K);
+		Shown.SetRotation((FQuat::Slerp(FQuat::Identity, EaseRot0, K) * Want.GetRotation()).GetNormalized());
+		if (EaseT >= EaseFor) EaseFor = 0.f;
+		EaseWantRel = Mesh->GetRelativeTransform();
+		Mesh->SetWorldLocationAndRotation(Shown.GetLocation(), Shown.GetRotation());
+		bEaseMoved = true;
+	}
+	EaseShownVel = bEaseHas ? (Shown.GetLocation() - EaseShownWas.GetLocation()) / Dt : FVector::ZeroVector;
+	EaseShownWas = Shown;
+	bEaseHas = true;
 }
 
 void AFootballPlayerVisual::ClearCarry(ETeleportType Teleport)
