@@ -66,6 +66,16 @@ struct FrontInterview {
     std::vector<FrontQuestion> questions;
 };
 
+// #118 one news line; #102 one compare row
+struct FrontNews {
+    std::string date, team, group, text; // group: its news group's label
+    bool headline = false;
+};
+struct FrontCompareRow {
+    std::string section, label, a, b;
+    std::string better;         // "a" | "b" | "" (no better side)
+};
+
 struct FrontView {
     int version = 0;            // grows with every change; a UI redraws when it moves
     bool ready = false;         // a league exists
@@ -97,6 +107,25 @@ struct FrontView {
     std::vector<std::string> voices;
     std::vector<std::string> radio;
     std::string socialLine, programme;       // "Careful", "staff"
+
+    // #118 League -> News through your filters (remembered), the headline spots (muting applied; your own team's never
+    // muted), the groups (id, label) with those ticked and muted, and the search box's results ("people: ...")
+    std::vector<FrontNews> news, headlines;
+    std::vector<std::pair<std::string, std::string>> newsGroups;
+    std::vector<std::string> newsGroupsOn, newsMuted;
+    bool newsFollowing = false;
+    std::string searchQuery;
+    std::vector<std::string> searchResults;
+    // #101 who you follow ("QB John Smith (CHI)", "Chicago Bears") and the shortlist setting; alerts arrive as to-dos
+    std::vector<std::string> following;
+    bool followShortlists = false;
+    // #102 the last compare asked for (two staff of the same kind), or why not
+    std::string compareA, compareB, compareError;
+    std::vector<FrontCompareRow> compare;
+    // #86 the Transaction log as last filtered (newest first, up to 60 lines) and, for trades between two clubs, the
+    // summary line
+    std::vector<std::string> transactions;
+    std::string tradeSummary;
 
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
@@ -176,6 +205,19 @@ public:
     void job_accept(int offerId);
     void job_decline(int offerId);
     void job_sit_out(bool out);
+    // #101 follow a person (player or staff id) or a team; everyone on your shortlists
+    void follow(const std::string& id);
+    void unfollow(const std::string& id);
+    void follow_shortlists(bool on);
+    // #118 the news filters (group ids from snapshot().newsGroups; "" team = all), Reset, the headline muting, search
+    void news_filter(const std::vector<std::string>& groups, bool following, const std::string& team = "");
+    void news_reset();
+    void news_mute(const std::vector<std::string>& groups);
+    void search(const std::string& query);
+    // #102 compare two staff (ids); #86 the Transaction log filtered (team "" = your club, "all" = league-wide; type: a
+    // type id or ""; other: the other club, "" = any)
+    void compare(const std::string& a, const std::string& b);
+    void transactions(const std::string& team, const std::string& type, const std::string& other);
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

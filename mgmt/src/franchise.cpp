@@ -62,6 +62,7 @@
 #include "footballmgmt/plan_mode.h"
 #include "footballmgmt/roster_games.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/tx_history.h"
 #include "footballmgmt/staff.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/cap_economy.h"
@@ -1612,6 +1613,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("sponsor_season_end"); sponsor_season_end(W);   // #49 B7: C13 and C14 settle into next year's letter; fans come back a step
                 prof::mark("owner_review"); owner_review(W);         // MG31
                 prof::mark("grades_season_end"); grades_season_end(W);        // #72: season grades, whole-deal grades, the GMs' bets (before their drift)
+                prof::mark("trade_history_season_end"); trade_history_season_end(W); // #86: settled trades feed the GMs' ties (after #72's grades lock)
                 prof::mark("draft_grades_season_end"); draft_grades_season_end(W);  // #76: hindsight, the redraft, the scouts' reads settle, draft bets
                 prof::mark("scout_review_season_end"); scout_review_season_end(W);  // #111: the scouting review (yours a to-do)
                 prof::mark("gm_philosophy_season_end"); gm_philosophy_season_end(W); // #44 A7: GMs drift a little (after the owner's review)

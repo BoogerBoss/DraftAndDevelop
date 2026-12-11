@@ -5937,3 +5937,134 @@ odds' news items are all feed-tier, never headlines, because the power rankings'
   moving over 3 points without a starting QB 0-1 % and the mean move 0-3 (our reading of "a few points at most");
   preseason win totals miss by 2-3 wins. Measured at batch end.
 - Tests: `mgmt/tests/test_odds126.cpp`.
+
+## 67. Following people and teams (#101, Rob 2026-12-01)
+
+The bell sits on every person page (players, coaches, scouts, executives, business staff) and every team page. Follow
+is yours only: nothing in the league reads it. Settings: `data/story/follow.json`.
+
+- **Alerts** arrive as FYI items on your to-do list (kind `follow`), linked to his page (or the club's), after each
+  day; a follow counts from the day you follow.
+- **Only public news.** An alert reads only public records: the transaction kinds the league reports (follow.json
+  `person` and `team`), the news feed, rumours (with #63's likelihood word), the media's read of a club's direction
+  (#80; the real direction stays private) and the head-of-football interview lists (a search's interviews are filed
+  with the league). Private records never alert: a coach's raise request, a promise, a private interview, an expiring
+  decision, a mentor flag.
+- **A followed person:** released or waived, out of contract, claimed, traded, signed, re-signed or extended, tagged,
+  hurt or back from the list, retires, a public trade request or holdout; staff: available (fired, let go, his deal
+  ended), a new job or promotion (hired, agreed to join, a player turned coach), interviewed for a head-of-football
+  job, interim, extended, retires; discipline, honours, agent moves (#65); a rumour naming him (the trade block:
+  "shopped"; a cut rumour; free-agent interest; his agent's talk; talks stalled); a news item naming him.
+- **A followed team:** its trades (draft-day trades included); signings of a player with a public profile of 4+ (#10's
+  feed line) and big re-signings (5.5+, #10's headline line); cuts of a starter (profile 4+, #10's starter line); staff
+  firings and hires; a new head coach or GM (a hire into those roles); its direction changing in the media's read; the
+  news items about the club. One alert per transaction, even with both clubs (or the player and his club) followed.
+- **"Remind me about him in X days"** (7, 14, 30, 60 offered; the prototype's button is 14): follows him and raises a
+  reminder on the day.
+- **The shortlist setting:** "tell me about everyone on my shortlists": everyone on your shortlists alerts as if
+  followed, from the day it goes on. Coach shortlists aren't built yet (09: they stay with Staff -> Hiring); when they
+  are, their staff ids alert the same way.
+- **Where it shows:** `GameSession::follow / unfollow / follow_remind / follow_shortlists` (journalled), `follows`,
+  `follow_alerts`; the front's `follow`, `unfollow`, `follow_shortlists`, `FrontView::following`; the prototype's bell on
+  player pages and the staff chart, and League > Following (who you follow, a team picker, the shortlist setting, the
+  latest alerts).
+- **Soak** (register, #101-#106): no alert fires for something that wasn't public. Measured at batch end.
+- Tests: `mgmt/tests/test_follow101.cpp`.
+
+## 68. Comparing staff (#102, Rob 2026-12-01)
+
+Compare takes **two people of the same kind**: coach with coach (staff.json `duties.coachRoles`: head coach,
+coordinators, position, QC and strength coaches), scout with scout (director of player personnel, college and pro
+scouts), executive with executive (GM, assistant GM, director of analytics, director of team operations), medical with
+medical, business with business (`data/staff/compare.json`). Different kinds can't be compared. Two at a time, from any
+staff table (the prototype's staff chart: any club's staff, tick two).
+
+- **Rows are what their pages already show, fogged the same way** (the #71 page as your club sees it): role, club, age,
+  reputation word, the fit for his job (a number for your own staff, the quality word for others), personality word
+  ("Not known" without a tie), your tie; the ratings his role reads (primary and secondary of either man's role: numbers
+  for your own, words for others); traits, coaching style (his tendencies' words) and, for coaches, the two scheme
+  families he knows best; his latest three jobs (with their notes: unit ranks, "fired"); executives' seats (record,
+  playoff trips, titles) and #72's deal record; scouts' track record (#111's hit rate and percentile for your own, the
+  market's line for others); the contract's end, the salary (your own only) and the asking price (his market value for
+  his job).
+- **The better side** of each row is picked out where one is better: ratings and fit by their shown word (a number is
+  put on the word scale, so nothing finer than the words shows), reputation, seat record, big-deal rate, track record;
+  a lower asking price is the better side.
+- Where it shows: `compare_staff` (follow.h), `GameSession::compare`, the front's `compare` (`FrontView::compare`), the
+  prototype's staff chart.
+- Tests: `mgmt/tests/test_follow101.cpp`.
+
+## 69. Transaction history and trade history between clubs (#86, Rob 2026-12-01)
+
+No new list: the existing Transaction log, with filters; a team page's Transactions tab is the log opened on the club.
+Settings: `data/league/transactions.json`.
+
+- **Types** (the type filter): trades (deals, draft-day trades), signings, re-signings and extensions (restructures
+  too), tags (and tenders, the fifth-year option), releases (and cleared waivers), waiver claims, practice-squad moves,
+  IR (and its returns), draft picks, staff hires and firings. A kind in a type is public: every club's log shows it. A
+  kind in no type (a promise, a raise request, an expiring decision, depth and plan changes ...) is the club's own
+  business: only your own club's log shows it, under "Other".
+- **Other filters:** the other club (trades, waiver claims, players signed from or lost to a club), the GM (the head of
+  football in the club's seat that day, from the seat records), the season, picks only.
+- **One row a deal:** its players' and picks' own lines fold into it. Each side: what it gave, its GM that day, #72's
+  three signing grades (staff, media, fans) and the hindsight whole-deal grade (running until the deal is over: #72
+  follows traded players for three seasons). The winner is picked out when the two sides' grades are more than 1 step
+  apart (A+ = 0 .. F = 10); within 1 step it's even.
+- **Two clubs:** "6 trades: Harbor ahead in 3, Ridgeport in 2, 1 even. 4 trades with Dale Ruiz: he's won 3" (the record
+  against the other club's current head of football), and on the trade screen one line under their name: "3 trades
+  with this GM, you won 1, he won 2".
+- **It feeds the GMs' ties (#5 / #63), by odds,** once a trade is settled (both sides' grades final), judged once at
+  season end after #72's grades:
+  - **Clearly lopsided** (6+ steps apart, about two letter grades): with a 50 % chance the losing GM drops a step with
+    the winner's (-25 on the tie, fading over 3 seasons) and asks a little more in their next talks: +0.05 on his
+    acceptance margin against that club while the same two men sit in the seats, fading to nothing over 3 seasons
+    ("not again"). The winner gets nothing extra.
+  - **Even and good for both** (within 1 step, both B- or better): both ties up +3, fading over 3 seasons.
+  - AI GMs read their history with each other the same way, so a GM who keeps getting fleeced by one rival trades with
+    him less. **Your own feelings are yours:** you are never the losing side of a tie or an ask, and nothing stops you
+    trading with anyone.
+  - Every number above except the 3 seasons is a **placeholder (#86)**.
+- Where it shows: `transaction_rows`, `trades_between`, `trade_summary`, `trade_screen_line` (tx_history.h);
+  `GameSession::transactions / trades_summary / trade_history_line`; the front's `transactions` (`FrontView::transactions`,
+  `tradeSummary`); the prototype's Transactions > Transaction log (club, type, other club, season, picks only; the
+  summary and the trade screen's line).
+- **Soak** (register): lopsided trades a minority (under 20 % of settled trades, placeholder); ties dropped by trades a
+  small share of all tie changes; no pair of AI GMs stops trading for one deal (`World::tradeHistory` counts settled,
+  lopsided, drops and nudges). Measured at batch end.
+- Tests: `mgmt/tests/test_tx_history86.cpp`.
+
+## 70. News filters and search (#118, Rob 2026-12-01)
+
+Your view of League -> News; nothing in the league reads it. Settings: `data/story/news_groups.json`.
+
+- **Ten groups**, each with its kinds inside (tick a group; a kind may be ticked on its own):
+  - Trades: trades, trade requests, trade rumours (shopping).
+  - Signings and contracts: signings, extensions, holdouts and hold-ins, #72's deal grades and deals that turned,
+    agency moves (#65: `agent_switch`, `agency_move`), free-agent interest, holdout, stalled-talks and agents' rumours.
+  - Cuts and waivers: releases, waivers, claims, cut rumours.
+  - Injuries.
+  - Draft: risers and fallers, draft grades, the redraft.
+  - Staff: hot-seat and job-interest rumours (staff hires and firings aren't feed news yet; they're in the Transaction
+    log's staff type).
+  - Discipline: league rulings (#83), team benchings (#107 `discipline_bench`), joint-practice brawls.
+  - Business and facilities: owner budgets (#103), stadiums and relocations (#104), facilities, ribbon-cuttings and
+    groundbreakings (#106), rebrands and identities.
+  - Voices: player posts (#56), fans (#121), community work (#122), analysts' hot takes, cryptic-post rumours.
+  - Results and awards: stories, champions, retirements, the Hall of Fame and your send-off, analytics notes, the book's
+    odds (#126), the schedule release (#132), the spring league, the daily round-ups.
+  Rumours sit with their topic and carry #63's likelihood word. A kind not listed yet is placed by its name's start
+  (`hof_` results, `staff_` staff, `draft` draft, `trade` trades ...), else in Results and awards: the list grows and
+  nothing is lost.
+- **Filters:** groups, one team (my team), my division, my shortlists, and **Following** (#101: only news about people
+  and teams you follow). **Remembered** between visits (journalled, so a save keeps them), with **Reset** (show
+  everything; the muting stays).
+- **"Keep out of my headlines":** muted groups still fill the feed, but take no slot on the Home card, the Monday recap
+  or tickers. Your own team's news is never muted.
+- **Search:** one box over people (players, staff, the retired, seeded Hall of Fame members), teams, news (and rumours),
+  the Transaction log (public rows, your own club's too) and History (a season by its year or its champion). Results
+  grouped (people, teams, news, transactions, seasons), 12 a group, each linked. Public information only.
+- Where it shows: `news_feed`, `headline_news`, `news_search` (news_filters.h); `GameSession::news / headlines /
+  set_news_filters / reset_news / mute_headlines / search`; the front's `news_filter`, `news_reset`, `news_mute`,
+  `search` (`FrontView::news`, `headlines`, `newsGroups`, `searchResults`); the prototype's League > News (search box,
+  groups, Following, Reset, the muting) and the recap's headlines.
+- Tests: `mgmt/tests/test_news_filters118.cpp`.

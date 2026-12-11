@@ -31,5 +31,9 @@ lists **every** problem it finds (file, field, what's wrong).
 | `players/names/*.json` | First / last names (+ international pools), hometowns, colleges, blocklist of real players' names (exact full names, and famous surnames at their position) |
 | `staff/staff.json` | The 24 staff ratings, the role → ratings map (P9b), team staff, staff generator, scout grades, scouting workload |
 | `fog/fog.json` | Scouting and fog: letter scale, error / band / reveal / confidence numbers, verdict words, potential-band minimum widths, starting knowledge, scout biases, notes, trends |
+| `story/follow.json` | Follow anyone (#101): the public transaction kinds that alert about a followed person or team, the rumour kinds, the big roles, the remind-me choices, the alerts' words |
+| `staff/compare.json` | Compare staff (#102): which roles compare as one kind (coaches from `staff.json` coachRoles; scouts, executives, medical, business) |
+| `league/transactions.json` | The Transaction log's types (#86; a kind in a type is public), the kinds folded into a deal's row, pick kinds, and the trade-history settings (lopsided, even, the tie drop and the "not again" ask; placeholders) |
+| `story/news_groups.json` | News filters (#118): the ten groups and every news and rumour kind in them, the name rules for kinds not listed yet, the fallback, search's results a group |
 | `odds/odds.json` | Betting odds (#126): the fictional book's name, its points rating, the line (margin sd, vig, rest, travel), starters' worth and designation odds, the weather forecast, public money, futures, news thresholds (all placeholders; on/off is the rules slider `bettingLines`) |
 | `plays/` | The play library (#138), read by the sim: `library.json` (every pass play and run: formation, assignments, read, tags) and `formations.json`. Format in `plays/README.md`; `tune --playcheck` checks it |

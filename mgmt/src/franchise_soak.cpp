@@ -2470,6 +2470,18 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                     if (py("budget:seasons") > 0) add("news", "Owner budget news a season (#103)", py("news:budget"), 3, 6, longRun ? 1 : -1e18, 1e18);
                     add("news", "Ribbon-cutting news a season (#106)", py("news:ribbon"), 3, 8, longRun ? 1 : -1e18, longRun ? 12 : 1e18);
                 }
+                // #86 (register #86): settled trades judged in hindsight; the GMs' ties they moved
+                if (w.tradeHistory.settled > 0) {
+                    const TradeHistoryState& th = w.tradeHistory;
+                    add("trades", "Lopsided settled trades, share (#86: a minority, under about 20 %; placeholder)", static_cast<double>(th.lopsided) / th.settled, 0, 0.2, -1e18, 0.35);
+                    std::size_t all = 0, burned = 0;
+                    for (const auto& [k, t] : w.ties)
+                        for (const auto& r : t.lasting) {
+                            ++all;
+                            burned += r.kind == "trade_fleeced";
+                        }
+                    if (all > 0) add("trades", "Tie reasons from lopsided trades, share of all (#86: a small share; placeholder under 2 %)", static_cast<double>(burned) / all, 0, 0.02, -1e18, 0.05);
+                }
                 // #104 / #105 (register #104): new stadiums, relocations, budgets during builds, season-ticket renewals
                 if (w.stadiums.ready) {
                     const bool longRun = w.history.size() >= 10;

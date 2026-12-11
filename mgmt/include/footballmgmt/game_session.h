@@ -27,12 +27,15 @@
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/scout_review.h"
 #include "footballmgmt/fog.h"
+#include "footballmgmt/follow.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/news_filters.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/odds.h"
 #include "footballmgmt/sim_bridge.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/tx_history.h"
 
 namespace fmgmt {
 
@@ -374,6 +377,31 @@ public:
     std::string set_social_line(const std::string& line);           // Q6 code of conduct: open | careful | locked (before the season)
     std::string set_community_programme(const std::string& choice); // #122 the club programme: run | skip | staff
 
+    // --- #101 follow anyone (follow.h; each journalled): the bell on a person (player, coach, scout, executive, business
+    // staff) or a team. Alerts (public news only) arrive as FYI to-dos ("follow", linked to his page) after each day.
+    std::string follow(const std::string& id);
+    std::string unfollow(const std::string& id);
+    std::string follow_remind(const std::string& id, int days); // "remind me about him in X days"
+    std::string follow_shortlists(bool on);                     // everyone on your shortlists
+    const std::vector<FollowEntry>& follows() const { return w().follow.entries; }
+    const std::vector<FollowAlert>& follow_alerts() const { return w().follow.alerts; }
+    bool following(const std::string& id) const { return is_following(w(), id); }
+    // --- #102 compare two staff of the same kind, as your club sees them ({"error"} for different kinds)
+    OJson compare(const std::string& a, const std::string& b) const { return compare_staff(w(), a, b, team_); }
+    // --- #86 the Transaction log with its filters (a team page's Transactions tab: f.team = the club), the summary for
+    // two clubs, and the trade screen's line ("3 trades with this GM, you won 1, he won 2")
+    std::vector<TxRow> transactions(TxFilter f) const { f.viewer = team_; return transaction_rows(w(), f); }
+    TradeSummary trades_summary(const std::string& a, const std::string& b) const { return trade_summary(w(), a, b); }
+    std::string trade_history_line(const std::string& them) const { return trade_screen_line(w(), team_, them); }
+    // --- #118 the news through your filters (remembered: journalled), the headline spots, search
+    std::vector<NewsRow> news(std::size_t max = 400) const { return news_feed(w(), w().newsPrefs, max); }
+    std::vector<NewsRow> headlines(int sinceDay, std::size_t max) const { return headline_news(w(), w().newsPrefs, sinceDay, max); }
+    const NewsPrefs& news_prefs() const { return w().newsPrefs; }
+    std::string set_news_filters(const NewsPrefs& p);           // the filters (the muting stays as set)
+    std::string reset_news();                                    // Reset: show everything (the muting stays)
+    std::string mute_headlines(const std::vector<std::string>& groups); // "Keep out of my headlines"
+    std::vector<SearchHit> search(const std::string& q) const { return news_search(w(), q, team_); }
+
     // --- the game plan
     const PlanChoice& plan_choice() const { return plan_; }
     std::string set_plan(const PlanChoice& c);           // "" or why not (values out of range)
@@ -416,6 +444,7 @@ private:
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
     std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs
+    std::size_t followCursor_ = 0;       // #101: follow alerts already turned into FYIs
     int holesSeen_ = 0;                  // your chart's holes at the last check (a to-do when they grow)
     int floorSeason_ = -1;               // #17: the league year whose cash-floor check has run
     int nextTodo_ = 1, nextOffer_ = 1;

@@ -727,6 +727,17 @@ void GameSession::after_day()
     for (auto& t : todos_)
         if (t.open && (t.kind == "cover_ir" || t.kind == "cover_sign") && (delegated_.count("roster_cover") || today >= t.expires))
             cover_apply(t, "", delegated_.count("roster_cover") ? "staff (delegated)" : "staff (no answer by game day)");
+    // #101: alerts about the people and teams you follow (public news only), as FYIs linked to his page
+    follow_scan(W);
+    for (; followCursor_ < W.follow.alerts.size(); ++followCursor_) {
+        const FollowAlert& a = W.follow.alerts[followCursor_];
+        TodoItem t;
+        t.kind = "follow";
+        t.text = a.text;
+        t.recommendation = a.shortlist ? "on your shortlists (the follow setting)" : "you follow " + (a.playerId.empty() ? std::string("this club") : std::string("him"));
+        t.playerId = a.playerId.empty() ? a.subject : a.playerId;
+        add_todo(t);
+    }
     // Old FYIs close themselves after a week
     for (auto& t : todos_)
         if (t.open && !t.decision && today - t.created > 7) { t.open = false; t.outcome = "expired"; }
@@ -1972,6 +1983,74 @@ std::string GameSession::set_community_programme(const std::string& choice)
     return err;
 }
 
+// ---- #101 follow, #118 news filters (journalled: follow alerts are to-dos, and filters are remembered in a save)
+namespace {
+Json prefs_json(const NewsPrefs& p)
+{
+    return {{"groups", std::vector<std::string>(p.groups.begin(), p.groups.end())}, {"kinds", std::vector<std::string>(p.kinds.begin(), p.kinds.end())},
+            {"team", p.team}, {"myDivision", p.myDivision}, {"shortlists", p.shortlists}, {"following", p.following},
+            {"muted", std::vector<std::string>(p.muted.begin(), p.muted.end())}};
+}
+NewsPrefs prefs_from(const Json& e)
+{
+    NewsPrefs p;
+    for (const auto& g : e.value("groups", std::vector<std::string>{})) p.groups.insert(g);
+    for (const auto& k : e.value("kinds", std::vector<std::string>{})) p.kinds.insert(k);
+    p.team = e.value("team", "");
+    p.myDivision = e.value("myDivision", false);
+    p.shortlists = e.value("shortlists", false);
+    p.following = e.value("following", false);
+    for (const auto& g : e.value("muted", std::vector<std::string>{})) p.muted.insert(g);
+    return p;
+}
+} // namespace
+
+std::string GameSession::follow(const std::string& id)
+{
+    journal({{"op", "follow"}, {"id", id}});
+    return fmgmt::follow(w(), id);
+}
+
+std::string GameSession::unfollow(const std::string& id)
+{
+    journal({{"op", "unfollow"}, {"id", id}});
+    return fmgmt::unfollow(w(), id);
+}
+
+std::string GameSession::follow_remind(const std::string& id, int days)
+{
+    journal({{"op", "follow_remind"}, {"id", id}, {"days", days}});
+    return fmgmt::follow_remind(w(), id, days);
+}
+
+std::string GameSession::follow_shortlists(bool on)
+{
+    journal({{"op", "follow_shortlists"}, {"on", on}});
+    fmgmt::follow_shortlists(w(), on);
+    return "";
+}
+
+std::string GameSession::set_news_filters(const NewsPrefs& p)
+{
+    NewsPrefs q = p;
+    q.muted = w().newsPrefs.muted;
+    journal({{"op", "news_filters"}, {"prefs", prefs_json(q)}});
+    return set_news_prefs(w(), q);
+}
+
+std::string GameSession::reset_news()
+{
+    journal({{"op", "news_reset"}});
+    reset_news_filters(w());
+    return "";
+}
+
+std::string GameSession::mute_headlines(const std::vector<std::string>& groups)
+{
+    journal({{"op", "news_mute"}, {"groups", groups}});
+    return set_headline_mute(w(), groups);
+}
+
 std::string GameSession::board_tier(const std::string& playerId, int tier)
 {
     journal({{"op", "board_tier"}, {"player", playerId}, {"tier", tier}});
@@ -2231,6 +2310,13 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "draft_pick") s->draft_pick(e.value("player", ""));
             else if (op == "set_social_line") s->set_social_line(e.value("line", ""));
             else if (op == "set_community_programme") s->set_community_programme(e.value("choice", ""));
+            else if (op == "follow") s->follow(e.value("id", ""));
+            else if (op == "unfollow") s->unfollow(e.value("id", ""));
+            else if (op == "follow_remind") s->follow_remind(e.value("id", ""), e.value("days", 0));
+            else if (op == "follow_shortlists") s->follow_shortlists(e.value("on", false));
+            else if (op == "news_filters") s->set_news_filters(prefs_from(e.value("prefs", Json::object())));
+            else if (op == "news_reset") s->reset_news();
+            else if (op == "news_mute") s->mute_headlines(e.value("groups", std::vector<std::string>{}));
             else if (op == "board_tier") s->board_tier(e.value("player", ""), e.value("tier", 0));
             else if (op == "board_pin") s->board_pin(e.value("player", ""), e.value("on", false));
             else if (op == "board_dont_draft") s->board_dont_draft(e.value("player", ""), e.value("on", false));

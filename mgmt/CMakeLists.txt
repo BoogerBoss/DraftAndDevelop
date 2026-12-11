@@ -128,6 +128,9 @@ add_library(footballmgmt
     src/owner.cpp
     src/business.cpp
     src/odds.cpp
+    src/follow.cpp
+    src/tx_history.cpp
+    src/news_filters.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -266,6 +269,9 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_free_agency.cpp
         tests/test_trades.cpp
         tests/test_odds126.cpp
+        tests/test_follow101.cpp
+        tests/test_tx_history86.cpp
+        tests/test_news_filters118.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
