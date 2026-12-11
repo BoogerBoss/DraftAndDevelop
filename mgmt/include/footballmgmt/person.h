@@ -76,6 +76,17 @@ struct You {
     // seats opened in the proxy's current cycle (a cycle with none doesn't count); seats opened on Black Monday itself
     // (owners' reviews run before the cycle starts that day) belong to the next cycle
     int proxySeatsInCycle = 0, proxySeatsNext = 0;
+    // #99 the "just hired" start (seat.h start_just_hired): the save opened on Black Monday with you out of work. The
+    // cycle's season (-1 none), the seat that guarantees you an offer, its offer, and the question asked when you
+    // decline your last offer (sit out a season, or take the guaranteed one).
+    int justHiredSeason = -1;
+    std::string guaranteeTeam;
+    int guaranteeOffer = -1;
+    bool guaranteeAsked = false;
+    // #100 your earnings by club ($M; the legacy page's "the clubs that paid them") and the send-off when you retire
+    std::map<std::string, double> earningsByTeam;
+    int retiredSeason = -1;
+    std::vector<std::string> sendOff;
 };
 
 // A club's search for its head of football (section 4): opens the day after its season ends; interviews, a
@@ -144,6 +155,47 @@ struct RetiredPerson {
     std::vector<CareerJob> career;         // staff: his jobs (playing years included); players: built from his file
     int seasonsPlayed = 0;
     std::string name() const { return first + " " + last; }
+};
+
+// ---- #119 the Hall of Fame (hall_of_fame.h; data/league/hall_of_fame.json). One hall, three routes: player, coach,
+// contributor (executives, you included).
+
+// A selection committee member: one of the league's reporters (#55), with his lean. market "" = a national writer.
+struct HofVoter {
+    std::string id, name, lean, market; // lean: beat | analytics | hot_take | national
+};
+
+// A member of the hall. A seeded member (the set history's classes) has no person in the save (`person` "seed:N").
+struct HofEntry {
+    std::string person, name, route, position, team; // position: a player's group, a coach's or executive's last role
+    int classYear = 0;          // "Hall of Fame, class of 2034" (the calendar year of the vote and the ceremony)
+    int voteSeason = -1;        // the league year whose vote elected him (-1 seeded or by the commissioner)
+    double share = 0;           // his share of the committee's ballots
+    bool seeded = false, inducted = false, senior = false, byCommissioner = false;
+};
+
+// One finalist on one year's ballot (public after the vote).
+struct HofFinalist {
+    std::string person, name, route, word; // word: the case word on the day of the vote
+    double caseScore = 0, share = 0;
+    int yes = 0, seasonsEligible = 0;
+    bool elected = false, senior = false;
+};
+
+// One year's vote, in the week before the championship game.
+struct HofVote {
+    int season = 0, classYear = 0, day = 0;
+    std::vector<std::string> semifinalists;           // about 25
+    std::vector<HofFinalist> finalists;               // 15, plus the seniors nominee
+    std::map<std::string, std::vector<std::string>> ballots; // voter id -> the finalists he voted for (public)
+};
+
+struct HallOfFame {
+    bool seeded = false;
+    std::vector<HofVoter> committee;
+    std::vector<HofEntry> members;
+    std::vector<HofVote> votes;
+    std::set<std::string> removed; // the commissioner took them out (never on a ballot again)
 };
 
 } // namespace fmgmt

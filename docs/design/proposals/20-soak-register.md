@@ -777,7 +777,7 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #99 Just hired and legacy (#99, #100)
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Just hired: over many starts, the opening count 3+, always an offer in the first cycle, offered seats skew to weaker teams | not audited | |
+| Just hired: over many starts, the opening count 3+, always an offer in the first cycle, offered seats skew to weaker teams | not audited | counters built (group 13b): `franchise_sanity` "just hired" rows from seatSoak jhStarts / jhOpenings / jhInterviews / jhOffered / jhOffers / jhOffersWeaker; not run |
 | Legacy: the all-time table and Hall of Fame votes sensible over long saves (not every long-serving GM inducted) | not audited | see #119 |
 
 ### #101 Small extras
@@ -879,9 +879,9 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #119 Hall of Fame
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| 0–4 inducted a season, about 2 on average; only era-defining careers (about 1 in 200 long-career players) | not audited | |
-| Not every long-serving GM inducted; titles and awards dominate the contributors | not audited | |
-| No position shut out over 30 seasons | not audited | |
+| 0–4 inducted a season, about 2 on average; only era-defining careers (about 1 in 200 long-career players) | not audited | counters built (group 13b): `hall_soak_report` (per-year mean/min/max, long careers per inductee); not run |
+| Not every long-serving GM inducted; titles and awards dominate the contributors | not audited | counters built (group 13b): long-serving GMs inducted %, contributors' titles+awards in vs out; not run |
+| No position shut out over 30 seasons | not audited | counters built (group 13b): players inducted by group, checked once 30+ votes; not run |
 
 ### #121 Fans' voice and community
 | Check (target) | Status | Row · verdict / note |

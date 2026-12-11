@@ -17,8 +17,10 @@
 #include "footballmgmt/escalation.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/gm_philosophy.h"
+#include "footballmgmt/hall_of_fame.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/ladders.h"
+#include "footballmgmt/legacy.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/mood.h"
@@ -388,8 +390,8 @@ std::vector<std::string> tabs_for(const std::string& job)
     if (job == "player") return {"development", "stats", "contract"};
     if (job == "coach") return {"duties", "staff_development"};
     if (job == "staff") return {"assignments", "staff_development"};
-    if (job == "gm") return {"philosophy", "deals", "resume"};
-    if (job == "you") return {"philosophy", "deals", "resume", "job_market"};
+    if (job == "gm") return {"philosophy", "deals", "resume", "legacy"};
+    if (job == "you") return {"philosophy", "deals", "resume", "job_market", "legacy"};
     if (job == "agent") return {"clients"};
     if (job == "owner") return {"standing"};
     return {};
@@ -401,7 +403,7 @@ const char* tab_title(const std::string& t)
         {"profile", "Profile"}, {"personality", "Personality and relationships"}, {"career", "Career and history"}, {"reports", "Reports"},
         {"development", "Development and health"}, {"stats", "Stats"}, {"contract", "Contract"}, {"duties", "Duties and workload"},
         {"staff_development", "Development"}, {"assignments", "Assignments"}, {"philosophy", "Philosophy"}, {"deals", "Deals"},
-        {"resume", "Resume"}, {"job_market", "Job market"}, {"clients", "Clients and deals"}, {"standing", "Standing and goals"}};
+        {"resume", "Resume"}, {"job_market", "Job market"}, {"clients", "Clients and deals"}, {"standing", "Standing and goals"}, {"legacy", "Legacy"}};
     const auto it = m.find(t);
     return it == m.end() ? "?" : it->second;
 }
@@ -778,6 +780,8 @@ OJson career_tab(const World& w, const std::string& id)
     // a head of football's seats (#16's resume rows)
     if (kind == "you" || (kind == "staff" && std::any_of(w.seatTerms.begin(), w.seatTerms.end(), [&](const SeatTerm& s) { return s.person == id; })))
         t["seats"] = OJson::parse(resume_json(w, id).dump()).value("rows", OJson::array());
+    // #119: "Hall of Fame, class of 2034", or his case word (Lock · Strong · On the bubble · Long shot)
+    if (OJson hof = hof_person_json(w, id); !hof.empty()) t["hallOfFame"] = hof;
     return t;
 }
 
@@ -837,6 +841,7 @@ OJson job_tab(const World& w, const std::string& id, const std::string& tab, con
     if (tab == "deals") return deals_tab(w, id);
     if (tab == "resume") return OJson::parse(resume_json(w, id).dump());
     if (tab == "job_market") return job_market_tab(w);
+    if (tab == "legacy") return legacy_json(w, id); // #100: "Career so far", final when he retires
     if (tab == "clients") return {{"clients", clients_tab(w, id)}};
     if (tab == "standing") return owner_tab(w, owner_team(id), viewer);
     return OJson::object();
@@ -871,6 +876,8 @@ std::vector<std::string> person_tabs(const World& w, const std::string& id)
     for (const auto& j : jobs_of(w, id))
         for (const auto& t : tabs_for(j.kind))
             if (!std::count(v.begin(), v.end(), t)) v.push_back(t);
+    // #100: an executive keeps his Legacy tab when he leaves the seat or retires (one person page); you always have it
+    if (!std::count(v.begin(), v.end(), "legacy") && has_legacy(w, id) && (id != "you" || w.you.active)) v.push_back("legacy");
     return v;
 }
 

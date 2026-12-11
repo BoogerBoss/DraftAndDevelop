@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "footballcall/booth.h"
@@ -43,6 +44,23 @@ struct FrontStanding {
     std::string team, record;   // "Chicago Bears", "7-3"
     int pf = 0, pa = 0;
     bool ours = false;
+};
+
+// #99 / #16 the job market while you're out of work: an offer, an interview's questions with their replies.
+struct FrontJobOffer {
+    int id = 0;
+    std::string team, text;     // "Detroit Lions: 4 years, $2.1M a year (reply by Feb 3 2028)"
+    bool guaranteed = false;    // the just-hired start's guaranteed offer
+};
+struct FrontReply { std::string id, text; };
+struct FrontQuestion {
+    std::string id, text;
+    std::vector<FrontReply> replies;
+};
+struct FrontInterview {
+    int id = 0;
+    std::string team, deadline;
+    std::vector<FrontQuestion> questions;
 };
 
 struct FrontView {
@@ -79,6 +97,13 @@ struct FrontView {
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
     std::string matchup;        // today's game: "Week 3: Chicago Bears at Dallas Cowboys"
     bool playing = false;       // your game is out in the engine (take_match); the rest of the day waits for it
+
+    // #99 out of work (the just-hired start, or fired): the openings, your interviews and offers
+    bool outOfWork = false;
+    std::vector<std::string> jobOpenings;        // team names
+    std::vector<FrontJobOffer> jobOffers;
+    std::vector<FrontInterview> jobInterviews;
+    std::string jobQuestion;                     // "Sit out a season, or take the ... job?" ("" none)
 };
 
 // Your game, handed to the engine to play: the sim's setup (both teams as management built them for this game, full
@@ -102,6 +127,10 @@ struct FrontOptions {
     // Management's data folder (league configs, rules, names...). "" = the default: FMGMT_DATA_OVERRIDE if set, else
     // the repo's data/ as compiled in (fine on this machine; a packaged game passes the copy it ships with).
     std::string dataDir;
+    // Setup step 5's start point (#99): "" = pick your team (choose_team); "just_hired" = out of work, the save opens on
+    // Black Monday and the owners decide (no choose_team: the job market's commands below)
+    std::string start;
+    std::string name = "You";
 };
 
 class Front {
@@ -126,6 +155,12 @@ public:
     void todo_delegate(int id);
     void set_social_line(const std::string& line);           // open | careful | locked (before the season)
     void set_community_programme(const std::string& choice); // run | skip | staff
+    // #99 / #16 the job market (out of work)
+    void job_interest(const std::string& teamId);
+    void job_answer(int interviewId, const std::vector<std::pair<std::string, std::string>>& answers); // question id -> reply id
+    void job_accept(int offerId);
+    void job_decline(int offerId);
+    void job_sit_out(bool out);
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

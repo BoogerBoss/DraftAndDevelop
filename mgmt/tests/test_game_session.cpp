@@ -1,11 +1,15 @@
 // The game session (ui-prototype milestone 3): stops, the next-stop line, to-dos and commands.
 #include <doctest/doctest.h>
 
+#include <cstdio>
+#include <filesystem>
+#include <map>
 #include <set>
 
 #include "footballmgmt/depth.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/seat.h"
 
 using namespace fmgmt;
 
@@ -282,5 +286,49 @@ TEST_CASE("game session: a rework (a raise, a pay cut he refuses) and a restruct
     auto l = GameSession::load(path, err);
     REQUIRE_MESSAGE(l, err);
     CHECK(l->fingerprint() == s.fingerprint());
+    std::remove(path.c_str());
+}
+
+TEST_CASE("game session: #99 a just-hired start [slow] - out of work on Black Monday, job-market stops, hired, the session's team follows; a save replays it")
+{
+    GameSession s(opts(7299, false));
+    CHECK(s.stop().kind == StopKind::Start);
+    CHECK(s.start_just_hired("Rob Test") == "");
+    CHECK(s.out_of_work());
+    CHECK(s.stop().kind == StopKind::JobMarket);
+    CHECK(s.stop().hard);
+    CHECK(s.w().today == just_hired_black_monday(s.w()) + 1);
+    CHECK(s.choose_team(s.w().L.teams[1].id) != ""); // the owners decide
+    CHECK(s.start_just_hired() != "");               // once
+    // Continue stops at each interview and offer; answer with the first reply; take the first offer
+    int offer = -1;
+    for (int guard = 0; guard < 60 && offer < 0; ++guard) {
+        for (const auto& iv : s.w().youInterviews)
+            if (!iv.done && s.w().today <= iv.deadline) {
+                std::map<std::string, std::string> a;
+                for (const auto& q : iv.questions)
+                    for (const auto& qq : s.w().dir.cached("owner/interviews.json").at("questions"))
+                        if (qq.at("id").get<std::string>() == q) a[q] = qq.at("replies")[0].at("id").get<std::string>();
+                CHECK(s.job_answer_interview(iv.id, a) == "");
+            }
+        for (const auto& o : s.w().seatOffers)
+            if (o.state == "open") offer = o.id;
+        if (offer < 0) s.advance();
+    }
+    REQUIRE(offer >= 0);
+    CHECK(s.job_accept(offer) == "");
+    CHECK_FALSE(s.out_of_work());
+    CHECK(s.team() == s.w().you.team);
+    CHECK(s.w().userTeam == s.team());
+    CHECK(s.legacy().at("title") == "Career so far");
+    CHECK(s.hall_of_fame().at("members").get<int>() > 0);
+    // a save replays the start and the market
+    const std::string path = (std::filesystem::temp_directory_path() / "fmgmt-just-hired.json").string();
+    REQUIRE(s.save(path) == "");
+    std::string error;
+    const auto back = GameSession::load(path, error);
+    REQUIRE_MESSAGE(back, error);
+    CHECK(back->team() == s.team());
+    CHECK(back->w().you.team == s.w().you.team);
     std::remove(path.c_str());
 }

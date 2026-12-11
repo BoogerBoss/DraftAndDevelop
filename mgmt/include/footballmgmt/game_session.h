@@ -39,7 +39,7 @@ namespace fmgmt {
 // your chart has a hole (fill it or hand the chart to the head coach)
 // CheckIn (Rob 2026-12-08): your regular-season game day's morning: the doctor's report is in, set your 48 (held until set
 // or handed to the head coach)
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career };
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -166,6 +166,19 @@ public:
     std::atomic<bool> stop_request{false};
     // Your team, while the league is new (the Start stop): "" or why not.
     std::string choose_team(const std::string& teamId);
+
+    // --- #99 the "just hired" start and your job market (#16; seat.h), each journalled
+    // At the Start stop instead of choose_team: you start out of work; the AI plays the season to Black Monday and
+    // the save opens there (a JobMarket stop): openings, your interviews, offers. Until you're hired your staff (the
+    // session's team) is just the league's AI.
+    std::string start_just_hired(const std::string& name = "You");
+    bool out_of_work() const { return w().you.active && !w().you.retired && w().you.team.empty(); }
+    // (job_interest / job_accept / job_decline / job_sit_out / retire: "your seat" below; retire's send-off finals
+    // your legacy page, #100)
+    std::string job_answer_interview(int interviewId, const std::map<std::string, std::string>& answers) { return job_interview(interviewId, answers); }
+    // --- #119 / #100 pages
+    OJson hall_of_fame() const;                                // the almanac: every class, every vote's public ballots
+    OJson legacy(const std::string& id = "you") const;         // a legacy page (you, or any executive)
 
     // --- what happened
     const std::vector<TodoItem>& todos() const { return todos_; }

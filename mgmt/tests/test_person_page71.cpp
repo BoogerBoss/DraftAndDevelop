@@ -234,7 +234,9 @@ TEST_CASE("#71 retired people keep their page: the shared tabs only, their caree
         CHECK(person_kind(L.w, r.id) == "retired");
         CHECK(person_jobs(L.w, r.id).empty());
         const auto tabs = person_tabs(L.w, r.id);
-        CHECK(tabs.size() == 4);
+        // the shared four; a former head of football also keeps his Legacy tab (#100: AI GMs get it when they retire)
+        const bool exec = std::any_of(L.w.seatTerms.begin(), L.w.seatTerms.end(), [&](const SeatTerm& t) { return t.person == r.id; });
+        CHECK(tabs.size() == (exec ? 5u : 4u));
         const OJson page = person_page(L.w, r.id, L.A);
         check_shape(page);
         CHECK(page.at("header").at("team") == "Retired");

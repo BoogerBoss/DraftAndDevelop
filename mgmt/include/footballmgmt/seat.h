@@ -32,6 +32,17 @@ void seat_init(World& w);  // franchise start (after owner_init): league-start G
 // Starts your career in the seat at `team` (newly hired: tenure 0, Unproven, a salary at your price).
 void start_your_career(World& w, const std::string& team, const std::string& name = "You", const std::string& background = "");
 
+// ---- #99 the "just hired" start (docs/design/proposals/99-just-hired-and-legacy.md; data: career.json `justHired`)
+// You start out of work (Unproven, no team; the league's owners decide). Call it at league start; the save opens on
+// this league year's Black Monday (the session runs the AI season to it). On Black Monday at least 3 seats are open
+// (the shakiest seats pushed over the line); in the first cycle you get at least 2 interviews (weaker seats first)
+// and an offer from the least attractive opening (held for you; it doesn't vanish when you get others). Declining
+// your last offer asks first: sit out a season (sit_out) or take the guaranteed offer (accept_offer).
+void start_just_hired(World& w, const std::string& name = "You", const std::string& background = "");
+int just_hired_black_monday(const World& w);    // the day the save opens on (-1 before the schedule exists)
+bool just_hired_cycle(const World& w);          // the start's first hiring cycle, you still out of work
+std::string just_hired_question(const World& w); // "" or the question asked when you declined your last offer
+
 // ---- the owner's side (called by owner.cpp)
 // The club's review just judged the season: the resume's season line, the seat's contract (extension, a year,
 // not renewed), an AI GM's retirement. `visionResult`: +1 met, -1 missed, 0 open.

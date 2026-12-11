@@ -17,6 +17,7 @@
 #include "footballmgmt/reports.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/contract_grades.h"
+#include "footballmgmt/hall_of_fame.h"
 
 #include <algorithm>
 #include <cmath>
@@ -2540,6 +2541,38 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("people", "Quick cards that build, every person (%)", P.value("cardsPct", -1.0), 99.999, 100.001, 99.999, 100.001);
                 add("people", "Full pages that build, an even sample (%)", P.value("pagesPct", -1.0), 99.999, 100.001, 99.999, 100.001);
                 if (P.value("retiredKeptPct", -1.0) >= 0) add("people", "Retired players who keep a page (%)", P.value("retiredKeptPct", -1.0), 99.999, 100.001, 99.999, 100.001);
+            }
+            // #119 the Hall of Fame (proposal 119's soak checks; read straight from the hall)
+            if (const Json H = hall_soak_report(w); H.value("votes", 0) > 0) {
+                add("hall", "Inducted a season (0-4, about 2)", H.value("perYear", -1.0), 1, 3, 0, 4);
+                add("hall", "Most inducted in one season (at most 4)", H.value("maxYear", 0.0), 0, 4, -1e18, 4.001);
+                if (H.value("longCareerOneIn", -1.0) > 0) add("hall", "Long-career players per one inducted (about 200)", H.value("longCareerOneIn", -1.0), 100, 400, 30, 2000);
+                if (H.value("longServingGmsInductedPct", -1.0) >= 0)
+                    add("hall", "Long-serving GMs (10+ seasons) inducted (%; not every one)", H.value("longServingGmsInductedPct", -1.0), 0, 60, -1e18, 99.999);
+                if (H.value("contributorsTitlesAwardsIn", -1.0) >= 0 && H.value("contributorsTitlesAwardsOut", -1.0) >= 0)
+                    add("hall", "Contributors' titles + Executive of the Year, inducted minus not (titles and awards dominate)",
+                        H.value("contributorsTitlesAwardsIn", 0.0) - H.value("contributorsTitlesAwardsOut", 0.0), 1, 1e18, 0, 1e18);
+                // no position shut out over 30 seasons (judged only once 30 votes have run)
+                if (H.value("votes", 0) >= 30) {
+                    int shut = 0;
+                    for (const char* g : {"QB", "RB", "WR", "TE", "OL", "DL", "Edge", "LB", "CB", "S"}) shut += H.at("playersByGroup").value(g, 0) == 0;
+                    add("hall", "Position groups with no inductee over 30+ seasons", shut, 0, 0, -1e18, 0.5);
+                }
+            }
+            // #99 the "just hired" start (soak over many starts: seat counts keyed by the start's season)
+            {
+                double starts = 0, openings = 0, offered = 0, offers = 0, weaker = 0, interviews = 0;
+                for (const auto& [season, m] : w.seatSoak) {
+                    auto g = [&](const char* k) { return m.count(k) ? m.at(k) : 0.0; };
+                    starts += g("jhStarts"); openings += g("jhOpenings"); offered += g("jhOffered"); offers += g("jhOffers"); weaker += g("jhOffersWeaker");
+                    interviews += g("jhInterviews");
+                }
+                if (starts > 0) {
+                    add("seat", "Just hired: openings on Black Monday (3+)", openings / starts, 3, 1e18, 3, 1e18);
+                    add("seat", "Just hired: interviews in the first cycle (2+)", interviews / starts, 2, 1e18, 2, 1e18);
+                    add("seat", "Just hired: starts with an offer in the first cycle (%)", 100.0 * offered / starts, 99.999, 100.001, 99.999, 100.001);
+                    if (offers > 0) add("seat", "Just hired: offers from the weaker half of the league (%; skews weak)", 100.0 * weaker / offers, 55, 100.001, 40, 100.001);
+                }
             }
             if (V.at("coachFatigueMult").get<double>() >= 0) {
                 const double old = w.dir.cached("players/tendencies.json").at("coaches").value("oldFatigue", 1.0);
