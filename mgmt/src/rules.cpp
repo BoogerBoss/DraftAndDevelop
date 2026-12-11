@@ -428,6 +428,7 @@ Rules parse_rules(const Json& j, const std::string& context, const Json& schema)
         s.rustStrength = g.d("rustStrength", 0, 3);
         s.officialErrorRate = g.d("officialErrorRate", 0, 1); // X2: can only be lowered from realistic
         s.weather = g.b("weather");
+        s.bettingLines = g.b("bettingLines"); // #126 Q8
     }
     // groups only the sim reads: checked against the schema
     if (schema.is_object())

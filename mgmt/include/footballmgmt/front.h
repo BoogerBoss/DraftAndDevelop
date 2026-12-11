@@ -31,6 +31,9 @@ struct FrontGame {
     int homeScore = 0, awayScore = 0;
     int week = 0;
     bool ours = false;          // your team played
+    // #126 the book's line under the teams ("Skyline -3.5 · O/U 44.5 · ML +150 / -175"; "" with lines off): the
+    // closing line on a result, with how it went ("Closed Skyline -3.5 · Freedom covered · over")
+    std::string line, lineResult;
 };
 
 struct FrontTodo {
@@ -84,6 +87,8 @@ struct FrontView {
     std::vector<std::string> lastSim;        // what the last Continue simmed
     std::string lastGame;       // "Week 1: Chicago 24, Detroit 17 (W)" ("" before the first)
     std::vector<FrontGame> scores;           // the latest week's scores
+    std::vector<FrontGame> slate;            // #126: next week's games with the book's lines (empty with lines off)
+    bool linesOn = false;                    // #126: the league setting (off: no lines, futures or mentions)
     std::vector<FrontTodo> todos;            // open to-do items
     std::vector<FrontStanding> division;     // your division, today
     std::vector<std::string> staffLog;       // the staff's latest moves (newest first, up to 12)
@@ -96,6 +101,8 @@ struct FrontView {
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
     std::string matchup;        // today's game: "Week 3: Chicago Bears at Dallas Cowboys"
+    std::string matchupLine;    // #126: its line ("" with lines off), and where it opened ("opened Skyline -2.5")
+    std::string matchupOpen;
     bool playing = false;       // your game is out in the engine (take_match); the rest of the day waits for it
 
     // #99 out of work (the just-hired start, or fired): the openings, your interviews and offers
@@ -117,7 +124,15 @@ struct FrontMatch {
     // The commentary booth's knowledge of this game (#110): names, backgrounds, season memory - a snapshot, safe to use
     // on the game's thread; what it marks as said goes back to the league when the game is handed back.
     fcall::BoothInfo booth;
+    // #126: the closing line, and the book's margin for live odds (front_live_moneyline); linesOn false: show none
+    std::string line;
+    bool linesOn = false;
+    double vig = 0;
 };
+
+// #126 live odds in game: a moneyline from the public win probability (#14; the booth's stand-in until it's built),
+// "ML -240 / +195" (home / away). Safe on any thread.
+std::string front_live_moneyline(double homeWinProb, double vig);
 
 struct FrontOptions {
     std::string config = "default-32";

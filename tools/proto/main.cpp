@@ -78,7 +78,7 @@ const std::vector<Section> kSections = {
     {"Staff", {"Staff chart", "Staff log"}},
     {"Scouting", {"Draft room", "Draft results"}},
     {"Transactions", {"Expiring contracts", "Negotiation", "Free agency", "Trades", "Transaction log"}},
-    {"League", {"Standings", "Schedule and results", "News", "Voices"}},
+    {"League", {"Standings", "Schedule and results", "Futures", "News", "Voices"}},
     {"Data hub", {"Leaders", "Team stats"}},
 };
 
@@ -485,6 +485,7 @@ struct App {
     void transaction_log();
     void standings_screen(bool compact = false);
     void schedule();
+    void futures_screen();
     void news();
     void voices();
     void player_page();
@@ -835,6 +836,7 @@ void App::main_area()
     else if (screen == "Leaders") leaders_screen();
     else if (screen == "Team stats") team_stats_screen();
     else if (screen == "Schedule and results") schedule();
+    else if (screen == "Futures") futures_screen();
     else if (screen == "News") news();
     else if (screen == "Voices") voices();
     ImGui::End();
@@ -2311,11 +2313,13 @@ void App::schedule()
     if (ImGui::SmallButton("This week")) schedWeek = std::max(1, w().current_week());
     ImGui::SameLine();
     ImGui::TextColored(kDim, "%s", date_label(w().year.weekGames[static_cast<std::size_t>(schedWeek - 1)]).c_str());
-    if (ImGui::BeginTable("sched", 4, kTable)) {
+    const bool lines = s->lines_on(); // #126: the book's line under the teams
+    if (ImGui::BeginTable("sched", lines ? 5 : 4, kTable)) {
         ImGui::TableSetupColumn("Away", ImGuiTableColumnFlags_WidthFixed, 300);
         ImGui::TableSetupColumn("Home", ImGuiTableColumnFlags_WidthFixed, 300);
         ImGui::TableSetupColumn("Slot", ImGuiTableColumnFlags_WidthFixed, 120); // #132 Q2
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 80);
+        if (lines) ImGui::TableSetupColumn("Line", ImGuiTableColumnFlags_WidthFixed, 360);
         ImGui::TableHeadersRow();
         for (const auto& g : w().season.schedule.games) {
             if (g.week != schedWeek) continue;
@@ -2334,6 +2338,76 @@ void App::schedule()
             ImGui::PushID(g.id.c_str());
             if (r && s->engine().box(g.id) && ImGui::SmallButton("box score")) boxGame = g.id;
             ImGui::PopID();
+            if (lines) {
+                ImGui::TableNextColumn();
+                if (const GameLine* l = s->line(g.id)) {
+                    const std::string res = line_result_text(w(), *l), open = line_open_text(w(), *l);
+                    ImGui::TextColored(r ? kDim : ImVec4(1, 1, 1, 1), "%s", (res.empty() ? line_text(w(), *l) : res).c_str());
+                    if (!open.empty() && res.empty()) {
+                        ImGui::SameLine();
+                        ImGui::TextColored(kDim, "(%s)", open.c_str());
+                    }
+                    if (ImGui::IsItemHovered() || ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)) {
+                        std::string tip;
+                        for (const auto& m : l->moves) tip += date_label(m.day).substr(0, 6) + "  " + m.why + "\n";
+                        if (!l->weather.empty()) tip += "Forecast: " + l->weather + "\n";
+                        char pub[64];
+                        std::snprintf(pub, sizeof pub, "Bets on %s: %.0f %%", w().L.team(l->home).name.c_str(), 100.0 * l->publicHome);
+                        tip += pub;
+                        ImGui::SetTooltip("%s", tip.c_str());
+                    }
+                } else ImGui::TextColored(kDim, "-");
+            }
+        }
+        ImGui::EndTable();
+    }
+}
+
+// #126 the futures page: the book's preseason win totals, title and division odds (opened and now), graded at the
+// season's end, beside the experts' preseason picks (#55, not built yet), and each team's record against the spread
+void App::futures_screen()
+{
+    if (!s->lines_on()) { ImGui::TextColored(kDim, "Betting lines are off in this league (league setting)."); return; }
+    const FuturesBoard* F = s->futures();
+    if (!F) { ImGui::TextColored(kDim, "The book opens its futures the Monday before week 1."); return; }
+    ImGui::TextColored(kGold, "%s futures, %d", book_name(w()).c_str(), F->season);
+    ImGui::TextColored(kDim, "Opened %s, last moved %s. The experts' preseason picks (#55) aren't built yet.", date_label(F->openDay).c_str(), date_label(F->updatedDay).c_str());
+    if (F->graded)
+        ImGui::Text("Graded: champion %s; win totals %d over, %d under, %d push; off by %.1f wins a team", F->champion.empty() ? "-" : tname(F->champion).c_str(), F->overs, F->unders,
+                    F->pushes, F->winTotalMiss);
+    auto ml = [](int v) { return v > 0 ? "+" + std::to_string(v) : std::to_string(v); };
+    if (ImGui::BeginTable("futures", 8, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_WidthFixed, 240);
+        ImGui::TableSetupColumn("Win total", ImGuiTableColumnFlags_WidthFixed, 80);
+        ImGui::TableSetupColumn("Projected", ImGuiTableColumnFlags_WidthFixed, 80);
+        ImGui::TableSetupColumn("Title (opened)", ImGuiTableColumnFlags_WidthFixed, 130);
+        ImGui::TableSetupColumn("Division (opened)", ImGuiTableColumnFlags_WidthFixed, 130);
+        ImGui::TableSetupColumn("ATS", ImGuiTableColumnFlags_WidthFixed, 70);
+        ImGui::TableSetupColumn("O/U", ImGuiTableColumnFlags_WidthFixed, 70);
+        ImGui::TableSetupColumn("Result", ImGuiTableColumnFlags_WidthFixed, 140);
+        ImGui::TableHeadersRow();
+        std::vector<const FutureRow*> rows;
+        for (const auto& r : F->rows) rows.push_back(&r);
+        std::stable_sort(rows.begin(), rows.end(), [](const FutureRow* a, const FutureRow* b) { return a->titleChance > b->titleChance; });
+        for (const FutureRow* r : rows) {
+            const AtsRecord a = s->ats(r->team);
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(r->team == me() ? kGold : ImVec4(1, 1, 1, 1), "%s", tname(r->team).c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text("%.1f", r->winTotal);
+            ImGui::TableNextColumn();
+            ImGui::Text("%.1f", r->projWins);
+            ImGui::TableNextColumn();
+            ImGui::Text("%s (%s)", ml(r->titleOdds).c_str(), ml(r->titleOddsOpen).c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text("%s (%s)", ml(r->divOdds).c_str(), ml(r->divOddsOpen).c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text("%d-%d-%d", a.covers, a.fails, a.pushes);
+            ImGui::TableNextColumn();
+            ImGui::Text("%d-%d-%d", a.overs, a.unders, a.ouPushes);
+            ImGui::TableNextColumn();
+            if (F->graded) ImGui::Text("%d wins, %s%s", r->wins, r->winTotalResult.c_str(), r->wonTitle ? ", champion" : r->wonDivision ? ", division" : "");
         }
         ImGui::EndTable();
     }

@@ -53,9 +53,12 @@ struct Front::Impl {
     }
 
     // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
-    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {})
+    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {}, std::string line = {}, double vig = 0)
     {
         auto fm = std::make_shared<FrontMatch>();
+        fm->line = std::move(line); // #126
+        fm->linesOn = !fm->line.empty();
+        fm->vig = vig;
         fm->booth = std::move(booth);
         fm->setup = sm.setup;
         fm->you = sm.request.home == me ? 0 : 1;
@@ -193,9 +196,22 @@ struct Front::Impl {
         int lastWeek = 0;
         for (const auto& g : w.season.results) lastWeek = std::max(lastWeek, g.week);
         for (const auto& g : w.season.results)
-            if (g.week == lastWeek && lastWeek > 0)
-                v.scores.push_back({name(g.home), name(g.away), g.homeScore, g.awayScore, g.week, g.home == me || g.away == me});
+            if (g.week == lastWeek && lastWeek > 0) {
+                FrontGame fg{name(g.home), name(g.away), g.homeScore, g.awayScore, g.week, g.home == me || g.away == me};
+                if (const GameLine* l = game_line(w, g.gameId)) { // #126: the closing line kept on the result
+                    fg.line = line_text(w, *l);
+                    fg.lineResult = line_result_text(w, *l);
+                }
+                v.scores.push_back(fg);
+            }
 
+        // #126: next week's slate with the book's lines
+        v.linesOn = odds_on(w);
+        for (const GameLine* l : slate(w, lastWeek + 1)) {
+            FrontGame fg{name(l->home), name(l->away), 0, 0, l->week, l->home == me || l->away == me};
+            fg.line = line_text(w, *l);
+            v.slate.push_back(fg);
+        }
         for (const auto& t : s->todos())
             if (t.open) v.todos.push_back({t.id, t.text, t.recommendation, t.decision, t.kind});
         const auto& log = s->staff_log();
@@ -249,6 +265,8 @@ struct Front::Impl {
             if (ng.week > 0 && ng.day == w.today) {
                 v.canPlay = true;
                 v.matchup = matchup(ng);
+                v.matchupLine = ng.line; // #126
+                v.matchupOpen = ng.lineOpen;
             }
         }
         return v;
@@ -322,7 +340,8 @@ void Front::play_game()
             // The booth's snapshot (#110), taken here on the worker that owns the World; what it says comes back after.
             auto said = std::make_shared<std::vector<std::string>>();
             fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
-            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth));
+            const GameLine* gl = game_line(s.w(), m.request.id); // #126: the closing line (set before kick-off)
+            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), gl ? line_text(s.w(), *gl) : std::string(), odds_vig(s.w()));
             apply_booth_said(s.w(), *said);
             return box;
         };
@@ -474,6 +493,12 @@ int Front::version() const
 {
     std::lock_guard<std::mutex> g(p_->m);
     return p_->view.version;
+}
+
+std::string front_live_moneyline(double homeWinProb, double vig)
+{
+    const LiveOdds o = live_moneyline(homeWinProb, vig); // #126
+    return o.text;
 }
 
 } // namespace fmgmt

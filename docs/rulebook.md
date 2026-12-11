@@ -5875,3 +5875,65 @@ stadiums announced a decade (3.3-5); relocations in the run (0-3) and your team 
 every ceiling's cut (4-15 %) and the Players ceiling's room over its floor (5+ $M at 2027 prices); season-ticket
 renewal, the league mean (80-95 %), in a bad year (under 40 % wins) hardcore (90 %+) and fair-weather (40-80 %), and
 hardcore over fair-weather (10+ points); clubs with a waiting list (15-70 %).
+
+## 66. Betting odds (#126, Rob 2026-12-02)
+
+One fictional sportsbook (**Gold Coast Sportsbook**, an invented name) is the league's only market. It reads public
+information only and never true ratings, so it can be wrong for the same reasons the media are. Nothing in the game
+bets, and **nothing reads the odds back**: no rating, morale, sim, AI decision or other system moves with them (Q7; the
+odds' news items are all feed-tier, never headlines, because the power rankings' blurbs read headlines). Settings:
+`data/odds/odds.json`; every number there is a **placeholder (#126)** (the proposal gives only the soak targets).
+
+- **The league setting:** `sliders.bettingLines` in the rules (on by default). Off: no lines, futures, live odds or
+  mentions; every reader returns nothing.
+- **The book's points rating:** each team's offence and defence in points a game against the league mean. A new season
+  keeps 0.6 of last season's and adds the public roster view (the top 24 public profiles, as the power rankings read
+  them): 12 points per +100 % of the league mean, split evenly. With no rating yet (a new league), last season's point
+  differential a game x 0.35 stands in. Centred on 0 each season. After each game it moves by 0.12 of the scoring
+  miss against the closing expectation (each side's points capped at 21 off).
+- **A game's line** (the spread is the home side's number; half points): expected points for each side = the league's
+  mean points a team (this season's once two weeks are played, else last season's, else 22) + its offence - the other's
+  defence +/- half the edge - its missing starters. The edge: the placeholder model's home edge (base + travel tier +
+  altitude), the away team's travel fatigue (`travel_penalty` x 0.55 points), +0.5 to a team off its bye. Spread =
+  the expected margin's negative (+ public money's shade), total = the sum (+ the forecast). Win chance from the
+  spread: a normal curve with sd 13.5; the moneyline splits a 4.5 % margin over both sides, rounded to 5.
+- **Missing starters:** a regular starter is one who started half his team's games this season (after 3 games), else
+  8+ starts last season; a new league uses the published chart's base-package starters. His worth: by position, QB
+  5.5, WR / Edge 0.7, CB 0.6, RB / TE / OL / DL 0.5, LB / S 0.4, K 0.3, FB 0.2, P 0.1, LS 0, others 0.4; plus 0.04 per
+  public-profile point (at most +1). Only the starting QB (most starts) counts at QB. Offence groups cost points scored,
+  the rest points allowed. The chance he sits: Out 1, Doubtful 0.75, Questionable 0.25; suspended 1; on Monday an
+  injured starter whose seen range starts at 1+ games 1, a shorter one 0.5; Friday a starting QB not first on the chart
+  is benched (1).
+- **The week:** the **opener** on the Monday before the game (week 1: six days before). **Wednesday, Thursday and
+  Friday** the injury report after each practice (and late news: suspensions, a public QB benching) moves it;
+  **Saturday** the forecast and public money; the **closing line** at kick-off. Each move keeps a one-line why: "Moved
+  from Skyline -3 to Skyline -4.5: Freedom QB J. Smith listed Questionable". The week's moves are worked out on game day
+  (the injury report itself is built on game day in this code), dated to their day. A week's move of 2.5 points or
+  more makes the news feed.
+- **Weather** (management has no forecast; a simple one from city climate): open-air stadiums only (domes and
+  retractable roofs never). Snow (December to February, cold cities) 15 %, else rain 15 %, else wind 10 %; freezing
+  (December to February, a December high of 2 C or less) when nothing worse. Totals: snow -3, wind -2.5, rain -1.5,
+  freezing -1. The rules' weather slider off: none. Only the book reads the forecast; the game's own weather doesn't
+  follow it.
+- **Public money:** the share on the home side = 0.5 + 0.04 per market-index step (above 3) + 0.04 per win above 1.5
+  in the last 3, each team's against the other's, + 0.06 toward the favourite + noise (sd 0.04), 0.15-0.85. A side with
+  62 % or more gets a half-point shade ("the public is on the Skyline (68 % of bets)").
+- **Graded the Monday after:** who covered, over / under, the closing line kept on the result. Each team's record
+  against the spread and over / under per season. A closing underdog of 7+ points who wins makes the feed.
+- **Live odds in game:** a moneyline from a win probability (`live_moneyline`; the 3D game's `front_live_moneyline`),
+  for #14's public win probability (the booth's stand-in until #14's model is built).
+- **Futures:** opened with week 1's lines, moved each Monday and after the regular season, graded at the season's end.
+  2000 simulated seasons from the book's rating (each team's level may sit sd 2.5 from it over a full season, less as
+  games are played; games sd 13.5; division winners by wins; playoff seeds division winners first, byes, the best seed
+  hosts the worst, reseeded; a neutral final). The preseason win total is the projection to the half win (-110 both
+  ways); title and division odds carry a 25 % hold. Shown beside the experts' preseason picks: **#55's reporters aren't
+  built, so that column is empty**. Award futures: not built (management has no season awards yet).
+- **Where it shows:** schedule cards, the preview and the slate (`odds.h` `line_text` / `line_json`, `GameSession::line
+  / slate / futures / ats`, `NextGame::line`, the front's `FrontGame::line`, `FrontView::slate`, `matchupLine`,
+  `FrontMatch::line`), the prototype's Schedule (a Line column, the moves on hover) and League > Futures. The booth,
+  reporters (#55) and fans (#121) don't mention it yet (fans speak only when a mood moves notably).
+- **Soak** (register #126; the proposal's targets): closing spreads' average miss 10-11, sd 12-14; favourites win 63-70
+  %; home covers 45-55 % of decided games; the team furthest from 50 % against the spread inside 2.5 luck sd's; lines
+  moving over 3 points without a starting QB 0-1 % and the mean move 0-3 (our reading of "a few points at most");
+  preseason win totals miss by 2-3 wins. Measured at batch end.
+- Tests: `mgmt/tests/test_odds126.cpp`.

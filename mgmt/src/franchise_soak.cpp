@@ -1084,6 +1084,13 @@ void take_season_snapshot(World& w)
         tj["meetings"] = static_cast<double>(w.meetings.size());
         s["talks88"] = tj;
     }
+    // #126 betting odds (running totals since the book opened: games graded against the closing line, its misses,
+    // favourites, against the spread by side and by team, the week's moves, preseason win totals)
+    {
+        Json oj = Json::object();
+        for (const auto& [k, v] : w.odds.soak) oj[k] = v;
+        s["odds126"] = oj;
+    }
     // #8 mentoring and drift (now): young players with a mentor (AI teams), the league's work ethic and
     // professionalism means, the largest season drift against its limit
     {
@@ -1813,6 +1820,33 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             for (const char* a : {"reassure", "explain", "praise", "challenge", "promise"})
                 if (d(a) >= 20) add("talks", std::string("Lands (%): ") + a, 100.0 * d(std::string(a) + "_land") / d(a), 40, 70, 15, 95);
             add("talks", "Team meetings per team a season", d("meetings") / seasons / teams, 1, 6, 0, 15);
+        }
+        // #126 betting odds over the window (register rows; targets are the proposal's own)
+        if (snaps.size() >= 2 && snaps.back()->contains("odds126") && snaps.front()->contains("odds126")) {
+            const Json& A = snaps.front()->at("odds126");
+            const Json& B = snaps.back()->at("odds126");
+            auto d = [&](const std::string& k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double g = d("games");
+            if (g >= 50) {
+                const double mean = d("missSum") / g;
+                add("odds", "Closing spread vs result: average miss (points)", d("missAbs") / g, 10, 11);
+                add("odds", "Closing spread vs result: sd of the miss (points)", std::sqrt(std::max(0.0, d("missSq") / g - mean * mean)), 12, 14);
+                if (d("favGames") > 0) add("odds", "Favourites win (%)", 100.0 * d("favWins") / d("favGames"), 63, 70);
+                const double decided = d("ats_home") + d("ats_away");
+                if (decided > 0) add("odds", "Home side covers (% of decided)", 100.0 * d("ats_home") / decided, 45, 55);
+                // no team far off over the window except by luck: the furthest team inside 2.5 luck sd's (50 / sqrt(games))
+                double worst = 0, perTeam = 0;
+                for (const auto& t : w.L.teams) {
+                    const double tg = d("team_" + t.id + "_g");
+                    if (tg <= 0) continue;
+                    perTeam += tg / static_cast<double>(w.L.teams.size());
+                    worst = std::max(worst, std::fabs(100.0 * d("team_" + t.id + "_c") / tg - 50.0));
+                }
+                if (perTeam > 0) add("odds", "Team furthest from 50 % against the spread (points)", worst, 0, 2.5 * 50.0 / std::sqrt(perTeam));
+                add("odds", "Lines moving over 3 points in a week without a starting QB (%)", 100.0 * d("bigMoveNoQb") / g, 0, 1);
+                add("odds", "Mean move, opener to close (points)", d("moveSum") / g, 0, 3);
+            }
+            if (d("wtTeams") > 0) add("odds", "Preseason win totals: average miss (wins)", d("wtMissAbs") / d("wtTeams"), 2, 3);
         }
         // #8 mentoring and drift over the window
         if (snaps.size() >= 2 && snaps.back()->contains("mentoring8") && snaps.front()->contains("mentoring8")) {

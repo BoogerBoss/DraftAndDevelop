@@ -30,6 +30,7 @@
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/seat.h"
+#include "footballmgmt/odds.h"
 #include "footballmgmt/sim_bridge.h"
 #include "footballmgmt/trades.h"
 
@@ -191,10 +192,19 @@ public:
     // Your next scheduled regular-season game (week, opponent, home); week 0 = none left.
     // released (#132 Q6): the schedule is out (mid-May); before it a UI shows the opponent but not the week or date.
     // slot: thursday | holiday | saturday | sunday_early | sunday_late | sunday_night | monday.
-    struct NextGame { int week = 0, day = 0; std::string opponent; bool home = false; bool released = true; std::string slot; };
+    // #126: its id and the book's line as previews show it ("" with lines off or not open yet)
+    struct NextGame { int week = 0, day = 0; std::string opponent; bool home = false; bool released = true; std::string slot; std::string gameId, line, lineOpen; };
     NextGame next_game() const;
     // The standings as of today (the World keeps them only at season end).
     Standings standings_now() const;
+    // --- #126 betting odds (the book's read on every game; nothing reads them back; empty / null with the league
+    // setting off). A game's line (the closing line stays on the result), a week's slate, the futures beside the
+    // experts' preseason picks, a team's record against the spread and over / under.
+    bool lines_on() const { return odds_on(w()); }
+    const GameLine* line(const std::string& gameId, int season = 0) const { return game_line(w(), gameId, season); }
+    std::vector<const GameLine*> slate(int week) const { return fmgmt::slate(w(), week); }
+    const FuturesBoard* futures(int season = 0) const { return fmgmt::futures(w(), season); }
+    AtsRecord ats(const std::string& team, int season = 0) const { return ats_record(w(), team, season); }
 
     // --- commands (each returns "" when done, else why not)
     std::string set_depth(const std::string& package, const std::string& slot, const std::string& playerId);

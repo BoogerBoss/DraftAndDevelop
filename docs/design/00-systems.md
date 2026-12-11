@@ -1747,7 +1747,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      #14). Shown on the game preview, the scoreboard and the broadcast; reporters and fans quote them (#55, #121);
      results graded against the spread in the season's records. Also: season futures (title, division, awards).
      Nothing in the game bets; it's the world's read on the game. Scope first: how close the line is to the truth
-     (the market can be fooled by fog, like everyone else).
+     (the market can be fooled by fog, like everyone else). **Built 2026-12-11** (management; as built in the rulebook's
+     "Betting odds (#126)"; not built: experts' picks (#55), award futures, playoff lines, booth / reporter / fan mentions).
 127. **Camp theme** (was training camp focuses; Rob 2026-12-02 reworked it: one theme at camp opening, a team-wide buff
      separate from practice, for weeks 1–4 or a scheme, morale or scouting boost; **approved 2026-12-02**: ten themes
      (Install, Conditioning, 1 on 1s, Marathon not a race, Ground and pound, Red zone, Drop back pass, Turnover battle,

@@ -198,6 +198,7 @@ struct Sliders {
     double rustStrength = 1.0;
     double officialErrorRate = 1.0; // can only be lowered (max 1.0)
     bool weather = true;
+    bool bettingLines = true; // #126 Q8: the book's lines, futures and every mention (on by default; off hides them)
 };
 
 struct PracticeRules { // MG25 (Topic 4 T3); #22 section 8

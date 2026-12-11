@@ -19,6 +19,7 @@
 #include "footballmgmt/fog.h"
 #include "footballmgmt/development.h"
 #include "footballmgmt/leaguegen.h"
+#include "footballmgmt/odds_types.h"
 #include "footballmgmt/preseason.h"
 #include "footballmgmt/season.h"
 #include "footballmgmt/staff.h"
@@ -1422,6 +1423,7 @@ public:
     std::vector<Rumour> rumours;         // AV8
     SocialState social;                  // #56 posts, #121 fans' voice, #122 community work
     std::vector<PowerWeek> powerRankings; // AV8
+    OddsState odds;                       // #126 the book's lines, futures and rating (odds.h); nothing reads it back
     Json reasonData;                      // AV8: data/ai/reasons.json
     Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h)
     std::map<std::string, int> boothSaid; // #110 C8: the commentary booth's season memory, "player|topic" -> the season it was said
