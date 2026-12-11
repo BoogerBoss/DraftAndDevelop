@@ -39,6 +39,7 @@
 #include "footballmgmt/owner.h"
 #include "footballmgmt/business.h"
 #include "footballmgmt/generator.h"
+#include "footballmgmt/hall_of_fame.h"
 
 #include <algorithm>
 #include <cmath>
@@ -468,6 +469,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     roll_prospect_injuries(W); // #33 9
     owner_init(W); // MG31: after the first league year is set (goals need the schedule)
     seat_init(W);  // #16: league-start GMs' pasts and seats; you, when the save has a club of yours
+    hall_of_fame_init(W); // #119: the committee and the set history's classes
     for (const auto& p : W.st.players) // #42: everyone generated during setup has an agent
         if (p.status != Status::Retired && !W.agentOf.count(p.id)) assign_agent(W, p.id);
     business_init(W); // MG32: fans, levers and the first budget (the owner's personality sets it)
@@ -1126,6 +1128,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
         if (!W.year.weekGames.empty() && W.today == W.year.weekGames.back() + 1) { step = "staff_black_monday"; staff_black_monday(W); } // #13
         step = "seat_daily";
         seat_daily(W); // #16: the searches, your interviews and offers, approaches, the guarantee
+        hall_of_fame_daily(W); // #119: the vote (the week before the championship) and the summer ceremony
         step = "staff_carousel";
         staff_carousel_daily(W); // #13: offers until every seat is filled
         staff_requests_daily(W); // #13: your requests' deadlines

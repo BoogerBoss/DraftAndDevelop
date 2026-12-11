@@ -16,8 +16,11 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/scoutjobs.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/hall_of_fame.h"
+#include "footballmgmt/legacy.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/rng.h"
+#include "footballmgmt/seat.h"
 
 namespace fmgmt {
 
@@ -36,6 +39,7 @@ const char* to_string(StopKind k)
     case StopKind::Playoffs: return "Playoffs";
     case StopKind::SeasonOver: return "Season over";
     case StopKind::Expiring: return "Expiring contracts";
+    case StopKind::JobMarket: return "Job market";
     }
     return "?";
 }
@@ -267,6 +271,15 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     if (day == W.year.tradeDeadline) return {StopKind::TradeDeadline, day, true, day_name(day) + ": trade deadline (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front()) return {StopKind::Playoffs, day, true, day_name(day) + ": the playoffs (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front() + 1) return {StopKind::SeasonOver, day, false, day_name(day) + ": season review"};
+    // #99 / #16: out of work, an interview to answer or an offer waiting stops the clock
+    if (out_of_work()) {
+        for (const auto& iv : W.youInterviews)
+            if (!iv.done && iv.day <= day && day <= iv.deadline)
+                return {StopKind::JobMarket, day, false, day_name(day) + ": an interview with the " + W.L.team(iv.team).fullName + " (answer by " + date_label(iv.deadline) + ")"};
+        for (const auto& o : W.seatOffers)
+            if (o.state == "open" && o.day <= day && day <= o.deadline)
+                return {StopKind::JobMarket, day, false, day_name(day) + ": the " + W.L.team(o.team).fullName + " offer you the job (reply by " + date_label(o.deadline) + ")"};
+    }
     // Free agency: each day your offers are out (players decide at the end of every day)
     // (day 1 is always a stop: the market after opening day's hours)
     if (const int fd = day - W.year.start; fd == 1)
@@ -355,6 +368,83 @@ std::string GameSession::choose_team(const std::string& teamId)
     stop_.label = day_name(w().today) + ": your league begins (" + w().L.team(team_).fullName + ")";
     return "";
 }
+
+// ---------------------------------------------------------------- #99 the "just hired" start and the job market
+
+std::string GameSession::start_just_hired(const std::string& name)
+{
+    journal({{"op", "start_just_hired"}, {"name", name}});
+    if (stop_.kind != StopKind::Start) return "a just-hired start begins when the league does";
+    World& W = w();
+    fmgmt::start_just_hired(W, name);
+    // the AI plays the league year to Black Monday; the save opens on its day's news (the firings, the openings)
+    const int bm = just_hired_black_monday(W);
+    if (bm < 0) return "no season to start from";
+    const int from = W.today;
+    while (W.today <= bm) {
+        fr_->advance_day();
+        after_day();
+        new_year_if_due();
+        for (auto& o : offers_)
+            if (o.open) resolve_offer(o, o.staffAccept, "staff (before you were hired)");
+        for (auto& t : todos_)
+            if (t.open) { t.open = false; t.outcome = "handled by the club's staff (before you were hired)"; }
+    }
+    int openings = 0;
+    for (const auto& t : job_openings(W)) openings += !t.empty();
+    stop_ = {StopKind::JobMarket, W.today, true, day_name(W.today) + ": the day after Black Monday: you're out of work and " + std::to_string(openings) + " clubs are looking"};
+    last_sim = {std::to_string(W.today - from) + " days: the league's season, played without you"};
+    return "";
+}
+
+std::string GameSession::job_interest(const std::string& team)
+{
+    journal({{"op", "job_interest"}, {"team", team}});
+    return express_interest(w(), team);
+}
+
+std::string GameSession::job_answer_interview(int interviewId, const std::map<std::string, std::string>& answers)
+{
+    Json a = Json::object();
+    for (const auto& [q, r] : answers) a[q] = r;
+    journal({{"op", "job_answer"}, {"id", interviewId}, {"answers", a}});
+    return answer_interview(w(), interviewId, answers);
+}
+
+std::string GameSession::job_accept(int offerId, long long salary)
+{
+    journal({{"op", "job_accept"}, {"id", offerId}, {"salary", salary}});
+    const std::string why = fmgmt::accept_offer(w(), offerId, salary);
+    if (!why.empty()) return why;
+    team_ = w().you.team; // your new club is the session's team from here on
+    hurt_.clear();
+    for (const Player* p : w().on_team(team_, Status::Roster))
+        if (w().injured(*p)) hurt_.insert(p->id);
+    note("You're hired: President of Football Operations, " + w().L.team(team_).fullName);
+    return "";
+}
+
+std::string GameSession::job_decline(int offerId)
+{
+    journal({{"op", "job_decline"}, {"id", offerId}});
+    return decline_offer(w(), offerId);
+}
+
+std::string GameSession::job_sit_out(bool out)
+{
+    journal({{"op", "job_sit_out"}, {"out", out}});
+    return sit_out(w(), out);
+}
+
+std::string GameSession::retire()
+{
+    journal({{"op", "retire"}});
+    return retire_you(w());
+}
+
+OJson GameSession::hall_of_fame() const { return hall_of_fame_json(w()); }
+
+OJson GameSession::legacy(const std::string& id) const { return legacy_json(w(), id); }
 
 Stop GameSession::advance()
 {
@@ -476,7 +566,7 @@ void GameSession::after_day()
     for (const Player* p : W.on_team(team_, Status::Reserve))
         if (W.files.at(p->id).injuryGames > 0) now.insert(p->id);
     for (const auto& id : now)
-        if (!hurt_.count(id)) {
+        if (!hurt_.count(id) && !out_of_work()) { // #99: no FYIs about a club that isn't yours
             const Player* p = W.player(id);
             const PlayerFile& f = W.files.at(id);
             char buf[256];
@@ -506,6 +596,7 @@ void GameSession::after_day()
 bool GameSession::gate3(World& W, const ThreeTeamDeal& d)
 {
     if (userTrade_) return true;
+    if (out_of_work()) return true; // #99: no club of yours yet
     if (std::find(d.teams.begin(), d.teams.end(), team_) == d.teams.end()) return true;
     std::string with;
     for (const auto& x : d.teams)
@@ -517,6 +608,7 @@ bool GameSession::gate3(World& W, const ThreeTeamDeal& d)
 bool GameSession::gate(World& W, const TradeProposal& t)
 {
     if (userTrade_) return true;
+    if (out_of_work()) return true; // #99: no club of yours yet: the session's team is the league's AI
     if (t.to != team_ && t.from != team_) return true;
     if (t.from == team_) {
         // The AI working for your team: trades are yours, so the staff only suggest it
@@ -1245,6 +1337,16 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
                 s->fast_forward(e.at("day").get<int>());
                 s->replayEnd_ = -1;
             } else if (op == "choose_team") s->choose_team(e.value("team", ""));
+            else if (op == "start_just_hired") s->start_just_hired(e.value("name", std::string("You")));
+            else if (op == "job_interest") s->job_interest(e.value("team", ""));
+            else if (op == "job_answer") {
+                std::map<std::string, std::string> a;
+                for (auto it = e.at("answers").begin(); it != e.at("answers").end(); ++it) a[it.key()] = it.value().get<std::string>();
+                s->job_answer_interview(e.value("id", -1), a);
+            } else if (op == "job_accept") s->job_accept(e.value("id", -1), e.value("salary", 0LL));
+            else if (op == "job_decline") s->job_decline(e.value("id", -1));
+            else if (op == "job_sit_out") s->job_sit_out(e.value("out", true));
+            else if (op == "retire") s->retire();
             else if (op == "set_depth") s->set_depth(e.value("package", ""), e.value("slot", ""), e.value("player", ""));
             else if (op == "clear_depth") s->clear_depth(e.value("package", ""), e.value("slot", ""));
             else if (op == "sign") s->sign_free_agent(e.value("player", ""));

@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
+#include <cstdio>
+#include <map>
 #include <deque>
 #include <exception>
 #include <filesystem>
@@ -15,6 +17,7 @@
 
 #include "footballmgmt/dates.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/seat.h"
 
 namespace fmgmt {
 
@@ -196,6 +199,35 @@ struct Front::Impl {
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);
 
+        // #99 / #16: out of work, the job market
+        if (s->out_of_work()) {
+            v.outOfWork = true;
+            v.teamName.clear();
+            v.record.clear();
+            for (const auto& t : job_openings(w)) v.jobOpenings.push_back(name(t));
+            for (const auto& o : w.seatOffers)
+                if (o.state == "open") {
+                    char pay[32];
+                    std::snprintf(pay, sizeof pay, "$%.1fM", static_cast<double>(o.ask) / 1e6);
+                    v.jobOffers.push_back({o.id, name(o.team), name(o.team) + ": " + std::to_string(o.years) + " years, " + pay + " a year (reply by " + date_label(o.deadline) + ")",
+                                           o.id == w.you.guaranteeOffer});
+                }
+            const Json& Q = w.dir.cached("owner/interviews.json").at("questions");
+            for (const auto& iv : w.youInterviews) {
+                if (iv.done || w.today > iv.deadline) continue;
+                FrontInterview fi{iv.id, name(iv.team), date_label(iv.deadline), {}};
+                for (const auto& qid : iv.questions)
+                    for (const auto& q : Q)
+                        if (q.at("id").get<std::string>() == qid) {
+                            FrontQuestion fq{qid, q.value("text", qid), {}};
+                            for (const auto& r : q.at("replies")) fq.replies.push_back({r.at("id").get<std::string>(), r.value("text", std::string())});
+                            fi.questions.push_back(fq);
+                        }
+                v.jobInterviews.push_back(fi);
+            }
+            v.jobQuestion = just_hired_question(w);
+        }
+
         if (chosen && s->stop().kind == StopKind::GameDay) {
             const GameSession::NextGame ng = s->next_game();
             if (ng.week > 0 && ng.day == w.today) {
@@ -233,6 +265,11 @@ void Front::new_league(const FrontOptions& o)
             throw std::runtime_error("no league data in " + o.dataDir);
         p_->s = o.dataDir.empty() ? std::make_unique<GameSession>(so) : std::make_unique<GameSession>(so, DataDir(o.dataDir));
         p_->live = p_->s.get();
+        if (o.start == "just_hired") { // #99: out of work; the AI plays the season to Black Monday
+            const std::string why = p_->s->start_just_hired(o.name);
+            if (!why.empty()) throw std::runtime_error(why);
+            p_->chosen = true; // your career has begun (the owners pick your club)
+        }
     });
 }
 
@@ -338,6 +375,51 @@ void Front::todo_delegate(int id)
     p_->push("Handing it to the staff", [this, id] {
         if (!p_->s) return;
         const std::string why = p_->s->todo_delegate(id);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::job_interest(const std::string& teamId)
+{
+    p_->push("Asking about the job", [this, teamId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_interest(teamId);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::job_answer(int interviewId, const std::vector<std::pair<std::string, std::string>>& answers)
+{
+    p_->push("Answering the owner", [this, interviewId, answers] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_answer_interview(interviewId, std::map<std::string, std::string>(answers.begin(), answers.end()));
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::job_accept(int offerId)
+{
+    p_->push("Taking the job", [this, offerId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_accept(offerId);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::job_decline(int offerId)
+{
+    p_->push("Turning down the job", [this, offerId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_decline(offerId);
+        if (!why.empty()) throw std::runtime_error(why); // the last offer: the view's jobQuestion asks first
+    });
+}
+
+void Front::job_sit_out(bool out)
+{
+    p_->push(out ? "Sitting the season out" : "Back on the market", [this, out] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_sit_out(out);
         if (!why.empty()) throw std::runtime_error(why);
     });
 }

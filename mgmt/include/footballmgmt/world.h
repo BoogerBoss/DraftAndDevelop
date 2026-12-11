@@ -739,6 +739,7 @@ public:
     std::map<int, std::map<std::string, double>> seatSoak;
     AnalyticsStore analytics;                  // #14 Part B (analytics.h): counts, percentiles, WAR, tidbits
     std::vector<RetiredPerson> retiredPeople;  // #71: everyone who retired, so his page lives on (person_page.h)
+    HallOfFame hall;                           // #119: the committee, the members and every year's vote (hall_of_fame.h)
     std::map<std::string, std::vector<std::string>> staffInterviews; // R9: "team|role" -> coaches it interviewed this cycle
     std::set<std::string> interviewsRefused;                         // R9: "staff|season" you refused sideways interviews for
     DepthData depthData;

@@ -77,6 +77,8 @@ add_library(footballmgmt
     src/staff_ties.cpp
     src/seat.cpp
     src/person_page.cpp
+    src/hall_of_fame.cpp
+    src/legacy.cpp
     src/analytics.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
@@ -210,6 +212,8 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_staff_loop13.cpp
         tests/test_seat16.cpp
         tests/test_person_page71.cpp
+        tests/test_hall_of_fame119.cpp
+        tests/test_just_hired99.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp
