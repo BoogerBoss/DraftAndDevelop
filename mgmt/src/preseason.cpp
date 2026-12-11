@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/business.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/depth.h"
@@ -116,7 +117,8 @@ std::map<std::string, double> record_preseason(World& w, const std::string& team
     Rng r = w.rng("preseason-production/" + team);
     for (std::size_t k = 0; k < 3; ++k)
         for (const Player* p : t[k]) {
-            const double sh = std::min(1.0, plan[k]);
+            const double bs = battle_snap_share(w, team, p->id, plan[0], plan[1]); // #127: a battle splits the starter's snaps
+            const double sh = std::min(1.0, bs >= 0 ? bs : plan[k]);
             if (sh <= 0) continue;
             shares[p->id] = sh;
             PlayerFile& f = pre_line(w, p->id);
@@ -446,6 +448,7 @@ double preseason_share(const World& w, const std::string& team, const std::strin
     const PreseasonGame* g = preseason_game_of(w, team, week);
     if (!g) return 0.0;
     const auto plan = team_plan(w, *g);
+    if (const double bs = battle_snap_share(w, team, playerId, plan[0], plan[1]); bs >= 0) return std::min(1.0, bs); // #127 position battles
     return std::min(1.0, plan[static_cast<std::size_t>(std::clamp(practice_group(w, team, playerId), 0, 2))]);
 }
 

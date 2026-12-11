@@ -29,6 +29,7 @@
 #include "footballmgmt/trade_review.h"
 #include "franchise_reports.h"
 #include "reports.h"
+#include "staff_effect.h"
 #include "viewer_build.h"
 
 namespace {
@@ -47,6 +48,7 @@ struct Options {
     bool cleanRoom = false;
     std::string rows; // test tiers: print these soak areas' rows (comma-separated; "all"), plus every FAIL
     int rebrandYear = 3;     // #23 soak (#20 register): the first team rebrands, unveiled in this year of the run (0 = none)
+    std::string staffRow; int staffLevel = 0; bool staffPlaceholder = false; // #20 R3 staff-effect test: one run (tools/staff_effect.py drives it)
     bool tradeTrace = false; // #62 Part A: one league year with you on the first team; the first trade of each kind traced
 };
 
@@ -141,6 +143,8 @@ void usage()
         "usage: league [--out DIR] [--seed N] [--config default-32|stage4-8] [--teams 32|8] [--fog-teams N]\n"
         "              [--no-viewer] [--soak-seasons N] [--franchise-years N] [--no-daily-checks] [--rows A,B]\n"
         "              [--data DIR] [--viewer-dir DIR] [--rebrand-year N]\n"
+        "  --staff-effect ROW LEVEL  #20 R3: one run with the first team's ROW staff (hc oc dc pos med st scout) held at LEVEL\n"
+        "                     for --soak-seasons league years; one JSON line a year (tools/staff_effect.py pairs 5 vs 15)\n"
         "  --rebrand-year N   the franchise run's first team rebrands, unveiled in year N (default 3; 0 = none; #23 soak)\n"
         "  --out DIR         where reports go (default docs/reports)\n"
         "  --seed N           league seed (default 2027); same seed = same league, byte for byte\n"
@@ -202,6 +206,8 @@ int main(int argc, char** argv)
         else if (a == "--clean-room") o.cleanRoom = true;
         else if (a == "--trade-trace") o.tradeTrace = true;
         else if (a == "--rebrand-year") o.rebrandYear = std::atoi(val().c_str());
+        else if (a == "--staff-placeholder") o.staffPlaceholder = true; // the staff test on the strength formula, not the sim
+        else if (a == "--staff-effect") { o.staffRow = val(); o.staffLevel = std::atoi(val().c_str()); }
         else if (a == "--help" || a == "-h") { usage(); return 0; }
         else { std::fprintf(stderr, "unknown option %s\n", a.c_str()); usage(); return 2; }
     }
@@ -210,6 +216,7 @@ int main(int argc, char** argv)
         const fmgmt::DataDir dir(o.data.empty() ? fmgmt::DataDir::default_root() : o.data);
         if (o.tradeReview > 0) return run_trade_review(dir, o);
         if (o.tradeTrace) return run_trade_trace(dir, o);
+        if (!o.staffRow.empty()) return run_staff_effect(dir, o.config, o.seed, o.staffRow, o.staffLevel, o.soakSeasons, !o.staffPlaceholder);
         fmgmt::ReportOptions ro;
         ro.config = o.config;
         ro.seed = o.seed;

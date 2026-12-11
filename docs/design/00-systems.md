@@ -477,7 +477,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   No team cap; each focus adds load to his position coach.
 - **Offseason programme (04 P2, T4):** focus (strength, speed, technique, film, weight targets, rehab), at the facility
   or on his own; adherence from work ethic, professionalism, coachability; quality from the S&C coach, position coach
-  and facilities. Phases: S&C only → individual drills → OTAs and minicamps.
+  and facilities. Phases: S&C only → individual drills → OTAs and minicamps. **As built:** the focus is each player's
+  #128 offseason plan (one #133 option or a weight goal, progression.md 8b); attendance is set at the programme's start
+  (offseason_programme_start) and its growth runs through the weekly step (progression.md 8).
 - v1: practice stage 4–5; offseason programme stage 6.
 
 ## 11. Strategy, game plans and game day
@@ -1722,7 +1724,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      visit), posted and in the news; a small lift for fans and the club's reputation, more from high-loyalty
      players; a counterweight to the negative news.
 123. **Scheme eras** (**approved 2026-12-01**, proposals/123-scheme-eras.md: no new trend engine; eras detected and
-     named by the media; an almanac Eras page; era-adjusted stat indexes; the set history ships its eras)
+     named by the media; an almanac Eras page; era-adjusted stat indexes; the set history ships its eras; **built 2026-12-11**:
+     eras.h, data/league/eras.json, rulebook 70; era rates for the sim (#141 motion/blitz, #147 caller table) not yet)
      (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
      spread era) from coordinators' success (#13) and #117's college trends; the almanac shows each era.
 124. **Season in review** (Rob 2026-12-01, from #123; **approved 2026-12-02**, proposals/124-season-in-review.md): a **Year in review page with tabs** at season end
@@ -1768,6 +1771,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves,** and only when a weight
      option is his goal; per 3 lb about +1.5 strength and +1 anchor or leg drive, −1 speed and quickness (reverse for a
      loss); fixed from camp to the end of the season; #32's out of shape stays the camp-time miss.
+     **Built 2026-12-11** (mgmt offseason_plan.h / .cpp; data practice.json "offseasonPlan", every number a placeholder;
+     progression.md 8b; GameSession offseason_plans / set_offseason_plan / apply_offseason_plan / offseason_plan_talk,
+     journalled; Front `plans`). Measured at batch end.
 129. **Route conversions by coverage technique** (Rob 2026-12-02; research done 2026-12-02, reports/Route conversions by
      coverage technique.md; **approved 2026-12-02**, proposals/129-route-conversions.md; Rob: **a route converts only when the play design draws it as an option
      route**, no scheme-wide freedom): receivers
@@ -1800,7 +1806,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      tendency work moved to #137): pick the individual training options, one list for
      in-season individual work (04 #7) and the offseason plans (#128): which goals exist (today strength, speed,
      technique, film, rehab, learn the playbook, a position change; #128 adds Put on weight and Cut weight), what each
-     moves and how fast, and how they read on the screens.
+     moves and how fast, and how they read on the screens. **Built (management side) 2026-12-11**, as-built in
+     progression.md 5b and data/practice/practice.json "training": 41 rating options + Leadership, Learn the playbook,
+     Position change (stages with an estimate), Rehab, Maintenance (30+); Weight is #128's hook (not offered); tendency
+     work waits for #137. Soak checks not yet audited (20-soak-register).
 134. **Cut blocks on quick throws** (Rob 2026-12-02, from #131; **approved 2026-12-02**, proposals/134-cut-blocks.md: drawn with a cut shape in the play;
      the rusher knocked over, staggered or hindered; rules as data, no ban option; a small injury chance): linemen cutting rushers on quick throws (hands down,
      fewer batted passes), the defender's injury risk, and the rules on where cuts are legal.
@@ -1853,7 +1862,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 144. ~~**Confirm the read-thrown codes**~~ **Done 2026-12-03** (no published definition; inferred from the data's own patterns and **approved by Rob**: 1 first read, 2 second read, CHK checkdown, DES designed throw, SD scramble drill, 0 no throw; research_notes/Public charting rates/notes.md) (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
      mean (1, 2, CHK, DES, SD, 0) from the data's own documentation or its publisher, before the read targets in
      #141 are used.
-145. **Unused valuation keys clean-up** (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,
+145. ~~**Unused valuation keys clean-up**~~ **Done 2026-12-11** (all four confirmed unread - the keys are top-level `age` / `contract` and `playerValue.youngAge` / `.headroomShare`; removed from data/trades/trades.json, no reading code to remove) (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,
      `contract`, `youngAge` and `headroomShare` inside `playerValue` that the code no longer reads; remove them (or
      wire them if still meant) so the tuning files show only live numbers. Management session.
 146. **Close the bad-contract dump hole** (Rob 2026-12-03, from #85): #62's exploit probe 4 (a bad contract dumped on
@@ -1891,7 +1900,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 157. **#140 option scheme and the running rating** (re-review, pattern 5): which scheme runs the option family and which
      rating "running" means for the QB threat.
 158. **#128 weight limits** (re-review, pattern 5): how far weight can move in an offseason plan, and whether it moves
-     outside the plan at all.
+     outside the plan at all. _Built with placeholders 2026-12-11 (#128): weight moves only through a plan's weight goal
+     (the person Bible; "let himself go over the summer" dropped); the largest step by body group (CB 1 step, tackles,
+     guards / centres and DL 3, kickers 1, the rest 2; +1 for a man playing away from the body he was made at, not CB),
+     never past the body group's lo / hi (person-rolls.json). Still Rob's to set._
 159. **#49 scouting staff cap** (re-review, pattern 5): the hard cap is "specifics TBD" (placeholder 6 college + 2 pro).
 160. **#38 college stats owner** (re-review, pattern 5): #38's production blind spot needs college stats; no proposal
      makes them.

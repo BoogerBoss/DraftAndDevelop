@@ -1,4 +1,5 @@
 #include "footballmgmt/sponsors.h"
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/tendencies.h"
@@ -16,6 +17,9 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/progression.h"
+#include "footballmgmt/offseason_plan.h"
+#include <cstdio>
 
 namespace fmgmt {
 
@@ -150,13 +154,30 @@ double scout_quality(const World& w, const std::string& team)
     return std::clamp((r < 0 ? 10.0 : r) / 20.0, 0.0, 1.0);
 }
 
+// #133: the option's kind ("ratings" for an old whole-group focus; "position" while retraining; "" = none).
+std::string focus_kind(const World& w, const PlayerFile& f)
+{
+    if (!f.retrainRole.empty()) return "position";
+    if (f.trainFocus.empty()) return "";
+    const TrainingOption* o = training_option(w, f.trainFocus);
+    return o ? o->kind : "ratings";
+}
+
+// A focus his position coach teaches in block 3 (rating options and position changes; leadership, the playbook,
+// rehab and maintenance don't load him - #133 judgement).
+bool coached_focus(const World& w, const PlayerFile& f)
+{
+    const std::string k = focus_kind(w, f);
+    return k == "ratings" || k == "position";
+}
+
 // Assigned individual-training players per position coach (0 offence, 1 defence and specialists).
 std::array<int, 2> coach_load(const World& w, const std::string& team)
 {
     std::array<int, 2> n{0, 0};
     for (const Player* p : w.on_team(team, Status::Roster)) {
         const PlayerFile& f = w.files.at(p->id);
-        if (!f.trainFocus.empty() || !f.retrainRole.empty()) n[offence_group(p->group) ? 0 : 1]++;
+        if (coached_focus(w, f)) n[offence_group(p->group) ? 0 : 1]++;
     }
     return n;
 }
@@ -195,7 +216,7 @@ TeamCtx team_ctx(World& w, const std::string& team, const std::string& repPlan)
     std::array<double, 3> tagSum{0, 0, 0};
     std::array<int, 3> tagN{0, 0, 0};
     for (Player* p : c.people) {
-        const int g = practice_group(w, team, p->id);
+        const int g = battle_of(w, team, p->id) ? 0 : practice_group(w, team, p->id); // #127: a battler practises with the first team
         c.group[p->id] = g;
         double t = 1.0;
         if (auto it = tf.repTag.find(p->id); it != tf.repTag.end() && P(w).at("repTags").contains(it->second)) t = P(w).at("repTags").at(it->second).get<double>();
@@ -209,6 +230,8 @@ TeamCtx team_ctx(World& w, const std::string& team, const std::string& repPlan)
         const auto g = static_cast<std::size_t>(c.group[id]);
         if (tagN[g] > 0 && tagSum[g] > 0) t *= tagN[g] / tagSum[g];
     }
+    // #127 position battles: each battler takes 1/n of the first-team reps, the rest at second-team value
+    for (auto& [id, t] : c.tag) t *= battle_rep_factor(w, team, id, c.value[0], c.value[1]);
     const Json& SL = P(w).at("scoutLook");
     const double sq = scout_quality(w, team);
     c.scoutLook = SL.value("min", 0.8) + (SL.value("max", 1.1) - SL.value("min", 0.8)) * sq;
@@ -239,6 +262,15 @@ Part participation(World& w, const TeamCtx& c, const Player& p, bool paddedDay, 
         if (f.wear >= PA.value("limitedWear", 0.45)) return Part::Limited;
     }
     return Part::Full;
+}
+
+// #133 Maintenance (30+): less practice wear.
+double maintenance_wear(const World& w, const Player& p, const PlayerFile& f)
+{
+    if (f.trainFocus.empty()) return 1.0;
+    const TrainingOption* o = training_option(w, f.trainFocus);
+    if (!o || o->kind != "maintenance" || p.age < o->minAge) return 1.0;
+    return P(w).at("training").at("maintenance").value("wear", 0.9);
 }
 
 // One session for every participant.
@@ -321,7 +353,7 @@ void run_session(World& w, TeamCtx& c, const PracticeSession& s, const std::map<
         // wear: contact practice (x toughness and prevention), lifting (x the weight room), recovery clears a little
         if (pt != Part::Dnp) {
             const double cw = fo.contains("wear") && padded ? fo.at("wear").get<double>() : my.value("wear", 0.0);
-            if (cw > 0) f.wear = std::min(1.0, f.wear + cw * inten * toughness_mult(w, *p) * c.prevention);
+            if (cw > 0) f.wear = std::min(1.0, f.wear + cw * inten * toughness_mult(w, *p) * c.prevention * maintenance_wear(w, *p, f));
             else if (cw < 0) f.wear = std::max(0.0, f.wear + cw);
             if (lifting > 0) f.wear = std::min(1.0, f.wear + lifting);
             f.seasonPeakWear = std::max(f.seasonPeakWear, f.wear);
@@ -349,13 +381,15 @@ void run_session(World& w, TeamCtx& c, const PracticeSession& s, const std::map<
     }
 }
 
-// Block 3: extra work on his individual focus (#22 section 6).
+// Block 3: extra work on his individual focus (#22 section 6; #133 options).
 void run_extra(World& w, TeamCtx& c, const std::map<std::string, Part>& part, WeekCtx& wk, Rng& r)
 {
     const Json& E = P(w).at("extraWork");
+    const Json& T = P(w).at("training");
     for (Player* p : c.people) {
         PlayerFile& f = w.file(p->id);
-        if (f.trainFocus.empty() && f.retrainRole.empty()) continue;
+        const std::string kind = focus_kind(w, f);
+        if (kind != "ratings" && kind != "position" && kind != "leadership") continue; // rehab, maintenance, playbook: no block 3
         const auto pit = part.find(p->id);
         if (pit == part.end() || pit->second == Part::Dnp) continue;
         ++wk.extraDays;
@@ -364,18 +398,33 @@ void run_extra(World& w, TeamCtx& c, const std::map<std::string, Part>& part, We
         ++wk.extraStayed;
         ++f.extraStayed;
         const double q = individual_quality(w, c.team, *p) * fatigue_value(w, f.fatigue) * (pit->second == Part::Limited ? 0.5 : 1.0);
-        if (!f.retrainRole.empty()) { f.retrainProgress += P(w).at("individual").value("retrainPerWeek", 3.0) / 10.0 * q; continue; }
+        if (kind == "position") { f.retrainProgress += P(w).at("individual").value("retrainPerWeek", 3.0) / 10.0 * q; continue; }
+        if (kind == "leadership") {
+            // a 1-20 trait: slow, more for a leader, a soft potential a few points above where he started
+            const Json& LD = T.at("leadership");
+            int& L = p->personality[static_cast<std::size_t>(w.pd.trait("leadership"))];
+            if (f.leadStart < 0) f.leadStart = L;
+            double g = LD.value("perDay", 0.012) * q * (0.5 + L / 20.0);
+            if (L >= f.leadStart + LD.value("softRoom", 4)) g *= LD.value("softRate", 0.25);
+            f.leadCarry += g;
+            if (f.leadCarry >= 1.0) {
+                f.leadCarry -= 1.0;
+                L = std::min(20, L + 1);
+            }
+            continue;
+        }
         if (f.practiceRatingUnits.size() != w.pd.ratings.size()) f.practiceRatingUnits.assign(w.pd.ratings.size(), 0.0);
-        const auto& used = c.used[p->id];
+        const std::vector<bool> on = training_targets(w, *p, f.trainFocus);
         int n = 0;
-        for (std::size_t i = 0; i < w.pd.ratings.size(); ++i) n += used[i] && !c.ri.never[i] && w.pd.ratings[i].group == f.trainFocus;
+        for (const bool b : on) n += b;
         if (n == 0) continue;
-        const double u = E.value("units", 0.35) * q;
-        for (std::size_t i = 0; i < w.pd.ratings.size(); ++i)
-            if (used[i] && !c.ri.never[i] && w.pd.ratings[i].group == f.trainFocus) f.practiceRatingUnits[i] += u;
+        // an option's units are split among its ratings (smaller options more a rating); an old whole group: `units` each
+        const double u = training_option(w, f.trainFocus) ? T.value("optionUnits", 0.7) * q / n : E.value("units", 0.35) * q;
+        for (std::size_t i = 0; i < on.size(); ++i)
+            if (on[i]) f.practiceRatingUnits[i] += u;
         f.practiceUnits += u * n;
+        f.trainExtraPending += u * n;
     }
-    (void)wk;
 }
 
 // Fatigue's nightly recovery for a team's players (#32 section 2).
@@ -1102,6 +1151,7 @@ void training_camp_start(World& w)
                 bigDeal = ct->second.signedDay > lastCamp && ct->second.apy() >= static_cast<Money>(O.value("bigContract", 10000000.0));
             if (bigDeal) c += N.value("contract", 0.015) + O.value("egoAfterContract", 0.02) * (trait(w, *p, "ego") + trait(w, *p, "financial_ambition")) / 40.0;
             if (f.offseasonAdherence > 0 && f.offseasonAdherence < O.value("skippedBelow", 0.5)) c += N.value("skipped", 0.03);
+            c += plan_out_of_shape_nudge(w, f); // #128: a badly missed Cut weight goal
             if (p->age >= 30) c += N.value("age30", 0.01);
             if (f.holdoutUntil > w.today) c += N.value("holdout", 0.03);
             if (!r.chance(std::clamp(c, 0.0, 0.6))) continue;
@@ -1238,19 +1288,8 @@ PracticeGrowth practice_growth(const World& w, const Player& p)
     std::array<double, 3> sum{0, 0, 0};
     std::array<int, 3> n{0, 0, 0};
     std::vector<double> units = f.practiceRatingUnits;
-    // individual training: a share of his practice growth moves to his focus (no extra growth from the shift)
-    if (!f.trainFocus.empty()) {
-        const double shift = P(w).at("extraWork").value("shift", 0.2);
-        double total = 0, focusN = 0;
-        for (std::size_t i = 0; i < units.size(); ++i)
-            if (used[i] && !ri.never[i]) { total += units[i]; focusN += w.pd.ratings[i].group == f.trainFocus; }
-        if (focusN > 0 && total > 0)
-            for (std::size_t i = 0; i < units.size(); ++i) {
-                if (!used[i] || ri.never[i]) continue;
-                units[i] *= 1.0 - shift;
-                if (w.pd.ratings[i].group == f.trainFocus) units[i] += shift * total / focusN;
-            }
-    }
+    // individual training (#133): a share of his practice growth moves to his option's ratings, capped (no extra growth)
+    if (!f.trainFocus.empty()) training_shift(w, units, training_targets(w, p, f.trainFocus), training_eligible(w, p));
     for (std::size_t i = 0; i < units.size(); ++i)
         if (used[i] && !ri.never[i]) { sum[static_cast<std::size_t>(ri.area[i])] += units[i]; n[static_cast<std::size_t>(ri.area[i])]++; }
     static const char* keys[] = {"physical", "technical", "mental"};
@@ -1328,68 +1367,427 @@ double extra_work_benefit(const World& w, const Player& p)
     return b;
 }
 
-void ai_individual_training(World& w)
+// ------------------------------------------------------------------ #133 individual training options
+
+namespace {
+
+double round1t(double x) { return std::round(x * 10.0) / 10.0; }
+
+// Another role of his group he'd grade at least `minGain` better at with full proficiency ("" = none).
+std::string best_retrain_role(const World& w, const Player& p, double minGain, double* gainOut = nullptr)
 {
-    const Json& ind = P(w).at("individual");
-    for (const auto& t : w.L.teams) {
-        for (Player* p : w.on_team(t.id, Status::Roster)) {
-            PlayerFile& f = w.file(p->id);
-            f.trainFocus.clear();
-            f.retrainRole.clear();
-            f.retrainProgress = 0;
-            // retraining: another role of his group he'd grade better at with full proficiency
-            std::string bestRole;
-            double bestGain = ind.value("retrainGain", 2.0);
-            for (const auto& r : w.pd.group(p->group).roles) {
-                if (r == p->position || (p->proficiency.count(r) && p->proficiency.at(r) >= 95)) continue;
-                Player full = *p;
-                full.proficiency[r] = 100;
-                const double gain = role_overall(w.pd, full, r) - p->overall;
-                if (gain > bestGain) { bestGain = gain; bestRole = r; }
-            }
-            if (!bestRole.empty()) { f.retrainRole = bestRole; continue; }
-            const int room = p->potential(w.pd) - p->overall;
-            if (p->age > ind.value("maxAge", 25) || room < ind.value("minHeadroom", 4)) continue;
-            // his weakest rating group against what his role asks for (#22: a rating group)
-            const RoleDef& role = w.pd.role(p->bestRole.empty() ? p->position : p->bestRole);
-            std::map<std::string, std::pair<double, double>> grp; // group -> (weighted rating sum, weight)
-            for (const auto& [i, wt] : role.weights) {
-                const auto& rd = w.pd.ratings[static_cast<std::size_t>(i)];
-                auto& x = grp[rd.group];
-                x.first += wt * p->ratings[static_cast<std::size_t>(i)];
-                x.second += wt;
-            }
-            std::string weakest;
-            double low = 1e9;
-            for (const auto& [gid, x] : grp)
-                if (x.second >= 3 && x.first / x.second < low) { low = x.first / x.second; weakest = gid; }
-            f.trainFocus = weakest;
+    std::string best;
+    double bestGain = minGain;
+    for (const auto& r : w.pd.group(p.group).roles) {
+        if (r == p.position || (p.proficiency.count(r) && p.proficiency.at(r) >= 95)) continue;
+        Player full = p;
+        full.proficiency[r] = 100;
+        const double gain = role_overall(w.pd, full, r) - p.overall;
+        if (gain > bestGain) { bestGain = gain; best = r; }
+    }
+    if (gainOut) *gainOut = bestGain;
+    return best;
+}
+
+bool has_owed_points(const Player& p)
+{
+    for (const double m : p.mark)
+        if (m >= 0) return true;
+    return false;
+}
+
+const char* coach_title(const Player& p, const TrainingOption* o)
+{
+    if (o && o->coach == "sc") return "Strength and conditioning coach";
+    return p.group == "ST" ? "Special teams coordinator" : "Position coach";
+}
+
+std::string ratings_words(const World& w, const TrainingOption& o)
+{
+    std::string s;
+    for (std::size_t k = 0; k < o.ratings.size(); ++k) s += (k ? ", " : "") + w.pd.ratings[static_cast<std::size_t>(o.ratings[k])].label;
+    return s;
+}
+
+} // namespace
+
+const std::vector<TrainingOption>& training_options(const World& w)
+{
+    thread_local const Json* key = nullptr;
+    thread_local std::size_t keyN = 0;
+    thread_local std::vector<TrainingOption> cache;
+    if (key == &P(w) && keyN == w.pd.ratings.size()) return cache;
+    std::vector<TrainingOption> v;
+    if (P(w).contains("training"))
+        for (const auto& j : P(w).at("training").at("options")) {
+            TrainingOption o;
+            o.id = j.at("id").get<std::string>();
+            o.label = j.value("label", o.id);
+            o.area = j.value("area", "Other");
+            o.kind = j.value("kind", "ratings");
+            o.coach = j.value("coach", "position");
+            o.offseasonOnly = j.value("offseasonOnly", false);
+            o.enabled = j.value("enabled", true);
+            o.minAge = j.value("minAge", 0);
+            if (j.contains("ratings"))
+                for (const auto& k : j.at("ratings")) o.ratings.push_back(w.pd.rating(k.get<std::string>())); // throws: not a rating
+            v.push_back(std::move(o));
         }
+    cache = std::move(v);
+    key = &P(w);
+    keyN = w.pd.ratings.size();
+    return cache;
+}
+
+const TrainingOption* training_option(const World& w, const std::string& id)
+{
+    for (const auto& o : training_options(w))
+        if (o.id == id) return &o;
+    return nullptr;
+}
+
+std::vector<bool> training_eligible(const World& w, const Player& p)
+{
+    std::vector<bool> e = role_used(w, p);
+    for (const auto& k : P(w).at("neverTrained")) e[static_cast<std::size_t>(w.pd.rating(k.get<std::string>()))] = false;
+    return e;
+}
+
+std::vector<bool> training_targets(const World& w, const Player& p, const std::string& focus)
+{
+    std::vector<bool> on(w.pd.ratings.size(), false);
+    if (focus.empty()) return on;
+    const std::vector<bool> el = training_eligible(w, p);
+    if (const TrainingOption* o = training_option(w, focus)) {
+        for (const int i : o->ratings)
+            if (el[static_cast<std::size_t>(i)]) on[static_cast<std::size_t>(i)] = true;
+        return on;
+    }
+    for (std::size_t i = 0; i < on.size(); ++i) on[i] = el[i] && w.pd.ratings[i].group == focus; // an old whole-group focus
+    return on;
+}
+
+void training_shift(const World& w, std::vector<double>& units, const std::vector<bool>& targets, const std::vector<bool>& eligible)
+{
+    const Json& T = P(w).at("training");
+    const double shift = T.value("shift", 0.2), cap = T.value("shiftCap", 2.0);
+    double total = 0;
+    int n = 0;
+    for (std::size_t i = 0; i < units.size(); ++i)
+        if (eligible[i]) { total += units[i]; n += targets[i] && units[i] > 0; }
+    if (n == 0 || total <= 0) return;
+    const std::vector<double> base = units;
+    const double each = shift * total / n;
+    double given = 0, othersAfter = 0;
+    for (std::size_t i = 0; i < units.size(); ++i) {
+        if (!eligible[i]) continue;
+        units[i] = base[i] * (1.0 - shift);
+        if (targets[i] && base[i] > 0) {
+            const double add = std::min(each, std::max(0.0, cap * base[i] - units[i]));
+            units[i] += add;
+            given += add;
+        } else if (!targets[i]) othersAfter += units[i];
+    }
+    // what the cap held back goes back to the others (pro rata), so the shift adds nothing in total
+    const double left = shift * total - given;
+    if (left > 1e-12 && othersAfter > 0)
+        for (std::size_t i = 0; i < units.size(); ++i)
+            if (eligible[i] && !targets[i]) units[i] += left * units[i] / othersAfter;
+}
+
+std::vector<const TrainingOption*> training_offered(const World& w, const Player& p)
+{
+    std::vector<const TrainingOption*> v;
+    const std::vector<bool> el = training_eligible(w, p);
+    for (const auto& o : training_options(w)) {
+        if (!o.enabled || o.offseasonOnly) continue; // weight: the offseason plans only (#128, offseason_plan.h)
+        bool ok = false;
+        if (o.kind == "ratings")
+            for (const int i : o.ratings) ok = ok || el[static_cast<std::size_t>(i)];
+        else if (o.kind == "leadership") ok = true;
+        else if (o.kind == "playbook") ok = p.group != "ST";
+        else if (o.kind == "position") ok = w.pd.group(p.group).roles.size() > 1;
+        else if (o.kind == "rehab") ok = w.injured(p) || has_owed_points(p);
+        else if (o.kind == "maintenance") ok = p.age >= o.minAge;
+        if (ok) v.push_back(&o);
+    }
+    return v;
+}
+
+TrainingSuggestion training_suggestion(const World& w, const std::string& team, const Player& p)
+{
+    const Json& T = P(w).at("training");
+    const Json& ind = P(w).at("individual");
+    TrainingSuggestion s;
+    auto pick = [&](const char* id, const std::string& reason, const std::string& role = "") {
+        s.option = id;
+        s.role = role;
+        s.coach = coach_title(p, training_option(w, id));
+        s.reason = reason;
+        return s;
+    };
+    const auto offered = training_offered(w, p);
+    auto isOffered = [&](const char* id) {
+        for (const auto* o : offered)
+            if (o->id == id) return true;
+        return false;
+    };
+    if (w.injured(p) && isOffered("rehab")) return pick("rehab", "He's hurt: rehab brings back what the injury took sooner");
+    double gain = 0;
+    if (const std::string role = best_retrain_role(w, p, ind.value("retrainGain", 2.0), &gain); !role.empty())
+        return pick("position_change", "He'd be about " + std::to_string(static_cast<int>(std::lround(gain))) + " points better at " + role + " once he's learned it", role);
+    if (isOffered("maintenance")) return pick("maintenance", "At " + std::to_string(p.age) + " he's past his peak: maintenance slows the decline and the wear");
+    const int room = p.potential(w.pd) - p.overall;
+    if (p.age <= ind.value("maxAge", 25) && room >= ind.value("minHeadroom", 4)) {
+        // his weakest option against what his role asks for (options weighing minWeight+ in his role)
+        const RoleDef& role = w.pd.role(p.bestRole.empty() ? p.position : p.bestRole);
+        std::map<int, double> wt;
+        for (const auto& [i, x] : role.weights) wt[i] = x;
+        const TrainingOption* best = nullptr;
+        double low = 1e9;
+        for (const auto* o : offered) {
+            if (o->kind != "ratings") continue;
+            double sum = 0, wsum = 0;
+            for (const int i : o->ratings)
+                if (wt.count(i)) { sum += wt.at(i) * p.ratings[static_cast<std::size_t>(i)]; wsum += wt.at(i); }
+            if (wsum >= T.value("minWeight", 3.0) && sum / wsum < low) { low = sum / wsum; best = o; }
+        }
+        if (best) return pick(best->id.c_str(), best->label + " is the weakest part of his game as a " + (p.bestRole.empty() ? p.position : p.bestRole) + " (" + ratings_words(w, *best) + ")");
+    }
+    if (isOffered("playbook") && !team.empty()) {
+        const std::string scheme = team_scheme(w, team, offence_group(p.group));
+        if (!scheme.empty() && effective_scheme(w, p.schemes, scheme) < T.value("playbookBelow", 9.0))
+            return pick("playbook", "He's still learning our scheme: extra install and film");
+    }
+    if (trait(w, p, "leadership") >= T.value("leadershipFrom", 14.0))
+        return pick("leadership", "A leader in the room: leading a unit, meetings and mentoring the young players");
+    return s;
+}
+
+std::string set_training(World& w, const std::string& team, const std::string& playerId, const std::string& option, const std::string& role, bool byUser)
+{
+    Player* p = w.player(playerId);
+    if (!p || p->teamId != team) return "he isn't on the team";
+    PlayerFile& f = w.file(playerId);
+    if (option == "staff") {
+        const TrainingSuggestion s = training_suggestion(w, team, *p);
+        return set_training(w, team, playerId, s.option, s.role, false);
+    }
+    const std::string before = f.trainFocus + "/" + f.retrainRole;
+    if (option.empty()) {
+        f.trainFocus.clear();
+        f.retrainRole.clear();
+        f.retrainProgress = 0;
+    } else {
+        const TrainingOption* o = training_option(w, option);
+        if (!o) return "no such training option: " + option;
+        if (!o->enabled || o->offseasonOnly) return o->label + " is an offseason plan goal (#128): set it in the offseason plans";
+        bool offered = false;
+        for (const auto* x : training_offered(w, *p)) offered = offered || x == o;
+        if (!offered) return o->label + " isn't offered to him (his position doesn't use it, or it doesn't fit him)";
+        std::string r;
+        if (o->kind == "position") {
+            r = role.empty() ? best_retrain_role(w, *p, -1e9) : role;
+            const auto& roles = w.pd.group(p->group).roles;
+            if (r.empty() || r == p->position || std::find(roles.begin(), roles.end(), r) == roles.end()) return "pick another role of his group";
+        }
+        if (r != f.retrainRole) f.retrainProgress = 0;
+        f.retrainRole = r;
+        f.trainFocus = option;
+    }
+    f.trainByUser = byUser;
+    if (before != f.trainFocus + "/" + f.retrainRole) f.trainSeasonGain = f.trainFromTraining = f.trainMonthGain = 0; // a new option's own tally
+    return "";
+}
+
+int apply_training(World& w, const std::string& team, const std::string& group, const std::string& option, bool byUser)
+{
+    int n = 0;
+    for (const Status st : {Status::Roster, Status::PracticeSquad})
+        for (Player* p : w.on_team(team, st))
+            if ((group.empty() || p->group == group) && set_training(w, team, p->id, option, "", byUser).empty()) ++n;
+    return n;
+}
+
+PositionPath training_position_path(const World& w, const std::string& team, const Player& p)
+{
+    PositionPath pp;
+    const auto it = w.files.find(p.id);
+    if (it == w.files.end() || it->second.retrainRole.empty()) return pp;
+    const PlayerFile& f = it->second;
+    const Json& T = P(w).at("training").at("position");
+    const Json& ind = P(w).at("individual");
+    pp.role = f.retrainRole;
+    pp.proficiency = p.proficiency.count(pp.role) ? p.proficiency.at(pp.role) : 0;
+    for (const auto& x : T.at("stages"))
+        if (x.get<int>() > pp.proficiency) { pp.nextStage = x.get<int>(); break; }
+    if (pp.nextStage == 0) return pp;
+    // practice pace: field sessions at retrainPerWeek / 5 each, plus block 3 (4 practice days x his stay rate)
+    const double learning = hidden(w, p, "learning");
+    const double q = individual_quality(w, team, p);
+    const double perWeek = ind.value("retrainPerWeek", 3.0) * q * (0.5 + learning / 21.0) * trait_mult(w, team, "proficiency") * T.value("sessionsPerWeek", 6) / 5.0 +
+                           ind.value("retrainPerWeek", 3.0) / 10.0 * q * 4.0 * extra_work_benefit(w, p);
+    const double need = pp.nextStage - pp.proficiency - f.retrainProgress;
+    pp.weeks = perWeek > 0 ? std::max(1, static_cast<int>(std::ceil(need / perWeek))) : 99;
+    return pp;
+}
+
+Json training_tab(const World& w, const std::string& team, const Player& p)
+{
+    Json t = Json::object();
+    const auto it = w.files.find(p.id);
+    if (it == w.files.end()) return t;
+    const PlayerFile& f = it->second;
+    const Json& T = P(w).at("training");
+    const TrainingOption* o = f.trainFocus.empty() ? nullptr : training_option(w, f.trainFocus);
+    t["option"] = f.trainFocus;
+    t["label"] = o ? o->label : f.trainFocus;
+    t["setBy"] = f.trainFocus.empty() && f.retrainRole.empty() ? "" : f.trainByUser ? "you" : "staff";
+    Json rs = Json::array();
+    const std::vector<bool> on = training_targets(w, p, f.trainFocus);
+    for (std::size_t i = 0; i < on.size(); ++i)
+        if (on[i]) rs.push_back(w.pd.ratings[i].label);
+    t["ratings"] = rs; // exactly what it trains (the ones his role uses)
+    if (!rs.empty()) {
+        t["aimed"] = std::to_string(static_cast<int>(std::lround(T.value("shift", 0.2) * 100))) + " % of his practice growth goes to " + t["label"].get<std::string>();
+        t["extra"] = "stayed " + std::to_string(f.extraStayed) + " of " + std::to_string(f.extraDays) + " days";
+        t["seasonGain"] = round1t(f.trainSeasonGain);
+        t["fromTraining"] = round1t(f.trainFromTraining);
+        char buf[160];
+        std::snprintf(buf, sizeof(buf), "%s: %+.1f this season, %+.1f from training", t["label"].get<std::string>().c_str(), f.trainSeasonGain, f.trainFromTraining);
+        t["line"] = buf; // "Hands: +2.1 this season, +0.9 from training"
+    } else if (o && o->kind == "leadership") t["extra"] = "stayed " + std::to_string(f.extraStayed) + " of " + std::to_string(f.extraDays) + " days";
+    if (!f.retrainRole.empty()) {
+        const PositionPath pp = training_position_path(w, team, p);
+        t["position"] = {{"role", pp.role}, {"proficiency", pp.proficiency}, {"nextStage", pp.nextStage}, {"weeks", pp.weeks},
+                         {"line", pp.nextStage ? "about " + std::to_string(pp.weeks) + " weeks to " + std::to_string(pp.nextStage) + " proficiency at " + pp.role : "fully learned at " + pp.role}};
+    }
+    const TrainingSuggestion s = training_suggestion(w, team, p);
+    t["suggestion"] = {{"option", s.option}, {"role", s.role}, {"coach", s.coach}, {"reason", s.reason}};
+    // the real drivers: snaps played, his age curve and ceiling (the development label, fogged as his ratings are)
+    const SeasonLine* l = f.line_of(w.year.season);
+    t["drivers"] = {{"snaps", l ? round1t(l->snaps) : 0.0}, {"age", p.age}, {"development", development_label(w.pd, w.gen.prog, p)}};
+    Json off = Json::array();
+    for (const auto* x : training_offered(w, p)) {
+        Json r = Json::array();
+        for (const int i : x->ratings) r.push_back(w.pd.ratings[static_cast<std::size_t>(i)].label);
+        off.push_back({{"id", x->id}, {"label", x->label}, {"area", x->area}, {"ratings", r}});
+    }
+    t["offered"] = off;
+    return t;
+}
+
+void training_month(World& w)
+{
+    if (civil(w.today).month == civil(w.today - 7).month) return;
+    for (const auto& tm : w.L.teams) {
+        std::vector<std::pair<double, std::string>> gains;
+        int n = 0;
+        for (const Status st : {Status::Roster, Status::PracticeSquad})
+            for (Player* p : w.on_team(tm.id, st)) {
+                PlayerFile& f = w.file(p->id);
+                // the AI's players (and yours handed to the staff) follow their coaches: rehab on and off
+                if (!f.trainByUser && st == Status::Roster) {
+                    const TrainingSuggestion s = training_suggestion(w, tm.id, *p);
+                    if ((s.option == "rehab") != (f.trainFocus == "rehab")) set_training(w, tm.id, p->id, s.option, s.role, false);
+                }
+                if (f.trainFocus.empty()) continue;
+                ++n;
+                const auto tg = training_targets(w, *p, f.trainFocus);
+                if (std::find(tg.begin(), tg.end(), true) != tg.end() && std::abs(f.trainMonthGain) > 0.05) {
+                    const TrainingOption* o = training_option(w, f.trainFocus);
+                    char buf[64];
+                    std::snprintf(buf, sizeof(buf), "%+.1f", f.trainMonthGain);
+                    gains.push_back({f.trainMonthGain, p->position + " " + p->name() + " " + (o ? o->label : f.trainFocus) + " " + buf});
+                }
+                f.trainMonthGain = 0;
+            }
+        if (n == 0) continue;
+        std::sort(gains.begin(), gains.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        std::string detail = "Individual training, the month: " + std::to_string(n) + " players";
+        for (std::size_t k = 0; k < gains.size() && k < 3; ++k) detail += (k ? "; " : ": ") + gains[k].second;
+        w.log_tx(tm.id, "training_progress", "", detail);
+        w.log.back().line = detail;
     }
 }
 
-void offseason_programme_end(World& w)
+std::map<std::string, double> training_playbook_before(const World& w)
+{
+    std::map<std::string, double> m;
+    for (const auto& p : w.st.players) {
+        if (p.teamId.empty() || p.group == "ST") continue;
+        const auto it = w.files.find(p.id);
+        if (it == w.files.end() || training_focus_now(w, it->second) != "playbook") continue; // #128: his plan's option in the offseason
+        const std::string scheme = team_scheme(w, p.teamId, offence_group(p.group));
+        if (scheme.empty()) continue;
+        const auto s = p.schemes.find(scheme);
+        m[p.id] = s == p.schemes.end() ? 0.0 : s->second.value;
+    }
+    return m;
+}
+
+void training_playbook_after(World& w, const std::map<std::string, double>& before)
+{
+    const double mult = P(w).at("training").at("playbook").value("mult", 1.5);
+    for (const auto& [id, v0] : before) {
+        Player* p = w.player(id);
+        if (!p) continue;
+        const bool off = offence_group(p->group);
+        const std::string scheme = team_scheme(w, p->teamId, off);
+        auto s = p->schemes.find(scheme);
+        if (s == p->schemes.end() || s->second.value <= v0) continue;
+        // the same cap as the weekly step: the higher of his head coach's and his coordinator's knowledge
+        const Staff* hc = staff_of(w, p->teamId, "Head coach");
+        const Staff* co = staff_of(w, p->teamId, off ? "Offensive coordinator" : "Defensive coordinator");
+        const double cap = std::max(hc ? effective_scheme(w, hc->schemes, scheme) : 10.0, co ? effective_scheme(w, co->schemes, scheme) : 10.0);
+        const double gained = s->second.value - v0;
+        s->second.value = std::max(s->second.value, std::min({cap, 20.0, s->second.value + gained * (mult - 1.0)}));
+        s->second.peak = std::max(s->second.peak, s->second.value);
+    }
+}
+
+void ai_individual_training(World& w)
+{
+    for (const auto& t : w.L.teams)
+        for (Player* p : w.on_team(t.id, Status::Roster)) {
+            PlayerFile& f = w.file(p->id);
+            if (f.trainByUser) continue; // yours: kept as you set it
+            const TrainingSuggestion s = training_suggestion(w, t.id, *p);
+            f.retrainProgress = 0;
+            set_training(w, t.id, p->id, s.option, s.role, false);
+        }
+}
+
+double offseason_adherence(const World& w, const Player& p)
 {
     const Json& O = P(w).at("offseason");
     const Json& A = O.at("adherence");
+    if (p.teamId.empty()) return 0.0;
+    const auto tr = [&](const char* k) { return static_cast<double>(p.personality[static_cast<std::size_t>(w.pd.trait(k))]); };
+    double adherence = A.value("base", 0.62) + A.value("work_ethic", 0.03) * (tr("work_ethic") - 10) + A.value("professionalism", 0.02) * (tr("professionalism") - 10) +
+                       A.value("coachability", 0.015) * (tr("coachability") - 10);
+    const auto it = w.files.find(p.id);
+    if (it != w.files.end() && it->second.accrued >= O.value("vetAccrued", 4) && tr("professionalism") < O.value("skipBelow", 9)) adherence *= O.value("skipFactor", 0.6);
+    return std::clamp(adherence * sponsor_programme_mult(w, p.teamId) * (1.0 + facility_value(w, p.teamId, "programme")), 0.0, 1.0); // #49 B7 slot; #78 private travel
+}
+
+void offseason_programme_start(World& w)
+{
     for (auto& p : w.st.players) {
         if (p.teamId.empty() || p.status != Status::Roster) continue;
         PlayerFile& f = w.file(p.id);
-        const auto tr = [&](const char* k) { return static_cast<double>(p.personality[static_cast<std::size_t>(w.pd.trait(k))]); };
-        // the AI's focus: rehab when hurt, strength for veterans, else the weakest area
+        // the label the export shows: his #128 plan's option while it runs, else the old AI focus (rehab when hurt,
+        // strength for veterans, else the weakest area)
         std::string focus;
-        if (f.injuryGames > 0) focus = "rehab";
+        if (plan_active(w, f) && !f.planOption.empty()) focus = f.planOption;
+        else if (f.injuryGames > 0) focus = "rehab";
         else if (p.age >= 30) focus = "strength";
         else {
             const double ph = area_score(w.pd, p, Area::Physical), te = area_score(w.pd, p, Area::Technical), me = area_score(w.pd, p, Area::Mental);
             focus = ph <= te && ph <= me ? "speed" : te <= me ? "technique" : "film";
         }
-        double adherence = A.value("base", 0.62) + A.value("work_ethic", 0.03) * (tr("work_ethic") - 10) + A.value("professionalism", 0.02) * (tr("professionalism") - 10) +
-                           A.value("coachability", 0.015) * (tr("coachability") - 10);
-        if (f.accrued >= O.value("vetAccrued", 4) && tr("professionalism") < O.value("skipBelow", 9)) adherence *= O.value("skipFactor", 0.6);
-        adherence = std::clamp(adherence * sponsor_programme_mult(w, p.teamId) * (1.0 + facility_value(w, p.teamId, "programme")), 0.0, 1.0); // #49 B7 slot; #78 private travel
         f.offseasonFocus = focus;
-        f.offseasonAdherence = std::round(adherence * 100) / 100.0;
+        f.offseasonAdherence = std::round(offseason_adherence(w, p) * 100) / 100.0;
         f.offseasonGain = 0; // the programme's growth runs through the weekly step (progression section 8)
     }
 }
@@ -1479,6 +1877,14 @@ Json practice_season_summary(const World& w)
     s["extraHighPct"] = extra[2] ? std::round(1000.0 * extra[3] / extra[2]) / 10.0 : 0.0;
     s["meanGrade"] = gradeN ? std::round(grade / gradeN * 10) / 10.0 : 0.0;
     s["peakWear"] = pw;
+    // #127 camp theme (soak): the most-picked theme's share of teams and the themes nobody picked this season
+    {
+        const Json ct = camp_theme_summary(w);
+        int unpicked = 0;
+        for (const auto& [id, n] : ct.at("picks").items()) unpicked += n.get<int>() == 0;
+        s["campThemeTopPct"] = ct.value("topPct", 0.0);
+        s["campThemesUnpicked"] = ct.value("teams", 0) > 0 ? unpicked : 0;
+    }
     // #33: injuries by tier a team (game, practice, camp and joint; knocks cost no game), ACL tears a team,
     // hamstrings' share, playing-hurt calls against a player's wish, aggravations
     Json tj = Json::object();
@@ -1516,6 +1922,8 @@ void practice_new_league_year(World& w)
         f.lastGrade = -1;
         f.partFull = f.partLimited = f.partDnp = 0;
         f.extraDays = f.extraStayed = 0;
+        f.trainSeasonGain = f.trainFromTraining = f.trainMonthGain = 0; // #133
+        f.trainExtraPending = 0;
         f.careerLoad += f.seasonPeakWear; // #32 section 8 hook
         f.seasonPeakWear = 0;
         f.fatigue = 0;

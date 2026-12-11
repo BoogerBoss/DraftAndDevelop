@@ -101,6 +101,7 @@ add_library(footballmgmt
     src/season_tickets.cpp
     src/prof.cpp
     src/committee.cpp
+    src/eras.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
@@ -109,6 +110,8 @@ add_library(footballmgmt
     src/schemes.cpp
     src/class_tiers.cpp
     src/practice.cpp
+    src/offseason_plan.cpp
+    src/camp_theme.cpp
     src/preseason.cpp
     src/reports.cpp
     src/duties.cpp
@@ -184,6 +187,9 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     tests/test_knowledge.cpp
         tests/test_market.cpp
         tests/test_practice.cpp
+        tests/test_training.cpp
+        tests/test_offseason_plan.cpp
+        tests/test_camp_theme.cpp
         tests/test_reports.cpp
         tests/test_duties.cpp
         tests/test_fogknow.cpp
@@ -217,6 +223,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     tests/test_stadium104.cpp
     tests/test_session_decisions.cpp
     tests/test_committee18.cpp
+    tests/test_eras123.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp
@@ -276,7 +283,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp tests/test_camp_theme_session.cpp)
         target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play footballcall)
     endif()
     if(MSVC)

@@ -68,6 +68,75 @@ struct FrontInterview {
     std::vector<FrontQuestion> questions;
 };
 
+// #133 individual training: one of your players' Training tab facts (the options offered, his coaches' suggestion).
+struct FrontTrainingOption {
+    std::string id, label, area;
+    std::vector<std::string> ratings;   // exactly what it trains
+};
+struct FrontTraining {
+    std::string playerId, name, position;
+    std::string option, label;          // his option ("" = none) and its label
+    std::string setBy;                  // "you" | "staff" | ""
+    std::vector<std::string> ratings;   // the ratings it trains (the ones his role uses)
+    std::string aimed;                  // "20 % of his practice growth goes to Hands"
+    std::string extra;                  // "stayed 11 of 14 days"
+    std::string line;                   // "Hands: +2.1 this season, +0.9 from training"
+    std::string position_line;          // a position change: "about 8 weeks to 60 proficiency at MLB"
+    std::string suggestion, suggestionRole, suggestionCoach, suggestionReason;
+    double snaps = 0;                   // the drivers: snaps this season, age, his development label (fogged)
+    int age = 0;
+    std::string development;
+    std::vector<FrontTrainingOption> offered;
+};
+
+// #128 offseason plans: one of your players' plan (from the plan step at season's end to the result at camp).
+struct FrontPlanGoal {
+    int goalLb = 0;                     // +-3 / 6 / 9
+    std::string label;                  // "Put on a little weight", "Cut a lot"
+};
+struct FrontPlan {
+    std::string playerId, name, position, group;
+    int weightLb = 0;
+    std::string option, label;          // his plan ("" = none; "weight" with goalLb) and its label
+    int goalLb = 0;
+    std::string setBy;                  // "you" | "staff" | ""
+    std::string suggestion, suggestionCoach, suggestionReason;
+    int suggestionGoalLb = 0;
+    std::vector<FrontTrainingOption> offered; // the options open to him (ratings left empty)
+    std::vector<FrontPlanGoal> weightGoals;   // the weight goals his position and frame allow
+    std::string checkin;                // phase 1's read (fogged): on track | behind | ahead
+    std::string result;                 // at camp: Met | Partly | Missed
+    int weightChange = 0;
+    std::vector<std::pair<std::string, double>> moved; // rating key -> points the weight change moved
+};
+
+// #127 camp theme: your team's theme (the camp screen and the team page), the head coach's suggestion, the themes to
+// pick from, the ratings it lifts (each with the "Camp theme" marker), the position battles and the end-of-camp line.
+struct FrontCampThemeOption {
+    std::string id, label, kind, text;
+};
+struct FrontCampBoost {
+    std::string playerId, name, position;
+    std::vector<std::pair<std::string, int>> ratings; // rating label -> delta (shown with the "Camp theme" marker)
+};
+struct FrontBattle {
+    std::string package, slot, role, by;
+    std::vector<std::string> playerIds, names;
+    bool open = true;
+    std::string leader, read, winner;   // the position coach's latest read (fogged); the winner at the cut-down
+};
+struct FrontCampTheme {
+    bool pickOpen = false, battlesOpen = false, named = false, buffsOn = false;
+    std::string theme, label, text, by;  // named at camp opening ("" before)
+    std::string pick;                    // your pick for the coming camp ("" = the head coach's suggestion)
+    std::string suggestion, suggestionLabel, suggestionReason;
+    std::vector<FrontCampThemeOption> themes;
+    std::vector<FrontCampBoost> boosts;
+    std::vector<FrontBattle> battles;
+    int maxBattles = 6;
+    std::string report;                  // the end-of-camp line
+};
+
 struct FrontView {
     int version = 0;            // grows with every change; a UI redraws when it moves
     bool ready = false;         // a league exists
@@ -105,6 +174,10 @@ struct FrontView {
     std::string codeWord, codeRead, disciplineMode; // mode: ask | head_coach | apply_code
     bool codeAnnounced = false;
     std::vector<std::string> code;
+    std::vector<FrontTraining> training;     // #133: your roster's individual training
+    bool plansOpen = false;                  // #128: the plan step has come and the plans run (to the end of OTAs)
+    std::vector<FrontPlan> plans;            // #128: your roster's offseason plans
+    FrontCampTheme campTheme;                // #127: your camp theme and position battles
 
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
@@ -189,6 +262,20 @@ public:
     // id: first_in_years | family | done_before | none); the mode for every later card: ask | head_coach | apply_code
     void discipline_answer(int id, const std::string& choice, long long fine = 0, int quarters = 0, int games = 0, const std::string& reason = "");
     void discipline_mode(const std::string& mode);
+    // #133 individual training: a player's option ("" none, "staff" his coaches' suggestion; `role` for a position
+    // change), or one option for a position group ("" = the team). Failures show in `error`.
+    void set_training(const std::string& playerId, const std::string& option, const std::string& role = "");
+    void apply_training(const std::string& group, const std::string& option);
+    // #128 offseason plans: a player's plan ("" none, "staff" his coaches' suggestion, "weight" with goalLb), one plan
+    // for a position group ("" = the team), the phase-1 word (a #6 talk approach). Failures show in `error`.
+    void set_offseason_plan(const std::string& playerId, const std::string& option, int goalLb = 0);
+    void apply_offseason_plan(const std::string& group, const std::string& option, int goalLb = 0);
+    void offseason_plan_talk(const std::string& playerId, const std::string& approach);
+    // #127 camp theme: your pick ("" = the head coach's suggestion), a position battle named (2-3 players at
+    // package/slot) or dropped. Failures show in `error`.
+    void set_camp_theme(const std::string& themeId);
+    void name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& playerIds);
+    void drop_battle(const std::string& package, const std::string& slot);
     void stop();                          // a running Continue returns at the end of the current day
 
     FrontView snapshot() const;           // a copy, safe from any thread

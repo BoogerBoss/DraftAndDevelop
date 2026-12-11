@@ -57,7 +57,9 @@ struct Stop {
 struct TodoItem {
     int id = 0;
     std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner, votes, the report) | cap_floor | league_ruling |
-                                 // committee_ballot | committee_result | discipline (#107: a case on your team)
+                                 // committee_ballot | committee_result | discipline (#107: a case on your team) |
+                                 // offseason_plans | offseason_plan_report (#128) |
+                                 // camp_theme | camp_theme_report (#127)
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;
@@ -313,6 +315,30 @@ public:
     // becomes Commissioner mode
     std::string commissioner_relocate(const std::string& team, const std::string& cityId);
     std::string release(const std::string& playerId);
+    // Individual training (#133; practice.h): the Training tab for one of your players (his option, what it trains,
+    // the shift, extra work, this season's points and the part from training, his coaches' suggestion and reason, the
+    // drivers, the options offered, a position change's stages); set his option ("" = none, "staff" = his coaches'
+    // suggestion from now on; `role` for a position change); apply one to a position group ("" = the team).
+    Json training(const std::string& playerId) const;
+    std::string set_training(const std::string& playerId, const std::string& option, const std::string& role = "");
+    std::string apply_training(const std::string& group, const std::string& option); // "" or why not (none took it)
+    // Offseason plans (#128; offseason_plan.h), from the plan step at the season's end (after your futures to-do) to
+    // the end of OTAs: the view (every player's plan, his coaches' suggestion and reason, the options and weight goals
+    // open to him, phase 1's read, the result at camp); one player's plan ("" none, "staff" his coaches' suggestion,
+    // "weight" with a goal of +-3 / 6 / 9 lb); one plan for a position group ("" = the team; "staff" hands them all to
+    // the staff); the phase-1 word (a #6 talk on his plan: land | nothing | backfire, "" = no running plan).
+    Json offseason_plans() const;
+    std::string set_offseason_plan(const std::string& playerId, const std::string& option, int goalLb = 0);
+    std::string apply_offseason_plan(const std::string& group, const std::string& option, int goalLb = 0); // "" or why not (none took it)
+    std::string offseason_plan_talk(const std::string& playerId, const std::string& approach);
+    // Camp theme (#127; camp_theme.h): the camp screen / team page view (the theme, the head coach's suggestion and
+    // reason, the themes, the boosted ratings with their "Camp theme" marker, the battles, the end-of-camp line); your
+    // pick for the coming camp ("" / "staff" = his suggestion; from a week before camp until it opens); a position
+    // battle named (2-3 players at package/slot) or dropped (from a week before camp to the cut-down).
+    Json camp_theme() const;
+    std::string set_camp_theme(const std::string& themeId);
+    std::string name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& players);
+    std::string drop_battle(const std::string& package, const std::string& slot);
     std::string accept_offer(int offerId);
     std::string reject_offer(int offerId);
     // Proposes a trade from your team (proposal.from is set to yours); the other GM answers now.

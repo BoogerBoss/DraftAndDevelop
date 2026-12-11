@@ -119,6 +119,28 @@ TEST_CASE("knowledge: everyone starts with knowledge; prospects a college scheme
     CHECK(p->schemes[old].value >= p->schemes[old].peak / 2);
 }
 
+TEST_CASE("knowledge: learning a new scheme lowers scheme discipline, -6 at 1 to 0 at 15 (#184 68)")
+{
+    World& w = kfx().f.w();
+    Player* p = nullptr;
+    for (auto& x : w.st.players)
+        if (!x.teamId.empty() && x.status == Status::Roster && x.group == "CB") { p = &x; break; }
+    REQUIRE(p);
+    const std::string scheme = team_scheme(w, p->teamId, false);
+    auto keep = p->schemes;
+    for (auto& [id, sp] : p->schemes) sp.value = 1;
+    p->schemes[scheme].value = 1;
+    CHECK(scheme_learning_discipline(w, p->teamId, *p) == doctest::Approx(-6));
+    p->schemes[scheme].value = 8;
+    CHECK(scheme_learning_discipline(w, p->teamId, *p) == doctest::Approx(-3));
+    p->schemes[scheme].value = 15;
+    CHECK(scheme_learning_discipline(w, p->teamId, *p) == doctest::Approx(0));
+    p->schemes[scheme].value = 19;
+    CHECK(scheme_learning_discipline(w, p->teamId, *p) == doctest::Approx(0));
+    CHECK(scheme_learning_discipline(w, "", *p) == doctest::Approx(0)); // a free agent has no scheme to learn
+    p->schemes = keep;
+}
+
 TEST_CASE("knowledge: the practice grade reads scheme understanding (#3 section 5); off weeks re-centred (#31)")
 {
     World& w = kfx().f.w();

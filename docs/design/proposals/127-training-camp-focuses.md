@@ -1,6 +1,6 @@
 # #127 Camp theme (was training camp focuses) — proposal
 
-_Status: **approved 2026-12-02** (Rob: one camp theme, a team-wide buff separate from practice; ten themes; numbers to be set by testing); body updated to the answers 2026-12-03 (proposal review). Group 13b. Every number is a placeholder to tune._
+_Status: **approved 2026-12-02** (Rob: one camp theme, a team-wide buff separate from practice; ten themes; numbers to be set by testing); body updated to the answers 2026-12-03 (proposal review). Group 13b. Every number is a placeholder to tune. **Built 2026-12-11 (management side; as built: progression.md 8c, rulebook 69).**_
 
 ## What exists today
 - **Practice (#22, approved and built):** camp days, sessions and rep plans; 5 acclimation days, then one padded block

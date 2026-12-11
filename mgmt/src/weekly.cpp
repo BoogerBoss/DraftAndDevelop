@@ -9,6 +9,7 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/practice.h"
+#include "footballmgmt/offseason_plan.h"
 #include "footballmgmt/schemes.h"
 
 namespace fmgmt {
@@ -95,7 +96,6 @@ void development_week(World& w)
     const double seasonGames = std::max(1, w.rules.leagueAndCap.seasonGames);
     const bool season = in_season(w);
     const bool programme = in_programme(w);
-    const double shift = w.practiceData.at("extraWork").value("shift", 0.2);
     for (auto& p : w.st.players) {
         if (p.status == Status::DraftProspect || p.status == Status::Retired) continue;
         PlayerFile& f = w.file(p.id);
@@ -105,27 +105,34 @@ void development_week(World& w)
         in.game.assign(n, 0.0);
         // this week's practice: the units practice added since last week, as a share of a reference season
         double practised = 0;
+        // #133: his option's ratings (role-used), and per rating the share of this week's units that came from training
+        // #128: while his offseason plan runs, its option is his focus (the shift below on the offseason's units)
+        const bool planWeek = plan_active(w, f);
+        const std::string& focus = training_focus_now(w, f);
+        const std::vector<bool> targets = focus.empty() ? std::vector<bool>() : training_targets(w, p, focus);
+        int targetN = 0;
+        for (const bool b : targets) targetN += b;
+        std::vector<double> trainedShare;
         if (f.practiceRatingUnits.size() == n) {
             if (f.devUnits.size() != n) f.devUnits.assign(n, 0.0);
             std::vector<double> delta(n, 0.0);
-            double total = 0, focusN = 0;
-            for (std::size_t i = 0; i < n; ++i) {
-                delta[i] = std::max(0.0, f.practiceRatingUnits[i] - f.devUnits[i]);
-                total += delta[i];
-                focusN += !f.trainFocus.empty() && w.pd.ratings[i].group == f.trainFocus && delta[i] > 0;
+            for (std::size_t i = 0; i < n; ++i) delta[i] = std::max(0.0, f.practiceRatingUnits[i] - f.devUnits[i]);
+            // individual training: a share of his practice growth moves to his option, capped (no extra growth from the shift)
+            if (targetN > 0) {
+                const std::vector<double> pre = delta;
+                training_shift(w, delta, targets, training_eligible(w, p));
+                const double extraEach = f.trainExtraPending / targetN; // block 3 splits its units evenly
+                trainedShare.assign(n, 0.0);
+                for (std::size_t i = 0; i < n; ++i)
+                    if (targets[i] && delta[i] > 0) trainedShare[i] = std::clamp((delta[i] - std::max(0.0, pre[i] - extraEach)) / delta[i], 0.0, 1.0);
             }
-            // individual training: a share of his practice growth moves to his focus (no extra growth from the shift)
-            if (focusN > 0 && total > 0)
-                for (std::size_t i = 0; i < n; ++i) {
-                    delta[i] *= 1.0 - shift;
-                    if (w.pd.ratings[i].group == f.trainFocus) delta[i] += shift * total / focusN;
-                }
             for (std::size_t i = 0; i < n; ++i) {
                 in.practice[i] = delta[i] / refArea[static_cast<int>(w.pd.ratings[i].area)];
                 practised += in.practice[i];
             }
             f.devUnits = f.practiceRatingUnits;
         }
+        f.trainExtraPending = 0;
         practised /= static_cast<double>(n);
         // the offseason (section 8): no practice sessions, so the programme (or his own summer work) trains size,
         // speed and a little technique and film; attendance from work ethic and professionalism
@@ -140,6 +147,8 @@ void development_week(World& w)
                 if (c == ColOutside) continue;
                 in.practice[i] = S.offseasonWeek[static_cast<std::size_t>(c)] * att * (used[i] ? 1.0 : S.unusedShare);
             }
+            // #128: his plan's option takes the #133 shift of these units (nothing extra in total)
+            if (planWeek && targetN > 0) training_shift(w, in.practice, targets, training_eligible(w, p));
         }
         // this week's games: snaps train the ratings of the role he filled (#26 section 5)
         double gameShare = 0;
@@ -161,8 +170,28 @@ void development_week(World& w)
         in.injured = w.injured(p) && !f.playingThrough;
         in.outOfLeague = p.status == Status::FreeAgent && season;
         in.activity = std::clamp(practised * 20.0 + gameShare, 0.0, 1.0);
+        // #133 Maintenance (30+) and Rehab
+        if (const TrainingOption* o = focus.empty() ? nullptr : training_option(w, focus)) {
+            const Json& T = w.practiceData.at("training");
+            if (o->kind == "maintenance" && p.age >= o->minAge) in.declineMult = T.at("maintenance").value("decline", 0.85);
+            if (o->kind == "rehab") in.recoveryMult = T.at("rehab").value("recovery", 1.25);
+        }
         WeekResult res;
+        std::vector<double> r0;
+        if (targetN > 0 && !planWeek) { r0 = p.ratings; res.ratingPractice.assign(n, 0.0); }
         develop_weeks(w.pd, S, p, in, 1.0, &res);
+        // #133: the week on his option's ratings (mean points a rating) and the part from training
+        if (targetN > 0 && !planWeek) {
+            double gain = 0, fromTraining = 0;
+            for (std::size_t i = 0; i < n; ++i) {
+                if (!targets[i]) continue;
+                gain += p.ratings[i] - r0[i];
+                if (!trainedShare.empty()) fromTraining += res.ratingPractice[i] * trainedShare[i];
+            }
+            f.trainSeasonGain += gain / targetN;
+            f.trainMonthGain += gain / targetN;
+            f.trainFromTraining += fromTraining / targetN;
+        }
         // sources of growth and decline this season (#30 shows them by sign only)
         auto& src = f.devSources;
         src["natural"] += res.natural;
@@ -186,7 +215,11 @@ void development_week(World& w)
         proficiency_week(w.pd, w.dev, p, gameRole, gameShare, practiceValue);
         refresh(w.pd, p);
     }
+    const auto playbook = training_playbook_before(w); // #133 Learn the playbook
     scheme_knowledge_week(w); // #3: players and coaches learn the schemes their side runs
+    training_playbook_after(w, playbook);
+    training_month(w); // #133: the monthly progress line; the AI's rehab on and off
+    offseason_plans_week(w); // #128: each running offseason plan's week of work
 }
 
 void clutch_season_end(World& w)

@@ -12,6 +12,7 @@
 // Sim hooks: effective ratings with rust (rusted_rating), fatigue / wear / rust per player.
 
 #include <array>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -73,8 +74,67 @@ int practice_group(const World& w, const std::string& team, const std::string& p
 double individual_quality(const World& w, const std::string& team, const Player& p);
 // Block 3's share of days he stays after practice (personality, mood).
 double extra_work_benefit(const World& w, const Player& p);
-void ai_individual_training(World& w);      // at camp: who trains individually (a rating group or retraining)
-void offseason_programme_end(World& w);     // when phase 3 ends: adherence x quality -> rating gains
+void ai_individual_training(World& w);      // at camp: every AI-set player takes his coaches' suggestion (#133)
+
+// --- #133 individual training options (data/practice/practice.json "training")
+struct TrainingOption {
+    std::string id, label, area, kind = "ratings", coach = "position"; // kind: ratings | leadership | playbook | position | weight | rehab | maintenance
+    std::vector<int> ratings;      // rating indexes (kind "ratings")
+    bool offseasonOnly = false, enabled = true;
+    int minAge = 0;
+};
+// The list, parsed once per data (throws on a rating key that isn't a rating: traits such as motor never train).
+const std::vector<TrainingOption>& training_options(const World& w);
+const TrainingOption* training_option(const World& w, const std::string& id); // nullptr = unknown
+// The options offered to him: rating options his role uses (any rating in his role's weights), then the "Other"
+// options that fit (leadership, playbook unless a specialist, a position change if his group has another role, rehab
+// when hurt or owed points, maintenance at 30+). Offseason-only options (weight, #128)
+// are never offered here: they are offseason plan goals (offseason_plan.h plan_offered).
+std::vector<const TrainingOption*> training_offered(const World& w, const Player& p);
+// The ratings his focus trains that his role uses (an option's ratings, or an old whole rating group); empty = none.
+std::vector<bool> training_targets(const World& w, const Player& p, const std::string& focus);
+// The ratings the shift reads: his role's, less the never-trained list.
+std::vector<bool> training_eligible(const World& w, const Player& p);
+// The shift (#133 5b): `shift` of the eligible units moves to the targets, split among them; a target gets at most
+// shiftCap x its own units (the leftover goes back to the others pro rata). Total unchanged.
+void training_shift(const World& w, std::vector<double>& units, const std::vector<bool>& targets, const std::vector<bool>& eligible);
+// His coaches' suggestion: the option (and role, for a position change), who suggests it and why. option "" = none.
+struct TrainingSuggestion {
+    std::string option, role, coach, reason;
+};
+TrainingSuggestion training_suggestion(const World& w, const std::string& team, const Player& p);
+// Sets his option ("" clears; "staff" hands him back to his coaches, who apply their suggestion). `role` is the new
+// role for a position change (default: the suggestion's). "" = done, else why not. `byUser` marks it yours.
+std::string set_training(World& w, const std::string& team, const std::string& playerId, const std::string& option, const std::string& role = "", bool byUser = true);
+// Applies an option to a position group ("" = the whole team; roster and practice squad): every player offered it
+// takes it. Returns how many.
+int apply_training(World& w, const std::string& team, const std::string& group, const std::string& option, bool byUser = true);
+// Position change as stages (#133 5; proficiency is a 1-100 number): his proficiency at the new role, the next stage
+// and the estimated weeks to it at his practice and extra-work pace (0 = past the last stage).
+struct PositionPath {
+    std::string role;
+    int proficiency = 0, nextStage = 0, weeks = 0;
+};
+PositionPath training_position_path(const World& w, const std::string& team, const Player& p);
+// The Training tab (#133 3): his option and the ratings it trains, the shift's line, extra work (stayed of days),
+// this season's points on the option's ratings and the part from training, the suggestion and the drivers (snaps,
+// age, the development label - his ceiling, fogged as his ratings are), the options offered, the position path.
+Json training_tab(const World& w, const std::string& team, const Player& p);
+// The monthly line (#133 6): on the first development step of a month, one line a team (log kind
+// "training_progress") with its biggest gains; the AI's players are re-checked against their coaches' suggestion
+// (rehab on and off). Called by the weekly development step.
+void training_month(World& w);
+// Learn the playbook (#133): the weekly step snapshots his team-scheme knowledge before scheme_knowledge_week and
+// multiplies that week's gain by the option's `mult` after it (to the same staff cap).
+std::map<std::string, double> training_playbook_before(const World& w);
+void training_playbook_after(World& w, const std::map<std::string, double>& before);
+// The offseason programme's start (startDays after the league year): each rostered player's attendance for its weeks
+// (offseason_adherence) and the focus label the export shows (his #128 plan's option while it runs). The programme's
+// growth runs through the weekly step (progression section 8), not here. (Was misnamed offseason_programme_end.)
+void offseason_programme_start(World& w);
+// His share of the programme's voluntary days (work ethic, professionalism, coachability; veterans with low
+// professionalism skip; the sponsor and facilities slots). 0 without a team.
+double offseason_adherence(const World& w, const Player& p);
 void practice_new_league_year(World& w);    // season counters reset (after development read them)
 // At the season's end: padded practices used, limits broken, practice injuries' share, out of shape, peak wear by
 // group, teams stuck tired, extra work by personality, the mean weekly grade (the soak reads it).

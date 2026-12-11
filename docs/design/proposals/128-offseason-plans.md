@@ -4,7 +4,9 @@ _Status: **approved 2026-12-02** (Q1–Q5 yes), re-proposed the same day (Rob: s
 mass-applied by team or position, carried through the programme's first three phases; weight as two training
 options in 3 lb steps; on his own until phase 1, then with your
 coaches; check-ins at phase 1 and camp); body updated to the answers 2026-12-03 (proposal review). Group 13b. **The offseason plan is the only time a player's weight moves**
-(Rob). Every number is a placeholder to tune._
+(Rob). Every number is a placeholder to tune. **Built 2026-12-11** (progression.md 8b; data practice.json
+"offseasonPlan"); the person Bible's weight entry (locked 2026-12-06) wins where it differs: quickness, not agility;
+no weight clauses; no summer drift._
 
 ## What exists today
 - **The offseason programme (04 P2, #22 §9; built, practice.cpp):** phase 1 (strength and conditioning, Apr 6–19),

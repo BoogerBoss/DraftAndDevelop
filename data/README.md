@@ -18,6 +18,7 @@ lists **every** problem it finds (file, field, what's wrong).
 | `league/configs/*.json` | League configurations: which teams, the alignment, rule preset and overrides (`default-32`, `stage4-8`) |
 | `league/travel-tiers.json` | Travel tiers by distance and their placeholder home edge |
 | `league/schedule.json` | Schedule formula (pro rotation) and schedule rules (byes, transatlantic) |
+| `league/eras.json` | #123 scheme eras: how an era is detected and named, the news lines, the Eras page, the era index, the set history's eras and scheme mix by decade |
 | `league/tiebreakers.json` | Tiebreaker chains (division, wild card) and their plain-English names |
 | `league/calendar.json` | The year's phases, which ones need a decision, and in-season events |
 | `league/placeholder-results.json` | How placeholder game scores are drawn until the 11v11 sim plays games |

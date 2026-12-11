@@ -6130,3 +6130,71 @@ substances, flagrant fouls and suspensions stay with the league office (section 
   proposal's "a handful", placeholder); of them by low-professionalism players (8 or less) 50 %+; starter benchings
   0-3 a team a season; buy-in over a season level or higher for code-followers, lower for double-standard patterns.
   Measured at batch end.
+## 69. Camp theme on game day (#127, built 2026-12-11)
+
+Management's camp theme (`docs/design/progression.md` 8c) changes what the sim plays with in **regular-season weeks
+1-4 only** (game days of weeks 1 to 4, the week-4 game included; nothing in preseason, nothing from week 5). The sim
+itself is unchanged: the bridge (`mgmt/include/footballmgmt/sim_team.h`, `Reader::r`) adds the team's theme delta to
+every rating it reads for that player, kept 0-99, the way scheme discipline already carries buy-in and scheme learning.
+"O" lifts offensive players (QB RB FB WR TE OL), "D" defensive ones (DL Edge LB CB S), "all" everyone.
+
+| Theme | Weeks 1-4 on the field |
+|---|---|
+| Ground and pound | O +5 vision, run block power, run block technique, run block footwork; D +5 block shedding, anchor |
+| Red zone | O +5 leg drive, catch in traffic; D +5 tackling, pass breakups |
+| Drop back pass | O +5 progressions; D +3 man coverage, +3 zone coverage |
+| Turnover battle | O +5 ball security, throw under pressure, short accuracy; D +5 interceptions, hit power |
+| The You You Could Be (its cost) | all -5 reading the offense, -5 reading the defense |
+| Business as usual | all +5 scheme discipline, reading the offense, reading the defense; penalties about 10 % less likely: the discipline sent becomes 100 - (100 - d) x 0.9^(1/1.3), so the sim's foul chance ((100 - d)^1.3, `foul_proneness`) falls by 10 % |
+| Conditioning | the in-game injury risk sent x 0.85 (placeholder, #127) and injury proneness -3 where management reads it (games out, nagging) |
+
+The other themes (Install, 1 on 1s, Marathon not a race) act in management only. Conditioning's stamina recovery +10 %
+is not built: the sim no longer reads a recovery rating. Every number is the proposal's starting number (to be set by
+the paired test, #116); measured at batch end.
+
+## 70. Scheme eras (#123, built 2026-12-11)
+
+Management names the league's long swings; nothing here changes how the schemes move (#18's trends, rule 49, move them).
+Data: `data/league/eras.json`; code: `mgmt/include/footballmgmt/eras.h`. Every number is the proposal's placeholder;
+those it doesn't give are marked "placeholder (#123)" in the data.
+
+**What makes an era** (checked after the awards each season, over every finished season of the save):
+- a scheme family above 35 % of the clubs (offence or defence) for 4 straight seasons or more; or
+- the league's style clearly moved for 4+ seasons: a style number at least its shift away from its mean over the 8
+  seasons before the run (at least 4 of them needed), the same way, every season. Shifts: pass rate 3 points, points a
+  team-game 2, play-action share 3 points, man rate 4 points. Pass rate and play-action come from the sim's team counts
+  when it played the season, else from the clubs' scheme tendencies (schemes.json); man rate from the defensive
+  families' coverages (the sim doesn't count man and zone); points from the season's results.
+- It starts at the run's first season. It ends when the shift fades: after 2 straight seasons without it (one off
+  season doesn't end it), at its last season with it. Two eras can run at once (an offence and a defence family).
+- A style shift that starts inside a family era is that era's, not its own.
+- Seasons with no era running are transition years.
+
+**Names** (the media, from templates): offence "the {family} years" (the Air Raid years), defence "the {family} decade"
+(the two-high decade), style "the passing boom" / "the ground-game revival", "the shootout years" / "the defensive
+grind", "the play-action years" / "the straight drop-back years", "the man-coverage years" / "the zone years". Shown with
+its span: "The Air Raid years (2031-2039)", running "(2031- )".
+
+**News**: on the league timeline (kind `era`, #118's Results and awards group) the season an era is detected
+("Analysts have a name for it: the Air Raid years (since 2031).") and the season it is seen to end ("Analysts call it:
+the Air Raid years are over. It ran 2031-2039.").
+
+**The almanac's Eras page** (`era_view`, the export's `schemeEras`): season by season the family shares, the style
+numbers, the champion, the eras running (or transition) and your club's families; per era its champions, its defining
+teams (best win share among the clubs in it at least half its seasons, top 3), their head coaches and (a family era) the
+side's coordinators, the rule changes in force inside it (rule 49), its stars (All-Pro 2, Pro Bowl 1 on the era's clubs
+while they ran it, top 5, with their era index) and your line ("You ran wide zone against the Air Raid years").
+
+**Era index** (100 = his era's league average, 120 = 20 % better): his number a game over the mean of the qualifying
+player-seasons of his season's era (a transition year: that season alone). A season qualifies at 6+ games and a floor a
+game: passing yards and TDs 14 attempts, rushing yards and TDs 6 carries, receiving yards and receptions 3 targets, sacks
+5 rush snaps (25+ looks), interceptions 15 coverage snaps. Career: the qualifying seasons' indexes weighted by games. On
+the person page's Stats tab (`eraIndex`). The sim's box scores only: the placeholder engine keeps no player stats.
+
+**The set history's eras**: FLA 1946-2026 ships seven named eras and its scheme mix by decade (placeholders until the
+set history itself is made, 01 #23). The league starts in today's mix, in transition (`current`: a family era's key
+instead carries that era on into the save until its shift fades).
+
+**Not built**: records pages and the Hall of Fame (they read the index when built); coaching trees for coaches (#16's
+trees are executives'); era rates for the sim (#141's motion and blitz by era, #147's caller table by era) are the sim's
+calibration card. Measured at batch end.
