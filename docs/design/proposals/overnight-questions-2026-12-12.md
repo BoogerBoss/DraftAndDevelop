@@ -170,3 +170,27 @@ what I chose, and why. Nothing here is a ruling; every choice can be reversed.
   game-to-game spread (about 30 points a team, many mismatches: 72 of 256 games had a favourite at 80 %+), the same
   item as the soak's league scoring 30 vs 20-26. Not tuned (tuning rule). The test fails only on the book's honesty
   and warns on the spread. Q: a calibration proposal for the sim's scoring and competitive balance?
+
+## Rob's answers (2026-12-12, relayed through the roadmap session)
+
+- **OK as done:** Q0 (and from now on, keep shared work on the research branch or similar so sessions can pass files
+  back and forth), Q1 (details asked for: given in chat), Q2, Q6, Q10e, Q11 (rename one of the two `Reader`s; not yet
+  done), Q12, Q15.
+- **Q3:** asked whether a catch that loses yards still counts. It does: the fix only stops the booth's catch-tally line.
+- **Q4:** fine for now; noted (the placeholder-strength test stays failing at 0.594).
+- **Q5:** the roster-minimum tables go to the Roster Building Bible for one definitive table; playoff and preseason
+  stats are kept apart from the regular season (Stats bible). Both noted there.
+- **Q7:** asked for details: answered in chat (your own chart's holes from players who left; Home's starters panel
+  reads the roster, not the chart).
+- **Q8:** fine for now; Play now asks when the depth chart has empty starting spots (mgmt/m2).
+- **Q9:** refuse other builds' saves until 1.0; migration later. **Q10b / Q10e2:** a note in the Saves bible to
+  investigate in detail. **Q10c:** three rotating autosaves (mgmt/m1). All three noted in the Saves bible.
+- **Q10:** asked whether leaving start-up data, hooks and caches out of a save is OK. **Q10d:** asked what's best long
+  term. Both answered in chat.
+- **Q13:** yes, already defined (#25): your own players show their season bands (mgmt/m1).
+- **Q14:** fans' and owners' reactions read a fogged star (mgmt/m1); the booth can read anything if it says it in
+  general terms.
+- **Q16:** asked the default quarter length (15 minutes); wants a scoring summary at the final (mgmt/m2).
+- **Q17:** the plan and the play-caller's lean in combination, so he can fight it or add to it (mgmt/m2).
+- **Q18:** asked what a featured player is: answered in chat.
+- **Q19:** not yet.

@@ -29,6 +29,16 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 - C9 setup (00-systems Conflicts): whether setup shows the generated history; measure how long it takes, then decide. (2026-12-10)
 - #138 plays as data and #139 defensive playbooks as data: the file format half lives here; the plays themselves in Offense and Defense. (2026-12-10)
 - The licensed-data rule (FLA is commercial) is in the bible index's general rules. (2026-12-10)
+- **Save size, to investigate in detail here** (Rob 2026-12-12, overnight Q10b / Q10e2). M1's whole-World saves
+  (branch mgmt/m1) measured 25 MB for an 8-team league in October of year two and 302 MB for a 32-team league at year
+  12, growing about 25 MB a season. Biggest parts at year 12: the event log 66 MB (never trimmed), analytics 48 MB
+  (two seasons of play records), player ties 31 MB, people files 30 MB, deals 14 MB, scout reads 14 MB. Options to
+  weigh: keep only the last few seasons of the event log and ties (stories and soak checks read the log), compress
+  the save (no zlib in the build yet), keep play records out and rebuild analytics from box scores. Decide here.
+- **Autosave: three slots in rotation** (Rob 2026-12-12, overnight Q10c): "Autosave 1" to "Autosave 3", the oldest
+  overwritten each time, so one bad save can't lose a career. Built on mgmt/m1.
+- **Saves across builds** (Rob 2026-12-12, overnight Q9): until 1.0 a save from a build whose data structures differ
+  is refused (M1's schema check); versioned migration forward comes later. 09 7c's "saves never break" applies from 1.0.
 
 ### Measures
 

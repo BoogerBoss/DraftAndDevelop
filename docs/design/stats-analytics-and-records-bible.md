@@ -29,7 +29,7 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 - Audit Q7: short-quarter 3D games and season stats (with 3D Gameday).
 - Capsules: counting hurdles, trips and dive tackles. proposals/player-capsules.md
 - Backlog (00-systems): #14 analytics, #141 calibrating from public data.
-- **Playoff games in season stats** (Tweaks and fixes F18, 2026-12-09, needs Rob's call): playoff games count in team totals, season lines and WAR, filed as week 0. The usual practice keeps them separate.
+- **Playoff and preseason stats kept apart from the regular season** (Rob 2026-12-12, overnight Q5: "playoff and pre season stats should be separate from regular season"; to write up and approve here). Was: **Playoff games in season stats** (Tweaks and fixes F18, 2026-12-09, needs Rob's call): playoff games count in team totals, season lines and WAR, filed as week 0. The usual practice keeps them separate.
 
 ### Measures
 

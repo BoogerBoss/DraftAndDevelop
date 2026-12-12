@@ -38,6 +38,9 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   - #160 add college stat lines for prospects so the board's production bias works? If no, drop the production bias for good?
   - #161 a position's value: its slots averaged by snaps, or its most valuable slot?
   - #162 a "Starter" contract term: forced onto the chart, or a promise only? Same rule as #7/#40's Role promise?
+  - **One definitive roster-minimum table** (Rob 2026-12-12, overnight Q5): two tables exist today and disagree -
+    data/depth charts.json `staffMinimums` (the staff's chart: Edge 4, LB 5, no FB) and data/roster policy.json
+    `minimumByGroup` (the AI's roster: Edge 3, LB 4, FB 1). Settle one table here, with its values, for both readers.
   - #114 cut-down keeps 3 special teamers in total, not one each of K, P and LS (week-1 teams short a long snapper, punter or kicker): fixed by #114 point 2, position ranges.
 
 ### Measures
