@@ -194,6 +194,7 @@ TEST_CASE("save and load: the booth's season memory from a game you played comes
         return b;
     };
     s.advance(); // game day
+    through_holds(s); // the chart's holes and the 48, as the game-day gates need (Rob 2026-12-08)
     s.advance(); // the recap
     s.engine().mine = nullptr;
     s.engine().human = nullptr;

@@ -76,10 +76,7 @@ public class Football : ModuleRules
 			string UIRoot = Path.Combine(ModuleDirectory, "..", "..", "UIAssets");
 			if (Directory.Exists(UIRoot))
 				foreach (string File in Directory.EnumerateFiles(UIRoot, "*", SearchOption.AllDirectories))
-				{
-					string Rel = Path.GetRelativePath(UIRoot, File).Replace(Path.DirectorySeparatorChar, '/');
-					RuntimeDependencies.Add("$(ProjectDir)/UIAssets/" + Rel, File, StagedFileType.NonUFS);
-				}
+					RuntimeDependencies.Add(File, StagedFileType.NonUFS); // already at $(ProjectDir)/UIAssets: staged in place (a copy onto itself fails the build)
 		}
 	}
 }

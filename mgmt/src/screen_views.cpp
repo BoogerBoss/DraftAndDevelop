@@ -146,7 +146,8 @@ Shell shell(const GameSession& s)
     v.teamId = me;
     v.teamName = t.fullName;
     v.primary = t.primary;
-    const TeamRecord& r = s.standings_now().of(me);
+    const Standings table = s.standings_now(); // kept: of() points into it
+    const TeamRecord& r = table.of(me);
     v.standing = r.record() + "  ·  " + ordinal(r.divRank) + " in the " + w.L.division(t.divisionId).name;
     std::string part = w.part();
     if (!part.empty()) part[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(part[0])));
