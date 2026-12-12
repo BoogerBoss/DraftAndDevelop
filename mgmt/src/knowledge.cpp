@@ -286,6 +286,18 @@ std::pair<double, double> director_judging(const World& w, const std::string& te
 
 } // namespace
 
+int shown_overall(const World& w, const Player& p)
+{
+    if (w.userTeam.empty() || p.teamId == w.userTeam) return p.overall;
+    return static_cast<int>(std::lround(believed(w, w.userTeam, p).overall));
+}
+
+int shown_potential(const World& w, const Player& p)
+{
+    if (w.userTeam.empty() || p.teamId == w.userTeam) return p.overallPotential;
+    return static_cast<int>(std::lround(believed(w, w.userTeam, p).potential));
+}
+
 Belief believed(const World& w, const std::string& team, const Player& p)
 {
     Belief b{static_cast<double>(p.overall), p.overallPotential};

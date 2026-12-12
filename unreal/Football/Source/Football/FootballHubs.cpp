@@ -1,4 +1,5 @@
 #include "FootballHubs.h"
+#include "FootballFrontDirector.h"
 
 #include <set>
 
@@ -374,8 +375,10 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 
 		TSharedRef<SHorizontalBox> Btns = SNew(SHorizontalBox);
 		const bool bFree = Fr && !V.busy;
-		if (bDay)
+		if (bDay && AFootballFrontDirector::Match3D())
 			Btns->AddSlot().AutoWidth()[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
+		else if (bDay) // M1: the 3D match off (a packaged game): your game is simmed like the rest
+			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", true, bFree, [Fr] { Fr->sim_game(); })];
 		else
 		{
 			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Go to game day  >", true, bFree, [Fr] { Fr->go_to_game_day(); })];

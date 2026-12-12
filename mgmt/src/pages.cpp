@@ -2,6 +2,7 @@
 // box score). Each batch of screens has its own file (pages_week.cpp, pages_team.cpp, pages_moves.cpp,
 // pages_league.cpp, pages_draft.cpp), moved from the UI prototype's screens (tools/proto) with its wording.
 
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/screen_pages.h"
 
 #include <algorithm>
@@ -29,7 +30,7 @@ Cell player_cell(const World& w, const std::string& playerId, bool group, const 
         c.lines.push_back({playerId.empty() ? "-" : playerId, Tone::Muted});
         return c;
     }
-    c.rating = p->overall;
+    c.rating = shown_overall(w, *p); // M1: the user's club's read (exact for his own players)
     c.action = "go:People/Person?id=" + playerId; // his page (a page may set its own click instead)
     if (group) c.group = p->group;
     c.lines.push_back({p->name(), Tone::Plain});

@@ -339,10 +339,18 @@ OJson staff_actions(const World& w, const Staff& s, const std::string& viewer)
     return a;
 }
 
-// Ratings by group: numbers for your own staff, the quality word for everyone else.
+// M1 (fog on every screen): another club's man is known as his make-up is (staff_personality): your own staff and
+// a man you have dealt with (a tie); else only his reputation and the market's word (the verdict line).
+bool staff_known(const World& w, const Staff& s, const std::string& viewer)
+{
+    return viewer.empty() || own_staff(s, viewer) || tie_with_viewer(w, s.id, viewer).value("word", std::string("None")) != "None";
+}
+
+// Ratings by group: numbers for your own staff, the quality word for a man you know; nothing for the rest.
 OJson staff_ratings(const World& w, const Staff& s, const std::string& viewer)
 {
     OJson out = OJson::object();
+    if (!staff_known(w, s, viewer)) return out;
     const bool own = own_staff(s, viewer);
     for (std::size_t i = 0; i < w.sd.ratings.size() && i < s.ratings.size(); ++i) {
         const auto& d = w.sd.ratings[i];
@@ -487,7 +495,8 @@ OJson owner_tab(const World& w, const std::string& team, const std::string& view
     OJson lines = OJson::array();
     for (const auto& l : o.lines) lines.push_back({{"date", iso_date(l.day)}, {"area", l.area}, {"text", l.text}});
     // #15: the five areas, the expectation, this season's goals with progress (culture goals marked)
-    const OJson v = OJson::parse(owner_view(w, team).dump());
+    OJson v = OJson::parse(owner_view(w, team).dump());
+    for (auto& a : v["areas"]) a.erase("score"); // M1 (#24: words, never a number): each area shows its label and trend
     return {{"standing", standing_label(w, o.standing)}, {"trend", standing_trend(w, team)}, {"areas", v["areas"]}, {"expectation", v["expectation"]},
             {"goals", v["goals"]}, {"lastGoals", v["lastGoals"]}, {"vision", o.vision.label}, {"lines", lines}};
 }
@@ -688,8 +697,9 @@ OJson profile_tab(const World& w, const std::string& id, const std::string& view
         t["verdict"] = staff_grade(w, s, viewer);
         t["body"] = body_json(s.body); // #184 3, 10, 16, 19, 94: shown on staff pages
         t["ratings"] = staff_ratings(w, s, viewer);
-        t["traits"] = s.traits;
-        if (!s.tendencies.empty() && is_coach_role(w, s.role)) {
+        const bool known = staff_known(w, s, viewer);
+        t["traits"] = known ? OJson(s.traits) : OJson::array(); // M1: another club's coach's traits are his to show
+        if (known && !s.tendencies.empty() && is_coach_role(w, s.role)) {
             OJson tends = OJson::array();
             for (const auto& k : w.dir.cached("players/tendencies.json").at("coaches").at("read")) {
                 const std::string key = k.get<std::string>();

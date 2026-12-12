@@ -51,7 +51,10 @@ private:
 public:
 	// Management's data folder for this run ("" = management's default). Used for every league built here.
 	static std::string DataDir();
-	static std::string SavesDir(); // -FootballSaves=<dir>, else <project>/Saved/FootballSaves
+	static std::string SavesDir(); // -FootballSaves=<dir>, else <project>/Saved/FootballSaves (a packaged game: Documents/Football/Saves)
+	// M1: the 3D match is on in the editor and off in a packaged game (game day sims your game: watch only);
+	// -FootballMatch3D / -FootballNo3D override
+	static bool Match3D();
 private:
 
 	std::unique_ptr<fmgmt::Front> Front;

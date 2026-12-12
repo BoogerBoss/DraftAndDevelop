@@ -57,6 +57,10 @@ struct Belief {
     double overallSd = 0, potentialSd = 0; // how unsure the team is (0 = exact; its own players are read undiscounted)
 };
 Belief believed(const World& w, const std::string& team, const Player& p);
+// M1 (fog on every screen): the overall and potential a screen shows the user (World::userTeam): exact for his own
+// club's players (as the person page), the club's read of anyone else (believed, rounded); the truth with no user club.
+int shown_overall(const World& w, const Player& p);
+int shown_potential(const World& w, const Player& p);
 
 // Answers (#9 section 3, Rob 2026-11-20): the quantile of its band a team reads a player at, set by its GM's
 // aggressive <-> cautious scale (policy.json value.riskQuantile; cautious 1 .. balanced 10 .. aggressive 20). This is

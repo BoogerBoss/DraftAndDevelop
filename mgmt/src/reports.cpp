@@ -351,7 +351,8 @@ PracticeEvaluation full_evaluation(World& w, const std::string& team, const std:
     ev.roleFit = bestRole == (p->bestRole.empty() ? p->position : p->bestRole) ? "Fits his role" : "Better suited as " + bestRole;
     ev.bestPosition = bestRole;
     // outlook: from his age against his position's peak, the reader's potential read
-    const int gap = p->potential(w.pd) - p->overall;
+    // (M1: the club's reads, believed potential over his band's centre, not the truth's gap)
+    const int gap = static_cast<int>(std::lround(believed(w, team, *p).potential - season_band(w, team, *p).first));
     ev.outlook = p->age <= 24 && gap >= 6 ? "Still growing" : gap >= 3 ? "Some growth left" : p->age >= 31 ? "On the decline" : "At his peak";
     // comparison with his position room (by the team's band centres)
     std::vector<std::pair<double, std::string>> room;

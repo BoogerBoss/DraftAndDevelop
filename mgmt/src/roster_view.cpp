@@ -95,7 +95,7 @@ void waiver_flags_daily(World& w)
             if (rows >= WV.value("maxRows", 3) || w.files.at(p->id).waivedBy == t.id) continue;
             double weakest = 1e9;
             for (const Player* q : w.on_team(t.id, Status::Roster))
-                if (q->group == p->group) weakest = std::min(weakest, static_cast<double>(q->overall));
+                if (q->group == p->group) weakest = std::min(weakest, believed(w, t.id, *q).overall); // M1: his own band's centre, not the truth
             const Belief b = believed(w, t.id, *p);
             if (weakest >= 1e9 || b.overall < weakest + WV.value("flagOver", 0.0)) continue;
             ++rows;
