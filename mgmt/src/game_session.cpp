@@ -2418,7 +2418,8 @@ std::string GameSession::save(const std::string& path) const
                       {"log", w().log.size()}, {"fingerprint", std::to_string(fingerprint())}};
         if (!team_.empty()) {
             // where the season stands, for the save lists: "Regular · 4-4, 1st in the Capital" (read back by peek only)
-            const TeamRecord& r = standings_now().of(team_);
+            const Standings table = standings_now(); // kept: of() points into it
+            const TeamRecord& r = table.of(team_);
             const int n = r.divRank, m100 = n % 100, m10 = n % 10;
             const char* suf = (m100 >= 11 && m100 <= 13) ? "th" : m10 == 1 ? "st" : m10 == 2 ? "nd" : m10 == 3 ? "rd" : "th";
             std::string part = w().part();
