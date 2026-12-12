@@ -106,6 +106,7 @@ std::string why_line(const World& w, const std::string& situation)
     if (situation == "trade_request") return "where the team is and what we'd need back";
     if (situation == "friend_left") return "the cap made the call for us";
     if (situation == "promise_at_risk") return "the snaps haven't been there, and that's on us to fix";
+    if (situation == "plan_behind") return "the winter work your plan asked for isn't there yet"; // #128 phase-1 check-in
     (void)w;
     return "where you fit in the plan this season";
 }

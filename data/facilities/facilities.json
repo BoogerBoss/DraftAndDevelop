@@ -90,6 +90,11 @@
   // Team charter and road hotels move from the owner's running costs into Facilities (#78 F1): his running costs
   // fall by `servicesFromRunningM` (2027 $M) and the Facilities floor and start rise by the same.
   "servicesFromRunningM": 6,
+  // #106 ribbon-cutting news (proposal 101; rulebook 64): a league news story when a big upgrade opens - one whose step
+  // costs at least the `bigShare` top share of every part's step costs (about the top third), or that lifts its group's
+  // word. At most `perSeason` a season league-wide (biggest first come, first told); your own big ones always.
+  // `groundbreaking`: a line when a big stadium project starts (Q5). Placeholders (#106).
+  "ribbon": { "bigShare": 0.333, "perSeason": 8, "groundbreaking": true },
   // the home-game edge at the top step of homeRest (game strength points; road travel costs 0.1-0.6)
   "homeRestEdge": 0.3
 }

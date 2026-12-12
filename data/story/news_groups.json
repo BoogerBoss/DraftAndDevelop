@@ -1,0 +1,38 @@
+{
+  // #118 news filters (docs/design/proposals/118-news-filters.md, approved 2026-12-01; news_filters.h). #10's type list
+  // as ten groups, each with its kinds inside (tick a group, or open it and tick kinds). Every kind pushed into the news
+  // feed (World::news) and every rumour kind sits in one group. The list grows: a new kind is added to its group here;
+  // until then `prefixes` place it by its name's start, and anything still unplaced lands in `fallback` (never lost).
+  "groups": [
+    { "id": "trades", "label": "Trades",
+      "kinds": ["trade_acquire", "trade_request", "rumour:shopping", "rumour:trade_talks"] },
+    { "id": "signings", "label": "Signings and contracts",
+      "kinds": ["sign", "extension", "core_extension", "room_extension", "holdout", "hold_in", "deal_grade", "deal_turned",
+                "agent_switch", "agency_move",
+                "rumour:fa_interest", "rumour:holdout", "rumour:extension_stalled", "rumour:agent_leak"] },
+    { "id": "cuts", "label": "Cuts and waivers",
+      "kinds": ["release", "waive", "claim", "rumour:cut_candidate"] },
+    { "id": "injuries", "label": "Injuries",
+      "kinds": ["injury"] },
+    { "id": "draft", "label": "Draft",
+      "kinds": ["draft_riser", "draft_faller", "draft_grades", "redraft"] },
+    { "id": "staff", "label": "Staff",
+      "kinds": ["rumour:gm_hot_seat", "rumour:job_interest", "rumour:staff_interview"] },
+    { "id": "discipline", "label": "Discipline",
+      "kinds": ["league_ruling", "discipline_bench", "brawl"] },
+    { "id": "business", "label": "Business and facilities",
+      "kinds": ["budget", "stadium", "relocation", "facility", "facility_ready", "brand", "identity"] },
+    { "id": "voices", "label": "Voices",
+      "kinds": ["post", "fans", "community", "hot_take", "rumour:cryptic_post"] },
+    { "id": "results", "label": "Results and awards",
+      "kinds": ["story", "champion", "retire", "hof_class", "hof_inducted", "hof_none", "hof_removed", "hof_you", "you_send_off",
+                "analytics", "odds", "schedule", "spring", "rollup", "season_review"] }
+  ],
+  // Placement by name for kinds not yet listed (first match wins).
+  "prefixes": { "rumour:": "trades", "hof_": "results", "draft": "draft", "staff_": "staff", "gm_": "staff", "hc_": "staff",
+                "trade": "trades", "sign": "signings", "agent": "signings", "agency": "signings", "discipline": "discipline",
+                "facility": "business", "stadium": "business", "season_ticket": "business" },
+  "fallback": "results",
+  // Search (point 5): results a group at most.
+  "searchMax": 12
+}

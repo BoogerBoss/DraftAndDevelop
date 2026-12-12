@@ -1,0 +1,117 @@
+{
+  // #123 Scheme eras (proposals/123-scheme-eras.md, approved 2026-12-01; built 2026-12-11; eras.h). No new trend engine:
+  // #18 section 7 moves the schemes, #117 the college classes, #18's rule changes the stat environment; this file only
+  // says how a long swing is detected, named and recorded. Every number is a placeholder to tune (#123's own words);
+  // numbers the proposal doesn't give are marked "placeholder (#123)".
+  //
+  // An era (Q2): one scheme family's share of the clubs above familyShare (offence or defence) for holdSeasons+
+  // straight seasons, or the league's style moving clearly for holdSeasons+ seasons (each style number at least its
+  // `shift` away from its mean over the baselineSeasons before the run, the same way every season). It starts at the
+  // run's first season and is named when detected (the media, #55, from the templates below). It ends when the shift
+  // fades: fadeSeasons straight seasons without it (it ends at its last season with it). Seasons with no era running are
+  // transition years. A style shift that starts inside a family era is that era's (the family explains it), not its own.
+  "detect": {
+    "familyShare": 0.35,           // the proposal's "about 35 %"
+    "holdSeasons": 4,              // the proposal's "4+ seasons"
+    "fadeSeasons": 2,              // placeholder (#123): a single off season doesn't end an era
+    "baselineSeasons": 8,          // placeholder (#123): the style baseline's window
+    "baselineMin": 4,              // placeholder (#123): fewer seasons before the run than this: no style era yet
+    "styleInsideFamily": false     // placeholder (#123): a style shift during a family era is that era's
+  },
+  // The league's style numbers by season. points: points a team-game (the season's results). passRate / playAction:
+  // the sim's team counts when it played the season (pass plays / plays; play-action / pass plays), else the scheme
+  // mix's tendencies (schemes.json offence tendencies, averaged over the clubs). manRate: the defensive families'
+  // coverage man rate (schemes.json; the sim doesn't count man and zone). shift: placeholder (#123) each.
+  "style": {
+    "passRate":   { "shift": 0.03, "label": "pass rate" },
+    "points":     { "shift": 2.0,  "label": "points a game" },
+    "playAction": { "shift": 0.03, "label": "play-action share" },
+    "manRate":    { "shift": 0.04, "label": "man rate" }
+  },
+  // Names (Q2: the media names it from data templates). {label}: the family's short name (`short`, else its label).
+  // plural: "the Air Raid years are over" vs "the two-high decade is over". The display adds the span: "The Air Raid
+  // years (2031-2039)", running: "(2031- )".
+  "names": {
+    "offence": { "text": "the {label} years", "plural": true },
+    "defence": { "text": "the {label} decade", "plural": false },
+    "style": {
+      "passRate+":   { "text": "the passing boom", "plural": false },
+      "passRate-":   { "text": "the ground-game revival", "plural": false },
+      "points+":     { "text": "the shootout years", "plural": true },
+      "points-":     { "text": "the defensive grind", "plural": false },
+      "playAction+": { "text": "the play-action years", "plural": true },
+      "playAction-": { "text": "the straight drop-back years", "plural": true },
+      "manRate+":    { "text": "the man-coverage years", "plural": true },
+      "manRate-":    { "text": "the zone years", "plural": true }
+    },
+    "short": { "west_coast": "West Coast", "air_raid": "Air Raid", "spread": "spread option", "power_run": "power-run",
+               "zone_run": "wide zone", "cover3": "single-high", "tampa2": "Tampa 2", "two_high": "two-high",
+               "two_gap": "two-gap", "pressure": "pressure", "multiple": "multiple-front" }
+  },
+  // News (section 6): a season-end line when an era starts or ends, in #118's Results and awards group. {era}: its name.
+  "news": {
+    "group": "results_awards",
+    "start": "Analysts have a name for it: {era} (since {from}).",
+    "end": "Analysts call it: {era} {be} over.",
+    "endAt": "It ran {from}-{to}."
+  },
+  // Your seasons on the same line (Q3): "You ran wide zone against the Air Raid years".
+  "yourLine": { "against": "You ran {yours} against {era}", "with": "You ran {yours} with {era}", "during": "You ran {yours} during {era}" },
+  // The almanac's Eras page (Q3): defining teams (best win share over the era among the clubs in it, at least half its
+  // seasons; placeholder (#123)), the coaches who led them, the rule changes inside it, the stars of its style.
+  "page": { "definingTeams": 3, "minShareOfSeasons": 0.5, "stars": 5 },
+  // Era index (Q4): 100 = his era's league average, 120 = 20 % better. Per game against the mean of the qualifying
+  // player-seasons of the seasons of his season's era (a transition year: that season alone). A season qualifies at
+  // minGames games and `qualify` at minPerGame a game. The career index: the qualifying seasons' indexes, weighted by
+  // games. The sim's box scores only (the placeholder engine keeps no player stats). Stats and bars: placeholder (#123).
+  "index": {
+    "minGames": 6,
+    "stats": [
+      { "id": "pass_yards",    "label": "Passing yards",  "qualify": "pass_att", "minPerGame": 14 },
+      { "id": "pass_td",       "label": "Passing TDs",    "qualify": "pass_att", "minPerGame": 14 },
+      { "id": "rush_yards",    "label": "Rushing yards",  "qualify": "rush_att", "minPerGame": 6 },
+      { "id": "rush_td",       "label": "Rushing TDs",    "qualify": "rush_att", "minPerGame": 6 },
+      { "id": "rec_yards",     "label": "Receiving yards", "qualify": "targets", "minPerGame": 3 },
+      { "id": "receptions",    "label": "Receptions",     "qualify": "targets",  "minPerGame": 3 },
+      { "id": "sacks",         "label": "Sacks",          "qualify": "pr_25",    "minPerGame": 5 },
+      { "id": "interceptions", "label": "Interceptions",  "qualify": "cov_snaps", "minPerGame": 15 }
+    ]
+  },
+  // The set history ships its eras (Q5): FLA 1946-2026, named, with its scheme mix by decade; the league starts in
+  // today's mix (the last era running or in transition; `current`: "transition", or the key of a running era below,
+  // which then carries on into the save and ends when its shift fades). All of it placeholder (#123) until the set
+  // history itself (01 #23) is made: the names, spans and shares are stand-ins written to fit the shipped families.
+  "setHistory": {
+    "current": "transition",
+    "eras": [
+      { "key": "style:passRate-",     "from": 1946, "to": 1957, "name": "the single-wing years", "plural": true },
+      { "key": "offence:power_run",   "from": 1958, "to": 1969, "name": "the {label} years", "plural": true },
+      { "key": "defence:two_gap",     "from": 1970, "to": 1979, "name": "the {label} decade", "plural": false },
+      { "key": "offence:west_coast",  "from": 1983, "to": 1995, "name": "the {label} years", "plural": true },
+      { "key": "defence:tampa2",      "from": 1998, "to": 2007, "name": "the {label} decade", "plural": false },
+      { "key": "style:passRate+",     "from": 2009, "to": 2016, "name": "the passing boom", "plural": false },
+      { "key": "offence:spread",      "from": 2017, "to": 2022, "name": "the {label} years", "plural": true }
+    ],
+    // shares of the clubs by decade (offence | defence family -> share)
+    "mixByDecade": {
+      "1940": { "offence": { "power_run": 0.7, "west_coast": 0.1, "zone_run": 0.2 },
+                "defence": { "two_gap": 0.6, "cover3": 0.3, "multiple": 0.1 } },
+      "1950": { "offence": { "power_run": 0.6, "zone_run": 0.25, "west_coast": 0.15 },
+                "defence": { "two_gap": 0.5, "cover3": 0.35, "multiple": 0.15 } },
+      "1960": { "offence": { "power_run": 0.5, "zone_run": 0.25, "west_coast": 0.25 },
+                "defence": { "two_gap": 0.45, "cover3": 0.35, "multiple": 0.2 } },
+      "1970": { "offence": { "power_run": 0.35, "zone_run": 0.3, "west_coast": 0.35 },
+                "defence": { "two_gap": 0.45, "cover3": 0.3, "tampa2": 0.1, "multiple": 0.15 } },
+      "1980": { "offence": { "west_coast": 0.45, "power_run": 0.25, "zone_run": 0.2, "air_raid": 0.1 },
+                "defence": { "two_gap": 0.3, "cover3": 0.3, "tampa2": 0.2, "pressure": 0.1, "multiple": 0.1 } },
+      "1990": { "offence": { "west_coast": 0.4, "power_run": 0.2, "zone_run": 0.2, "air_raid": 0.15, "spread": 0.05 },
+                "defence": { "tampa2": 0.35, "cover3": 0.3, "two_gap": 0.15, "pressure": 0.1, "multiple": 0.1 } },
+      "2000": { "offence": { "west_coast": 0.3, "air_raid": 0.25, "zone_run": 0.2, "spread": 0.15, "power_run": 0.1 },
+                "defence": { "tampa2": 0.35, "cover3": 0.3, "pressure": 0.15, "two_high": 0.1, "multiple": 0.1 } },
+      "2010": { "offence": { "spread": 0.3, "air_raid": 0.25, "west_coast": 0.2, "zone_run": 0.15, "power_run": 0.1 },
+                "defence": { "cover3": 0.3, "two_high": 0.25, "pressure": 0.15, "tampa2": 0.15, "multiple": 0.15 } },
+      "2020": { "offence": { "west_coast": 0.27, "zone_run": 0.23, "spread": 0.2, "air_raid": 0.15, "power_run": 0.15 },
+                "defence": { "cover3": 0.25, "two_high": 0.2, "multiple": 0.17, "two_gap": 0.15, "tampa2": 0.12, "pressure": 0.11 } }
+    }
+  }
+}

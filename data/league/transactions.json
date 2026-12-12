@@ -1,0 +1,35 @@
+{
+  // #86 trade history between teams (docs/design/proposals/86-trade-history.md, approved 2026-12-01; tx_history.h).
+  // The Transaction log's types: the type filter on League -> Transaction log and on each team page's Transactions tab.
+  // A kind listed in a type is PUBLIC: any club's log shows it. A kind in no type is the club's own business: it shows
+  // only on your own club's log, under "Other". New kinds join a type here (the list grows with the log).
+  "types": [
+    { "id": "trades",        "label": "Trades",                        "kinds": ["trade", "three_team_trade", "trade_acquire", "pick_traded", "draft_trade"] },
+    { "id": "signings",      "label": "Signings",                      "kinds": ["sign", "udfa", "offer_sheet", "offer_sheet_matched", "offer_sheet_not_matched"] },
+    { "id": "resignings",    "label": "Re-signings and extensions",    "kinds": ["extension", "core_extension", "room_extension", "tag_extension", "restructure"] },
+    { "id": "tags",          "label": "Tags",                          "kinds": ["tag", "tag_franchise", "tag_transition", "tag_exclusive", "untag", "tender", "june1_tender", "fifth_year_option"] },
+    { "id": "releases",      "label": "Releases",                      "kinds": ["release", "waive", "cleared_waivers"] },
+    { "id": "waivers",       "label": "Waiver claims",                 "kinds": ["claim"] },
+    { "id": "practice_squad","label": "Practice-squad moves",          "kinds": ["sign_ps", "promote", "poach", "elevate", "elevate_back", "ps_promoted"] },
+    { "id": "ir",            "label": "IR",                            "kinds": ["reserve_injured_reserve", "reserve_pup", "reserve_nfi", "activate", "designated_to_return"] },
+    { "id": "draft",         "label": "Draft picks",                   "kinds": ["draft", "comp_pick"] },
+    { "id": "staff",         "label": "Staff hires and firings",       "kinds": ["staff_hired", "staff_agreed", "staff_fired", "staff_left", "staff_retired", "staff_extended",
+                                                                                  "gm_hired", "gm_fired", "hc_fired", "gm_retired", "gm_not_renewed", "gm_extended", "seat_open", "player_to_coach"] }
+  ],
+  // A deal's own lines (each player and pick that moved) fold into its one trade row.
+  "inDeal": ["trade_acquire", "pick_traded"],
+  // Kinds that carry picks (the "picks only" filter, besides trade rows whose deal moved a pick).
+  "pickKinds": ["pick_traded", "draft_trade", "comp_pick"],
+
+  // Point 3: a trade judged once it is settled (#72's whole-deal grade locked). Grade steps: A+ = 0 .. F = 10.
+  "history": {
+    "lopsidedSteps": 6,        // "about two letter grades apart" on the +/- ladder (placeholder (#86))
+    "evenSteps": 1,            // "even": the sides' grades this close; no winner picked out (placeholder (#86))
+    "worksFor": "B-",          // "works for both": each side's final grade at least this (placeholder (#86))
+    "dropChance": 0.5,         // the loser's GM drops a step with the winner's, by odds (placeholder (#86))
+    "dropSize": -25,           // about one tie word (#5's words are 25-30 points apart) (placeholder (#86))
+    "nudgeSize": 3,            // an even trade nudges both ties up a little (placeholder (#86))
+    "fadeSeasons": 3,          // "fades over about three seasons" (#86)
+    "askUp": 0.05              // "not again": the burned GM's acceptance margin + this, fading over fadeSeasons (placeholder (#86))
+  }
+}

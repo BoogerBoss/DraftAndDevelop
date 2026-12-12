@@ -54,8 +54,13 @@ add_library(footballmgmt
     src/contracts.cpp
     src/ai_contracts.cpp
     src/draft.cpp
+    src/consensus.cpp
+    src/draft_ai.cpp
+    src/draft_grades.cpp
+    src/scout_review.cpp
     src/gm_philosophy.cpp
     src/agents.cpp
+    src/agency.cpp
     src/roster_view.cpp
     src/plan_mode.cpp
     src/roster_games.cpp
@@ -71,6 +76,8 @@ add_library(footballmgmt
     src/talks.cpp
     src/mentoring.cpp
     src/escalation.cpp
+    src/posts.cpp
+    src/fan_voice.cpp
     src/tendencies.cpp
     src/staff_career.cpp
     src/staff_life.cpp
@@ -79,6 +86,8 @@ add_library(footballmgmt
     src/staff_ties.cpp
     src/seat.cpp
     src/person_page.cpp
+    src/hall_of_fame.cpp
+    src/legacy.cpp
     src/analytics.cpp
     src/hub.cpp
     src/budget.cpp
@@ -89,8 +98,12 @@ add_library(footballmgmt
     src/league_office.cpp
     src/spring_league.cpp
     src/brand.cpp
+    src/stadium.cpp
+    src/season_tickets.cpp
     src/prof.cpp
     src/committee.cpp
+    src/eras.cpp
+    src/season_review.cpp
     src/contract_grades.cpp
     src/negotiation.cpp
     src/free_agency.cpp
@@ -99,6 +112,8 @@ add_library(footballmgmt
     src/schemes.cpp
     src/class_tiers.cpp
     src/practice.cpp
+    src/offseason_plan.cpp
+    src/camp_theme.cpp
     src/preseason.cpp
     src/reports.cpp
     src/duties.cpp
@@ -111,13 +126,19 @@ add_library(footballmgmt
     src/audit.cpp
     src/news.cpp
     src/av_soak.cpp
+    src/sense_soak.cpp
     src/health.cpp
     src/mood.cpp
     src/locker.cpp
     src/culture.cpp
+    src/discipline.cpp
     src/story.cpp
     src/owner.cpp
     src/business.cpp
+    src/odds.cpp
+    src/follow.cpp
+    src/tx_history.cpp
+    src/news_filters.cpp
 )
 target_include_directories(footballmgmt PUBLIC include ${CMAKE_CURRENT_SOURCE_DIR}/../sim/include)
 target_link_libraries(footballmgmt PUBLIC nlohmann_json::nlohmann_json)
@@ -171,6 +192,9 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     tests/test_knowledge.cpp
         tests/test_market.cpp
         tests/test_practice.cpp
+        tests/test_training.cpp
+        tests/test_offseason_plan.cpp
+        tests/test_camp_theme.cpp
         tests/test_reports.cpp
         tests/test_duties.cpp
         tests/test_fogknow.cpp
@@ -189,6 +213,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_mood.cpp
         tests/test_locker.cpp
         tests/test_culture.cpp
+        tests/test_discipline107.cpp
         tests/test_story.cpp
         tests/test_owner.cpp
         tests/test_owner15.cpp
@@ -200,8 +225,11 @@ if(FOOTBALLMGMT_BUILD_TESTS)
     tests/test_office83.cpp
     tests/test_spring84.cpp
     tests/test_brand23.cpp
+    tests/test_stadium104.cpp
     tests/test_session_decisions.cpp
     tests/test_committee18.cpp
+    tests/test_eras123.cpp
+    tests/test_season_review124.cpp
         tests/test_business.cpp
         tests/test_soak.cpp
         tests/test_fog.cpp
@@ -212,8 +240,13 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_contracts.cpp
         tests/test_pay_cuts.cpp
         tests/test_draft.cpp
+        tests/test_consensus38.cpp
+        tests/test_draft_ai109.cpp
+        tests/test_draft_grades76.cpp
+        tests/test_scout_review111.cpp
         tests/test_gm_philosophy.cpp
         tests/test_agents.cpp
+        tests/test_agency65.cpp
         tests/test_roster_mgmt.cpp
         tests/test_tendencies.cpp
         tests/test_contract_grades.cpp
@@ -224,6 +257,7 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_injured_list.cpp
         tests/test_nagging.cpp
         tests/test_direction.cpp
+        tests/test_sense114_115.cpp
         tests/test_hot_seat.cpp
         tests/test_fog_debug.cpp
         tests/test_trade_probes.cpp
@@ -237,21 +271,28 @@ if(FOOTBALLMGMT_BUILD_TESTS)
         tests/test_talks.cpp
         tests/test_mentoring.cpp
         tests/test_escalation.cpp
+        tests/test_voices.cpp
         tests/test_approval41.cpp
         tests/test_injury_report94.cpp
         tests/test_rookie_scale.cpp tests/test_coach_tendencies95.cpp
         tests/test_staff_loop13.cpp
         tests/test_seat16.cpp
         tests/test_person_page71.cpp
+        tests/test_hall_of_fame119.cpp
+        tests/test_just_hired99.cpp
         tests/test_negotiation.cpp
         tests/test_review_decisions.cpp
         tests/test_free_agency.cpp
         tests/test_trades.cpp
+        tests/test_odds126.cpp
+        tests/test_follow101.cpp
+        tests/test_tx_history86.cpp
+        tests/test_news_filters118.cpp
     )
     target_link_libraries(footballmgmt_tests PRIVATE footballmgmt doctest::doctest)
     # The coaching adapter's test builds sim Teams (sim_coaching.h); the library itself stays free of the sim.
     if(TARGET footballsim)
-        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp tests/test_hub.cpp tests/test_screen_views.cpp tests/test_screen_pages.cpp)
+        target_sources(footballmgmt_tests PRIVATE tests/test_sim_coaching.cpp tests/test_sim_team.cpp tests/test_movement_league.cpp tests/test_sim_bridge.cpp tests/test_game_session.cpp tests/test_front.cpp tests/test_save_load.cpp tests/test_analytics14.cpp tests/test_hub.cpp tests/test_screen_views.cpp tests/test_screen_pages.cpp tests/test_camp_theme_session.cpp)
         target_link_libraries(footballmgmt_tests PRIVATE footballsim footballmgmt_play footballcall)
     endif()
     if(MSVC)

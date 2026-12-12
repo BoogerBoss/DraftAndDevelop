@@ -477,7 +477,9 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   No team cap; each focus adds load to his position coach.
 - **Offseason programme (04 P2, T4):** focus (strength, speed, technique, film, weight targets, rehab), at the facility
   or on his own; adherence from work ethic, professionalism, coachability; quality from the S&C coach, position coach
-  and facilities. Phases: S&C only → individual drills → OTAs and minicamps.
+  and facilities. Phases: S&C only → individual drills → OTAs and minicamps. **As built:** the focus is each player's
+  #128 offseason plan (one #133 option or a weight goal, progression.md 8b); attendance is set at the programme's start
+  (offseason_programme_start) and its growth runs through the weekly step (progression.md 8).
 - v1: practice stage 4–5; offseason programme stage 6.
 
 ## 11. Strategy, game plans and game day
@@ -834,7 +836,8 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 
 ## 16. History, records and news
 - **News (08 8.6; 05 #20–21):** news feed, breaking-news decision cards, weekly recap, weekly awards, power rankings
-  (a view of Standings, 09). Player social posts later (#56).
+  (a view of Standings, 09). Player social posts (#56), the fans' lines and talk radio (#121) and community work
+  (#122): built 2026-12-11 (`posts.h`, `fan_voice.h`).
 - **Records (08 8.7, 8.8; 02 #27):** stats, records, history and a transaction log; the league almanac with everything
   cross-linked; career stats, awards and the Hall of Fame. The set history (§1) seeds all of it.
 - **League moves and news (#10, approved 2026-11-20; proposals/10-league-moves-news.md):** one AI decision loop for
@@ -1332,7 +1335,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     move morale, fans, AI calls and free agents' asks.
 64. ~~**Take-home pay**~~ **Merged into #45** (Rob 2026-11-21). Original (from #42): taxes are already a player preference (§6); add state tax rates and
     cost of living by city, offers shown in take-home terms, and agents arguing take-home pay in talks.
-65. ~~**Agency business**~~ **Done: approved 2026-12-01** (Rob 2026-11-21, from #42; nice to have, end of the line;
+65. ~~**Agency business**~~ **Done: approved 2026-12-01, built 2026-12-11 (management side, rulebook 67)** (Rob 2026-11-21, from #42; nice to have, end of the line;
     proposals/65-agency-business.md; no agent discipline; endorsements are part of a player's interest in money): agents recruiting draft prospects and poaching each other's
     clients, players changing agents, agencies growing and shrinking, bundling clients in talks (09 5a's later item).
 
@@ -1598,11 +1601,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
     alert when a coordinator you like becomes available or changes jobs).
 102. **Compare staff** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #71): side-by-side compare for coaches, scouts and executives, like the
     player compare (09 6d), on the shared page's ratings and history.
-103. **Owner budget news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
+103. **Owner budget news** (**approved 2026-12-01**, proposals/101-small-extras.md; **built 2026-12-11**, rulebook 65) (Rob 2026-11-26, from #49): a line in the league news when an owner opens or tightens his
     wallet at the new league year ("Harbor's owner hands his GM a bigger budget after the title run").
-104. **New stadium and relocation** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: the owner dictates a new stadium, no say for you; upgraded facilities by odds; budget limits and maybe money goals during the build; maybe a new budget style after; relocation rare, AI owners only, 3/4 vote; Commissioner mode can relocate any team any time) (Rob 2026-11-26, from #78).
-105. **Season tickets** (**approved 2026-12-01**, proposals/104-stadium-and-season-tickets.md: holder shares inside each fan type, spring renewals by their mood, a waiting list, prices by seat tier, business staff by default; no seat licences) (Rob 2026-11-26, from #78).
-106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
+104. **New stadium and relocation** (**approved 2026-12-01**; **built 2026-12-11**, rulebook 65; proposals/104-stadium-and-season-tickets.md: the owner dictates a new stadium, no say for you; upgraded facilities by odds; budget limits and maybe money goals during the build; maybe a new budget style after; relocation rare, AI owners only, 3/4 vote; Commissioner mode can relocate any team any time) (Rob 2026-11-26, from #78).
+105. **Season tickets** (**approved 2026-12-01**; **built 2026-12-11**, rulebook 65; proposals/104-stadium-and-season-tickets.md: holder shares inside each fan type, spring renewals by their mood, a waiting list, prices by seat tier, business staff by default; no seat licences) (Rob 2026-11-26, from #78).
+106. **Ribbon-cutting news** (**approved 2026-12-01**, proposals/101-small-extras.md; **built 2026-12-11**, rulebook 65) (Rob 2026-11-26, from #78): a league news story when a big facility project opens.
 107. ~~**Team discipline decisions**~~ **Done: approved 2026-12-01** (Rob 2026-11-27, from #83;
      proposals/107-team-discipline.md): within-team issues only (league matters stay #83); the code
      of conduct at camp states a fine and an optional benching (quarters or games) per infraction, with repeat-
@@ -1721,10 +1724,11 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      visit), posted and in the news; a small lift for fans and the club's reputation, more from high-loyalty
      players; a counterweight to the negative news.
 123. **Scheme eras** (**approved 2026-12-01**, proposals/123-scheme-eras.md: no new trend engine; eras detected and
-     named by the media; an almanac Eras page; era-adjusted stat indexes; the set history ships its eras)
+     named by the media; an almanac Eras page; era-adjusted stat indexes; the set history ships its eras; **built 2026-12-11**:
+     eras.h, data/league/eras.json, rulebook 70; era rates for the sim (#141 motion/blitz, #147 caller table) not yet)
      (Rob 2026-12-01, from #117): the league's scheme mix drifts over decades (a run-heavy era, a
      spread era) from coordinators' success (#13) and #117's college trends; the almanac shows each era.
-124. **Season in review** (Rob 2026-12-01, from #123; **approved 2026-12-02**, proposals/124-season-in-review.md): a **Year in review page with tabs** at season end
+124. **Season in review** (Rob 2026-12-01, from #123; **approved 2026-12-02**, proposals/124-season-in-review.md; **built 2026-12-11**, season_review.h, data/league/season_review.json, rulebook 71; #55 bylines, beat writers and preseason picks, and the game of the year, not yet): a **Year in review page with tabs** at season end
      (Rob 2026-12-02: not an article; **your team is the first tab, with a team picker for any other team**; eight tabs of
      cards picked by data rules, blurbs bylined by #55's national voices), linked from the news and kept in the almanac per season. Rob's sections: stand-out players, coaches, teams and schemes; the
      highest-scoring game; records set; the game of the year (biggest win-probability swings); biggest upsets;
@@ -1746,7 +1750,8 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      #14). Shown on the game preview, the scoreboard and the broadcast; reporters and fans quote them (#55, #121);
      results graded against the spread in the season's records. Also: season futures (title, division, awards).
      Nothing in the game bets; it's the world's read on the game. Scope first: how close the line is to the truth
-     (the market can be fooled by fog, like everyone else).
+     (the market can be fooled by fog, like everyone else). **Built 2026-12-11** (management; as built in the rulebook's
+     "Betting odds (#126)"; not built: experts' picks (#55), award futures, playoff lines, booth / reporter / fan mentions).
 127. **Camp theme** (was training camp focuses; Rob 2026-12-02 reworked it: one theme at camp opening, a team-wide buff
      separate from practice, for weeks 1–4 or a scheme, morale or scouting boost; **approved 2026-12-02**: ten themes
      (Install, Conditioning, 1 on 1s, Marathon not a race, Ground and pound, Red zone, Drop back pass, Turnover battle,
@@ -1766,6 +1771,9 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      **Weight (Rob 2026-12-02): the offseason plan is the only time a player's weight moves,** and only when a weight
      option is his goal; per 3 lb about +1.5 strength and +1 anchor or leg drive, −1 speed and quickness (reverse for a
      loss); fixed from camp to the end of the season; #32's out of shape stays the camp-time miss.
+     **Built 2026-12-11** (mgmt offseason_plan.h / .cpp; data practice.json "offseasonPlan", every number a placeholder;
+     progression.md 8b; GameSession offseason_plans / set_offseason_plan / apply_offseason_plan / offseason_plan_talk,
+     journalled; Front `plans`). Measured at batch end.
 129. **Route conversions by coverage technique** (Rob 2026-12-02; research done 2026-12-02, reports/Route conversions by
      coverage technique.md; **approved 2026-12-02**, proposals/129-route-conversions.md; Rob: **a route converts only when the play design draws it as an option
      route**, no scheme-wide freedom): receivers
@@ -1798,7 +1806,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
      tendency work moved to #137): pick the individual training options, one list for
      in-season individual work (04 #7) and the offseason plans (#128): which goals exist (today strength, speed,
      technique, film, rehab, learn the playbook, a position change; #128 adds Put on weight and Cut weight), what each
-     moves and how fast, and how they read on the screens.
+     moves and how fast, and how they read on the screens. **Built (management side) 2026-12-11**, as-built in
+     progression.md 5b and data/practice/practice.json "training": 41 rating options + Leadership, Learn the playbook,
+     Position change (stages with an estimate), Rehab, Maintenance (30+); Weight is #128's hook (not offered); tendency
+     work waits for #137. Soak checks not yet audited (20-soak-register).
 134. **Cut blocks on quick throws** (Rob 2026-12-02, from #131; **approved 2026-12-02**, proposals/134-cut-blocks.md: drawn with a cut shape in the play;
      the rusher knocked over, staggered or hindered; rules as data, no ban option; a small injury chance): linemen cutting rushers on quick throws (hands down,
      fewer batted passes), the defender's injury risk, and the rules on where cuts are legal.
@@ -1851,7 +1862,7 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 144. ~~**Confirm the read-thrown codes**~~ **Done 2026-12-03** (no published definition; inferred from the data's own patterns and **approved by Rob**: 1 first read, 2 second read, CHK checkdown, DES designed throw, SD scramble drill, 0 no throw; research_notes/Public charting rates/notes.md) (Rob 2026-12-03, from #141): find what the charting's "read thrown" values
      mean (1, 2, CHK, DES, SD, 0) from the data's own documentation or its publisher, before the read targets in
      #141 are used.
-145. **Unused valuation keys clean-up** (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,
+145. ~~**Unused valuation keys clean-up**~~ **Done 2026-12-11** (all four confirmed unread - the keys are top-level `age` / `contract` and `playerValue.youngAge` / `.headroomShare`; removed from data/trades/trades.json, no reading code to remove) (Rob 2026-12-03, from #69): data/trades/trades.json still carries `age`,
      `contract`, `youngAge` and `headroomShare` inside `playerValue` that the code no longer reads; remove them (or
      wire them if still meant) so the tuning files show only live numbers. Management session.
 146. **Close the bad-contract dump hole** (Rob 2026-12-03, from #85): #62's exploit probe 4 (a bad contract dumped on
@@ -1889,7 +1900,10 @@ each item's proposal is proposals/NN-*.md. When one is approved it moves into th
 157. **#140 option scheme and the running rating** (re-review, pattern 5): which scheme runs the option family and which
      rating "running" means for the QB threat.
 158. **#128 weight limits** (re-review, pattern 5): how far weight can move in an offseason plan, and whether it moves
-     outside the plan at all.
+     outside the plan at all. _Built with placeholders 2026-12-11 (#128): weight moves only through a plan's weight goal
+     (the person Bible; "let himself go over the summer" dropped); the largest step by body group (CB 1 step, tackles,
+     guards / centres and DL 3, kickers 1, the rest 2; +1 for a man playing away from the body he was made at, not CB),
+     never past the body group's lo / hi (person-rolls.json). Still Rob's to set._
 159. **#49 scouting staff cap** (re-review, pattern 5): the hard cap is "specifics TBD" (placeholder 6 college + 2 pro).
 160. **#38 college stats owner** (re-review, pattern 5): #38's production blind spot needs college stats; no proposal
      makes them.

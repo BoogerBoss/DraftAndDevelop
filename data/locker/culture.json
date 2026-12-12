@@ -1,10 +1,10 @@
 {
   // Discipline, meetings, approval, team identity and rivalries (Topic 5 C-D, S5-S8, L6, L8; MG29).
   //
-  // Code of conduct (#10): each game week a player breaks it with chance league/office.json rates.teamConduct x the
-  // professionalism curve (#83: a 20 never, a 1 often); the team fines him automatically (kinds, $); a strict head coach
-  // (a Taskmaster) fines more and irritates high-ego players more. The fine is a mood reason ("fined").
-  "conduct": { "kinds": { "late": 5000, "missed_meeting": 15000, "missed_practice": 40000 }, "strictMult": 1.5 },
+  // Code of conduct (#10, #107): the team's code - its infractions, fines, benchings, repeat ladder, the head coach's
+  // version by coaching style, the per-case decisions and the double standard - is locker/discipline.json
+  // (discipline.cpp). Each game week a player breaks it with chance league/office.json rates.teamConduct x the
+  // professionalism curve (#83), shifted by the code's strictness.
   // League discipline (S5, L8): realistic, never lurid. Incidents per player-week: conduct (a minor arrest)
   // and substances; the rates, the professionalism curve and the rulings are the league office's (#83,
   // data/league/office.json): incident -> investigation (`investigationDays`) -> the commissioner's ruling (final:
@@ -32,7 +32,8 @@
   // Team identity (S8): earned, never declared. At each season's end each identity's fit (0-1) over the last
   // `window` seasons; intensity += (fit - 0.5) x gain, decays toward 0; shown as emerging (>= emerging),
   // established (>= established), defining (>= defining). Effects: free agents' interest (young players like
-  // developers, veterans like win-now: `faPull`), expectations.
+  // developers, veterans like win-now: `faPull`), expectations. Community club (#122): its fit is story/fans.json
+  // community.identity (the club programme and its players' community work this season).
   "identity": {
     "window": 3, "gain": 30, "decay": 0.85, "emerging": 15, "established": 35, "defining": 60, "faPull": 0.03,
     "list": [
@@ -40,7 +41,8 @@
       { "id": "win_now", "label": "Win-now" }, { "id": "defensive_powerhouse", "label": "Defensive powerhouse" },
       { "id": "offensive_juggernaut", "label": "Offensive juggernaut" }, { "id": "ground_and_pound", "label": "Ground and pound" },
       { "id": "qb_factory", "label": "QB factory" }, { "id": "players_team", "label": "Players' team" },
-      { "id": "cutthroat", "label": "Cutthroat" }, { "id": "perennial_loser", "label": "Perennial loser" } ]
+      { "id": "cutthroat", "label": "Cutthroat" }, { "id": "perennial_loser", "label": "Perennial loser" },
+      { "id": "community_club", "label": "Community club" } ]
   },
   // Rivalries (#13, team vs team): intensity 0-100 per pair; the data rival starts at `startRival`, division
   // mates at `startDivision`; + closeGame (margin <= closeMargin), + playoffElimination, + trade between them,

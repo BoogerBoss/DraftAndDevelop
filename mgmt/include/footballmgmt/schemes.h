@@ -50,6 +50,9 @@ double effective_scheme(const World& w, const std::map<std::string, SchemeProf>&
 std::string scheme_word(const World& w, double P);
 // The practice grade's scheme understanding term (#3 section 5): Expert +5 ... Unfamiliar -15.
 double scheme_grade_term(const World& w, const std::string& team, const Player& p);
+// #184 68: scheme discipline points while he learns his team's scheme on his side: -6 at proficiency 1 to 0 at 15+
+// (data: learningDiscipline; a placeholder until the Bible entry).
+double scheme_learning_discipline(const World& w, const std::string& team, const Player& p);
 // The mental-rating offset a proficiency gives on the field (#3 section 3; for the sim adapter and the placeholder).
 double scheme_mental_offset(double P);
 // Team proficiency per side (display and AI): 0.8 x snap-weighted players + 0.2 x the side's coaches.

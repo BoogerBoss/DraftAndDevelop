@@ -25,3 +25,6 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md section B8 (truth leaks).
 - Fix F11 (morale Why? ignores fog) (proposals/fixes-from-audit-2026-12-09.md).
 - Audit: the roster audit's truth leak (B8).
+- **To review (Rob 2026-12-11, open questions to settle in this bible):**
+  - #150 / #30 how much each "Why?" reveals: approve?
+  - #133 training suggestions give their reasons from true ratings (a fog leak): show them through the scouted view instead?

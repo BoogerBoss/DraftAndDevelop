@@ -414,9 +414,9 @@ not "approved"; it stays in the tables as before, review M14.)
 ### #38 Draft board
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Gap mix at draft and August matches the band table | no system | rolled-gap consensus not built |
-| Consensus top 32 overlaps truth less in August than at the draft | no system | |
-| Combine risers 30+ places, mostly worse | no system | |
+| Gap mix at draft and August matches the band table | built, not run | consensus · draft-day within 2 (14-26), 41+ off (3-9), August within 2 (5-11) |
+| Consensus top 32 overlaps truth less in August than at the draft | built, not run | consensus · top-32 overlap, draft minus August (> 0) |
+| Combine risers 30+ places, mostly worse | built, not run | consensus · combine risers worse than their new rank (50-100 %) |
 | Stronger scouts beat consensus over 5 drafts | missing | consensus and scouting exist today |
 | Every pick made; AI trade-ups a few a round | partly | pick trades ok 32.2, draft-day share ok 100; trade-ups per round missing |
 
@@ -527,9 +527,9 @@ not "approved"; it stays in the tables as before, review M14.)
 ### #56 Players' posts
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Posts a team-week about 2–5; share negative about 10–20 % | not audited | |
-| Every negative post traceable to a reason (a break, a benching, a friend cut) | not audited | |
-| Fan-confidence movement from posts a small share of the total | not audited | |
+| Posts a team-week about 2–5; share negative about 10–20 % | built (2026-12-11, not yet run) | posts · "Posts a team-week in season", "Negative or cryptic posts (% of in-season posts)" |
+| Every negative post traceable to a reason (a break, a benching, a friend cut) | built (2026-12-11, not yet run) | posts · "Negative posts with no traceable reason" (0) |
+| Fan-confidence movement from posts a small share of the total | built (2026-12-11, not yet run) | posts · "Fan-confidence movement from posts (% of all movement)"; "small" read as 0–15 %, placeholder (#56) |
 
 ### #57 Rating ranges
 | Check (target) | Status | Row · verdict / note |
@@ -585,12 +585,12 @@ The "caught plants" row is removed (2026-12-03): #63 has no planting or testing 
 ### #65 Agency business
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| First-round picks signed by big agencies about 70 % | not audited | |
-| Players switching agents about 4–6 % a season, most before a big contract | not audited | |
-| Big agencies over 20 seasons about 4–6, none holding most of the league | not audited | |
-| Clients per agent a few to ~25, big-agency agents more | not audited | same target as #42's row |
-| Bundles uncommon (a few a season league-wide), most discounts, few leverage | not audited | |
-| Statement deals: switched players' first asks slightly above similar players' | not audited | |
+| First-round picks signed by big agencies about 70 % | built, not run | agency · "First-round picks signed by big agencies (%)" 60–80 (2026-12-11) |
+| Players switching agents about 4–6 % a season, most before a big contract | built, not run | agency · "Players switching agents a season (%)" 4–6; "Agent switches before a big contract (%)" 50–100 |
+| Big agencies over 20 seasons about 4–6, none holding most of the league | built, not run | agency · "Agencies running (big agencies)" 4–6; "Clients held by the biggest agency (%)" 0–40, fail over 50 |
+| Clients per agent a few to ~25, big-agency agents more | built | same target as #42's row (agents · clients per agent, most; big over independent) |
+| Bundles uncommon (a few a season league-wide), most discounts, few leverage | built, not run | agency · "Packages offered a season, league-wide" 1–10; "Packages that are discounts (%)" 60–100; "Leverage packages a season" 0–3 |
+| Statement deals: switched players' first asks slightly above similar players' | built, not run | agency · "Statement deals: switched players' opening asks over similar players' (points)" 0.5–6 (same style) |
 
 ### #69 Player valuation review
 | Check (target) | Status | Row · verdict / note |
@@ -631,9 +631,9 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #76 Draft grades
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Draft-night grades spread; hindsight centred on C | no system | |
-| Night grades predict hindsight weakly; good scouts beat it | no system | |
-| Learned slot curve stays near the start curve | no system | |
+| Draft-night grades spread; hindsight centred on C | built, not run | draft grades · night letters in use (6+); locked 3-year grades, steps from C (-1..1) |
+| Night grades predict hindsight weakly; good scouts beat it | missing | data kept (pickGrades night + grade3, scoutReads); no row yet |
+| Learned slot curve stays near the start curve | missing | the learned factor is built (after 10 locked drafts); no row yet |
 
 ### #78 Facilities
 | Check (target) | Status | Row · verdict / note |
@@ -686,9 +686,9 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #86 Trade history
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Lopsided trades (two grades apart) a minority, under about 20 % | not audited | overlaps #62's "lopsided trades rare" (partly) |
-| Ties dropped by trades a small share of all tie changes | not audited | |
-| No pair of AI GMs stops trading entirely because of one deal | not audited | |
+| Lopsided trades (two grades apart) a minority, under about 20 % | built 2026-12-11, not run | trades: "Lopsided settled trades, share" (World::tradeHistory; overlaps #62's "lopsided trades rare") |
+| Ties dropped by trades a small share of all tie changes | built 2026-12-11, not run | trades: "Tie reasons from lopsided trades, share of all" (placeholder under 2 %) |
+| No pair of AI GMs stops trading entirely because of one deal | missing | the ask fades over 3 seasons and needs the same two men in the seats; no row yet |
 
 ### #87 Room measures (F5)
 | Check (target) | Status | Row · verdict / note |
@@ -777,43 +777,43 @@ Re-checked 2026-12-03: #74's soak rows are unchanged. Its style label is now #10
 ### #99 Just hired and legacy (#99, #100)
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Just hired: over many starts, the opening count 3+, always an offer in the first cycle, offered seats skew to weaker teams | not audited | |
+| Just hired: over many starts, the opening count 3+, always an offer in the first cycle, offered seats skew to weaker teams | not audited | counters built (group 13b): `franchise_sanity` "just hired" rows from seatSoak jhStarts / jhOpenings / jhInterviews / jhOffered / jhOffers / jhOffersWeaker; not run |
 | Legacy: the all-time table and Hall of Fame votes sensible over long saves (not every long-serving GM inducted) | not audited | see #119 |
 
 ### #101 Small extras
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| News counts per season inside the ranges (budget 3–6, ribbon-cuttings 3–8) | not audited | |
-| No alert fires for something that wasn't public | not audited | |
+| News counts per season inside the ranges (budget 3–6, ribbon-cuttings 3–8) | built 2026-12-11, not run | news: "Owner budget news a season (#103)", "Ribbon-cutting news a season (#106)" |
+| No alert fires for something that wasn't public | built 2026-12-11 as a test | follow alerts read only follow.json's public kinds, the feed, rumours, the media's direction read and the interview lists (test_follow101); soaks play every club as AI, so no follows to measure |
 
 ### #104 Stadium and season tickets
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| New stadiums about one every 2–3 seasons league-wide; relocations a few in a long save, never your team | not audited | |
-| Season-ticket renewals by fan type sensible (Hardcore 90 %+ in a bad year, Fair-weather well below) | not audited | |
-| Budgets during builds tighter, not crippling (rosters still above the cap floor, #17) | not audited | |
+| New stadiums about one every 2–3 seasons league-wide; relocations a few in a long save, never your team | built 2026-12-11, not run | stadium: "New stadiums announced a decade", "Relocations this run", "Your team moved by its owner" |
+| Season-ticket renewals by fan type sensible (Hardcore 90 %+ in a bad year, Fair-weather well below) | built 2026-12-11, not run | tickets: renewal league mean; in a bad year hardcore, fair-weather, the gap; clubs with a waiting list |
+| Budgets during builds tighter, not crippling (rosters still above the cap floor, #17) | built 2026-12-11, not run | stadium: every ceiling's cut during builds; the Players ceiling's room over its floor |
 
 ### #107 Team discipline
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Infractions per team a handful a season, mostly low-professionalism players | not audited | |
-| Benchings of starters rare (0–3 per team a season) | not audited | |
-| A consistent code-follower's buy-in ends a season level or higher; a double-standard pattern's lower | not audited | |
+| Infractions per team a handful a season, mostly low-professionalism players | built (not run) | discipline · "Team-code infractions a team a season" (2–8, "a handful" read as placeholder (#107)) and "Infractions by low-professionalism players (8 or less, %)" (50+) |
+| Benchings of starters rare (0–3 per team a season) | built (not run) | discipline · "Starter benchings (team discipline) a team a season" (0–3; quarter benchings count though they aren't served yet) |
+| A consistent code-follower's buy-in ends a season level or higher; a double-standard pattern's lower | built (not run) | discipline · "Buy-in change over a season, code-followers" (0+) and "…, double-standard patterns" (below 0); each shows once 3+ such team-seasons exist |
 
 ### #109 AI draft logic (3 seeds × 20 seasons)
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Draft report: first-round mix within about ±1 a position of the research; need hit rate ~80–85 %; QB successors about one every 3 drafts, no QBs onto a young starter otherwise; specialists in rounds 5–7; doubling up ~20–30 % of teams; ~80 % of picks matching the consensus board | not audited | |
+| Draft report: first-round mix within about ±1 a position of the research; need hit rate ~80–85 %; QB successors about one every 3 drafts, no QBs onto a young starter otherwise; specialists in rounds 5–7; doubling up ~20–30 % of teams; ~80 % of picks matching the consensus board | built, not run | draft AI · need hit, doubling, consensus match, QBs onto a starter, QB successors; mix and specialist rounds kept in `draftReports` (no row) |
 | #21's hit and bust rates unchanged or better | not audited | see #02 / #21 (by-round rates missing) |
-| Mock accuracy (about 22–28 of 32 first-rounders right, 8–14 exact); reporters' track records spread | not audited | |
-| The "odd picks" list short, every entry explainable by its reason | not audited | |
+| Mock accuracy (about 22–28 of 32 first-rounders right, 8–14 exact); reporters' track records spread | built, not run | draft AI · mock right, mock exact (three outlets stand in for #55's reporters) |
+| The "odd picks" list short, every entry explainable by its reason | built, not run | draft AI · odd picks a draft (0-5); the list with reasons in `draftReports` |
 
 ### #111 Scouting staff review
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Scout turnover per club 0–2 scouts a year | not audited | |
-| Hit rates track scout ratings over 3+ seasons, with luck in single seasons | not audited | |
-| Strong-record scouts earn more and move more often than weak ones | not audited | |
+| Scout turnover per club 0–2 scouts a year | built, not run | scouting · let go a club a season |
+| Hit rates track scout ratings over 3+ seasons, with luck in single seasons | built, not run | scouting · hit rate against judging, correlation (0.2-1) |
+| Strong-record scouts earn more and move more often than weak ones | partly | scouting · pay, top quarter over bottom (> 1); moves not counted |
 
 ### #112 Coverage actions
 | Check (target) | Status | Row · verdict / note |
@@ -835,30 +835,34 @@ Runs once #108's roles and play styles are built (#113's status line).
 | Careers: style changes a few per cent a season, mostly at the age turns; the spread holds after 10 seasons | not audited | |
 
 ### #114 AI roster cuts (3 seeds × 20 seasons)
+The cuts report built 2026-12-11 (`mgmt/src/sense_soak.cpp`; `league --rows cuts`, `franchise/cuts.md`); #114 points 2-7 (ranges, pick protection, special-teams tiebreak, cut-down trades, veteran timing, stash tuning) not built.
+
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Roster shape: QB about 2.4 (no team with 1, about 1 a year with 4), OL about 9, WR about 6, offence and defence about 25 and 25 | not audited | |
-| Draft picks cut at final cuts: rounds 1–4 almost never, round 6 about 15 %, round 7 about 25 %; about 15–25 a year, over half the teams none | not audited | |
-| Undrafted rookies on the 53 about 1.5–2 a team | not audited | |
-| Cut-down claims about 25–35, most by top-of-order teams; practice squads filled with own cuts about 70–85 % | not audited | overlaps #58's cut-down claims row |
-| In season: players used about 60–75 a team; roster kept into next year ~70 % | not audited | |
-| No team at the cut-down with 1 QB or 2 kickers (unless one's hurt) | not audited | |
-| #21's draft hit rates unchanged; the odd-moves list short, every entry explained | not audited | |
+| Roster shape: QB about 2.4 (no team with 1, about 1 a year with 4), OL about 9, WR about 6, offence and defence about 25 and 25 | built, measured at batch end | cuts · QBs on the 53; Teams with 1 QB / 4+ QBs; OL, WR, Offence, Defence on the 53; every group's team spread in franchise/cuts.md |
+| Draft picks cut at final cuts: rounds 1–4 almost never, round 6 about 15 %, round 7 about 25 %; about 15–25 a year, over half the teams none | built, measured at batch end | cuts · Picks cut, rounds 1-4 / round 6 / round 7 (%); Picks cut a season; Teams cutting none (%); Recent round 1-3 picks cut (3-6, #114 point 3); by round in cuts.md |
+| Undrafted rookies on the 53 about 1.5–2 a team | built, measured at batch end | cuts · Undrafted rookies on the 53 per team |
+| Cut-down claims about 25–35, most by top-of-order teams; practice squads filled with own cuts about 70–85 % | built, measured at batch end | cuts · Claims at the cut-down; by the top quarter of the order (%); Most claims by one team (3-6); Stashes lost (%); Practice squads filled with own cuts (%). Overlaps #58's cut-down claims row |
+| In season: players used about 60–75 a team; roster kept into next year ~70 % | built, measured at batch end | cuts · Players used per team; Elevations and IR placements per team (measured, no target in #114); Week-1 53 kept into next year (%) |
+| No team at the cut-down with 1 QB or 2 kickers (unless one's hurt) | built, measured at batch end | cuts · Teams with 1 QB; Teams with two healthy kickers |
+| #21's draft hit rates unchanged; the odd-moves list short, every entry explained | partly (built, measured at batch end) | cuts · Odd moves a season (each listed in cuts.md with the cut's logged reason); #21's hit rates: see #02 / #21 |
 
 ### #115 AI sense audit (3 seeds × 20 seasons; the research files hold the sources)
+Areas 1-8 built 2026-12-11 (`mgmt/src/sense_soak.cpp`; `league --rows sense`, `franchise/sense.md`); areas 9-10 are sim work, still open.
+
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| 1 Free agency: new FA money ~19 % of cap a team (most 15–26 %); 10–24 signings (median 13); cap room at season start ~6–9 % (3–4 teams under 2 %); no team over the cap at week 1 | not audited | |
-| 2 Re-signings: tags 2–9 a year; fifth-year options ~57 % (picks 1–10 ~75 %, 26–32 ~25 %, RBs lowest); drafted stars extended after year 3; few stars reach the open market | not audited | |
-| 3 AI–AI trades: in-season ~25 a year; deadline sellers mostly .300 or worse, buyers .600 or better | not audited | |
-| 4 Depth charts: top-3 rookie QBs start week 1 ~70 %, picks 4–12 ~17 %; 5–7 week-1 QBs benched for play a season; the best player usually starts | not audited | |
-| 5 Cap health: dead money median ~15 % of cap (6–9 teams above 25 %); cap styles stable per team, different across teams | not audited | |
-| 6 Rebuild or contend: 4+ new playoff teams a season; ~1 worst-to-first division a year; direction follows record and roster | not audited | worst-to-first: #20 R3 has 0.5–1.5 a season |
-| 7 In-season replacements: an injured starter's spot filled the same week; IR use and churn in #114's ranges | not audited | |
-| 8 Staff: ~6 HC firings a season (4–8, as #13; Rob 2026-12-03), ~25 % within two seasons, ~1 one-and-done, 2–3 interims (~1 in 9 keep the job), ~4 GM firings, about half the coordinator jobs change; hires a third each former HCs, OCs, DCs | not audited | matches #13 (Rob 2026-12-03) |
+| 1 Free agency: new FA money ~19 % of cap a team (most 15–26 %); 10–24 signings (median 13); cap room at season start ~6–9 % (3–4 teams under 2 %); no team over the cap at week 1 | built, measured at batch end | sense · #115 1 rows: new FA money % of cap, signings (medians), cap room at week 1 (median), teams under 2 %, over the cap; odd: starter money for a backup QB behind a young starter |
+| 2 Re-signings: tags 2–9 a year; fifth-year options ~57 % (picks 1–10 ~75 %, 26–32 ~25 %, RBs lowest); drafted stars extended after year 3; few stars reach the open market | built, measured at batch end | sense · #115 2 rows: tags a year; fifth-year options all / picks 1-10 / 26-32 / RBs; own picks extended after year 3 (all, QBs); odd: a young top-5 player let walk with room (room read at week 1). Few stars reaching the market: ai · Top-10 … reaching free agency |
+| 3 AI–AI trades: in-season ~25 a year; deadline sellers mostly .300 or worse, buyers .600 or better | built, measured at batch end | sense · #115 3 rows: in-season player trades a year; sellers at .300 or worse (%), buyers at .600 or better (%), by record on the trade day |
+| 4 Depth charts: top-3 rookie QBs start week 1 ~70 %, picks 4–12 ~17 %; 5–7 week-1 QBs benched for play a season; the best player usually starts | built, measured at batch end | sense · #115 4 rows: rookie QBs picked 1-3 / 4-12 starting week 1; week-1 QBs benched (healthy, still there); clearly better players who sat all season (odd list) |
+| 5 Cap health: dead money median ~15 % of cap (6–9 teams above 25 %); cap styles stable per team, different across teams | built, measured at batch end | sense · #115 5 rows: dead money median at week 1, teams above 25 %, styles differ (90th / 10th), styles stable (r); odd: over the cap two week-1s running |
+| 6 Rebuild or contend: 4+ new playoff teams a season; ~1 worst-to-first division a year; direction follows record and roster | built, measured at batch end | sense · #115 6 rows: new playoff teams, worst-to-first; direction follows record: direction rows; odd: .600+ team selling a starter for picks, .300 team buying a veteran (worst-to-first: #20 R3 has 0.5–1.5 a season) |
+| 7 In-season replacements: an injured starter's spot filled the same week; IR use and churn in #114's ranges | built, measured at batch end | sense · #115 7 rows: team game days with a group below its minimum (odd list), base starting slots with no healthy player; IR and churn: cuts rows |
+| 8 Staff: ~6 HC firings a season (4–8, as #13; Rob 2026-12-03), ~25 % within two seasons, ~1 one-and-done, 2–3 interims (~1 in 9 keep the job), ~4 GM firings, about half the coordinator jobs change; hires a third each former HCs, OCs, DCs | partly (built, measured at batch end) | sense · #115 8 rows: HC firings, GM firings, in-season HC firings (interims), fired within two seasons, one-and-done, hire backgrounds (former HC / OC / DC), coordinator jobs changing; odd: firing after a winning record. Interims keeping the job and scheme clashes not measured (matches #13 (Rob 2026-12-03)) |
 | 9 Play-calling: run-pass mix by down, distance, score and clock (e.g. neutral 1st-and-10 49 % pass, 3rd-and-4–6 93 %, trailing 9+ in the 4th 81 %); 4th-down go rates by the decision model (4th-and-1 ~70 %, plus territory ~88 %); two-point tries ~10 % of touchdowns | not audited | tactic rates and team spreads (blitz, two-high, play-action, motion) are superseded: see the calibration card (#141 / #147); the run-pass mix is checked against #147's dropback rates |
 | 10 Game planning: plans answer the opponent (fewer blitzes against an elite QB, a weak corner targeted ~20–24 % vs 15 %, help against an elite rusher); coverage mix moves week to week | not audited | |
-| Odd-moves list short, every entry explained; team spreads inside the real ones | not audited | |
+| Odd-moves list short, every entry explained; team spreads inside the real ones | partly (built, measured at batch end) | sense · Odd moves a season, areas 1-8 (listed in franchise/sense.md with reasons); team spreads in sense.md (no target rows yet) |
 
 ### #116 Faster rating-effect test (the tool itself)
 | Check (target) | Status | Row · verdict / note |
@@ -879,30 +883,30 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #119 Hall of Fame
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| 0–4 inducted a season, about 2 on average; only era-defining careers (about 1 in 200 long-career players) | not audited | |
-| Not every long-serving GM inducted; titles and awards dominate the contributors | not audited | |
-| No position shut out over 30 seasons | not audited | |
+| 0–4 inducted a season, about 2 on average; only era-defining careers (about 1 in 200 long-career players) | not audited | counters built (group 13b): `hall_soak_report` (per-year mean/min/max, long careers per inductee); not run |
+| Not every long-serving GM inducted; titles and awards dominate the contributors | not audited | counters built (group 13b): long-serving GMs inducted %, contributors' titles+awards in vs out; not run |
+| No position shut out over 30 seasons | not audited | counters built (group 13b): players inducted by group, checked once 30+ votes; not run |
 
 ### #121 Fans' voice and community
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Fan lines a team-week a few; every line traceable to a mood move | not audited | |
-| Community events per team about 2–6 a season; "Community club" identity held by a handful of teams | not audited | |
-| Goodwill never more than a small share of a fan-confidence drop | not audited | |
+| Fan lines a team-week a few; every line traceable to a mood move | built (2026-12-11, not yet run) | fans · "Fan lines a team-week" ("a few" read as 1–4, placeholder (#121)), "Fan lines with no notable mood move" (0) |
+| Community events per team about 2–6 a season; "Community club" identity held by a handful of teams | built (2026-12-11, not yet run) | fans · "Community events per team a season", "Teams holding the Community club identity" ("a handful" read as 1–6, placeholder (#121)) |
+| Goodwill never more than a small share of a fan-confidence drop | built (2026-12-11, not yet run) | fans · "Goodwill (% of fan-confidence drops)" ("small" read as 0–10 %, placeholder (#121)) |
 
 ### #123 Scheme eras (long saves)
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Eras last about 5–15 seasons; about 3+ in 50 seasons | not audited | |
-| No scheme family above about 50 % of the league for more than about 10 seasons | not audited | #18 now matches (Rob 2026-12-03) |
-| Era indexes centre on 100 in every era | not audited | |
+| Eras last about 5–15 seasons; about 3+ in 50 seasons | built | season soak "eras": "Eras a 50 seasons (save's own)" (3+; fails under 1 only at 50+ seasons) and "Era length, seasons (ended eras)" (5–15) (built 2026-12-11); measured at batch end |
+| No scheme family above about 50 % of the league for more than about 10 seasons | built | eras · "Longest run of one family above 50 % of the clubs" (0–10, offence or defence; built 2026-12-11). #18's row "past its 5th straight season" still counts from 5, not 10 |
+| Era indexes centre on 100 in every era | built | eras · "Era index: largest gap of an era's mean from 100" (0–5; 100 by construction, a check on the code; sim stats only); built 2026-12-11 |
 
 ### #124 Season in review
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Every card's picks traceable to recorded data; none from true ratings (fog) | not audited | |
-| Every season produces a review; sections left out only when empty | not audited | |
-| Over 20 seasons, stand-out lists spread across many teams | not audited | |
+| Every card's picks traceable to recorded data; none from true ratings (fog) | not audited |page built 2026-12-11 (rulebook 71; season_review.h); no soak row yet |
+| Every season produces a review; sections left out only when empty | not audited |page built 2026-12-11 (rulebook 71; season_review.h); no soak row yet |
+| Over 20 seasons, stand-out lists spread across many teams | not audited |page built 2026-12-11 (rulebook 71; season_review.h); no soak row yet |
 
 ### #125 GM hot seat
 | Check (target) | Status | Row · verdict / note |
@@ -915,15 +919,15 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #126 Betting odds
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Closing spreads vs results: average miss about 10–11 points, sd about 13 | not audited | |
-| Favourites win about two thirds; against the spread about 50 % either way, no team far off over a decade except by luck | not audited | |
-| Lines move a few points at most in a week except for a starting QB | not audited | |
-| Preseason win totals miss by about 2–3 wins on average | not audited | |
+| Closing spreads vs results: average miss about 10–11 points, sd about 13 | built | odds · not run yet (measured at batch end) |
+| Favourites win about two thirds; against the spread about 50 % either way, no team far off over a decade except by luck | built | odds · not run yet (measured at batch end) |
+| Lines move a few points at most in a week except for a starting QB | built | odds · not run yet (measured at batch end) |
+| Preseason win totals miss by about 2–3 wins on average | built | odds · not run yet (measured at batch end) |
 
 ### #127 Training camp focuses
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Every theme picked by some AI teams each year; none above about 30 % | not audited | |
+| Every theme picked by some AI teams each year; none above about 30 % | not audited | season soak rows "Camp theme: the most-picked theme's share of teams" and "Camp themes no team picked" (built 2026-12-11); measured at batch end |
 | A +5 theme's weeks 1–4 effect about +0.5 to +1 points a game on its measure; no theme worth over about half a win a season | not audited | |
 | Conditioning: injuries in weeks 1–4 about 15 % lower than average | not audited | |
 
@@ -962,9 +966,9 @@ Runs once #108's roles and play styles are built (#113's status line).
 ### #132 Schedule review
 | Check (target) | Status | Row · verdict / note |
 |---|---|---|
-| Division twice a season; cycles complete over 3 and 4 years; home and away 9 / 8 alternating | not audited | |
-| Thursday games at most one a team; no road Thursday after a road Sunday; primetime capped | not audited | |
-| Rest differentials and strength of schedule within the expected spread; final week all division games where possible | not audited | |
+| Division twice a season; cycles complete over 3 and 4 years; home and away 9 / 8 alternating | built 2026-12-11, measured at batch end | schedule: "Teams not playing a division rival twice", "Teams off the home split", "Teams missing an own-conference division over 3 seasons", "...other-conference division over 4 seasons" (all 0) |
+| Thursday games at most one a team; no road Thursday after a road Sunday; primetime capped | built 2026-12-11, measured at batch end | schedule: "Thursday games, most a team plays" (<= 1), "Second Thursdays or road Thursdays after a road game" (0), "Primetime games over the cap" (0), most / fewest a team (placeholder bands) |
+| Rest differentials and strength of schedule within the expected spread; weeks 1-2 and the last two weeks all division games (Rob: always) | built 2026-12-11, measured at batch end | schedule: rest differential spread, strength of schedule spread, short weeks, flagged teams (placeholder bands); "Teams without a division game in weeks 1-2 or the last two" (0); also road blocks (0), flex moves, solver shortfall (0 %) |
 
 ### #133 Individual training
 | Check (target) | Status | Row · verdict / note |

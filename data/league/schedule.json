@@ -1,24 +1,69 @@
 {
-  // Schedule rules (design Topic 1 #3, #4, #13a). The formula is a list of parts; the code knows each
-  // part's type and the data decides which parts run, in which order. When the alignment does not fit
-  // the formula (anything but 2 conferences x 4 divisions x 4 teams with 16 games), the balanced
-  // generator is used instead: division opponents twice, the rest spread as evenly as possible.
+  // Schedule rules (design Topic 1 #3, #4, #13a; #132 the schedule review). The formula is a list of parts; the code
+  // knows each part's type and the data decides which parts run, in which order. When the alignment does not fit
+  // the formula (anything but 2 conferences x 4 divisions x 4 teams with 16-20 games), the balanced generator is used
+  // instead: division opponents twice, the rest spread as evenly as possible.
   "formula": {
-    "requires": { "conferences": 2, "divisionsPerConference": 4, "teamsPerDivision": 4, "games": 16 },
+    "requires": { "conferences": 2, "divisionsPerConference": 4, "teamsPerDivision": 4, "minGames": 16, "maxGames": 20 },
     "parts": [
       { "type": "division", "times": 2 },
       { "type": "conference_rotation", "cycleYears": 3 },
       { "type": "interconference_rotation", "cycleYears": 4 },
-      { "type": "same_place", "scope": "conference_other_divisions" }
+      { "type": "same_place", "scope": "conference_other_divisions" },
+      // #132 Q1: the 17th game - a same-place game against the other conference's division this team plays in full
+      // `yearsAhead` years from now (the 4-year cycle); home and away 9 / 8, alternating by conference each year
+      // (the first conference hosts in even league years, counted from the first season)
+      { "type": "interconference_same_place", "fromGames": 17, "yearsAhead": 2 },
+      // games 18-20 (#18's votes) keep the cycles above and add same-place games against the other conference's
+      // divisions still unplayed (18th: one year ahead, 19th: three years ahead), then the opposite-finish team of the
+      // 17th game's division (20th). Judgement call (#132 M10: the proposal named no rule for games past 17).
+      { "type": "extra_games", "fromGames": 18 }
     ]
   },
   "byesPerTeam": 1,
   "byeWindow": [5, 14],               // first and last week a bye may fall in
   "maxByesPerWeek": 6,
-  "noBackToBackTransatlantic": true,  // a team never makes transatlantic away trips in two games in a row
-  "byeAfterTransatlantic": false,     // optional rule from the design; off by default
-  "maxConsecutiveAway": 3,            // soft rule: no road trip longer than this
+  // #132 Q3 (Rob 2026-12-02: always): weeks 1-2 and the last two weeks are division games for every team. Hard for the
+  // rotation formula; the balanced generator only tries (a 2-team division can't fill four weeks).
+  "divisionOpenWeeks": 2,
+  "divisionCloseWeeks": 2,
+  // #132 Q7 road blocks (replace the old "no back-to-back transatlantic away trips"): a trip is a run of away games in
+  // consecutive weeks on the far side of the Atlantic (a bye ends it; the team flies home). North American clubs play
+  // their European away games back to back in trips of `northAmericaTrip` club games (one left over when odd);
+  // European clubs group their North American away games into swings of `europeSwingMin`-`europeSwingMax` games. No trip
+  // is longer than `maxTripGames` games (international games included). The travel penalty is paid on the flight out;
+  // a game later in the same trip pays only the hop from the last city (health.cpp travel_penalty).
+  "roadBlocks": { "northAmericaTrip": 2, "europeSwingMin": 2, "europeSwingMax": 3, "maxTripGames": 3 },
+  // A team on a road block takes its bye right after the trip's last game when it can (Rob's decision for #132);
+  // otherwise its whole division rests the same week (Rob 2026-11-17, 01 Q3b).
+  "byeAfterTrip": true,
+  "maxConsecutiveAway": 3,            // soft rule: no road trip longer than this (a road block counts as one trip)
   "avoidBackToBackRematch": true,     // soft rule: not the same opponent two weeks running
   "searchIterations": 60000,          // schedule solver effort per attempt
-  "searchRestarts": 8
+  "searchRestarts": 8,
+  // #132 Q2 game days and slots. Every game of a week is played on the week's game day in the sim; the slot says
+  // which day and window it is billed in, sets rest days (dayOffset from Sunday) and the short-week practice preset.
+  // All numbers are placeholders (#132) unless noted.
+  "slots": {
+    "thursdayPerWeek": 1,             // Thursday night: one game a week, weeks 1 to the second-last
+    "sundayNightPerWeek": 1,
+    "mondayPerWeek": 1,
+    "mondayDoubleWeeks": [1],         // weeks with two Monday games
+    "saturdayLastWeeks": 3,           // late-season Saturdays: the last N weeks...
+    "saturdayPerWeek": 2,             // ...with this many Saturday games (not the last week's division finales: placeholder)
+    "holiday": { "week": 12, "hosts": ["DET", "DAL"] }, // a fixed Thursday week for two traditional hosts (day games)
+    "maxThursdayPerTeam": 1,          // the design: at most one Thursday game a team (holiday games count)
+    "primetimeCap": 5,                // Thursday night, Sunday night and Monday night games a team; the design: about 5-6
+    "sundayLateShare": 0.35,          // of the Sunday afternoon games not placed by the rules below, the late window's share
+    "europeanVenueSlot": "sunday_early", // games in Europe: Sunday early (a European evening); never primetime
+    "lateEastHours": 2,               // a home team this many hours west of the visitor plays Sunday late
+    // popularity for the primetime draw: market (1-5), last season's division finish, rivals, division games
+    "popularity": { "market": 1.0, "finish": 1.0, "rival": 2.0, "division": 1.0, "jitter": 3.0 },
+    "dayOffset": { "thursday": -3, "holiday": -3, "saturday": -1, "sunday_early": 0, "sunday_late": 0, "sunday_night": 0, "monday": 1 }
+  },
+  // #132 Q4 flex scheduling: from `fromWeeksLeft` weeks before the end, `noticeWeeks` weeks ahead, the league moves a
+  // better Sunday afternoon game into Sunday night when its combined win share beats the current one by `margin`.
+  "flex": { "fromWeeksLeft": 7, "noticeWeeks": 2, "margin": 0.15 },
+  // #132 Q5 the fairness report: a team's draw is flagged when a measure is this far out of line (placeholders)
+  "fairness": { "restDiffFlagDays": 6, "shortWeeksFlag": 3, "primetimeFlagAbove": 5, "sosFlagSd": 2.0, "milesFlagSd": 2.0, "toughStretchGames": 4 }
 }

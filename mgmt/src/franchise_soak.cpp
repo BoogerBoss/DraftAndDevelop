@@ -8,15 +8,19 @@
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/escalation.h"
 #include "footballmgmt/culture.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/av_soak.h"
+#include "footballmgmt/sense_soak.h"
 #include "footballmgmt/knowledge.h"
 #include "footballmgmt/likelihood.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/agents.h"
 #include "footballmgmt/reports.h"
 #include "footballmgmt/schemes.h"
+#include "footballmgmt/eras.h"
 #include "footballmgmt/contract_grades.h"
+#include "footballmgmt/hall_of_fame.h"
 
 #include <algorithm>
 #include <cmath>
@@ -882,6 +886,66 @@ void take_season_snapshot(World& w)
         ag["leaksHonestAccurate"] = w.agentLeaksHonestAccurate;
         s["agents"] = ag;
     }
+    // #65 agency business: this year's first-round picks at agencies, last league year's switches (and how many came
+    // before a big contract), agencies running and the biggest one's share, packages, statement deals
+    if (!w.agents.empty()) {
+        Json ab = Json::object();
+        int first = 0, firstBig = 0, active = 0;
+        for (const auto& p : w.st.players) {
+            if (p.status == Status::Retired || p.status == Status::DraftProspect) continue;
+            ++active;
+            auto f = w.files.find(p.id);
+            if (f == w.files.end() || f->second.draftYear != w.year.season || f->second.draftRound != 1) continue;
+            ++first;
+            if (const Agent* a = agent_for(w, p.id); a && !a->agency.empty()) ++firstBig;
+        }
+        ab["firstRound"] = first;
+        ab["firstRoundBigPct"] = first ? 100.0 * firstBig / first : -1.0;
+        const auto last = w.agencySoak.find(w.year.season - 1);
+        auto L = [&](const char* k) { return last == w.agencySoak.end() || !last->second.count(k) ? 0.0 : last->second.at(k); };
+        ab["switches"] = L("switches");
+        ab["switchPct"] = active ? 100.0 * L("switches") / active : 0.0;
+        ab["switchBeforeBigPct"] = L("switches") > 0 ? 100.0 * L("switchesBeforeBig") / L("switches") : -1.0;
+        ab["poached"] = L("poached");
+        ab["poachAttempts"] = L("poachAttempts");
+        ab["recruits"] = L("recruits");
+        ab["bundles"] = L("bundles");
+        ab["bundlesDiscount"] = L("bundlesDiscount");
+        ab["bundlesLeverage"] = L("bundlesLeverage");
+        ab["bundlesFollowedThrough"] = L("bundlesFollowedThrough");
+        ab["agenciesStarted"] = L("agenciesStarted");
+        ab["agenciesFolded"] = L("agenciesFolded");
+        ab["agenciesMerged"] = L("agenciesMerged");
+        ab["agentsHired"] = L("agentsHired");
+        ab["agentsLeft"] = L("agentsLeft");
+        std::map<std::string, int> held;
+        int clients = 0;
+        for (const auto& [pid, aid] : w.agentOf) {
+            const Player* p = w.player(pid);
+            if (!p || p->status == Status::Retired) continue;
+            ++clients;
+            if (const Agent* a = agent_by_id(w, aid); a && !a->agency.empty()) ++held[a->agency];
+        }
+        int running = 0, most = 0;
+        for (const auto& g : w.agencies)
+            if (!g.folded) { ++running; most = std::max(most, held.count(g.name) ? held.at(g.name) : 0); }
+        ab["agencies"] = running;
+        ab["biggestSharePct"] = clients ? 100.0 * most / clients : 0.0;
+        // statement deals: a switched player's opening inflation over the same style's (running, all seasons)
+        double diff = 0, n = 0;
+        for (const auto& [style, v] : w.agencyStatementInfl) {
+            auto all = w.agentInflation.find(style);
+            if (v.empty() || all == w.agentInflation.end() || all->second.empty()) continue;
+            double ms = 0, ma = 0;
+            for (double x : v) ms += x;
+            for (double x : all->second) ma += x;
+            diff += (ms / static_cast<double>(v.size()) - ma / static_cast<double>(all->second.size())) * static_cast<double>(v.size());
+            n += static_cast<double>(v.size());
+        }
+        ab["statementTalks"] = n;
+        ab["statementOverPts"] = n > 0 ? 100.0 * diff / n : 0.0;
+        s["agency"] = ab;
+    }
     // #54 Plan mode (running totals)
     s["plan"] = Json{{"checks", w.planChecks}, {"mismatch", w.planCapMismatch}, {"diffMax", w.planCapDiffMax},
                      {"delegated", w.planDelegated}, {"noReason", w.planDelegatedNoReason}, {"overLimit", w.planDelegatedOverLimit},
@@ -929,6 +993,14 @@ void take_season_snapshot(World& w)
                           {"restocked", w.psRestocked}, {"campBodies", w.campBodies}, {"campSwaps", w.campSwaps}, {"irPlaced", w.irPlacedInSeason},
                           {"heldWeeks", w.heldWeeks}, {"heldPlayers", w.heldPlayers}, {"dressedGames", games}, {"dressedFull", full},
                           {"dressedThin", thin}, {"teams", w.L.teams.size()}};
+    }
+    // #107 team discipline (running totals; the register's three rows)
+    {
+        const DisciplineSoak& k = w.discipline.soak;
+        s["discipline"] = Json{{"infractions", k.infractions}, {"lowProf", k.lowProf}, {"benchings", k.benchings}, {"starterBenchings", k.starterBenchings},
+                               {"down", k.adjustedDown}, {"up", k.adjustedUp}, {"doubleStandards", k.doubleStandards}, {"teamSeasons", k.teamSeasons},
+                               {"followerSeasons", k.followerSeasons}, {"followerBuyIn", k.followerBuyIn}, {"patternSeasons", k.patternSeasons},
+                               {"patternBuyIn", k.patternBuyIn}};
     }
     // #80 team direction: the mix now (AI teams), changes and flip-flops (running totals), each team's direction, and
     // the young (25 and under) share of its starters' snaps this season
@@ -1083,6 +1155,13 @@ void take_season_snapshot(World& w)
         tj["meetings"] = static_cast<double>(w.meetings.size());
         s["talks88"] = tj;
     }
+    // #126 betting odds (running totals since the book opened: games graded against the closing line, its misses,
+    // favourites, against the spread by side and by team, the week's moves, preseason win totals)
+    {
+        Json oj = Json::object();
+        for (const auto& [k, v] : w.odds.soak) oj[k] = v;
+        s["odds126"] = oj;
+    }
     // #8 mentoring and drift (now): young players with a mentor (AI teams), the league's work ethic and
     // professionalism means, the largest season drift against its limit
     {
@@ -1118,6 +1197,15 @@ void take_season_snapshot(World& w)
         Json ej = Json::object();
         for (const auto& [k, v] : w.soakEsc) ej[k] = v;
         s["esc6"] = ej;
+    }
+    // #56 posts, #121 fan lines, #122 community work (running totals) and the teams holding "Community club" now
+    {
+        Json vj = Json::object();
+        for (const auto& [k, v] : w.social.soak) vj[k] = v;
+        int club = 0;
+        for (const auto& t : w.L.teams) club += team_identity(w, t.id).first == "Community club";
+        vj["communityClubTeams"] = club;
+        s["voices"] = vj;
     }
     // #41 approval groups (now): each group's spread across the five words, players vs buy-in
     {
@@ -1288,6 +1376,7 @@ void take_season_snapshot(World& w)
     if (!w.lastPracticeSummary.is_null()) s["practice"] = w.lastPracticeSummary; // #22 / #32: the season before
     s["progression"] = progression_snapshot(w); // the progression rebuild's soak measures
     w.seasonSnapshots.push_back(s);
+    sense_week1(w); // #114 / #115: the week-1 reads (roster kept, free agency, cap room, starting QBs)
 }
 
 Json market_report(const World& w, int lastSeasons)
@@ -1579,6 +1668,33 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("agents", "Accurate agent leaks: honest over the rest (points)", 100.0 * (honest - others), 5, 60);
             }
         }
+        // #65 agency business (targets: the proposal's, all placeholders to source)
+        if (snaps.back()->contains("agency")) {
+            auto B = [&](const char* k) { return avg([k](const Json& s) { return s.contains("agency") ? s.at("agency").value(k, 0.0) : 0.0; }); };
+            std::vector<double> fr;
+            for (const Json* s : snaps)
+                if (s->contains("agency") && s->at("agency").value("firstRoundBigPct", -1.0) >= 0) fr.push_back(s->at("agency").value("firstRoundBigPct", 0.0));
+            if (!fr.empty()) add("agency", "First-round picks signed by big agencies (%)", mean(fr), 60, 80);
+            std::vector<double> sw, big;
+            for (const Json* s : snaps)
+                if (s->contains("agency") && s->at("agency").value("switches", 0.0) > 0) {
+                    sw.push_back(s->at("agency").value("switchPct", 0.0));
+                    big.push_back(s->at("agency").value("switchBeforeBigPct", 0.0));
+                }
+            if (!sw.empty()) {
+                add("agency", "Players switching agents a season (%)", mean(sw), 4, 6);
+                add("agency", "Agent switches before a big contract (%)", mean(big), 50, 100);
+            }
+            const Json& last = snaps.back()->at("agency");
+            add("agency", "Agencies running (big agencies)", last.value("agencies", 0.0), 4, 6);
+            add("agency", "Clients held by the biggest agency (%)", last.value("biggestSharePct", 0.0), 0, 40, -1e18, 50);
+            if (sw.size() >= 1) {
+                add("agency", "Packages offered a season, league-wide", B("bundles"), 1, 10);
+                if (B("bundles") > 0) add("agency", "Packages that are discounts (%)", 100.0 * B("bundlesDiscount") / B("bundles"), 60, 100);
+                add("agency", "Leverage packages a season", B("bundlesLeverage"), 0, 3);
+            }
+            if (last.value("statementTalks", 0.0) >= 10) add("agency", "Statement deals: switched players' opening asks over similar players' (points)", last.value("statementOverPts", 0.0), 0.5, 6);
+        }
         // #54 Plan mode
         if (snaps.back()->contains("plan")) {
             const Json& P = snaps.back()->at("plan");
@@ -1679,6 +1795,20 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("cover", "Signings to the 53 from outside in season a team", d("signed") / seasons / teams, 2, 10);
             if (d("heldWeeks") > 0) add("cover", "Injured players held on the 53 a team-week", d("heldPlayers") / d("heldWeeks"), 1.5, 4);
             add("cover", "Camp bodies a team a camp", d("campBodies") / seasons / teams, 3, 12);
+        }
+        // #107 team discipline over the window (register rows; targets are the proposal's, "a handful" read as 2-8: placeholder (#107))
+        if (snaps.size() >= 2 && snaps.back()->contains("discipline") && snaps.front()->contains("discipline")) {
+            const Json& A = snaps.front()->at("discipline");
+            const Json& B = snaps.back()->at("discipline");
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double teamSeasons = d("teamSeasons");
+            if (teamSeasons > 0) {
+                add("discipline", "Team-code infractions a team a season", d("infractions") / teamSeasons, 2, 8, 0.5, 15);
+                add("discipline", "Starter benchings (team discipline) a team a season", d("starterBenchings") / teamSeasons, 0, 3, 0, 6);
+            }
+            if (d("infractions") >= 20) add("discipline", "Infractions by low-professionalism players (8 or less, %)", 100.0 * d("lowProf") / d("infractions"), 50, 100, 30, 100);
+            if (d("followerSeasons") >= 3) add("discipline", "Buy-in change over a season, code-followers", d("followerBuyIn") / d("followerSeasons"), 0, 100, -5, 100);
+            if (d("patternSeasons") >= 3) add("discipline", "Buy-in change over a season, double-standard patterns", d("patternBuyIn") / d("patternSeasons"), -100, 0, -100, 5);
         }
         // #80 team direction over the window
         if (snaps.size() >= 2 && snaps.back()->contains("direction") && snaps.front()->contains("direction")) {
@@ -1804,6 +1934,33 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 if (d(a) >= 20) add("talks", std::string("Lands (%): ") + a, 100.0 * d(std::string(a) + "_land") / d(a), 40, 70, 15, 95);
             add("talks", "Team meetings per team a season", d("meetings") / seasons / teams, 1, 6, 0, 15);
         }
+        // #126 betting odds over the window (register rows; targets are the proposal's own)
+        if (snaps.size() >= 2 && snaps.back()->contains("odds126") && snaps.front()->contains("odds126")) {
+            const Json& A = snaps.front()->at("odds126");
+            const Json& B = snaps.back()->at("odds126");
+            auto d = [&](const std::string& k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double g = d("games");
+            if (g >= 50) {
+                const double mean = d("missSum") / g;
+                add("odds", "Closing spread vs result: average miss (points)", d("missAbs") / g, 10, 11);
+                add("odds", "Closing spread vs result: sd of the miss (points)", std::sqrt(std::max(0.0, d("missSq") / g - mean * mean)), 12, 14);
+                if (d("favGames") > 0) add("odds", "Favourites win (%)", 100.0 * d("favWins") / d("favGames"), 63, 70);
+                const double decided = d("ats_home") + d("ats_away");
+                if (decided > 0) add("odds", "Home side covers (% of decided)", 100.0 * d("ats_home") / decided, 45, 55);
+                // no team far off over the window except by luck: the furthest team inside 2.5 luck sd's (50 / sqrt(games))
+                double worst = 0, perTeam = 0;
+                for (const auto& t : w.L.teams) {
+                    const double tg = d("team_" + t.id + "_g");
+                    if (tg <= 0) continue;
+                    perTeam += tg / static_cast<double>(w.L.teams.size());
+                    worst = std::max(worst, std::fabs(100.0 * d("team_" + t.id + "_c") / tg - 50.0));
+                }
+                if (perTeam > 0) add("odds", "Team furthest from 50 % against the spread (points)", worst, 0, 2.5 * 50.0 / std::sqrt(perTeam));
+                add("odds", "Lines moving over 3 points in a week without a starting QB (%)", 100.0 * d("bigMoveNoQb") / g, 0, 1);
+                add("odds", "Mean move, opener to close (points)", d("moveSum") / g, 0, 3);
+            }
+            if (d("wtTeams") > 0) add("odds", "Preseason win totals: average miss (wins)", d("wtMissAbs") / d("wtTeams"), 2, 3);
+        }
         // #8 mentoring and drift over the window
         if (snaps.size() >= 2 && snaps.back()->contains("mentoring8") && snaps.front()->contains("mentoring8")) {
             const Json& A = snaps.front()->at("mentoring8");
@@ -1829,6 +1986,24 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("escalation", "Good events per team a season", d("good"), 2, 5, 0, 12);
             add("escalation", "Ultimatums per team a season", d("ultimatum"), 0, 1, 0, 3);
             add("escalation", "Holdouts turned public trade demands (league a season)", d("trade_demand") * teams, 0, 4, 0, 15);
+        }
+        // #56 players' posts, #121 fans' voice and #122 community work (20-soak-register: built 2026-12-11, not yet run;
+        // the bands are the proposals' own words, the FAIL bounds placeholders)
+        if (snaps.size() >= 2 && snaps.back()->contains("voices") && snaps.front()->contains("voices")) {
+            const Json& A = snaps.front()->at("voices");
+            const Json& B = snaps.back()->at("voices");
+            const double seasons = static_cast<double>(snaps.size() - 1), teams = std::max<double>(1, w.L.teams.size());
+            auto d = [&](const char* k) { return B.value(k, 0.0) - A.value(k, 0.0); };
+            const double tw = std::max(1.0, d("team_weeks")), posts = d("posts_in_season");
+            add("posts", "Posts a team-week in season", posts / tw, 2, 5, 0.5, 12);
+            add("posts", "Negative or cryptic posts (% of in-season posts)", posts > 0 ? 100.0 * d("neg_in_season") / posts : 0.0, 10, 20, 0, 40);
+            add("posts", "Negative posts with no traceable reason", d("neg_untraced"), 0, 0, 0, 0);
+            add("posts", "Fan-confidence movement from posts (% of all movement)", d("fan_move_abs") > 0 ? 100.0 * d("post_fan_abs") / d("fan_move_abs") : 0.0, 0, 15, 0, 35);
+            add("fans", "Fan lines a team-week", d("fan_lines") / tw, 1, 4, 0.1, 10);
+            add("fans", "Fan lines with no notable mood move", d("fan_lines_untraced"), 0, 0, 0, 0);
+            add("fans", "Community events per team a season", (d("community_player") + d("community_programme_events")) / seasons / teams, 2, 6, 0.5, 12);
+            add("fans", "Teams holding the Community club identity", avg([](const Json& x) { return x.contains("voices") ? x.at("voices").value("communityClubTeams", 0.0) : 0.0; }), 1, 6, 0, 12);
+            add("fans", "Goodwill (% of fan-confidence drops)", d("fan_drop") > 0 ? 100.0 * d("goodwill_saved") / d("fan_drop") : 0.0, 0, 10, 0, 25);
         }
         // #41 approval groups
         if (snaps.size() >= 2 && snaps.back()->contains("approval41")) {
@@ -1983,6 +2158,9 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             add("practice", "Extra work stays, poorest personalities (%)", pavg("extraLowPct"), 15, 45);
             add("practice", "Extra work stays, best personalities (%)", pavg("extraHighPct"), 75, 96);
             add("practice", "Mean weekly practice grade", pavg("meanGrade"), 55, 66, 45, 75);
+            // #127 (placeholder fail bands): every theme picked by some teams each year, none above about 30 %
+            add("practice", "Camp theme: the most-picked theme's share of teams (%)", pavg("campThemeTopPct"), 0, 30, -1e18, 45);
+            add("practice", "Camp themes no team picked, a season", pavg("campThemesUnpicked"), 0, 0, -1e18, 3);
             add("wear", "RB peak wear, full-time starters", wavg("RB"), 0.65, 0.95);
             add("wear", "OL peak wear, full-time starters", wavg("OL"), 0.5, 0.75);
             add("wear", "WR peak wear, full-time starters", wavg("WR"), 0.3, 0.5);
@@ -2359,6 +2537,87 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                                 v.merchRatio.at(v.season) / v.merchRatio0, 1.03, 1.35, -1e18, 1e18);
                     }
                 }
+                // #132 the schedule review (proposal 132's soak checks; bands marked placeholder are to tune)
+                if (py("sch:seasons") > 0) {
+                    const double seasons = py("sch:seasons");
+                    const int cap = w.L.schedule.slots.is_object() ? w.L.schedule.slots.value("primetimeCap", 5) : 5;
+                    add("schedule", "Teams not playing a division rival twice (a season)", py("sch:divTwiceBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Teams off the home split (9 / 8 alternating by conference; a season)", py("sch:nineEightBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Teams without a division game in weeks 1-2 or the last two (a season)", py("sch:divEdgeBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Road-block problems: European trips not in blocks (a season)", py("sch:roadBlockBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Seasons the solver fell short of a schedule rule (%)", 100.0 * py("sch:shortfall") / seasons, 0, 0, -1e18, 0);
+                    add("schedule", "Thursday games, most a team plays (mean over seasons)", py("sch:thursdayMax") / seasons, 0, 1, -1e18, 1);
+                    add("schedule", "Second Thursdays or road Thursdays after a road game (a season)", py("sch:thursdayBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Primetime games over the cap (a season)", py("sch:primetimeBad"), 0, 0, -1e18, 0);
+                    add("schedule", "Primetime games, most a team (mean over seasons; placeholder band)", py("sch:primetimeMax") / seasons, 3, cap, -1e18, cap);
+                    add("schedule", "Primetime games, fewest a team (mean over seasons; placeholder band)", py("sch:primetimeMin") / seasons, 0, 3, -1e18, 1e18);
+                    add("schedule", "Short weeks, most a team (mean over seasons; placeholder band)", py("sch:shortWeeksMax") / seasons, 0, 2, -1e18, 4);
+                    add("schedule", "Rest differential spread across teams, days (max - min; placeholder band)", py("sch:restSpread") / seasons, 0, 14, -1e18, 28);
+                    if (py("sch:sosSeasons") > 0)
+                        add("schedule", "Strength of schedule spread, last season's win share (max - min; placeholder band)", py("sch:sosSpread") / py("sch:sosSeasons"), 0.05, 0.3, -1e18, 0.45);
+                    add("schedule", "Teams flagged by the fairness report (a season; placeholder band)", py("sch:flagged") / seasons, 0, 4, -1e18, 10);
+                    add("schedule", "Flex moves into Sunday night a season", py("sch:flex") / seasons, 0, 4, -1e18, 8);
+                }
+                // the rotation's cycles: every own-conference division over 3 seasons, every other-conference division over 4
+                {
+                    std::vector<const Schedule*> rot;
+                    for (const auto& s : w.history)
+                        if (s.schedule.method == "rotation") rot.push_back(&s.schedule);
+                    for (int span : {3, 4}) {
+                        const std::string kind = span == 3 ? "conference_rotation" : "interconference_rotation";
+                        if (static_cast<int>(rot.size()) < span) continue;
+                        double missing = 0;
+                        int windows = 0;
+                        for (std::size_t i = 0; i + static_cast<std::size_t>(span) <= rot.size(); ++i, ++windows)
+                            for (const auto& t : w.L.teams) {
+                                std::set<std::string> met;
+                                for (int k = 0; k < span; ++k)
+                                    for (const Game* g : rot[i + static_cast<std::size_t>(k)]->games_of(t.id))
+                                        if (g->kind == kind) met.insert(w.L.team(g->home == t.id ? g->away : g->home).divisionId);
+                                missing += static_cast<int>(met.size()) < span ? 1 : 0;
+                            }
+                        add("schedule", span == 3 ? "Teams missing an own-conference division over 3 seasons (a window)" : "Teams missing an other-conference division over 4 seasons (a window)",
+                            windows ? missing / windows : 0.0, 0, 0, -1e18, 0);
+                    }
+                }
+                // #103 / #106 (register #101): the league news's budget moves and ribbon cuttings a season
+                {
+                    const bool longRun = w.history.size() >= 10;
+                    if (py("budget:seasons") > 0) add("news", "Owner budget news a season (#103)", py("news:budget"), 3, 6, longRun ? 1 : -1e18, 1e18);
+                    add("news", "Ribbon-cutting news a season (#106)", py("news:ribbon"), 3, 8, longRun ? 1 : -1e18, longRun ? 12 : 1e18);
+                }
+                // #86 (register #86): settled trades judged in hindsight; the GMs' ties they moved
+                if (w.tradeHistory.settled > 0) {
+                    const TradeHistoryState& th = w.tradeHistory;
+                    add("trades", "Lopsided settled trades, share (#86: a minority, under about 20 %; placeholder)", static_cast<double>(th.lopsided) / th.settled, 0, 0.2, -1e18, 0.35);
+                    std::size_t all = 0, burned = 0;
+                    for (const auto& [k, t] : w.ties)
+                        for (const auto& r : t.lasting) {
+                            ++all;
+                            burned += r.kind == "trade_fleeced";
+                        }
+                    if (all > 0) add("trades", "Tie reasons from lopsided trades, share of all (#86: a small share; placeholder under 2 %)", static_cast<double>(burned) / all, 0, 0.02, -1e18, 0.05);
+                }
+                // #104 / #105 (register #104): new stadiums, relocations, budgets during builds, season-ticket renewals
+                if (w.stadiums.ready) {
+                    const bool longRun = w.history.size() >= 10;
+                    const double seasons = static_cast<double>(std::max<std::size_t>(1, w.history.size()));
+                    add("stadium", "New stadiums announced a decade (about one every 2-3 seasons)", 10.0 * py("stadium:announced"), 3.3, 5, longRun ? 1 : -1e18, longRun ? 9 : 1e18);
+                    add("stadium", "Relocations this run (a few in a long save at most)", py("reloc:moves") * seasons, 0, 3, -1e18, 6);
+                    add("stadium", "Your team moved by its owner", py("reloc:yoursOwner") * seasons, 0, 0, -1e18, 0);
+                    if (py("stadium:buildLetters") > 0) {
+                        add("stadium", "Budgets during builds: every ceiling's cut (%)", 100.0 * py("stadium:buildCeilingCut") / py("stadium:buildLetters"), 4, 15, 0, 25);
+                        add("stadium", "Budgets during builds: Players ceiling's room over its floor (2027 $M)", py("stadium:buildPlayersRoomM") / py("stadium:buildLetters"), 5, 1e18, 0.5, 1e18);
+                    }
+                    if (py("st:teams") > 0) add("tickets", "Season-ticket renewal, league mean (%)", 100.0 * py("st:renewSum") / py("st:teams"), 80, 95, 60, 99);
+                    if (py("st:badN") > 0) {
+                        const double hc = 100.0 * py("st:badHardcore") / py("st:badN"), fw = 100.0 * py("st:badFairweather") / py("st:badN");
+                        add("tickets", "Season-ticket renewal in a bad year: hardcore (%)", hc, 90, 100, 80, 100);
+                        add("tickets", "Season-ticket renewal in a bad year: fair-weather (%)", fw, 40, 80, 20, 90);
+                        add("tickets", "Season-ticket renewal in a bad year: hardcore over fair-weather (points)", hc - fw, 10, 50, 5, 1e18);
+                    }
+                    if (py("st:teams") > 0) add("tickets", "Clubs with a waiting list (%)", 100.0 * py("st:waitingTeams") / py("st:teams"), 15, 70, 0, 100);
+                }
                 // group 10 M4 (#18): the committee, schedule changes, scheme trends, dynasties
                 if (w.committee.ready) {
                     const std::size_t nS = w.history.size();
@@ -2373,7 +2632,7 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                         add("committee", "Regular-season ties a season", py("cm:ties") / py("cm:ppgSeasons"), 0, 3, -1e18, 6);
                     }
                     add("committee", "International games a season", py("cm:intl"), 0, 4, -1e18, 8);
-                    add("committee", "International games breaking the travel rule", py("cm:travelBad"), 0, 0, -1e18, 0);
+                    add("committee", "International games breaking the road-block rule (#132)", py("cm:travelBad"), 0, 0, -1e18, 0);
                     // scheme families by season (the State of the League's counts)
                     std::vector<std::pair<int, std::map<std::string, int>>> shares;
                     std::map<int, std::string> champOff;
@@ -2417,6 +2676,39 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                         }
                         if (rn) add("schemes", "Champion's offensive family: share 3 seasons later minus at the title (points)", rise / rn, 0, 15, -1e18, 1e18);
                     }
+                    // #123 scheme eras (long saves: judged from 20 seasons, watched below)
+                    {
+                        const std::vector<SchemeEra> eras = all_eras(w);
+                        const std::vector<EraSeason> rows = era_seasons(w);
+                        const bool eraRun = rows.size() >= 20;
+                        int detected = 0, closed = 0;
+                        double len = 0;
+                        for (const auto& e : eras) {
+                            if (e.seeded) continue;
+                            ++detected;
+                            if (e.to) { ++closed; len += e.to - e.from + 1; }
+                        }
+                        if (!rows.empty()) add("eras", "Eras a 50 seasons (save's own)", 50.0 * detected / rows.size(), 3, 1e18, rows.size() >= 50 ? 1 : -1e18, 1e18);
+                        if (closed) add("eras", "Era length, seasons (ended eras)", len / closed, 5, 15, eraRun ? 3 : -1e18, eraRun ? 25 : 1e18);
+                        int run = 0, longest = 0;
+                        std::string held;
+                        for (const auto& r : rows) {
+                            std::string top;
+                            for (const auto* m : {&r.offence, &r.defence})
+                                for (const auto& [f, x] : *m)
+                                    if (x > 0.5) top = (m == &r.offence ? "o:" : "d:") + f;
+                            run = !top.empty() && top == held ? run + 1 : top.empty() ? 0 : 1;
+                            held = top;
+                            longest = std::max(longest, run);
+                        }
+                        if (!rows.empty()) add("eras", "Longest run of one family above 50 % of the clubs (seasons)", longest, 0, 10, -1e18, 15);
+                        // the era index's centre in every era (and transition year) with sim stats
+                        double worst = 0;
+                        bool any = false;
+                        for (const char* stat : {"pass_yards", "rush_yards", "rec_yards", "sacks"})
+                            for (const auto& [id, m] : era_index_centres(w, stat)) { worst = std::max(worst, std::abs(m - 100.0)); any = true; }
+                        if (any) add("eras", "Era index: largest gap of an era's mean from 100 (pass, rush, receiving yards, sacks)", worst, 0, 5, -1e18, 15);
+                    }
                     // dynasties (#18 section 9; targets with #20)
                     if (!w.history.empty()) {
                         int run = 0, longest = 0;
@@ -2444,6 +2736,38 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
                 add("people", "Quick cards that build, every person (%)", P.value("cardsPct", -1.0), 99.999, 100.001, 99.999, 100.001);
                 add("people", "Full pages that build, an even sample (%)", P.value("pagesPct", -1.0), 99.999, 100.001, 99.999, 100.001);
                 if (P.value("retiredKeptPct", -1.0) >= 0) add("people", "Retired players who keep a page (%)", P.value("retiredKeptPct", -1.0), 99.999, 100.001, 99.999, 100.001);
+            }
+            // #119 the Hall of Fame (proposal 119's soak checks; read straight from the hall)
+            if (const Json H = hall_soak_report(w); H.value("votes", 0) > 0) {
+                add("hall", "Inducted a season (0-4, about 2)", H.value("perYear", -1.0), 1, 3, 0, 4);
+                add("hall", "Most inducted in one season (at most 4)", H.value("maxYear", 0.0), 0, 4, -1e18, 4.001);
+                if (H.value("longCareerOneIn", -1.0) > 0) add("hall", "Long-career players per one inducted (about 200)", H.value("longCareerOneIn", -1.0), 100, 400, 30, 2000);
+                if (H.value("longServingGmsInductedPct", -1.0) >= 0)
+                    add("hall", "Long-serving GMs (10+ seasons) inducted (%; not every one)", H.value("longServingGmsInductedPct", -1.0), 0, 60, -1e18, 99.999);
+                if (H.value("contributorsTitlesAwardsIn", -1.0) >= 0 && H.value("contributorsTitlesAwardsOut", -1.0) >= 0)
+                    add("hall", "Contributors' titles + Executive of the Year, inducted minus not (titles and awards dominate)",
+                        H.value("contributorsTitlesAwardsIn", 0.0) - H.value("contributorsTitlesAwardsOut", 0.0), 1, 1e18, 0, 1e18);
+                // no position shut out over 30 seasons (judged only once 30 votes have run)
+                if (H.value("votes", 0) >= 30) {
+                    int shut = 0;
+                    for (const char* g : {"QB", "RB", "WR", "TE", "OL", "DL", "Edge", "LB", "CB", "S"}) shut += H.at("playersByGroup").value(g, 0) == 0;
+                    add("hall", "Position groups with no inductee over 30+ seasons", shut, 0, 0, -1e18, 0.5);
+                }
+            }
+            // #99 the "just hired" start (soak over many starts: seat counts keyed by the start's season)
+            {
+                double starts = 0, openings = 0, offered = 0, offers = 0, weaker = 0, interviews = 0;
+                for (const auto& [season, m] : w.seatSoak) {
+                    auto g = [&](const char* k) { return m.count(k) ? m.at(k) : 0.0; };
+                    starts += g("jhStarts"); openings += g("jhOpenings"); offered += g("jhOffered"); offers += g("jhOffers"); weaker += g("jhOffersWeaker");
+                    interviews += g("jhInterviews");
+                }
+                if (starts > 0) {
+                    add("seat", "Just hired: openings on Black Monday (3+)", openings / starts, 3, 1e18, 3, 1e18);
+                    add("seat", "Just hired: interviews in the first cycle (2+)", interviews / starts, 2, 1e18, 2, 1e18);
+                    add("seat", "Just hired: starts with an offer in the first cycle (%)", 100.0 * offered / starts, 99.999, 100.001, 99.999, 100.001);
+                    if (offers > 0) add("seat", "Just hired: offers from the weaker half of the league (%; skews weak)", 100.0 * weaker / offers, 55, 100.001, 40, 100.001);
+                }
             }
             if (V.at("coachFatigueMult").get<double>() >= 0) {
                 const double old = w.dir.cached("players/tendencies.json").at("coaches").value("oldFatigue", 1.0);
@@ -2529,6 +2853,61 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
             auto sd = [](const std::vector<double>& v) { const double m = mean(v); double s = 0; for (double x : v) s += (x - m) * (x - m); return v.size() > 1 ? std::sqrt(s / (v.size() - 1)) : 0.0; };
             if (cr.size() >= 3) add("draft", "Group talent spread within a class over the class-to-class spread (groups swing more)", sd(gz) / std::max(0.05, sd(cz)), 1.5, 10);
         }
+    }
+    // ---- #38 the consensus, #109 the draft report and mocks, #76 grades, #111 the scouting review (register rows)
+    {
+        std::vector<const Json*> cc;
+        for (const auto& [y, j] : w.consensusChecks) cc.push_back(&j);
+        auto ccavg = [&](auto get) { std::vector<double> v; for (const Json* j : cc) v.push_back(get(*j)); return mean(v); };
+        auto band = [](const Json& j, const char* when, std::size_t i) {
+            return j.contains(when) && j.at(when).contains("all") && j.at(when).at("all").size() > i ? j.at(when).at("all")[i].get<double>() : 0.0;
+        };
+        if (!cc.empty()) {
+            add("consensus", "Draft-day consensus within 2 places of the truth (%; table 20)", ccavg([&](const Json& j) { return band(j, "draft", 0); }), 14, 26, 8, 35);
+            add("consensus", "Draft-day consensus 41+ places off (%; table 6)", ccavg([&](const Json& j) { return band(j, "draft", 5); }), 3, 9, 0, 15);
+            add("consensus", "August consensus within 2 places (%; table 8)", ccavg([&](const Json& j) { return band(j, "august", 0); }), 5, 11, 2, 16);
+            add("consensus", "Consensus top 32 matching the true top 32, draft minus August (learns: > 0)",
+                ccavg([](const Json& j) { return j.at("draft").value("top32Overlap", 0.0) - j.at("august").value("top32Overlap", 0.0); }), 0.5, 32, -1e18, 1e18);
+            const double risers = ccavg([](const Json& j) { return j.value("combineRisers30", 0.0); });
+            if (risers > 0)
+                add("consensus", "Combine risers of 30+ places who are worse than their new rank (%; mostly)",
+                    100.0 * ccavg([](const Json& j) { return j.value("combineRisersWorse", 0.0); }) / risers, 50, 100, 30, 100);
+        }
+        std::vector<const Json*> dr;
+        for (const auto& [y, j] : w.draftReports) dr.push_back(&j);
+        auto dravg = [&](const char* k) { std::vector<double> v; for (const Json* j : dr) v.push_back(j->value(k, 0.0)); return mean(v); };
+        if (!dr.empty()) {
+            add("draft AI", "First-round picks at a top-4 need (%; about 80-85)", dravg("needHitPct"), 75, 90, 60, 98);
+            add("draft AI", "Teams doubling up a position in one draft (%; about 20-30)", dravg("doubledTeamsPct"), 15, 35, 5, 50);
+            add("draft AI", "Picks matching the consensus board's spot (%; about 80)", dravg("consensusMatchPct"), 70, 90, 55, 97);
+            add("draft AI", "QBs taken onto a young starter in rounds 1-2, a draft (rare)", dravg("qbOntoSettled"), 0, 1, -1e18, 3);
+            add("draft AI", "QB successors a draft (about one every 3)", dravg("qbSuccessors"), 0.2, 0.6, 0, 1.5);
+            add("draft AI", "Odd picks a draft (short list)", [&] { std::vector<double> v; for (const Json* j : dr) v.push_back(j->contains("oddPicks") ? static_cast<double>(j->at("oddPicks").size()) : 0.0); return mean(v); }(), 0, 5, -1e18, 12);
+        }
+        std::vector<double> right, exact;
+        for (const auto& [y, ms] : w.mocks)
+            for (const auto& m : ms)
+                if (m.right >= 0) { right.push_back(m.right); exact.push_back(m.exact); }
+        if (!right.empty()) {
+            add("draft AI", "Mock first-rounders right, last mock (about 22-28 of 32)", mean(right), 22, 28, 15, 32);
+            add("draft AI", "Mock picks exact, last mock (about 8-14)", mean(exact), 8, 14, 3, 20);
+        }
+        std::vector<double> h, cstep;
+        std::set<std::string> nightLetters;
+        for (const auto& g : w.pickGrades) {
+            if (g.locked && !g.grade3.empty()) h.push_back(grade_step(w, g.grade3) - grade_step(w, "C"));
+            for (const auto& n : g.night) nightLetters.insert(n.letter);
+        }
+        if (!h.empty()) add("draft grades", "Locked 3-year pick grades, mean steps from C (centred: 0)", mean(h), -1, 1, -2.5, 2.5);
+        if (!w.pickGrades.empty()) add("draft grades", "Draft-night letters in use (spread)", static_cast<double>(nightLetters.size()), 6, 20, 3, 20);
+        std::vector<const Json*> sr;
+        for (const auto& [y, j] : w.scoutReviewStats) sr.push_back(&j);
+        auto sravg = [&](const char* k) { std::vector<double> v; for (const Json* j : sr) if (j->value(k, 0.0) != 0.0 || std::string(k) == "letGoPerClub") v.push_back(j->value(k, 0.0)); return v.empty() ? 0.0 : mean(v); };
+        if (!sr.empty()) {
+            add("scouting", "Scouts let go a club a season (0-2)", sravg("letGoPerClub"), 0, 2, 0, 3);
+            if (sravg("hitVsJudgingCorr") != 0.0) add("scouting", "Scout hit rate against his judging, correlation (tracks the rating)", sravg("hitVsJudgingCorr"), 0.2, 1, 0, 1);
+            if (sravg("payTopToBottom") != 0.0) add("scouting", "Pay of the top quarter of scouts over the bottom quarter (earn more: > 1)", sravg("payTopToBottom"), 1.05, 2, 0.95, 3);
+        }
         const auto P = [](const Json& s, const char* k) { return s.value("progression", Json::object()).value(k, 0.0); };
         add("stars", "Rostered players 85+", avg([&](const Json& s) { return P(s, "stars85"); }), 50, 200);
         add("stars", "Rostered players above potential + 3 (never)", avg([&](const Json& s) { return P(s, "abovePotentialPlus3"); }), 0, 0, -1e18, 0.5);
@@ -2569,6 +2948,7 @@ std::vector<SoakCheck> franchise_sanity(const World& w, int window)
     add("trend", "Mean overall change a season", slope([](const Json& s) { return s.at("meanOverall").get<double>(); }), -0.1, 0.1, -0.4, 0.4);
     // invariants: every day legal
     add("invariants", "Days checked with a roster or cap violation", static_cast<double>(w.invariantViolations), 0, 0, -1e18, 0);
+    append_cuts_sense_rows(w, out); // #114 AI roster cuts (group "cuts"), #115 AI sense audit areas 1-8 (group "sense")
     return out;
 }
 

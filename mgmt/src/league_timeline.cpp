@@ -9,6 +9,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/rules.h"
 #include "footballmgmt/seat.h"
+#include "footballmgmt/stadium.h"
 
 namespace fmgmt {
 
@@ -153,6 +154,7 @@ void timeline_calendar_event(World& w, const std::string& eventId)
         league_event(w, "annual_meeting", "The league's annual meeting", {{"pending", pending}});
         office_annual_meeting(w); // #83: the owners' vote on the commissioner when their approval is very low
         committee_annual_meeting(w); // #18: the owners vote on the committee's ballot
+        stadium_annual_meeting(w);   // #104: and on any club's move (3/4 of them)
     }
 }
 

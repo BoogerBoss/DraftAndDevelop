@@ -1,10 +1,12 @@
 // #42 agents as people (proposals/42-agents-as-people.md). Settings: data/contracts/agents.json. Every number is a
 // placeholder to tune.
 #include "footballmgmt/agents.h"
+#include "footballmgmt/agency.h"
 #include "footballmgmt/relations.h"
 
 #include <algorithm>
 #include <cmath>
+#include <set>
 
 #include "footballmgmt/audit.h"
 #include "footballmgmt/contracts.h"
@@ -63,6 +65,20 @@ Agent make_agent(World& w, const std::string& agency, Rng& r)
     a.negotiation = clamp20(r.gauss(mean, R.value("sd", 3.0)));
     a.relationships = clamp20(r.gauss(mean, R.value("sd", 3.0)));
     set_style(w, a);
+    // #65 A1: his ties for recruiting, a school and a home region (hashed: the roll above is unchanged)
+    {
+        std::vector<const College*> all;
+        for (const auto& [tier, list] : w.gen.colleges)
+            for (const auto& c : list) all.push_back(&c);
+        if (!all.empty()) a.college = all[Rng::hash("agent-college/" + a.id) % all.size()]->name;
+        double total = 0;
+        for (const auto& h : w.gen.usTowns) total += h.weight;
+        double u = unit("agent-region/" + a.id) * total;
+        for (const auto& h : w.gen.usTowns) {
+            u -= h.weight;
+            if (u <= 0) { a.region = h.place.rfind(", ") == std::string::npos ? h.place : h.place.substr(h.place.rfind(", ") + 2); break; }
+        }
+    }
     return a;
 }
 
@@ -113,6 +129,7 @@ void generate_agents(World& w)
         if (p.status != Status::Retired) order.push_back(&p);
     std::stable_sort(order.begin(), order.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
     for (const Player* p : order) assign_agent(w, p->id);
+    agency_init(w); // #65: the agencies as their own records (history, size, strength)
 }
 
 void assign_agent(World& w, const std::string& playerId)
@@ -267,7 +284,6 @@ void agents_season_end(World& w)
         const double ret = C.value("baseRetire", 0.02) + (a.age >= C.value("retireFrom", 66) ? C.value("retireChance", 0.3) : 0.0);
         if (r.chance(ret)) { a.retired = true; gone.push_back(a.id); }
     }
-    if (gone.empty()) return;
     std::vector<const Player*> exPlayers;
     for (const auto& p : w.st.players)
         if (p.status == Status::Retired && p.age <= 40) exPlayers.push_back(&p);
@@ -283,17 +299,21 @@ void agents_season_end(World& w)
             n.last = ex->last;
             n.formerPlayer = true;
             n.personality = ex->personality;
+            n.exPlayerId = ex->id; // #65: his school and home are his ties
+            n.college = ex->college;
+            n.region = ex->country.empty() || ex->country == "USA" ? (ex->hometown.rfind(", ") == std::string::npos ? ex->hometown : ex->hometown.substr(ex->hometown.rfind(", ") + 2)) : ex->country;
             set_style(w, n);
         }
-        // the clients: a big agency keeps them in house (the newcomer); an independent's clients pick again
-        const std::string newId = n.id;
+        // the newcomer takes the retiring agent's seat at his agency (if it still runs); #65 A4: the clients go to the
+        // agency's other agents (some choose again); an independent's clients choose again
+        if (!agency.empty() && !agency_by_name(w, agency)) n.agency.clear();
+        if (const Agency* g = agency_by_name(w, agency); g && g->folded) n.agency.clear();
         w.agents.push_back(n);
-        for (auto& [pid, aid] : w.agentOf)
-            if (aid == id) aid = agency.empty() ? std::string() : newId;
-        for (auto it = w.agentOf.begin(); it != w.agentOf.end();) it = it->second.empty() ? w.agentOf.erase(it) : std::next(it);
+        agency_hand_on_clients(w, id, "his agent retired");
     }
     for (const auto& p : w.st.players)
-        if (p.status != Status::Retired && !w.agentOf.count(p.id)) assign_agent(w, p.id);
+        if (p.status != Status::Retired && p.status != Status::DraftProspect && !w.agentOf.count(p.id)) assign_agent(w, p.id);
+    agency_season_end(w); // #65 A4: agencies grow, shrink, start, fold and merge; grudges fade
 }
 
 // ------------------------------------------------------------------ A3 talks
@@ -309,6 +329,7 @@ double agent_opening_factor(const World& w, const std::string& playerId, const s
         const int loyalty = p->personality[static_cast<std::size_t>(w.pd.trait("loyalty"))];
         f -= O.value("feeling", 0.03) * mood * (mood > 0 ? loyalty / 10.0 : 1.0);
     }
+    f += agency_statement_bump(w, playerId); // #65 A2: a new agent's statement deal (his first ask for this client)
     return (1.0 + f) * relation_ask_factor(w, playerId, team); // #5 A6: his ties with the team and with you
 }
 
@@ -351,8 +372,15 @@ void agents_daily(World& w)
     const bool faOpen = faDay >= 0 && faDay <= w.faData.value("activeDays", 40);
     // new prospects pick agents before the draft (big agencies take most top prospects); anyone new to the league
     // (a generated free agent) picks one the day he appears
-    for (const auto& p : w.st.players)
-        if (p.status != Status::Retired && !w.agentOf.count(p.id) && (p.status != Status::DraftProspect || w.today >= w.year.day_of("combine"))) assign_agent(w, p.id);
+    // #65 A1: a declared prospect is recruited (agencies pitch, he picks by the odds); an undeclared one has no agent yet
+    bool recruit = false;
+    for (const auto& p : w.st.players) {
+        if (p.status == Status::Retired || w.agentOf.count(p.id)) continue;
+        if (p.status != Status::DraftProspect) assign_agent(w, p.id);
+        else recruit = recruit || prospect_declared(w, p);
+    }
+    if (recruit) agency_recruit(w);
+    agency_daily(w); // #65: notices that end, the monthly switching and poaching, packages in talks
     // keep 30 days of shopping rows
     w.shopping.erase(std::remove_if(w.shopping.begin(), w.shopping.end(), [&](const ShoppingRow& s) { return s.day < w.today - 30; }), w.shopping.end());
     if (!faOpen && w.offseason_roster()) return;
@@ -365,6 +393,20 @@ void agents_daily(World& w)
     std::map<std::string, Money> roomMemo;
     std::map<std::string, std::vector<std::string>> clientsOf; // each agent's clients, in agentOf's order (nothing below changes it)
     for (const auto& [pid, aid] : w.agentOf) clientsOf[aid].push_back(pid);
+    // #65 A3 fallout: an agent with a grudge bids harder against his rival's clients (the groups the rival has free agents at)
+    std::map<std::string, std::set<std::string>> faGroups; // agent -> groups of his free-agent clients
+    if (!w.agentGrudges.empty())
+        for (const auto& p : w.st.players)
+            if (p.status == Status::FreeAgent)
+                if (auto it = w.agentOf.find(p.id); it != w.agentOf.end()) faGroups[it->second].insert(p.group);
+    const Json& PO = w.dir.cached("contracts/agency.json").at("poaching");
+    auto grudge_extra = [&](const std::string& aid, const std::string& group) {
+        const std::string pre = aid + "|";
+        for (auto it = w.agentGrudges.lower_bound(pre); it != w.agentGrudges.end() && it->first.compare(0, pre.size(), pre) == 0; ++it)
+            if (it->second >= PO.value("grudgeFrom", 15.0))
+                if (auto g = faGroups.find(it->first.substr(pre.size())); g != faGroups.end() && g->second.count(group)) return PO.value("grudgeTeams", 2);
+        return 0;
+    };
     // A4 shopping: each free-agent client is offered to teams with a need and room, every few days (work ethic)
     const SnapSharesHold hold(w); // nothing below moves a player: rosters and snap shares once a day
     for (const auto& p : w.st.players) {
@@ -388,7 +430,7 @@ void agents_daily(World& w)
             teams.push_back({need + am.first->second / 200.0, t.id});
         }
         std::stable_sort(teams.begin(), teams.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
-        const int n = static_cast<int>(SH.value("baseTeams", 2) + SH.value("perWorkEthic", 0.25) * a->trait(w.pd, "work_ethic") / 4.0) + (a->agency.empty() ? 0 : SH.value("bigAgencyTeams", 2));
+        const int n = static_cast<int>(SH.value("baseTeams", 2) + SH.value("perWorkEthic", 0.25) * a->trait(w.pd, "work_ethic") / 4.0) + (a->agency.empty() ? 0 : SH.value("bigAgencyTeams", 2)) + grudge_extra(a->id, p.group);
         for (int i = 0; i < n && i < static_cast<int>(teams.size()); ++i) {
             const std::string& team = teams[static_cast<std::size_t>(i)].second;
             if (rowsToday[team] >= SH.value("maxRows", 12)) continue;

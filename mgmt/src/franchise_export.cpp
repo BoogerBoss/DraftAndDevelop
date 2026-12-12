@@ -1,5 +1,12 @@
+#include "footballmgmt/agency.h"
 #include "footballmgmt/budget.h"
+#include "footballmgmt/eras.h"
+#include "footballmgmt/season_review.h"
 #include "footballmgmt/sponsors.h"
+#include "footballmgmt/season_tickets.h"
+#include "footballmgmt/stadium.h"
+#include "footballmgmt/fan_voice.h"
+#include "footballmgmt/posts.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/injured_list.h"
@@ -270,6 +277,12 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         // group 10 M4 (#18): the committee - ballots and votes, changes and their measured effects, Commissioner mode,
         // the trends, the State of the League reports, the almanac's eras
         j["committee"] = OJson::parse(committee_view(w).dump());
+        // #123: the almanac's Eras page - scheme shares and style by season, each era, its teams, coaches, rules and stars
+        j["schemeEras"] = OJson::parse(era_view(w).dump());
+        // #124: every season in review as your team reads it (the almanac's season pages)
+        OJson reviews = OJson::array();
+        for (int season : season_review_seasons(w)) reviews.push_back(season_review_view(w, season, w.userTeam));
+        j["seasonReviews"] = std::move(reviews);
         // group 10 M5 (#84): the Other leagues page - the spring league's standings, results, leaders, top FLA prospects
         // (your scouts' read), champions and this spring's lines
         OJson spr = OJson::parse(spring_view(w, w.userTeam).dump());
@@ -1063,7 +1076,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             }
             if (disc.size() > 60) disc.erase(disc.begin(), disc.begin() + static_cast<long>(disc.size() - 60));
             if (exits.size() > 40) exits.erase(exits.begin(), exits.begin() + static_cast<long>(exits.size() - 40));
-            teams[t.id] = {{"approval", appr}, {"identity", ident}, {"identityLabel", label}, {"identityStrength", strength}, {"campTone", tf.campTone},
+            teams[t.id] = {{"approval", appr}, {"identity", ident}, {"identityLabel", label}, {"identityStrength", strength}, {"campTone", tf.campTone}, {"campTheme", tf.campThemeSeason == w.year.season ? tf.campTheme : std::string()},
                            {"incidentsThisSeason", tf.incidentsThisSeason}, {"discipline", disc}, {"exitInterviews", exits}};
         }
         j["teams"] = teams;
@@ -1116,6 +1129,39 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["recaps"] = rec;
         j["cast"] = w.cast;
         j["settings"] = OJson::parse(w.storyData.at("settings").dump());
+        // #56 the Posts feed (last 400; a player's page filters it by playerId), #121 fans' lines (last 200) and the
+        // latest talk radio per team, #122 this season's community work and each team's Q6 line and programme choice
+        OJson posts = OJson::array();
+        const std::size_t pf = w.social.posts.size() > 400 ? w.social.posts.size() - 400 : 0;
+        for (std::size_t i = pf; i < w.social.posts.size(); ++i) {
+            const Post& p = w.social.posts[i];
+            posts.push_back(OJson::array({iso_date(p.day), p.team, p.playerId, p.trigger, p.tone, p.text, p.cause, p.about, p.major}));
+        }
+        j["posts"] = posts;
+        j["postColumns"] = OJson::array({"date", "team", "playerId", "trigger", "tone", "text", "cause", "about", "major"});
+        OJson fl = OJson::array();
+        const std::size_t ff = w.social.fanLines.size() > 200 ? w.social.fanLines.size() - 200 : 0;
+        for (std::size_t i = ff; i < w.social.fanLines.size(); ++i) {
+            const FanLine& f = w.social.fanLines[i];
+            fl.push_back(OJson::array({iso_date(f.day), f.team, f.type, f.cause, f.text, std::round(f.moved * 10) / 10}));
+        }
+        j["fanLines"] = fl;
+        j["fanLineColumns"] = OJson::array({"date", "team", "type", "cause", "text", "moved"});
+        OJson radio = OJson::array();
+        for (const auto& r : w.social.radio) {
+            OJson calls = OJson::array();
+            for (const auto& c : r.calls) calls.push_back(OJson::array({c.first, c.second}));
+            radio.push_back({{"date", iso_date(r.day)}, {"team", r.team}, {"calls", calls}});
+        }
+        j["talkRadio"] = radio;
+        OJson com = OJson::array();
+        for (const auto& e : w.social.community)
+            if (e.season == w.year.season) com.push_back(OJson::array({iso_date(e.day), e.team, e.playerId, e.kind, e.text}));
+        j["community"] = com;
+        j["communityColumns"] = OJson::array({"date", "team", "playerId", "kind", "text"});
+        OJson lines = OJson::object();
+        for (const auto& t : w.L.teams) lines[t.id] = {{"socialLine", social_line(w, t.id)}, {"programme", community_programme_choice(w, t.id)}};
+        j["voicesSettings"] = lines;
         files["franchise-story.json"] = j;
     }
     // ---- franchise-owner.json: owners, goals, standing, reviews, talks, firings (MG31)
@@ -1203,7 +1249,9 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
                            {"totalBudget", round1(b.totalBudgetM)}, {"ownerShare", round1(100.0 * b.ownerShare)}, {"budget", budget}, {"fanBaseK", static_cast<int>(b.fanBaseK)},
                            {"mix", mix}, {"satisfaction", sat}, {"confidence", round1(b.confidence)}, {"atmosphere", round1(b.atmosphere)},
                            {"fansWord", label_for(w, "attitude", b.confidence)}, {"homeFieldWord", label_for(w, "attitude", b.atmosphere)},
-                           {"capacity", w.L.team(t.id).stadium.capacity}, {"books", books(b.books)}, {"history", hist}, {"gates", gates}, {"curve", curve}, {"staff", staff}};
+                           {"capacity", w.L.team(t.id).stadium.capacity}, {"books", books(b.books)}, {"history", hist}, {"gates", gates}, {"curve", curve}, {"staff", staff},
+                           {"seasonTickets", OJson::parse(season_tickets_view(w, t.id).dump())}, // #105
+                           {"stadium", OJson::parse(stadium_view(w, t.id).dump())}};              // #104
         }
         j["teams"] = teams;
         files["franchise-business.json"] = j;
@@ -1224,6 +1272,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
         j["retirementColumns"] = OJson::array({"season", "id", "group", "position", "age", "careerSeasons", "peakAge", "peakOverall", "overall"});
         j["invariants"] = {{"daysChecked", w.invariantDays}, {"daysWithViolation", w.invariantViolations}, {"samples", w.invariantSamples}};
         j["market"] = OJson::parse(market_report(w).dump()); // MG24M
+        j["scheduleFairness"] = OJson::parse(fairness_json(schedule_fairness_now(w)).dump()); // #132 Q5: this season's schedule
         OJson cr = OJson::object(); // the progression soak: each class at its draft (#2 sections 5, 8)
         for (const auto& [y, r] : w.classReports) cr[std::to_string(y)] = OJson::parse(r.dump());
         j["classReports"] = cr;
@@ -1472,6 +1521,13 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             if (r.source == "agent") leaks.push_back({{"date", iso_date(r.day)}, {"team", r.team}, {"playerId", r.playerId}, {"text", r.text}});
         j["agentLeaks"] = leaks;
         files["franchise-agents.json"] = j;
+    }
+    // ---- franchise-agencies.json: #65 the agency business - agencies (size, trend, history), client moves with their
+    // reasons (headless: every reason; the views fog them), notices, packages in talks, rival pitches the sample team heard
+    {
+        OJson j = agency_export(w, w.L.teams.empty() ? std::string() : w.L.teams.front().id);
+        j["meta"] = meta(w, run, "franchise-agencies", "The agency business (#65): agencies with their size, trend and history; every client move (recruited, switched, poached, followed, handed on, chose again) with its reason; agent switches in their notice period; packages (discount and leverage) offered to the sample team and league-wide; rival agents' pitches the sample team heard.");
+        files["franchise-agencies.json"] = j;
     }
     // ---- franchise-roster.json: #12 the roster tabs for the sample team: All / Active / Practice squad / Reserve /
     // Waivers, the counter strip, the depth chart with pins (Locked / Set, waiting pins greyed in their spot), saved

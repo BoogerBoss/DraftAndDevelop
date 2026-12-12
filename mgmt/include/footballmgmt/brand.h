@@ -43,6 +43,11 @@ std::vector<std::pair<std::string, std::string>> rebrand_forecast(const World& w
 double brand_fan_term(const World& w, const std::string& team, const std::string& type);
 double brand_merch_mult(const World& w, const std::string& team);
 
+// #104 relocation: a new era from `season` in the new city with the new stadium's name (name, colours, logo and history
+// stay); a rebrand waiting for draft day takes the new city too. `rebrand`: an AI club also starts a pool rebrand for
+// draft day (#23's rules; never yours).
+void brand_relocate(World& w, const std::string& team, const std::string& city, const std::string& stadiumName, int season, bool rebrand);
+
 const IdentityEra* identity_in(const World& w, const std::string& team, int season); // the identity worn that season
 Json brand_view(const World& w, const std::string& team); // the Brand view and the History tab's identities
 

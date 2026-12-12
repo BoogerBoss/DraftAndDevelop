@@ -5,8 +5,13 @@
 #include "footballmgmt/committee.h"
 #include "footballmgmt/facilities.h"
 #include "footballmgmt/owner.h"
+#include "footballmgmt/season_tickets.h"
 #include "footballmgmt/sponsors.h"
+#include "footballmgmt/stadium.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/practice.h"
+#include "footballmgmt/offseason_plan.h"
+#include "footballmgmt/camp_theme.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -24,12 +29,18 @@
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/scoutjobs.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/fan_voice.h"
+#include "footballmgmt/posts.h"
+#include "footballmgmt/hall_of_fame.h"
+#include "footballmgmt/season_review.h"
+#include "footballmgmt/legacy.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/preseason.h"
 #include "footballmgmt/rng.h"
+#include "footballmgmt/seat.h"
 
 namespace fmgmt {
 
@@ -47,11 +58,13 @@ const char* to_string(StopKind k)
     case StopKind::TradeDeadline: return "Trade deadline";
     case StopKind::Playoffs: return "Playoffs";
     case StopKind::SeasonOver: return "Season over";
+    case StopKind::SeasonReview: return "Season in review";
     case StopKind::Expiring: return "Expiring contracts";
     case StopKind::PreseasonPlan: return "Preseason plan";
     case StopKind::DepthChart: return "Depth chart";
     case StopKind::CheckIn: return "Game-day check-in";
     case StopKind::Career: return "Your career";
+    case StopKind::JobMarket: return "Job market";
     }
     return "?";
 }
@@ -276,6 +289,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     w().planHook = [this](World&, int week) { apply_plan(week); };
     w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && fa_held(id); };
     w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
+    w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
     logCursor_ = w().log.size();
     timelineCursor_ = w().timeline.size();
     floorSeason_ = w().year.season;
@@ -293,6 +307,7 @@ GameSession::~GameSession()
         w().planHook = nullptr;
         w().faOfferHold = nullptr;
         w().coverGate = nullptr;
+        w().disciplineGate = nullptr;
     }
 }
 
@@ -328,6 +343,17 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     if (day == W.year.tradeDeadline) return {StopKind::TradeDeadline, day, true, day_name(day) + ": trade deadline (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front()) return {StopKind::Playoffs, day, true, day_name(day) + ": the playoffs (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front() + 1) return {StopKind::SeasonOver, day, false, day_name(day) + ": season review"};
+    // #124: the morning after the review is built (the day after the awards)
+    if (has_event(W, day - 1, "season_review")) return {StopKind::SeasonReview, day, false, day_name(day) + ": the season in review"};
+    // #99 / #16: out of work, an interview to answer or an offer waiting stops the clock
+    if (out_of_work()) {
+        for (const auto& iv : W.youInterviews)
+            if (!iv.done && iv.day <= day && day <= iv.deadline)
+                return {StopKind::JobMarket, day, false, day_name(day) + ": an interview with the " + W.L.team(iv.team).fullName + " (answer by " + date_label(iv.deadline) + ")"};
+        for (const auto& o : W.seatOffers)
+            if (o.state == "open" && o.day <= day && day <= o.deadline)
+                return {StopKind::JobMarket, day, false, day_name(day) + ": the " + W.L.team(o.team).fullName + " offer you the job (reply by " + date_label(o.deadline) + ")"};
+    }
     // Free agency: each day your offers are out (players decide at the end of every day)
     // (day 1 is always a stop: the market after opening day's hours)
     if (const int fd = day - W.year.start; fd == 1)
@@ -423,6 +449,42 @@ std::string GameSession::choose_team(const std::string& teamId)
     stop_.label = day_name(w().today) + ": your league begins (" + w().L.team(team_).fullName + ")";
     return "";
 }
+
+// ---------------------------------------------------------------- #99 the "just hired" start and the job market
+
+std::string GameSession::start_just_hired(const std::string& name)
+{
+    journal({{"op", "start_just_hired"}, {"name", name}});
+    if (stop_.kind != StopKind::Start) return "a just-hired start begins when the league does";
+    World& W = w();
+    fmgmt::start_just_hired(W, name);
+    // the AI plays the league year to Black Monday; the save opens on its day's news (the firings, the openings)
+    const int bm = just_hired_black_monday(W);
+    if (bm < 0) return "no season to start from";
+    const int from = W.today;
+    while (W.today <= bm) {
+        fr_->advance_day();
+        after_day();
+        new_year_if_due();
+        for (auto& o : offers_)
+            if (o.open) resolve_offer(o, o.staffAccept, "staff (before you were hired)");
+        for (auto& t : todos_)
+            if (t.open) { t.open = false; t.outcome = "handled by the club's staff (before you were hired)"; }
+    }
+    int openings = 0;
+    for (const auto& t : fmgmt::job_openings(W)) openings += !t.empty();
+    stop_ = {StopKind::JobMarket, W.today, true, day_name(W.today) + ": the day after Black Monday: you're out of work and " + std::to_string(openings) + " clubs are looking"};
+    last_sim = {std::to_string(W.today - from) + " days: the league's season, played without you"};
+    return "";
+}
+
+OJson GameSession::hall_of_fame() const { return hall_of_fame_json(w()); }
+
+OJson GameSession::legacy(const std::string& id) const { return legacy_json(w(), id); }
+
+OJson GameSession::season_review(int season, const std::string& team) const { return season_review_view(w(), season, team.empty() ? team_ : team); }
+
+std::vector<int> GameSession::season_reviews() const { return season_review_seasons(w()); }
 
 Stop GameSession::advance()
 {
@@ -552,6 +614,40 @@ void GameSession::after_day()
             td.recommendation = "rulings are final (no appeals): plan the depth chart around any suspension";
             add_todo(td);
         }
+        // #128: the offseason plan step (a decision until phase 1), the phase-1 check-in and the results at camp
+        if (t.teamId == team_ && (t.kind == "offseason_plans" || t.kind == "plan_checkin" || t.kind == "plan_results")) {
+            TodoItem td;
+            td.kind = t.kind == "offseason_plans" ? "offseason_plans" : "offseason_plan_report";
+            td.text = t.line.empty() ? t.detail : t.line;
+            if (t.kind == "offseason_plans") {
+                td.decision = true;
+                td.recommendation = "your coaches' suggestions stand (each with its reason): apply one plan to a group or change any player, or hand them all to the staff";
+                if (delegated_.count("offseason_plans")) fmgmt::apply_offseason_plan(W, team_, "", "staff", 0, false);
+            } else if (t.kind == "plan_checkin") {
+                td.recommendation = "a man behind can get a word (offseason_plan_talk) or a smaller goal";
+                for (auto& o : todos_)
+                    if (o.open && o.kind == "offseason_plans") { o.open = false; o.outcome = "phase 1: the plans run with your coaches"; }
+            } else td.recommendation = "each plan's result is on his page; a badly missed cut can report out of shape";
+            add_todo(td);
+        }
+        // #127: the head coach's camp theme suggestion (a decision until camp opens); the end-of-camp line
+        if (t.teamId == team_ && (t.kind == "camp_theme_suggest" || t.kind == "camp_theme_report")) {
+            TodoItem td;
+            td.kind = t.kind == "camp_theme_suggest" ? "camp_theme" : "camp_theme_report";
+            td.text = t.line.empty() ? t.detail : t.line;
+            if (t.kind == "camp_theme_suggest") {
+                td.decision = true;
+                td.recommendation = "his suggestion stands unless you pick another theme (set_camp_theme) before camp opens; name up to 6 position battles";
+            } else {
+                td.recommendation = "the theme's buffs run in weeks 1-4; each battle's winner is on the camp screen";
+                for (auto& o : todos_)
+                    if (o.open && o.kind == "camp_theme") { o.open = false; o.outcome = "camp opened: the theme was named"; }
+            }
+            add_todo(td);
+        }
+        if (t.teamId == team_ && t.kind == "camp_theme")
+            for (auto& o : todos_)
+                if (o.open && o.kind == "camp_theme") { o.open = false; o.outcome = t.line.empty() ? t.detail : t.line; }
         if (t.teamId != team_ || !(decisions.count(t.kind) || starts("reserve_") || starts("sign") || starts("release") || starts("draft"))) continue;
         std::string line = t.line;
         if (line.empty()) {
@@ -586,8 +682,12 @@ void GameSession::after_day()
         const LeagueEvent& e = W.timeline[timelineCursor_];
         static const std::set<std::string> fyi = {"cap_projection", "cap_day", "tv_talks", "tv_deal", "commissioner", "commissioner_retires", "commissioner_vote",
                                                   "committee_proposals", "committee_vote", "committee_override", "state_of_league", "international_game",
-                                                  "international_refused", "identity_unveiled"};
+                                                  "international_refused", "identity_unveiled", "stadium_announced", "stadium_opened",
+                                                  "relocation_vote", "relocated", "season_review"};
         if (!fyi.count(e.kind)) continue;
+        // #104: your owner's stadium letter and its opening are yours only (others are news); the owners' votes on a move
+        // and every move reach everyone
+        if ((e.kind == "stadium_announced" || e.kind == "stadium_opened") && e.data.value("team", "") != team_) continue;
         // #18: international games only when your club plays one
         if ((e.kind == "international_game") && e.data.value("home", "") != team_ && e.data.value("away", "") != team_) continue;
         if (e.kind == "international_refused" && e.data.value("team", "") != team_) continue;
@@ -602,6 +702,9 @@ void GameSession::after_day()
         } else if (e.kind == "committee_vote") {
             t.kind = "committee_result";
             t.recommendation = "overriding a result (committee_override) switches the save to Commissioner mode for good";
+        } else if (e.kind == "season_review") {
+            t.kind = "season_review"; // #124
+            t.recommendation = "League > Season review: the tabs, your team first; the team picker reads any club's season";
         } else if (e.kind == "international_game")
             t.recommendation = "a home game abroad: no home edge, the league's fee covers the gate, international fans grow; refusing needs a reason (once in 4 seasons)";
         if (e.kind == "cap_projection" && W.capEco.ready) {
@@ -635,7 +738,7 @@ void GameSession::after_day()
     for (const Player* p : W.on_team(team_, Status::Reserve))
         if (W.files.at(p->id).injuryGames > 0) now.insert(p->id);
     for (const auto& id : now)
-        if (!hurt_.count(id)) {
+        if (!hurt_.count(id) && !out_of_work()) { // #99: no FYIs about a club that isn't yours
             const Player* p = W.player(id);
             const PlayerFile& f = W.files.at(id);
             char buf[256];
@@ -649,6 +752,23 @@ void GameSession::after_day()
             add_todo(t);
         }
     hurt_ = now;
+    // #111: the season-end scouting review waits for you (a decision with your director's advice)
+    if (const ScoutReview* rev = open_scout_review(W, team_)) {
+        bool listed = false;
+        for (const auto& t : todos_) listed = listed || (t.kind == "scout_review" && t.created >= rev->day);
+        if (!listed) {
+            int changes = 0;
+            for (const auto& a : rev->advice) changes += a.advice != "keep";
+            TodoItem t;
+            t.kind = "scout_review";
+            t.decision = true;
+            t.text = "The season's scouting review: your scouts' records side by side";
+            t.recommendation = rev->advice.empty() ? "no director: the table alone (nothing changes)"
+                                                   : "your director's advice (" + std::to_string(changes) + " change" + (changes == 1 ? "" : "s") + ")";
+            add_todo(t);
+            if (delegated_.count("scout_review")) accept_scout_review(W, team_);
+        }
+    }
     for (auto& t : todos_) // an injury FYI closes when he's back
         if (t.open && t.kind == "injury" && !now.count(t.playerId)) { t.open = false; t.outcome = "back from injury"; }
     // Offers that waited too long: the staff decide
@@ -659,6 +779,20 @@ void GameSession::after_day()
     for (auto& t : todos_)
         if (t.open && (t.kind == "cover_ir" || t.kind == "cover_sign") && (delegated_.count("roster_cover") || today >= t.expires))
             cover_apply(t, "", delegated_.count("roster_cover") ? "staff (delegated)" : "staff (no answer by game day)");
+    // #107 discipline cards nobody answered by game day: the code
+    for (auto& t : todos_)
+        if (t.open && t.kind == "discipline" && today >= t.expires) discipline_apply(t, "code", 0, 0, 0, "", "the code (no answer by game day)");
+    // #101: alerts about the people and teams you follow (public news only), as FYIs linked to his page
+    follow_scan(W);
+    for (; followCursor_ < W.follow.alerts.size(); ++followCursor_) {
+        const FollowAlert& a = W.follow.alerts[followCursor_];
+        TodoItem t;
+        t.kind = "follow";
+        t.text = a.text;
+        t.recommendation = a.shortlist ? "on your shortlists (the follow setting)" : "you follow " + (a.playerId.empty() ? std::string("this club") : std::string("him"));
+        t.playerId = a.playerId.empty() ? a.subject : a.playerId;
+        add_todo(t);
+    }
     // Old FYIs close themselves after a week
     for (auto& t : todos_)
         if (t.open && !t.decision && today - t.created > 7) { t.open = false; t.outcome = "expired"; }
@@ -777,7 +911,13 @@ GameSession::NextGame GameSession::next_game() const
         bool played = false;
         for (const auto& r : W.season.results) played = played || r.gameId == g.id;
         if (played) continue;
-        return {g.week, day, g.home == team_ ? g.away : g.home, g.home == team_};
+        NextGame ng{g.week, day, g.home == team_ ? g.away : g.home, g.home == team_, schedule_released(W), g.slot};
+        ng.gameId = g.id;
+        if (const GameLine* l = game_line(W, g.id)) { // #126
+            ng.line = line_text(W, *l);
+            ng.lineOpen = line_open_text(W, *l);
+        }
+        return ng;
     }
     return {};
 }
@@ -1130,6 +1270,115 @@ std::string GameSession::delegate_cover(bool toStaff)
     return "";
 }
 
+// ---------------------------------------------------------------- team discipline (#107)
+
+std::string GameSession::discipline_mode() const
+{
+    return delegated_.count("discipline_code") ? "apply_code" : delegated_.count("discipline") ? "head_coach" : "ask";
+}
+
+std::string GameSession::discipline_gate(const DisciplineCase& c)
+{
+    if (c.team != team_ || !in_seat()) return ""; // an AI club's (or yours while out of work): the head coach decides
+    const std::string mode = discipline_mode();
+    if (mode == "apply_code") return "code";
+    if (mode == "head_coach") return "";
+    World& W = w();
+    TodoItem t;
+    t.kind = "discipline";
+    t.decision = true;
+    t.caseId = c.id;
+    t.playerId = c.playerId;
+    t.key = "case:" + std::to_string(c.id);
+    t.text = case_card_text(W, c);
+    t.recommendation = "stick to the code (" + code_cell_text(c.code) + ")" +
+                       (c.advice == c.code ? "; the head coach agrees" : "; the head coach would make it " + code_cell_text(c.advice));
+    t.options = {"code", "head_coach", "adjust"};
+    // no answer by your next game day: the code (an open decision stops Continue the day before: you always see it)
+    t.expires = W.today + opt_.offerDays;
+    for (int d : W.year.weekGames)
+        if (d > W.today) { t.expires = std::max(t.expires, d); break; }
+    add_todo(t);
+    return "hold";
+}
+
+std::string GameSession::discipline_apply(TodoItem& t, const std::string& choice, Money fine, int quarters, int games, const std::string& reason,
+                                          const std::string& who)
+{
+    if (!t.open) return "already closed";
+    World& W = w();
+    const DisciplineCase* c = find_case(W, t.caseId);
+    if (!c) return "no such case";
+    std::string e, outcome;
+    if (choice == "code") {
+        const CodeCell code = c->code;
+        e = decide_case(W, t.caseId, code, "", who == "you" ? "you" : "code");
+        outcome = "the code: " + code_cell_text(code);
+    } else if (choice == "head_coach") {
+        std::string why;
+        const CodeCell call = head_coach_call(W, *c, &why);
+        e = decide_case(W, t.caseId, call, why == "none" ? "" : why, "head_coach");
+        outcome = "the head coach's call: " + code_cell_text(call);
+    } else if (choice == "adjust") {
+        const CodeCell cell{fine, quarters, games};
+        e = decide_case(W, t.caseId, cell, reason, "you");
+        outcome = "adjusted: " + code_cell_text(cell);
+    } else return "answer code, head_coach or adjust";
+    if (!e.empty()) return e;
+    t.open = false;
+    t.outcome = who + ": " + outcome;
+    note(who + ": " + t.text + " Done: " + outcome);
+    return "";
+}
+
+std::string GameSession::discipline_answer(int todoId, const std::string& choice, Money fine, int quarters, int games, const std::string& reason)
+{
+    journal({{"op", "discipline_answer"}, {"id", todoId}, {"choice", choice}, {"fine", fine}, {"quarters", quarters}, {"games", games}, {"reason", reason}});
+    for (auto& t : todos_)
+        if (t.id == todoId) {
+            if (t.kind != "discipline") return "not a discipline card";
+            return discipline_apply(t, choice, fine, quarters, games, reason, "you");
+        }
+    return "no such item";
+}
+
+std::string GameSession::delegate_discipline(const std::string& mode)
+{
+    if (mode != "ask" && mode != "head_coach" && mode != "apply_code") return "ask, head_coach or apply_code";
+    journal({{"op", "delegate_discipline"}, {"mode", mode}});
+    delegated_.erase("discipline");
+    delegated_.erase("discipline_code");
+    if (mode == "ask") return "";
+    delegated_.insert(mode == "head_coach" ? "discipline" : "discipline_code");
+    for (auto& t : todos_)
+        if (t.open && t.kind == "discipline") {
+            if (mode == "head_coach") discipline_apply(t, "head_coach", 0, 0, 0, "", "head coach (delegated)");
+            else discipline_apply(t, "code", 0, 0, 0, "", "the code (applied without asking)");
+        }
+    return "";
+}
+
+std::string GameSession::code_set(const std::string& kind, int offence, Money fine, int quarters, int games)
+{
+    journal({{"op", "code_set"}, {"kind", kind}, {"offence", offence}, {"fine", fine}, {"quarters", quarters}, {"games", games}});
+    if (!in_seat()) return "you're out of work";
+    return code_set_cell(w(), team_, kind, offence, CodeCell{fine, quarters, games});
+}
+
+std::string GameSession::code_fill(const std::string& kind)
+{
+    journal({{"op", "code_fill"}, {"kind", kind}});
+    if (!in_seat()) return "you're out of work";
+    return code_fill_ladder(w(), team_, kind);
+}
+
+std::string GameSession::code_head_coach()
+{
+    journal({{"op", "code_head_coach"}});
+    if (!in_seat()) return "you're out of work";
+    return code_to_head_coach(w(), team_);
+}
+
 // ---------------------------------------------------------------- your seat (Rob 2026-12-09)
 
 void GameSession::follow_seat()
@@ -1368,6 +1617,24 @@ std::string GameSession::refuse_international(const std::string& reason)
     return international_refuse(w(), team_, reason);
 }
 
+std::string GameSession::season_tickets_take_over(bool you)
+{
+    journal({{"op", "season_tickets_take_over"}, {"you", you}});
+    return fmgmt::season_tickets_take_over(w(), team_, you);
+}
+
+std::string GameSession::season_ticket_price(const std::string& tier, double index)
+{
+    journal({{"op", "season_ticket_price"}, {"tier", tier}, {"index", index}});
+    return fmgmt::season_ticket_price(w(), team_, tier, index);
+}
+
+std::string GameSession::commissioner_relocate(const std::string& team, const std::string& cityId)
+{
+    journal({{"op", "commissioner_relocate"}, {"team", team}, {"city", cityId}});
+    return fmgmt::commissioner_relocate(w(), team, cityId);
+}
+
 // ---------------------------------------------------------------- the Preseason plan (Rob 2026-12-07)
 
 std::string GameSession::preseason_book_game(int week, const std::string& opponent, bool home)
@@ -1422,6 +1689,67 @@ std::string GameSession::release(const std::string& playerId)
     return err;
 }
 
+Json GameSession::training(const std::string& playerId) const
+{
+    const Player* p = w().player(playerId);
+    if (!p || p->teamId != team_) return Json::object();
+    return training_tab(w(), team_, *p);
+}
+
+std::string GameSession::set_training(const std::string& playerId, const std::string& option, const std::string& role)
+{
+    journal({{"op", "set_training"}, {"player", playerId}, {"option", option}, {"role", role}});
+    return fmgmt::set_training(w(), team_, playerId, option, role, option != "staff");
+}
+
+std::string GameSession::apply_training(const std::string& group, const std::string& option)
+{
+    journal({{"op", "apply_training"}, {"group", group}, {"option", option}});
+    const int n = fmgmt::apply_training(w(), team_, group, option, option != "staff");
+    return n > 0 ? "" : "no player there is offered it";
+}
+
+Json GameSession::offseason_plans() const { return plans_view(w(), team_); }
+
+Json GameSession::camp_theme() const { return camp_theme_view(w(), team_); }
+
+std::string GameSession::set_camp_theme(const std::string& themeId)
+{
+    journal({{"op", "set_camp_theme"}, {"theme", themeId}});
+    return fmgmt::set_camp_theme(w(), team_, themeId);
+}
+
+std::string GameSession::name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& players)
+{
+    journal({{"op", "name_battle"}, {"package", package}, {"slot", slot}, {"players", players}});
+    return fmgmt::name_battle(w(), team_, package, slot, players, "you");
+}
+
+std::string GameSession::drop_battle(const std::string& package, const std::string& slot)
+{
+    journal({{"op", "drop_battle"}, {"package", package}, {"slot", slot}});
+    return fmgmt::drop_battle(w(), team_, package, slot);
+}
+
+std::string GameSession::set_offseason_plan(const std::string& playerId, const std::string& option, int goalLb)
+{
+    journal({{"op", "set_offseason_plan"}, {"player", playerId}, {"option", option}, {"goal", goalLb}});
+    return fmgmt::set_offseason_plan(w(), team_, playerId, option, goalLb, option != "staff");
+}
+
+std::string GameSession::apply_offseason_plan(const std::string& group, const std::string& option, int goalLb)
+{
+    journal({{"op", "apply_offseason_plan"}, {"group", group}, {"option", option}, {"goal", goalLb}});
+    const int n = fmgmt::apply_offseason_plan(w(), team_, group, option, goalLb, option != "staff");
+    return n > 0 ? "" : "no player there can take that plan (or the plans aren't open)";
+}
+
+std::string GameSession::offseason_plan_talk(const std::string& playerId, const std::string& approach)
+{
+    journal({{"op", "offseason_plan_talk"}, {"player", playerId}, {"approach", approach}});
+    return plan_talk(w(), team_, playerId, approach, "you");
+}
+
 std::string GameSession::accept_offer(int offerId)
 {
     journal({{"op", "accept_offer"}, {"id", offerId}});
@@ -1471,6 +1799,7 @@ std::string GameSession::todo_accept(int itemId)
             after_check_in();
         }
         if (t.kind == "cover_ir" || t.kind == "cover_sign") return cover_apply(t, "", "you (staff recommendation)");
+        if (t.kind == "discipline") return discipline_apply(t, "code", 0, 0, 0, "", "you"); // #107: stick to the code
         if (t.kind == "actives") { // the staff's 48 for today (Rob 2026-12-08)
             const bool replaying = replaying_;
             replaying_ = true; // (the accept is journalled; the set it makes isn't)
@@ -1478,6 +1807,7 @@ std::string GameSession::todo_accept(int itemId)
             replaying_ = replaying;
             if (!e.empty()) return e;
         }
+        if (t.kind == "scout_review") accept_scout_review(w(), team_); // #111: your director's advice for every scout
         t.open = false;
         t.outcome = t.decision ? "accepted: " + t.recommendation : "seen";
         return "";
@@ -1495,6 +1825,7 @@ std::string GameSession::todo_delegate(int itemId)
         if (t.kind == "trade_offer")
             for (auto& o : offers_)
                 if (o.id == t.offerId) return resolve_offer(o, o.staffAccept, "staff (delegated)");
+        if (t.kind == "scout_review") accept_scout_review(w(), team_); // #111: delegation hands it to him
         t.open = false;
         t.outcome = "delegated: " + t.recommendation;
         if (t.kind == "cover_ir" || t.kind == "cover_sign") { // the staff make every cover move from now on, this one first
@@ -1502,10 +1833,19 @@ std::string GameSession::todo_delegate(int itemId)
             delegated_.insert("roster_cover");
             return cover_apply(t, "", "staff (delegated)");
         }
+        if (t.kind == "discipline") { // #107: the head coach decides this card and every later one
+            t.open = true;
+            delegated_.erase("discipline_code");
+            const std::string e = discipline_apply(t, "head_coach", 0, 0, 0, "", "head coach (delegated)");
+            for (auto& o : todos_)
+                if (o.open && o.kind == "discipline") discipline_apply(o, "head_coach", 0, 0, 0, "", "head coach (delegated)");
+            return e;
+        }
         if (t.kind == "actives") { // the head coach sets the 48 from now on: today's game is ready to play
             w().teams.at(team_).activesOwned = false;
             after_check_in();
         }
+        if (t.kind == "offseason_plans") fmgmt::apply_offseason_plan(w(), team_, "", "staff", 0, false); // #128: every plan to the staff
         return "";
     }
     return "no such item";
@@ -1652,6 +1992,20 @@ Ask GameSession::ask(const std::string& playerId, const std::vector<std::string>
 NegotiationResult GameSession::check_offer(const std::string& playerId, const Offer& o) const
 {
     return evaluate_offer(w(), team_, playerId, o);
+}
+
+std::vector<BundleOffer> GameSession::bundle_offers() const
+{
+    std::vector<BundleOffer> v;
+    for (const BundleOffer* b : bundles_for(w(), team_, true)) v.push_back(*b);
+    return v;
+}
+
+std::string GameSession::bundle_answer(int bundleId, bool accept)
+{
+    journal({{"op", "bundle_answer"}, {"id", bundleId}, {"accept", accept}});
+    if (!in_seat()) return "you have no club";
+    return answer_bundle(w(), bundleId, team_, accept);
 }
 
 NegotiationResult GameSession::offer_extension(const std::string& playerId, const Offer& o)
@@ -1862,6 +2216,133 @@ std::string GameSession::draft_pick(const std::string& playerId)
     return err;
 }
 
+std::string GameSession::set_social_line(const std::string& line)
+{
+    journal({{"op", "set_social_line"}, {"line", line}});
+    const std::string err = fmgmt::set_social_line(w(), team_, line);
+    if (err.empty()) note("Code of conduct: social media line " + social_line_label(w(), line));
+    return err;
+}
+
+std::string GameSession::set_community_programme(const std::string& choice)
+{
+    journal({{"op", "set_community_programme"}, {"choice", choice}});
+    const std::string err = fmgmt::set_community_programme(w(), team_, choice);
+    if (err.empty()) note("Community programme: " + choice);
+    return err;
+}
+
+// ---- #101 follow, #118 news filters (journalled: follow alerts are to-dos, and filters are remembered in a save)
+namespace {
+Json prefs_json(const NewsPrefs& p)
+{
+    return {{"groups", std::vector<std::string>(p.groups.begin(), p.groups.end())}, {"kinds", std::vector<std::string>(p.kinds.begin(), p.kinds.end())},
+            {"team", p.team}, {"myDivision", p.myDivision}, {"shortlists", p.shortlists}, {"following", p.following},
+            {"muted", std::vector<std::string>(p.muted.begin(), p.muted.end())}};
+}
+NewsPrefs prefs_from(const Json& e)
+{
+    NewsPrefs p;
+    for (const auto& g : e.value("groups", std::vector<std::string>{})) p.groups.insert(g);
+    for (const auto& k : e.value("kinds", std::vector<std::string>{})) p.kinds.insert(k);
+    p.team = e.value("team", "");
+    p.myDivision = e.value("myDivision", false);
+    p.shortlists = e.value("shortlists", false);
+    p.following = e.value("following", false);
+    for (const auto& g : e.value("muted", std::vector<std::string>{})) p.muted.insert(g);
+    return p;
+}
+} // namespace
+
+std::string GameSession::follow(const std::string& id)
+{
+    journal({{"op", "follow"}, {"id", id}});
+    return fmgmt::follow(w(), id);
+}
+
+std::string GameSession::unfollow(const std::string& id)
+{
+    journal({{"op", "unfollow"}, {"id", id}});
+    return fmgmt::unfollow(w(), id);
+}
+
+std::string GameSession::follow_remind(const std::string& id, int days)
+{
+    journal({{"op", "follow_remind"}, {"id", id}, {"days", days}});
+    return fmgmt::follow_remind(w(), id, days);
+}
+
+std::string GameSession::follow_shortlists(bool on)
+{
+    journal({{"op", "follow_shortlists"}, {"on", on}});
+    fmgmt::follow_shortlists(w(), on);
+    return "";
+}
+
+std::string GameSession::set_news_filters(const NewsPrefs& p)
+{
+    NewsPrefs q = p;
+    q.muted = w().newsPrefs.muted;
+    journal({{"op", "news_filters"}, {"prefs", prefs_json(q)}});
+    return set_news_prefs(w(), q);
+}
+
+std::string GameSession::reset_news()
+{
+    journal({{"op", "news_reset"}});
+    reset_news_filters(w());
+    return "";
+}
+
+std::string GameSession::mute_headlines(const std::vector<std::string>& groups)
+{
+    journal({{"op", "news_mute"}, {"groups", groups}});
+    return set_headline_mute(w(), groups);
+}
+
+std::string GameSession::board_tier(const std::string& playerId, int tier)
+{
+    journal({{"op", "board_tier"}, {"player", playerId}, {"tier", tier}});
+    return set_board_tier(w(), team_, playerId, tier);
+}
+
+std::string GameSession::board_pin(const std::string& playerId, bool pin)
+{
+    journal({{"op", "board_pin"}, {"player", playerId}, {"on", pin}});
+    return pin_prospect(w(), team_, playerId, pin);
+}
+
+std::string GameSession::board_dont_draft(const std::string& playerId, bool flag)
+{
+    journal({{"op", "board_dont_draft"}, {"player", playerId}, {"on", flag}});
+    return set_dont_draft(w(), team_, playerId, flag);
+}
+
+std::vector<MockDraft> GameSession::latest_mocks() const
+{
+    std::map<std::string, MockDraft> last;
+    if (auto it = w().mocks.find(w().upcoming_draft_year()); it != w().mocks.end())
+        for (const auto& m : it->second) last[m.outlet] = m;
+    std::vector<MockDraft> out;
+    for (const auto& [o, m] : last) out.push_back(m);
+    return out;
+}
+
+std::string GameSession::scout_review_answer(const std::string& scoutId, const std::string& action)
+{
+    journal({{"op", "scout_review_answer"}, {"scout", scoutId}, {"action", action}});
+    return answer_scout_review(w(), team_, scoutId, action);
+}
+
+std::string GameSession::scout_review_accept()
+{
+    journal({{"op", "scout_review_accept"}});
+    const std::string err = accept_scout_review(w(), team_);
+    for (auto& t : todos_)
+        if (t.open && t.kind == "scout_review") { t.open = false; t.outcome = "the director's advice taken"; }
+    return err;
+}
+
 std::vector<BoardEntry> GameSession::draft_board() const
 {
     std::vector<BoardEntry> out;
@@ -2037,6 +2518,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
                 s->fast_forward(e.at("day").get<int>());
                 s->replayEnd_ = -1;
             } else if (op == "choose_team") s->choose_team(e.value("team", ""));
+            else if (op == "start_just_hired") s->start_just_hired(e.value("name", std::string("You")));
             else if (op == "set_depth") s->set_depth(e.value("package", ""), e.value("slot", ""), e.value("player", ""));
             else if (op == "clear_depth") s->clear_depth(e.value("package", ""), e.value("slot", ""));
             else if (op == "sign") s->sign_free_agent(e.value("player", ""));
@@ -2053,8 +2535,20 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "facility_renovate") s->facility_renovate(e.value("part", ""));
             else if (op == "ballot_vote") s->ballot_vote(e.value("proposal", ""), e.value("yes", false));
             else if (op == "ballot_override") s->ballot_override(e.value("proposal", ""));
+            else if (op == "bundle_answer") s->bundle_answer(e.value("id", -1), e.value("accept", false));
             else if (op == "international_refuse") s->refuse_international(e.value("reason", ""));
+            else if (op == "season_tickets_take_over") s->season_tickets_take_over(e.value("you", true));
+            else if (op == "season_ticket_price") s->season_ticket_price(e.value("tier", ""), e.value("index", 1.0));
+            else if (op == "commissioner_relocate") s->commissioner_relocate(e.value("team", ""), e.value("city", ""));
             else if (op == "release") s->release(e.value("player", ""));
+            else if (op == "set_training") s->set_training(e.value("player", ""), e.value("option", ""), e.value("role", ""));
+            else if (op == "apply_training") s->apply_training(e.value("group", ""), e.value("option", ""));
+            else if (op == "set_offseason_plan") s->set_offseason_plan(e.value("player", ""), e.value("option", ""), e.value("goal", 0));
+            else if (op == "apply_offseason_plan") s->apply_offseason_plan(e.value("group", ""), e.value("option", ""), e.value("goal", 0));
+            else if (op == "offseason_plan_talk") s->offseason_plan_talk(e.value("player", ""), e.value("approach", ""));
+            else if (op == "set_camp_theme") s->set_camp_theme(e.value("theme", ""));
+            else if (op == "name_battle") s->name_battle(e.value("package", ""), e.value("slot", ""), e.value("players", std::vector<std::string>{}));
+            else if (op == "drop_battle") s->drop_battle(e.value("package", ""), e.value("slot", ""));
             else if (op == "accept_offer") s->accept_offer(e.value("id", -1));
             else if (op == "reject_offer") s->reject_offer(e.value("id", -1));
             else if (op == "todo_accept") s->todo_accept(e.value("id", -1));
@@ -2072,6 +2566,11 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "delegate_actives") s->delegate_actives(e.value("toHeadCoach", true));
             else if (op == "cover_answer") s->cover_answer(e.value("id", -1), e.value("choice", ""));
             else if (op == "delegate_cover") s->delegate_cover(e.value("toStaff", true));
+            else if (op == "discipline_answer") s->discipline_answer(e.value("id", -1), e.value("choice", ""), e.value("fine", Money(0)), e.value("quarters", 0), e.value("games", 0), e.value("reason", ""));
+            else if (op == "delegate_discipline") s->delegate_discipline(e.value("mode", "ask"));
+            else if (op == "code_set") s->code_set(e.value("kind", ""), e.value("offence", 1), e.value("fine", Money(0)), e.value("quarters", 0), e.value("games", 0));
+            else if (op == "code_fill") s->code_fill(e.value("kind", ""));
+            else if (op == "code_head_coach") s->code_head_coach();
             else if (op == "job_interest") s->job_interest(e.value("team", ""));
             else if (op == "job_interview") s->job_interview(e.value("id", -1), e.value("answers", std::map<std::string, std::string>{}));
             else if (op == "job_accept") s->job_accept(e.value("id", -1), std::stoll(e.value("salary", std::string("0"))));
@@ -2090,6 +2589,20 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "draft_next") s->draft_next();
             else if (op == "draft_to_mine") s->draft_to_mine();
             else if (op == "draft_pick") s->draft_pick(e.value("player", ""));
+            else if (op == "set_social_line") s->set_social_line(e.value("line", ""));
+            else if (op == "set_community_programme") s->set_community_programme(e.value("choice", ""));
+            else if (op == "follow") s->follow(e.value("id", ""));
+            else if (op == "unfollow") s->unfollow(e.value("id", ""));
+            else if (op == "follow_remind") s->follow_remind(e.value("id", ""), e.value("days", 0));
+            else if (op == "follow_shortlists") s->follow_shortlists(e.value("on", false));
+            else if (op == "news_filters") s->set_news_filters(prefs_from(e.value("prefs", Json::object())));
+            else if (op == "news_reset") s->reset_news();
+            else if (op == "news_mute") s->mute_headlines(e.value("groups", std::vector<std::string>{}));
+            else if (op == "board_tier") s->board_tier(e.value("player", ""), e.value("tier", 0));
+            else if (op == "board_pin") s->board_pin(e.value("player", ""), e.value("on", false));
+            else if (op == "board_dont_draft") s->board_dont_draft(e.value("player", ""), e.value("on", false));
+            else if (op == "scout_review_answer") s->scout_review_answer(e.value("scout", ""), e.value("action", ""));
+            else if (op == "scout_review_accept") s->scout_review_accept();
             else if (op == "propose_trade") {
                 std::string r;
                 s->propose_trade(proposal_from(e), r);

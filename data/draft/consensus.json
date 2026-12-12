@@ -1,0 +1,55 @@
+{
+  // #38 the public (consensus) board: a crowd that learns (proposals/38-draft-board.md). Replaces fog.json's fixed
+  // publicBoardNoise for the draft class. Every number is the proposal's placeholder to tune; "placeholder (#38)" marks
+  // numbers the proposal doesn't give.
+  //
+  // Each prospect rolls two gaps (August and draft day): a band by its odds, an exact gap inside it, up or down 50/50
+  // (the blind spots tilt the direction). His public rank sorts true rank + gap (+ the month's wobble + shocks).
+  // Bands: [lo, hi] ranks off (the last band is "41 or more": lo + an exponential with mean `tailMean`, at most `tailCap`).
+  "bands": [ [0, 2], [3, 5], [6, 10], [11, 20], [21, 40], [41, 200] ],
+  "draftDayOdds": [0.20, 0.22, 0.23, 0.18, 0.11, 0.06],
+  "augustOdds": [0.08, 0.12, 0.20, 0.25, 0.22, 0.13],
+  "tailMean": 30, "tailCap": 200,
+  // talent multipliers on every band over +/-5 (bands 3+); what they take away goes to +/-0-2
+  "talentMultipliers": [ { "toRank": 10, "mult": 0.4 }, { "toRank": 32, "mult": 0.6 }, { "toRank": 64, "mult": 0.8 },
+                         { "toRank": 128, "mult": 1.0 }, { "toRank": 99999, "mult": 1.1 } ],
+  // Through the year: the share of the move from the August gap to the draft-day gap made at each step. College
+  // months step on the 1st of the month (small), then the all-star game, the combine (the most) and pro days. The
+  // weights are placeholder (#38) splits of "small / more / the most / a little"; they sum to 1.
+  "path": [ { "id": "oct", "label": "October", "month": 10, "weight": 0.04 },
+            { "id": "nov", "label": "November", "month": 11, "weight": 0.04 },
+            { "id": "dec", "label": "December", "month": 12, "weight": 0.04 },
+            { "id": "jan", "label": "January", "month": 1, "weight": 0.04 },
+            { "id": "allstar", "label": "the all-star game", "event": "allstar", "weight": 0.20 },
+            { "id": "combine", "label": "the combine", "event": "combine", "weight": 0.44 },
+            { "id": "prodays", "label": "pro days", "event": "prodays", "weight": 0.20 } ],
+  // The month's wobble around his path (re-rolled each month, never builds up), by public rank: up to `to`, +/- lo..hi
+  // spots. Stops once pro days are done (judgement: the draft-day gap is the table's).
+  "wobble": [ { "to": 32, "lo": 1, "hi": 2 }, { "to": 100, "lo": 2, "hi": 4 }, { "to": 200, "lo": 3, "hi": 6 }, { "to": 99999, "lo": 3, "hi": 6 } ],
+  // the shown board: the top 200; everyone below is Unranked (alphabetical, no hint of talent)
+  "shownTop": 200,
+  // Shocks on top (ranks dropped): a college injury (from the start), a medical flag (from the combine), a red flag in
+  // interviews (professionalism at most redFlagFrom, from the combine). Sizes placeholder (#38).
+  "shocks": { "collegeInjury": 25, "medicalFlag": 20, "redFlag": 15, "redFlagFrom": 5 },
+  // The public's blind spots (odds, not rules), in board points; they tilt each gap's direction (tiltPerPoint a point,
+  // at most maxTilt) and, at a share, the teams' own boards: share = scoutShare x (20 - the director's judging) / 10,
+  // 0..1. Production is not built: prospects have no college stats (#160 open). Sizes placeholder (#38).
+  "blindSpots": {
+    "workoutWarrior": { "speedZ": 1.0, "pointsPerZ": 1.5, "maxPoints": 3.0 },   // measurables: from the combine on
+    "school": { "Powerhouse": 1.0, "Solid": 0.3, "Mid": 0.0, "Small": -1.0, "International": -1.0 },
+    "tiltPerPoint": 0.08, "maxTilt": 0.3,
+    "scoutShare": 0.5
+  },
+  // risers and fallers: the biggest moves at each refresh (n each way), only moves of `minMove`+ ranks; the draft
+  // analyst writes moves of `newsMove`+ inside the top 100 as news. Placeholder (#38).
+  "risers": { "n": 10, "minMove": 5, "newsMove": 30 },
+  // the director's tiers (#38 5): round grades from his board value (fog.json roundCutoffs); below the 7th round's cut
+  // by `pfaBand` points is "priority free agent", below that "don't draft"
+  "tiers": { "pfaBand": 3.0 },
+  // scout split: a marker when the team's scouts' reads on a prospect spread more than this (board points; about a
+  // round). Placeholder (#38).
+  "scoutSplit": 4.0,
+  // reach or steal against a board (#38 6): picks this many spots or more before the board's rank are a reach, after a
+  // steal; scaled by the pick (`perPick` x the pick number, at least `minSpots`). Placeholder (#38).
+  "reachSteal": { "minSpots": 8, "perPick": 0.25 }
+}

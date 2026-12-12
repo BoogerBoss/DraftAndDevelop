@@ -1,5 +1,7 @@
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/staff_career.h"
 #include "footballmgmt/culture.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/tendencies.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/room.h"
@@ -54,24 +56,9 @@ void bump(World& w, const std::string& a, const std::string& b, double by)
 
 void conduct_week(World& w, const std::string& team)
 {
-    const Json& K = C(w).at("conduct");
-    Rng r = w.rng("conduct/" + team);
-    // #95: a demanding head coach (coaching style strictFrom+) runs a strict room (the Taskmaster trait's discipline)
-    const bool strict = trait_add(w, team, "discipline") > 0 ||
-                        coach_tendency(w, team_coach(w, team, "Head coach"), "coaching_style") >= w.dir.cached("players/tendencies.json").at("coaches").at("effects").value("strictFrom", 13);
-    for (Player* p : w.on_team(team, Status::Roster)) {
-        // #83: the professionalism curve (a 20 never, a 1 often), base rate from office.json
-        if (!r.chance(w.dir.cached("league/office.json").at("rates").value("teamConduct", 0.0015) * office_prof_mult(w, *p))) continue;
-        std::vector<std::string> kinds;
-        std::vector<double> fines;
-        for (auto it = K.at("kinds").begin(); it != K.at("kinds").end(); ++it) { kinds.push_back(it.key()); fines.push_back(it.value().get<double>()); }
-        const std::size_t k = static_cast<std::size_t>(r.below(static_cast<int>(kinds.size())));
-        const double fine = fines[k] * (strict ? K.value("strictMult", 1.5) : 1.0);
-        w.log_tx(team, "conduct_fine", p->id, kinds[k] + ": fined $" + std::to_string(static_cast<long long>(fine)));
-        // a strict coach irritates high-ego players more
-        add_mood_reason(w, p->id, "fined", kinds[k], strict && trait_of(w, *p, "ego") >= 14 ? 1.5 : 1.0);
-        w.teams.at(team).incidentsThisSeason++;
-    }
+    // #107: the code of conduct (discipline.cpp): a game served by anyone benched, then who breaks the code this week
+    discipline_after_game(w, team);
+    discipline_week(w, team);
 }
 
 void league_discipline_week(World& w, const std::string& team)
@@ -387,6 +374,7 @@ void identity_season_end(World& w)
         fit["players_team"] = tf.locker.buyIn / 100.0;
         fit["cutthroat"] = std::min(1.0, ruthless / 6.0);
         fit["perennial_loser"] = std::clamp((0.45 - ws) / 0.15, 0.0, 1.0);
+        fit["community_club"] = community_identity_fit(w, t.id); // #122: the club programme and its players' community work
         for (const auto& [id, f] : fit) {
             double& v = tf.identity[id];
             v = std::clamp(v * I.value("decay", 0.85) + (f - 0.5) * I.value("gain", 30.0), 0.0, 100.0);

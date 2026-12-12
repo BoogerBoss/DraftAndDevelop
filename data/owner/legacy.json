@@ -1,0 +1,37 @@
+{
+  // #100 your legacy page (approved 2026-12-01; docs/design/proposals/99-just-hired-and-legacy.md). Code:
+  // mgmt/src/legacy.cpp. Every number and line here is a placeholder (#100) to tune.
+
+  // The one-line verdict (the media panel's, #55): the first rule whose conditions all hold. Conditions: titlesMin,
+  // titlesMax, tripsMin, seasonsMin, seasonsMax, winPctMin, winPctMax, turnaroundMin (the mean win share over the
+  // share each club had the season before he came).
+  "verdicts": [
+    { "id": "dynasty",       "titlesMin": 2,                          "line": "a dynasty builder" },
+    { "id": "champion",      "titlesMin": 1,                          "line": "the one who brought the title home" },
+    { "id": "short",         "seasonsMax": 2,                         "line": "gone before the work could show" },
+    { "id": "big_one",       "tripsMin": 4, "titlesMax": 0,           "line": "a builder who never won the big one" },
+    { "id": "turnaround",    "turnaroundMin": 0.1,                    "line": "turned losing clubs into winners" },
+    { "id": "losing",        "winPctMax": 0.45,                       "line": "never found the formula" },
+    { "id": "steady",                                                 "line": "a steady hand" }
+  ],
+
+  // The timeline's big moves: trades, and signings whose pay ranked in the top N at the position when signed.
+  "bigSigningApyRank": 3,
+
+  // The drafts: a hit started this many games in a season; a steal is a hit from this round on; a bust is a
+  // first-rounder with fewer than `bustStarts` career starts after `bustSeasons` seasons.
+  "hitStarts": 8, "stealRound": 4, "bustStarts": 16, "bustSeasons": 3, "listSize": 5,
+
+  // The send-off when you retire: your last owner's word, then players close to you (their tie to you at least
+  // `closeTie`, #5), up to `players`.
+  "sendOff": {
+    "closeTie": 15.0, "players": 3,
+    "ownerWarm": "{owner}: \"You gave this club everything. Thank you.\"",
+    "ownerCold": "{owner}: \"We wish him well.\"",
+    "warmFrom": 0.0,
+    "player": "{player}: \"He believed in me when nobody else did.\""
+  },
+
+  // The all-time table on the page (the top N; you are always shown)
+  "tableSize": 20
+}

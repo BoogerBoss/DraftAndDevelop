@@ -1,7 +1,7 @@
 # League report tool: builds a league from data + seed, plays a season, writes Markdown / CSV / JSON
 # reports and the self-contained viewer (docs/reports/index.html).
-add_executable(league main.cpp reports.cpp franchise_reports.cpp viewer_build.cpp)
-target_link_libraries(league PRIVATE footballmgmt)
+add_executable(league main.cpp reports.cpp franchise_reports.cpp viewer_build.cpp staff_effect.cpp)
+target_link_libraries(league PRIVATE footballmgmt_play) # the sim engine for --staff-effect (#20 R3)
 target_compile_definitions(league PRIVATE FLEAGUE_VIEWER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/viewer")
 if(MSVC)
     target_compile_options(league PRIVATE /W4 /permissive- /utf-8)

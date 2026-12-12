@@ -1,4 +1,5 @@
 #include "footballmgmt/staff_career.h"
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/committee.h"
 #include "footballmgmt/schemes.h"
 #include "footballmgmt/tendencies.h"
@@ -490,6 +491,16 @@ double scheme_grade_term(const World& w, const std::string& team, const Player& 
     return K(w).at("practiceGrade").value(scheme_word(w, P), 0.0);
 }
 
+double scheme_learning_discipline(const World& w, const std::string& team, const Player& p)
+{
+    if (p.group == "ST" || team.empty() || !K(w).contains("learningDiscipline")) return 0.0;
+    const Json& L = K(w).at("learningDiscipline");
+    const double worst = L.value("worst", -6.0), fullAt = L.value("fullAt", 15.0);
+    const double P = effective_scheme(w, p.schemes, team_scheme(w, team, offence_side(p.group)));
+    if (P >= fullAt) return 0.0;
+    return worst * (fullAt - std::max(1.0, P)) / (fullAt - 1.0);
+}
+
 double scheme_mental_offset(double P)
 {
     if (P < 14) return std::max(-12.0, P - 14.0);
@@ -662,7 +673,8 @@ void scheme_knowledge_week(World& w)
                 const double coach = lerp3(K(w).at("coachability"), (p.personality[static_cast<std::size_t>(w.pd.trait("coachability"))] - 1.0) / 19.0);
                 const bool hasGuru = (hc && std::count(hc->traits.begin(), hc->traits.end(), "scheme_guru")) || (co && std::count(co->traits.begin(), co->traits.end(), "scheme_guru"));
                 const double relearn = now < sp.peak ? K(w).value("relearning", 2.0) : 1.0;
-                const double gain = B.value("player", 0.12) * a * learn * teach * coach * room_factor(w, now) * relearn * (hasGuru ? guru : 1.0);
+                const double gain = B.value("player", 0.12) * a * learn * teach * coach * room_factor(w, now) * relearn * (hasGuru ? guru : 1.0) *
+                                    camp_theme_learning_mult(w, p); // #127 Install
                 sp.value = std::min({cap, 20.0, now + gain});
                 sp.peak = std::max(sp.peak, sp.value);
             }

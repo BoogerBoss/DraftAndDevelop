@@ -129,13 +129,6 @@ bool crosses(const std::string& a, const std::string& b) { return a != b && (a =
 
 const std::string& region_of(const World& w, const std::string& team) { return w.L.city_of(team).region; }
 
-// A team's trip in a game is transatlantic: an away trip across, or a neutral site across.
-bool ta_trip(const World& w, const Game& g, const std::string& team)
-{
-    if (!g.site.empty()) return crosses(region_of(w, team), g.siteRegion);
-    return g.away == team && g.transatlantic;
-}
-
 std::string last_champion(const World& w)
 {
     for (auto it = w.history.rbegin(); it != w.history.rend(); ++it)
@@ -228,6 +221,14 @@ void assign_international(World& w, int season, int n)
     };
     int placed = 0;
     std::set<int> usedWeeks;
+    // #132: an international game may not break a schedule rule that held before it (the road blocks, the Thursday
+    // rules); the problems before any placement, for the soak's count
+    const auto road_problems = [&] {
+        int k = 0;
+        for (const auto& p : check_schedule(w.L, sch)) k += p.find("road block") != std::string::npos ? 1 : 0;
+        return k;
+    };
+    const int roadBefore = road_problems();
     const bool live = w.year.season == season && !w.year.weekGames.empty(); // a refusal mid-year: only games still to come
     for (const auto& g : sch.games)
         if (!g.site.empty()) usedWeeks.insert(g.week);
@@ -235,7 +236,7 @@ void assign_international(World& w, int season, int n)
         if (placed >= n) break;
         std::vector<Game*> cands;
         for (Game* g : games_of(host))
-            if (g->home == host && !g->neutral && g->week > 1 && !usedWeeks.count(g->week) &&
+            if (g->home == host && !g->neutral && g->week > 1 && !usedWeeks.count(g->week) && !is_thursday(g->slot) &&
                 !(live && w.year.weekGames[static_cast<std::size_t>(g->week - 1)] <= w.today))
                 cands.push_back(g);
         r.shuffle(cands);
@@ -243,21 +244,23 @@ void assign_international(World& w, int season, int n)
         for (Game* g : cands) {
             const Json& site = *sites[static_cast<std::size_t>(r.below(static_cast<int>(sites.size())))];
             const std::string sr = site.value("region", "");
-            bool ok = true;
-            for (const std::string* team : {&g->home, &g->away}) {
-                if (!crosses(region_of(w, *team), sr)) continue;
-                const auto list = games_of(*team); // the game before and after (the travel rule reads consecutive games)
-                for (std::size_t i = 0; i < list.size(); ++i)
-                    if (list[i] == g)
-                        for (std::size_t k : {i - 1, i + 1})
-                            if (k < list.size() && ta_trip(w, *list[k], *team)) ok = false;
-            }
-            if (!ok) continue;
+            // #132: try it, and keep it only if no schedule rule breaks that held before (the road blocks replace the
+            // old no-back-to-back-transatlantic rule; a game abroad is a road game for both teams)
+            const Game before = *g;
+            const std::size_t problemsBefore = check_schedule(w.L, sch).size();
             g->neutral = true;
             g->site = site.value("id", "");
             g->siteName = site.value("name", "");
             g->siteRegion = sr;
+            g->siteLat = site.value("lat", 0.0);
+            g->siteLon = site.value("lon", 0.0);
+            g->siteUtc = site.value("utcOffset", 0);
             g->transatlantic = crosses(region_of(w, g->away), sr);
+            if (sr == "europe" || is_primetime(g->slot)) g->slot = "sunday_early"; // a European afternoon; never primetime abroad
+            if (check_schedule(w.L, sch).size() > problemsBefore) {
+                *g = before;
+                continue;
+            }
             c.hosted[host] = season;
             usedWeeks.insert(g->week);
             ++placed;
@@ -274,8 +277,7 @@ void assign_international(World& w, int season, int n)
         }
         (void)done;
     }
-    for (const auto& p : check_schedule(w.L, sch))
-        if (p.find("transatlantic") != std::string::npos) seat_count(w, "cm:travelBad");
+    seat_count(w, "cm:travelBad", std::max(0, road_problems() - roadBefore)); // #132: the road-block rule
 }
 
 double scoring_strength(const Json& T, double ppg, int dir)

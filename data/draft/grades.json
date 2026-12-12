@@ -1,0 +1,40 @@
+{
+  // #76 draft grades and hindsight (proposals/76-draft-grades.md). Every number is a placeholder to tune; the letters
+  // are #72's (contracts/grades.json "letters"), read on a draft score. "placeholder (#76)" marks numbers the proposal
+  // doesn't give.
+  //
+  // Draft night: a pick's score = nightScale x log(chart value at the grader's board rank / chart value at the pick)
+  // (+ needFit when the team needs his group); media x #72's hotTake; fans x their fanStar bonus on a first-rounder at
+  // a star position. A class: nightScale x log((chart value of its players at the grader's ranks + trades' net) /
+  // chart value of the picks it used).
+  "nightScale": 0.3, "needFit": 0.06, "fanStar": 0.06, "fanStarGroups": ["QB", "WR", "Edge", "RB"],
+  // big reach / steal words on the reason line, by spots (board rank against the pick)
+  "reasonSpots": { "big": 30, "some": 10 },
+  // who grades what (Q2): the media pick by pick in rounds 1 to mediaRounds; fans the first round (and the user's class)
+  "mediaRounds": 3, "fanRounds": 1,
+  // The slot curve (point 2): what a pick is expected to produce over its first 3 seasons (#72's season value, summed),
+  // as a share of the league cap that season. Log-linear between anchors; undrafted at `undrafted`. Learned from the
+  // league's own history once `learnAfter` drafts have locked (blend `learnWeight` of the learned curve, by round).
+  // Placeholder (#76): the proposal gives no starting curve. M12 (open): the review asks whether this reads #69 worth.
+  "slotCurve": [[1, 0.18], [5, 0.15], [10, 0.13], [32, 0.09], [64, 0.055], [100, 0.03], [160, 0.015], [224, 0.009], [260, 0.007]],
+  "undrafted": 0.002,
+  "learnAfter": 10, "learnWeight": 0.5,
+  // Hindsight: letter = #72's letter of (hindScale x log(value / expected) + hindCentre), so value = expected reads C
+  // (Soak: "hindsight grades are centred on C by design"). Value floors at `valueFloor` of the cap a season.
+  "hindScale": 0.25, "hindCentre": -0.21, "valueFloor": 0.0005,
+  "lockSeasons": 3,
+  // an injury note when he missed injuryShare of his team's games in a season (as #72)
+  "injuryShare": 0.33,
+  // what grades feed: fans' confidence on draft night (fanNudge x (B step - the fans' class step) / 4, as #72); a GM's
+  // bets push (#44 drift) reads his locked class grades against his staff's night grades (betWeight of the deals')
+  "fanNudge": 1.0, "betWeight": 0.5,
+  // the redraft list's length and the news line's threshold (a top-redraft player taken at least this late)
+  "redraftList": 32, "redraftNewsFrom": 64,
+  // the scouts' hindsight report (#76 6, #111): a read "came true within a step" when its round (read value -> round by
+  // fog.json roundCutoffs; undrafted = round 8) is within `stepRounds` of the round his first 3 seasons' value earns on
+  // the slot curve (M26: the step defined as a round for college reads). A bias shows once `biasMinReads` settled reads
+  // in its kind miss the same way by `biasMinRounds` rounds on average (placeholder (#76)).
+  "stepRounds": 1, "biasMinReads": 6, "biasMinRounds": 0.75,
+  // lists
+  "listSize": 10
+}

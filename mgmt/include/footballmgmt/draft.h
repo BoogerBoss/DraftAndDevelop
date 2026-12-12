@@ -38,6 +38,9 @@ std::vector<BoardEntry> team_board(const World& w, const std::string& team); // 
 // wrong): elite / deep / normal / weak / barren. The truth is World::classStrength.
 std::map<std::string, std::string> pundit_view(const World& w, int year);
 
+// Scarcity (class-strength swings): a position thin in the top 64 of the team's board lifts its prospects (board points).
+double draft_scarcity_bonus(const World& w, const std::string& team, const Player& p);
+
 // --- the draft itself
 void run_draft_rounds(World& w, int firstRound, int lastRound); // AI teams pick (and trade) for these rounds
 // The user's pick: `team` must be on the clock (tests and a future UI use this).

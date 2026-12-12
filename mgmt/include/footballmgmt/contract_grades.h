@@ -32,6 +32,12 @@ void record_trade_grades(World& w, const std::string& from, const std::string& t
 // "deal turned" news, the underpaid mood. Runs before the GMs' drift.
 void grades_season_end(World& w);
 
+// #76 / #111 reuse the measured value: what his season was worth on the open market (level x availability x role), for
+// whichever team he played for (0 without a season line); `missed` gets the games he missed on pay. And what a read of
+// his overall prices a season at (the market at that level x the expected play), as at signing.
+double season_market_value(const World& w, const Player& p, int season, int* missed = nullptr);
+double read_season_value(const World& w, const Player& p, int season, double overall);
+
 // Lists: the best and worst by the whole deal (or this season's), league-wide or one team's; and a GM's record.
 std::vector<const DealRecord*> best_deals(const World& w, const std::string& team, bool worst, bool thisSeason, int n);
 struct GmRecord {

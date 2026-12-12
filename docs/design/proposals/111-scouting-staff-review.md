@@ -55,3 +55,15 @@ Scout ratings and biases themselves (#36); coaches' and executives' reviews (the
 ## Rob's answers (2026-12-01)
 - **Q1** your own scouts; the market shows reputation and club draft records only. **Q2** pro scouts too.
   **Q3** a season-end review with the director's advice. **Q4** the record moves pay and the market.
+
+## As built (2026-12-11, worktree agent-a014; measured at batch end)
+- **Code:** `mgmt/src/scout_review.cpp` (`scout_review.h`); settings `data/staff/scout_review.json` (all placeholder
+  (#111)). **The scout cap is unchanged** (#159 open).
+- **Reads:** college reads come from #76 at the draft. Pro reads come at every trade or claim (`record_acquisition`);
+  free-agent signings don't record one. The pro step is |log ratio| <= .35 of expected to measured value (M26 open).
+- **The table:** hit rate, a league percentile among scouts with 15+ settled reads ("too early" below that), college
+  and pro percentiles, groups, biases, best and worst calls, pay and contract.
+- **Season end:** your director advises keep, let go (25th percentile or below), extend (70th or above, last year),
+  or move college <-> pro (a 30-point gap). His read errs by (20 - judging) x 2. Yours is a to-do (accept, delegate, or
+  answer per scout). AI clubs let go by the odds .6 x (0.5 + analytics / 20), at most 2. A record moves reputation
+  (.5 a season) and pay (x0.8 to x1.25 by percentile).

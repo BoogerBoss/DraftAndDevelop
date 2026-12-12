@@ -4,7 +4,9 @@
 #include "footballmgmt/facilities.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/direction.h"
+#include "footballmgmt/season_tickets.h"
 #include "footballmgmt/sponsors.h"
+#include "footballmgmt/stadium.h"
 
 #include <algorithm>
 #include <cmath>
@@ -164,6 +166,33 @@ int capacity_of(const World& w, const std::string& team)
     return static_cast<int>(std::lround((c > 0 ? c : 65000) * (1.0 + facility_value(w, team, "capacity")))); // #78: seating capacity
 }
 
+// Premium-seat demand at the reference price (1 = every premium seat sold): corporate fans, the stadium's premium
+// parts, the market, the business staff, and the share of seats sold as premium
+double suite_demand_of(const World& w, const std::string& home)
+{
+    const BusinessState& b = w.teams.at(home).business;
+    const Json& S = B(w).at("suites");
+    const double corporate = b.mix.count("corporate") ? b.mix.at("corporate") : 0.08;
+    return (corporate / 0.08) * (1.0 + facility_value(w, home, "suites")) * (1.0 + 0.15 * (w.L.city_of(home).marketIndex - 3)) * trait_mult(w, home, "suites") *
+           marketing_mult(w, home) * std::sqrt(S.at("shareDefault").get<double>() / std::max(0.005, b.suiteShare));
+}
+
+// Normal fan mix for the club's city, market and age (business_init; a relocated club drifts back to it)
+std::map<std::string, double> city_mix(const World& w, const std::string& team)
+{
+    const Json& J = B(w);
+    const Team& t = w.L.team(team);
+    const City& c = w.L.city_of(team);
+    const bool abroad = c.region != "north_america" || c.country == "Mexico";
+    std::map<std::string, double> mix;
+    for (const char* k : kTypes) mix[k] = J.at("mix").at(k).get<double>();
+    const Json& A = J.at("mixAdjust");
+    if (c.marketIndex >= 4) { mix["corporate"] += A.at("bigMarketCorporate").get<double>(); mix["casual"] += A.at("bigMarketCasual").get<double>(); }
+    if (t.founded > 0 && t.founded <= 1960) mix["hardcore"] += A.at("oldClubHardcore").get<double>();
+    if (abroad) mix["international"] += A.at("internationalAbroad").get<double>();
+    return mix;
+}
+
 std::string priority_for(const World& w, const std::string& team)
 {
     const auto& sc = w.teams.at(team).owner.scales;
@@ -240,6 +269,7 @@ double fan_target(const World& w, const std::string& team, const std::string& ty
     t += facility_value(w, team, "fans", type);  // #78: the stadium parts (seat quality, boxes, restrooms, ...)
     t -= sponsor_sat_down(w, team, type); // #49 B7: a sponsor's grumble (C7, C8)
     t += brand_fan_term(w, team, type);   // #23: a rebrand's pull, fading out
+    t += stadium_fan_term(w, team, type); // #104: a new stadium's pull, fading out
     return std::clamp(t, 0.0, 100.0);
 }
 
@@ -256,6 +286,28 @@ double atmosphere_at(const World& w, const std::string& team, double fill)
 } // namespace
 
 double business_role_term(const World& w, const std::string& team, const std::string& role) { return role_term(w, team, role); }
+
+double general_seats(const World& w, const std::string& team) { return capacity_of(w, team) * (1.0 - w.teams.at(team).business.suiteShare); }
+
+double suite_demand(const World& w, const std::string& team) { return suite_demand_of(w, team); }
+
+void business_relocated(World& w, const std::string& team, double fanBaseShare, const std::map<std::string, double>& mix)
+{
+    const Json& J = B(w);
+    BusinessState& b = w.teams.at(team).business;
+    const City& c = w.L.city_of(team);
+    const bool abroad = c.region != "north_america" || c.country == "Mexico";
+    // the old city's fans are lost; the new city's start fresh, mostly casual, and drift toward the city's own mix
+    b.fanBaseK = fanBaseShare * J.at("fanBase").at("basePerMarket").get<double>() * c.marketIndex * (abroad ? J.at("fanBase").at("europeMexico").get<double>() : 1.0);
+    b.baseMix = city_mix(w, team);
+    normalise(b.baseMix, J.value("minShare", 0.02));
+    b.mix.clear();
+    for (const char* k : kTypes) b.mix[k] = mix.count(k) ? mix.at(k) : b.baseMix.at(k);
+    normalise(b.mix, J.value("minShare", 0.02));
+    for (const char* k : kTypes) b.sat[k] = 55;
+    b.confidence = b.confidenceWeekAgo = 55;
+    b.atmosphere = 60;
+}
 
 std::string business_layer(const World& w)
 {
@@ -357,6 +409,7 @@ static void set_season_price(World& w, const std::string& team)
     const double err = forecaster ? 0.0 : std::max(0.0, 0.03 - 0.003 * (fit_of(w, team, "President of business operations") - 10.0));
     price *= 1.0 + r.gauss(0.0, err);
     b.seasonPrice = b.ticketPrice = std::clamp(price, T.at("priceMin").get<double>(), T.at("priceMax").get<double>());
+    if (double mine = 0; season_tickets_user_price(w, team, &mine)) b.seasonPrice = b.ticketPrice = mine; // #105: you took the prices over
 }
 
 void business_init(World& w)
@@ -384,7 +437,9 @@ void business_init(World& w)
         b.books = BusinessBooks{};
         b.books.season = w.year.season;
         set_budget(w, t.id, projected_revenue(w, t.id), w.year.season);
+        season_tickets_start(w, t.id, w.year.season); // #105: the first holders, from demand
     }
+    stadium_init(w); // #104: each stadium's age at the save's start
 }
 
 void business_new_league_year(World& w, int season)
@@ -403,6 +458,8 @@ void business_new_league_year(World& w, int season)
         b.gates.clear();
         set_budget(w, t.id, lastRevenue, s);
     }
+    season_tickets_spring(w, s); // #105: spring renewals at the new season price, the waiting list, new sales
+    budget_news(w, s);           // #103: the biggest budget moves make the league news
     budget_ai_moves(w); // #49 B9: AI clubs move money by their plan before free agency
 }
 
@@ -423,17 +480,33 @@ void business_home_game(World& w, const std::string& home, const std::string& aw
     price = std::clamp(price, T.at("priceMin").get<double>(), T.at("priceMax").get<double>());
     b.ticketPrice = playoff ? b.ticketPrice : price;
     GateQuote q = ticket_quote(w, home, away, price);
+    const double refPrice = T.at("refPrice")[std::clamp(w.L.city_of(home).marketIndex, 1, 5)].get<double>();
     if (playoff) { // playoff demand: every seat
         q.fill = 1.0;
         q.attendance = capacity_of(w, home) * (1.0 - b.suiteShare);
-        q.revenueM = q.attendance * T.at("refPrice")[std::clamp(w.L.city_of(home).marketIndex, 1, 5)].get<double>() * price * inflation(w) / 1e6;
+        q.revenueM = q.attendance * refPrice * price * inflation(w) / 1e6;
+    } else if (const double held = std::min(season_ticket_holders(w, home), capacity_of(w, home) * (1.0 - b.suiteShare)); held > 0) {
+        // #105: season-ticket holders paid the season price for every home game and come (a floor under the crowd);
+        // single games sell the rest at this game's price
+        const double single = std::max(0.0, q.attendance - held);
+        q.attendance = held + single;
+        q.fill = q.attendance / std::max(1.0, capacity_of(w, home) * (1.0 - b.suiteShare));
+        q.revenueM = (held * b.seasonPrice + single * price) * refPrice * inflation(w) / 1e6;
     }
     const Json& S = B(w).at("suites");
     const double seats = capacity_of(w, home) * b.suiteShare;
-    const double corporate = b.mix.count("corporate") ? b.mix.at("corporate") : 0.08;
-    const double suiteDemand = (corporate / 0.08) * (1.0 + facility_value(w, home, "suites")) * (1.0 + 0.15 * (w.L.city_of(home).marketIndex - 3)) * trait_mult(w, home, "suites") *
-                               marketing_mult(w, home) * std::sqrt(S.at("shareDefault").get<double>() / std::max(0.005, b.suiteShare));
-    const double suitesM = seats * std::min(1.0, suiteDemand) * S.at("pricePerSeat").get<double>() * inflation(w) / 1e6;
+    const double suiteDemand = suite_demand_of(w, home);
+    // #105: premium seats by tier (club, loge, luxury), each at its price index (1 = the reference: as before #105)
+    double premium = 0;
+    {
+        const Json& ST = B(w).at("seasonTickets");
+        const double e = ST.value("premiumElasticity", 1.2);
+        for (const auto& [tier, share] : ST.at("premiumSplit").items()) {
+            const double p = season_tier_price(w, home, tier);
+            premium += share.get<double>() * std::min(1.0, suiteDemand * std::pow(p, -e)) * p;
+        }
+    }
+    const double suitesM = seats * premium * S.at("pricePerSeat").get<double>() * inflation(w) / 1e6;
     const Json& C = B(w).at("concessions");
     const double concM = q.attendance * C.at("perFan").get<double>() * std::pow(b.concessionPrice, 1.0 - C.at("elasticity").get<double>()) * inflation(w) / 1e6;
     GateRecord g;

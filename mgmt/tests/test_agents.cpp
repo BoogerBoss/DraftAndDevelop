@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <set>
 
+#include "footballmgmt/agency.h"
 #include "footballmgmt/agents.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/franchise.h"
@@ -34,6 +35,7 @@ TEST_CASE("#42 A1 about 120 agents, five big agencies holding most stars; every 
     int stars = 0, starsBig = 0;
     for (const auto& p : w.st.players) {
         if (p.status == Status::Retired) continue;
+        if (!prospect_declared(w, p)) { CHECK_FALSE(w.agentOf.count(p.id)); continue; } // #65 A1: recruited when he declares
         REQUIRE_MESSAGE(w.agentOf.count(p.id), p.id);
         if (p.status == Status::Roster && p.overall >= 82) {
             ++stars;

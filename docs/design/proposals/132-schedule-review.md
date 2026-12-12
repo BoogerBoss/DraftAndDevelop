@@ -1,5 +1,9 @@
 # #132 Schedule opponent review — proposal
 
+_Built 2026-12-11 (management; rulebook 64). Judgement calls: games 18-20 (rule in rulebook 64), the bye after a
+road block for the whole division where it can, placeholders in data/league/schedule.json "slots" / "flex" /
+"fairness" and the short_week practice preset._
+
 _Status: **approved 2026-12-02** (Rob: Q1–Q7 yes; division games open and close every season; 2-game European road blocks). A review (Rob: how each team's opponents are chosen). Management (schedule.cpp,
 data/league/schedule.json). Real-league facts below are from general knowledge of the pro formula, to confirm in a
 short check before the build. Every number is a placeholder to tune._

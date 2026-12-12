@@ -29,7 +29,7 @@ The final **preference list** for players and coaches is in Topic 5 pass 3 (S1�
   validation); cities (climate, altitude, time zone, lat/long for travel, country, market size, tax
   level), the **default 32 teams** (names, colours, stadiums with roof / surface / capacity, founding
   year, identity line, rival), the 2 × 4 × 4 alignment; **schedule generator** (pro rotation formula,
-  16 games + bye, no back-to-back transatlantic trips); **standings, pro-style tiebreakers (separate division and wild-card procedures, per
+  16 games + bye, no back-to-back transatlantic trips - since #132: 16-20 games, European road blocks, slots; rulebook 64); **standings, pro-style tiebreakers (separate division and wild-card procedures, per
   the pro rules review), 12-team playoff bracket** (top 2 seeds bye, neutral-site World Championship); **calendar / phases state
   machine** with "sim to next decision"; **travel tiers** (data); a **season runner** that plays a
   full season + playoffs using **placeholder game results** (seeded, driven by team strength) until

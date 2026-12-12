@@ -4,6 +4,7 @@
 #include <cmath>
 #include <set>
 
+#include "footballmgmt/consensus.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/draft.h"
@@ -133,11 +134,8 @@ Likelihood will_declare(const World& w, const std::string& viewer, const Player&
 std::map<std::string, int> declare_ranks(const World& w)
 {
     const int y = w.year.season + 1;
-    std::vector<const Player*> cls;
-    for (const auto& p : w.st.players)
-        if (p.status == Status::DraftProspect && p.classYear == y) cls.push_back(&p);
     std::map<std::string, int> out;
-    for (const auto& b : public_board(w.fog, w.pd, cls, w.seed ^ Rng::hash("declare/" + std::to_string(y))))
+    for (const auto& b : consensus_on(w, y, -1)) // #38: the same public rank the declaration reads
         if (w.files.count(b.playerId) && w.files.at(b.playerId).junior) out[b.playerId] = b.rank;
     return out;
 }

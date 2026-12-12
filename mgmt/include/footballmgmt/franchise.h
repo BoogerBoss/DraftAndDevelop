@@ -88,4 +88,15 @@ int game_week_today(const World& w);
 // otherwise. The readiness roll and the games come after.
 void game_day_morning(World& w);
 
+// #132 the schedule review
+// Last season's win share by team (empty before the first season).
+std::map<std::string, double> last_win_share(const World& w);
+// The season's win share so far by team (every team, 0.5 before its first game).
+std::map<std::string, double> win_share_now(const World& w);
+// Q6: the schedule is released in mid-May (year.json "schedule_release"); before it the opponents are known but the
+// dates aren't. True from the release day on (and in a league year without a release day).
+bool schedule_released(const World& w);
+// The fairness report of this season's schedule (strength of schedule on last season's records).
+ScheduleFairness schedule_fairness_now(const World& w);
+
 } // namespace fmgmt

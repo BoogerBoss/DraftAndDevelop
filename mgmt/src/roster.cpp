@@ -599,7 +599,14 @@ void process_waivers(World& w)
                 if (limit_count(w, team) + 1 > roster_limit(w) && !(w.makeRoom && w.makeRoom(w, team, *p))) continue;
                 if (claim_player(w, team, id).empty()) { claimed = true; break; }
             }
-        if (claimed && w.stashes.erase(id)) ++w.stashClaimed; // #58 A2: a stash claimed away
+        if (claimed)
+            if (auto st = w.stashes.find(id); st != w.stashes.end()) { // #58 A2: a stash claimed away
+                // #114 point 8: the claim's debug why says whose stash it was (lost on waivers)
+                for (auto t = w.log.rbegin(); t != w.log.rend() && t->day == w.today; ++t)
+                    if (t->kind == "claim" && t->playerId == id) { t->why += "; off " + st->second + "'s stash list (lost on waivers)"; break; }
+                w.stashes.erase(st);
+                ++w.stashClaimed;
+            }
         if (!claimed) {
             w.waivedContracts.erase(id);
             const std::string from = w.file(id).waivedBy;

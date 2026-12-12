@@ -1,12 +1,41 @@
 # #56 Players' posts and reactions — proposal
 
-_Status: **approved 2026-12-01** (Rob: Q1–Q6 yes). Nice to have, group 13 (Rob 2026-11-24); brought up to date with
+_Status: **approved 2026-12-01** (Rob: Q1–Q6 yes); **built 2026-12-11** (see "As built"; not yet tested). Nice to have, group 13 (Rob 2026-11-24); brought up to date with
 #101, #107 and #118. Group 7's last outward item, after #63 (rumours) and #55
 (reporters). Kept small. Every number is a placeholder to tune. Built on #6 (public breaks), #88 C (public words), #5
 (ties), #87 (morale), #63 (public rumours), #55 (reporters), MG32 (fans)._
 
-## Where things stand
-- **Nothing built.** 05 lists players' posts as "later". The backlog line: players react publicly to trades,
+## As built (2026-12-11, not yet tested or run)
+- **Code:** `mgmt/src/posts.cpp` (`posts.h`); data `data/story/posts.json` (every number a placeholder, as this proposal
+  says). State `World::social` (posts, the line per team, role memory, soak counters). Hooks: `voices_daily` after the
+  news scan, `voices_week` after each team's fans week, `voices_season_end` before the identities (franchise.cpp).
+- **Part A triggers (from the transaction log, daily):** signed / claimed, drafted, traded (his post, his friends'
+  farewells on the old team, a friend or captain welcoming a star), cut (his post and his friends' farewells),
+  extended, Pro Bowl / All-League, back from injured reserve, #6 breaks in a public form (speaks out, criticises a
+  teammate, demands a trade publicly: the break itself as the post, a headline, #6's effects only), a team fine a
+  high-ego player (15+) complains about. Weekly after a game: a big win (14+, up to two posts), promoted to starter,
+  benched. Mondays: a friend in free agency ("come home"; once a pair a season). Season end: the champions and the
+  playoff exits.
+- **Who and how:** odds per trigger x (1 + 0.12 x (media - 10)), 0.15-2.2. Tone: Happy / Content positive, Unsettled
+  neutral, Unhappy or worse cryptic at media 12+ (else quiet); his own exit negative when Unhappy with ego 14+; a
+  farewell cryptic when the poster's tie with the decision-maker is -15 or worse.
+- **Part B:** cryptic / negative posts (not breaks) are #63 public hints (a rumour, source "player", likelihood 0.35);
+  praise (a positive post naming someone) is a +4 Good reason on the praised man's tie with the poster; a star's
+  (public profile 8+) post about his own team nudges fan confidence +-0.3 (the negative softened by #122 goodwill);
+  breaks and big-name moves (a star's) reach the headlines (`NewsItem` kind `post`). No morale effect from the post.
+- **Q6 the social media line:** `set_social_line` (open | careful | locked; before the season only; Careful by
+  default, AI teams stay Careful). Open: cryptic odds x1.3, positive fan buzz x1.25, high-media players (14+) get the
+  standing reason "The open social media line" (+0.5). Locked down: cryptic odds x0.5, buzz x0.75, a post against the
+  team is an infraction (a $10,000 team fine logged as `conduct_fine` "social_media: ...", the "fined" mood reason;
+  internal, no media incident), high-media or high-ego players (14+) chafe ("The locked-down social media line", -1.0).
+- **Part D:** `posts_feed` (News -> Posts, "My team" / "League"), `player_posts` (his page), the proto's League ->
+  Voices screen and player page Posts tab, `FrontView::voices`, `franchise-story.json` `posts`.
+- **Not built (their systems don't exist yet):** #101 follow alerts, #118's Voices filter (the news items carry kind
+  `post` for it), #55 reporters as people (major posts go straight to the headlines instead), #107's benching and
+  decision card for the infraction, AI teams choosing a line by coaching style, milestones as a trigger.
+
+## Where things stand (at approval)
+- **Nothing built** (before 2026-12-11). 05 lists players' posts as "later". The backlog line: players react publicly to trades,
   signings, benchings, contracts and results, by personality and morale; posts feed news, morale, ties and fans.
 - **Already designed elsewhere:** #6's **public break forms** (speaks out to the media, criticises a teammate, public
   trade demand; media 13+ picks public forms), #88 C's public words, #63's "players" as a later public source.

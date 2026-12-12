@@ -27,8 +27,10 @@
 #include <string>
 #include <vector>
 
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/room.h"
+#include "footballmgmt/schemes.h"
 #include "footballmgmt/sim_coaching.h"
 #include "footballmgmt/tendencies.h"
 #include "footballsim/tendency.h"
@@ -56,7 +58,14 @@ inline int penalty_discipline(double proneness)
 struct Reader {
     const World& w;
     const Player& p;
-    int r(const char* key) const { return p.rating_i(w.pd.rating(key)); }
+    // #127: his team's camp theme on game days of weeks 1-4 (a per-rating delta for his side; nullptr = none today)
+    const std::vector<int>* camp = camp_theme_game_deltas(w, p);
+    int r(const char* key) const
+    {
+        const int i = w.pd.rating(key);
+        const int v = p.rating_i(i);
+        return camp ? std::clamp(v + (*camp)[static_cast<std::size_t>(i)], 0, 99) : v;
+    }
     // A rating that may not be on the cards yet (#89: a key the Management build is renaming): the first that exists.
     int r_or(const char* key, const char* fallback) const
     {
@@ -73,6 +82,8 @@ struct Reader {
         return s / static_cast<double>(keys.size());
     }
     int hidden(const char* key) const { return std::clamp(p.trait_h(w.pd, key), 1, 20); }
+    // #184 52, 66, 68: scheme discipline on the day: his rating + buy-in (-8..+2) + learning his team's scheme (-6..0)
+    int scheme() const { return clamp100(r("scheme_discipline") + buy_in_rating_delta(w, p) + scheme_learning_discipline(w, p.teamId, p)); }
     // #184 64, 80, 81: motor, the 1-20 trait the sim reads as is (motor / 20), x his buy-in on the day (x0.80 at the
     // worst to x1.10 at the best), rounded and kept 1-20
     int motor() const { return std::clamp(static_cast<int>(std::lround(personality("motor") * buy_in_motor_mult(w, p))), 1, 20); }
@@ -102,7 +113,8 @@ struct Reader {
     // Penalty proneness 1-20 (hidden) to the sim's 0-99 penalty discipline (person-bible, Penalty proneness, Locked
     // 2026-11-30 #91; audit F1): 1 -> 95, 10.5 -> 75, 20 -> 50, straight between (the sim's curve then gives about
     // x0.12 to x2.46 the average flags).
-    int penalties() const { return penalty_discipline(hidden("penalty_proneness")); }
+    // #127 Business as usual: about 10 % fewer fouls in weeks 1-4
+    int penalties() const { return camp_theme_penalties(w, p, penalty_discipline(hidden("penalty_proneness"))); }
 };
 
 // The cards' defensive backs are "CB" and "S" ("DB" was the old single group; kept so old saves still read).
@@ -197,7 +209,7 @@ inline fsim::SkillRatings skill(const World& w, const Player& p)
     s.flip_hips = x.r("flip_hips");
     s.reading_defense = x.r("reading_defense"); // #184 71, 84, 85: reading the defense
     s.penalties = x.penalties();
-    s.scheme = x.r("scheme_discipline"); // #89 G
+    s.scheme = x.scheme(); // #89 G
     s.presnap = x.r("pre_snap");         // #89 H: the Mike's and the safeties' calls
     s.blocking = x.r("blocking_in_space");
     s.consistency = x.hidden("consistency");
@@ -244,7 +256,7 @@ inline fsim::LinemanRatings blocker(const World& w, const Player& p)
     l.anchor = x.r("anchor"); // sitting down on a bull rush: the card's Anchor (#89 D; was pass block power)
     l.finesse_moves = clamp100(x.avg({"pass_block_technique", "pass_block_footwork"}));
     l.penalties = x.penalties();
-    l.scheme = x.r("scheme_discipline"); // #89 G
+    l.scheme = x.scheme(); // #89 G
     l.lead_block = x.r("lead_block"); // #89 T2-23 (read for the fullback's lead)
     l.consistency = x.hidden("consistency");
     l.clutch = x.hidden("clutch");
@@ -284,7 +296,7 @@ inline fsim::LinemanRatings rusher(const World& w, const Player& p)
     l.tackling = x.r("tackling");            // #92: his tackle off the block (was technique rush)
     l.block_shedding = x.r("block_shedding"); // #92: getting off a run block (was technique rush)
     l.penalties = x.penalties();
-    l.scheme = x.r("scheme_discipline"); // #89 G
+    l.scheme = x.scheme(); // #89 G
     l.consistency = x.hidden("consistency");
     l.clutch = x.hidden("clutch");
     l.stamina = x.r("stamina");

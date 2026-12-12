@@ -30,6 +30,8 @@ struct RosterAudit {
 
 // The team's audit (its own view; cached per day).
 const RosterAudit& roster_audit(const World& w, const std::string& team);
+// #109 4: rebuilds the team's audit now (the draft refreshes its needs after every pick, on the same day).
+void roster_audit_refresh(const World& w, const std::string& team);
 // How much a group is needed: this season's urgency + the next seasons' at their weights.
 double need_level(const World& w, const std::string& team, const std::string& group);
 // The most needed group with the need still open this week ("" if none).

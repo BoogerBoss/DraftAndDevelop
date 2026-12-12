@@ -4,6 +4,8 @@
 // groups sign camp bodies.
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <map>
 #include <set>
 
 #include "footballmgmt/franchise.h"
@@ -48,8 +50,14 @@ TEST_CASE("roster cover: three corners hurt short of IR, the game day still dres
     World& w = league().w();
     const std::string team = w.L.teams[2].id;
     revert_elevations(w);
-    hurt(w, team, "CB", 3, 2);
+    // leave 2 healthy corners whatever weeks 1-2 did to the room (the league's earlier injuries are random)
+    hurt(w, team, "CB", static_cast<int>(healthy_at(w, team, "CB").size()) - 2, 2);
     const int before = static_cast<int>(game_day_actives(w, team).actives.size());
+    int psCB = 0;
+    for (const Player* p : w.on_team(team, Status::PracticeSquad)) psCB += p->group == "CB" && !w.injured(*p);
+    // (the squad's healthy corners bound the cover: 2 healthy on the 53 + up to 2 elevations)
+    const int canDress = 2 + std::min(psCB, w.rules.roster.elevationsPerGame);
+    const int streakBefore = w.teams.at(team).coverStreak.count("CB") ? w.teams.at(team).coverStreak.at("CB") : 0;
     cover_game_day(w, team, w.current_week());
     const GameDay gd = game_day_actives(w, team);
     INFO("actives before " << before << ", after " << gd.actives.size() << ", elevated " << w.teams.at(team).elevatedThisGame);
@@ -57,8 +65,8 @@ TEST_CASE("roster cover: three corners hurt short of IR, the game day still dres
     CHECK(gd.actives.size() >= 47);
     int cbs = 0;
     for (const auto& id : gd.actives) cbs += w.player(id)->group == "CB";
-    CHECK(cbs >= w.policy.minimumByGroup.at("CB") - 1); // the short group covered first (2 elevations a game)
-    CHECK(w.teams.at(team).coverStreak.at("CB") == 1);
+    CHECK(cbs >= std::min(w.policy.minimumByGroup.at("CB") - 1, canDress)); // the short group covered first (2 elevations a game)
+    CHECK(w.teams.at(team).coverStreak.at("CB") == streakBefore + 1); // one more game covered (it may already be short)
     revert_elevations(w);
 }
 

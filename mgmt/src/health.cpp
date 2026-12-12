@@ -1,3 +1,4 @@
+#include "footballmgmt/camp_theme.h"
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/health.h"
 #include "footballmgmt/tendencies.h"
@@ -264,7 +265,7 @@ void inflict_injury(World& w, const std::string& team, const std::string& player
     const int seasonGames = 18;
     double games = drawn;
     if (drawn > 0 && drawn < seasonGames) {
-        const int prone = p->hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))];
+        const int prone = camp_theme_proneness(w, *p, p->hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))]); // #127 Conditioning
         games *= std::max(0.5, 1.0 + H(w).value("proneness", 0.6) * (prone - 10.5) / 9.5) * (1.0 + f.wear * H(w).value("wearFactor", 0.8));
     }
     const int g = std::max(0, static_cast<int>(std::lround(games)));
@@ -315,7 +316,7 @@ bool roll_nagging(const World& w, const Player& p, const std::string& type, cons
     bool lingering = false;
     for (const auto& t : N.at("types")) lingering = lingering || t.get<std::string>() == type;
     if (!lingering) return false;
-    const double prone = p.hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))];
+    const double prone = camp_theme_proneness(w, p, p.hidden[static_cast<std::size_t>(w.pd.hidden_index("injury_proneness"))]); // #127 Conditioning
     const double heal = healing20(w, p);
     const double up = std::max(0.2, 1.0 + N.value("pronePull", 0.5) * (prone - 10.5) / 9.5);
     const double down = std::max(0.2, 1.0 + N.value("healingPull", 0.5) * (heal - 10.5) / 9.5);
@@ -703,7 +704,7 @@ double in_game_injury_risk(const World& w, const Player& p, const PlayerFile& f,
         const double m = H(w).at("injuryTypes").at(f.reinjuryType).value("reinjury", 1.0) * (f.reinjuryRushed ? H(w).at("reinjury").value("rushed", 1.5) : 1.0);
         x *= 1.0 + 0.5 * (m - 1.0);
     }
-    (void)p;
+    x *= camp_theme_injury_mult(w, p); // #127 Conditioning, weeks 1-4
     return std::clamp(x, 0.2, 5.0);
 }
 
@@ -770,6 +771,17 @@ double travel_penalty(const World& w, const std::string& home, const std::string
     double pen = T.at("tierPenalty").value(tier.id, 0.0);
     if (h.utcOffset - a.utcOffset >= T.value("eastHours", 2)) pen *= T.value("eastBound", 1.25);
     return pen * std::max(0.0, 1.0 - facility_value(w, away, "roadRest")); // #78: the team charter and road hotels
+}
+
+double travel_penalty(const World& w, const Game& g, const std::string& team)
+{
+    const TripLeg leg = trip_leg(w.L, w.season.schedule, g, team);
+    if (!leg.travels) return 0.0;
+    const Json& T = H(w).at("travel");
+    const TravelTier& tier = w.L.tier_for(leg.km);
+    double pen = T.at("tierPenalty").value(tier.id, 0.0);
+    if (leg.toUtc - leg.fromUtc >= T.value("eastHours", 2)) pen *= T.value("eastBound", 1.25);
+    return pen * std::max(0.0, 1.0 - facility_value(w, team, "roadRest")); // #78: the team charter and road hotels
 }
 
 double rotation_backup_share(const World& w, const std::string& team, const std::string& group)

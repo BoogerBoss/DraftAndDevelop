@@ -31,12 +31,20 @@
     "captain":          { "label": "Named captain",              "size": 3.0,  "fadeWeeks": 26 },
     "fined":            { "label": "Fined by the team",          "size": -1.5, "fadeWeeks": 4 },
     "suspended":        { "label": "Suspended by the league",    "size": -3.0, "fadeWeeks": 8 },
+    // #107 team discipline (locker/discipline.json; sizes placeholder (#107))
+    "team_benched":     { "label": "Benched by the team",        "size": -3.0, "fadeWeeks": 6 },
+    "standards":        { "label": "Standards slipping",         "size": -0.8, "fadeWeeks": 4 },
+    "double_standard":  { "label": "A double standard",          "size": -2.0, "fadeWeeks": 8 },
+    "team_code":        { "label": "The team's code",            "size": 1.5,  "fadeWeeks": 52, "standing": true },
     "called_out":       { "label": "Called out by the coach",    "size": -1.0, "fadeWeeks": 2 },
     "exit_interview":   { "label": "Heard in his end-of-season interview", "size": 1.5, "fadeWeeks": 12 },
     "hurt_sat":         { "label": "Sat while he wanted to play hurt", "size": -1.5, "fadeWeeks": 3, "pref": "playing_time" },
     "hurt_played":      { "label": "Played hurt when he'd rather sit", "size": -1.5, "fadeWeeks": 4 },
     "scuffle":          { "label": "A scuffle in a joint practice", "size": -0.5, "fadeWeeks": 2 },
     "brawl":            { "label": "A brawl in a joint practice",   "size": -1.0, "fadeWeeks": 3 },
+    "social_line_locked": { "label": "The locked-down social media line", "size": -1.0, "fadeWeeks": 2, "standing": true },
+    "social_line_open": { "label": "The open social media line",  "size": 0.5,  "fadeWeeks": 2, "standing": true },
+    "community_work":   { "label": "The club's community work",    "size": 1.0,  "fadeWeeks": 8 },
     "direction_vet":    { "label": "The team is rebuilding",      "size": -2.0, "fadeWeeks": 26, "pref": "winning", "standing": true },
     "direction_young":  { "label": "A chance to play in a rebuild", "size": 1.0, "fadeWeeks": 26, "pref": "playing_time", "standing": true },
     "friends_on_team":  { "label": "Friends on the team",         "size": 1.0, "fadeWeeks": 4, "pref": "friends", "standing": true },
@@ -53,7 +61,12 @@
     "meeting_backfired":{ "label": "A team meeting he didn't buy", "size": -1.0, "fadeWeeks": 3 },
     "players_meeting":  { "label": "A players-only meeting",      "size": 1.0, "fadeWeeks": 3 },
     "mentoring_role":   { "label": "Mentoring role",              "size": 1.0, "fadeWeeks": 4, "standing": true },
-    "wants_out":        { "label": "Wants out",                   "size": -3.0, "fadeWeeks": 6, "standing": true }
+    "wants_out":        { "label": "Wants out",                   "size": -3.0, "fadeWeeks": 6, "standing": true },
+    // #127 camp theme: Marathon not a race (fades to nothing at week 4's game; the fade is set when it's named),
+    // Business as usual (held until week 4's game, then lifted), a lost position battle (placeholder (#127): size, fade)
+    "camp_marathon":    { "label": "A camp built for the long haul", "size": 5.0, "fadeWeeks": 10, "standing": true },
+    "camp_business":    { "label": "A joyless camp",              "size": -5.0, "fadeWeeks": 10, "standing": true },
+    "lost_battle":      { "label": "Lost his position battle",    "size": -2.0, "fadeWeeks": 6 }
   },
   // The standing "fit" reason: sum over his preferences of fit (-1..1) x importance / 20 x perPreference.
   "fitPerPreference": 1.2,

@@ -100,3 +100,20 @@ and the Drafts section of the Deals tab.
 - **Q5.** Undrafted players graded as steals for the team that signed them? _Recommend yes._
 - **Q6.** Instant grades on each pick's card in the draft room, with your staff's preview grade before you confirm
   your pick? _Recommend yes (Rob asked for it)._
+
+## As built (2026-12-11, worktree agent-a014; measured at batch end)
+- **Code:** `mgmt/src/draft_grades.cpp` (`draft_grades.h`); settings `data/draft/grades.json`. Letters and steps are
+  #72's (`contracts/grades.json`).
+- **Draft night:** every pick is graded by your staff and by you (every pick); the media grade rounds 1-3; fans grade
+  round 1 and your own picks. A grade is the log of chart value against pick value, plus need fit and the fans' star
+  pull, with a one-line reason (reach or steal by 10+ / 30+ spots). The media's take swings further. Class grades add
+  the trade net. Your fans' class grade nudges their confidence. Your staff grade a pick before you confirm it
+  (`pick_preview`).
+- **Hindsight:** each season's #72 measured value is taken as a share of the cap and set against the slot curve
+  (placeholder, share of the cap over 3 seasons; undrafted .002). The 3-year grade locks after the third season, with
+  injuries noted. A career letter keeps moving. After 10 locked drafts a learned factor by round blends in at .5.
+  M12 is open: should the curve read #69 worth instead?
+- **Lists:** redraft (top 32 of a locked class; news when a pick from 64 or later lands in it), best and worst picks,
+  a GM's draft record (blended into his bets), the media's track record, your board against the consensus.
+- **Scouts' reads** (for #111): each scout's round for a player at the draft, settled at the lock. A hit is within a
+  round. Biases are kept where |bias_shift| >= 1.

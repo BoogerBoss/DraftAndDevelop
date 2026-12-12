@@ -5,6 +5,9 @@
 // Projects go one step at a time (dearer and longer each step), are paid from the owner's Facilities area (#49) over
 // the build and work at the old level while built; renovating resets the ageing clock; a part loses a step every
 // `ageYears` without one. Upkeep is committed first at the new league year. Data: data/facilities/facilities.json.
+// #106: a big upgrade's opening makes the league news (the ribbon cutting; a groundbreaking line for a big stadium
+// project), at most `ribbon.perSeason` a season, yours always. #104: stadium parts take no projects while a new
+// stadium is built (stadium.h); it re-rolls them on opening.
 
 #include <string>
 #include <vector>

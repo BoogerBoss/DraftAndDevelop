@@ -141,3 +141,24 @@ grades. The draft room gains the trade call and the reach or steal tag.
 - **Q4** yes, with how mocks are built as its own item (#109).
 - **Q5:** a clock you can pause, plus the untimed setting (as settled earlier).
 - **Q6** yes: tag each pick against the consensus and against your board.
+
+## As built (2026-12-11, worktree agent-a014; measured at batch end)
+- **Code:** `mgmt/src/consensus.cpp` (`consensus.h`); settings `data/draft/consensus.json`. Every number there is this
+  proposal's, or marked placeholder (#38).
+- **The consensus** is each prospect's true rank plus a rolled gap. The gap band comes from the August and draft-day
+  tables; the talent multipliers (top 10 x0.4 ... past 128 x1.1) move odds from the far bands to the near one. The "41
+  or more" tail is a capped exponential (mean 30, cap 200). The public rank walks from the August gap to the draft-day
+  gap as the path weights add up: Oct-Jan 4 % each, all-star 20 %, combine 44 %, pro days 20 % (pro days: placeholder).
+  A monthly wobble (1-2 places in the top 32, 2-4 to 100, 3-6 past) runs until pro days. Shocks (college injury,
+  medical flag, red flag) push a prospect down.
+- **Blind spots:** workout warriors (speed z) and school size tilt the gap's direction. A director carries the same
+  tilt at half strength (scoutShare .5, placeholder), less as his judging rises. **Production is skipped** (no college
+  stats, #160).
+- **Refreshes** on the 1st of each month (August to April) and the day after the all-star game, the combine and pro
+  days; big movers make the news. The shown board is the top 200; the rest is Unranked, alphabetical.
+- **Your board:** `director_rows` gives tiers (round grades; 8 = priority free agent, 9 = don't draft), the consensus
+  rank beside yours, a scout-split marker (first 150 rows) and pins first. Pins and don't-draft flags steer your
+  staff's pick and the AI's selection. Each pick is tagged reach or steal against the consensus and your board.
+- **Session:** `public_board`, `board_movers`, `director_board`, `scout_reads`, `board_tier` / `board_pin` /
+  `board_dont_draft` (journalled), `pick_tags_of`. Proto: Tier and vs columns in the draft room; tags on the picks.
+- **Not built:** draft-room trade calls to you, pre-draft rumours (#63).

@@ -1,0 +1,60 @@
+{
+  // #119 the Hall of Fame (approved 2026-12-01; docs/design/proposals/119-hall-of-fame.md). One hall, three routes:
+  // players, coaches and contributors (executives, you included). Code: mgmt/src/hall_of_fame.cpp.
+  // Numbers the proposal gives are marked (P); everything else is a placeholder (#119) to tune.
+
+  // ---- eligibility (Q3)
+  "eligibleAfter": 5,          // (P) seasons after a player's or coach's last game, a contributor's last front-office job
+  "contributorAge": 70,        // (P) ... or at 70 if still working
+  "seniorsAfter": 25,          // (P) seasons of eligibility without induction: moves to the seniors ballot
+  "seniorsPerYear": 1,         // (P) at most one senior a year
+
+  // ---- the vote (Q5, Rob 2026-12-01: only the truly era-defining)
+  "semifinalists": 25,         // (P) about 25
+  "finalists": 15,             // (P)
+  "maxClass": 4,               // (P) at most 4 a year, across all routes
+  "threshold": 0.95,           // (P) 95 % of the committee
+  "voteDaysBeforeChampionship": 7, // (P) the week before the championship game
+  "finalistNoise": 1.0,        // placeholder (#119): the committee's year-to-year read when it cuts semifinalists to finalists (case points)
+  "inductionEvent": "summer",  // placeholder (#119): the ceremony's day (data/league/year.json event), the summer after the vote
+
+  // ---- the committee (Q2): about 40 reporters, one per market plus national writers, each voting by his lean
+  "committee": {
+    "size": 40,                // (P) about 40
+    "minNational": 4,          // placeholder (#119): national writers even in a big league
+    "nationalLeans": ["national", "analytics", "hot_take", "national", "analytics", "hot_take"] // placeholder (#119): dealt in turn
+  },
+
+  // ---- the case (Q4): public records only, never hidden ratings. Points per route; the case word from the points.
+  "case": {
+    "player": { "allLeague": 4.0, "proBowl": 1.5, "title": 1.5, "starterSeason": 0.5, "starterStarts": 10,
+                "peakSeasons": 5, "peak": 10.0, "peakMin": -3.0, "peakMax": 6.0, "peakStarts": 8 },
+    "coach":  { "win": 0.08, "playoffWin": 1.0, "title": 5.0, "winPct": 20.0, "winPctSeasons": 5, "treeMember": 0.5 },
+    "contributor": { "title": 6.0, "conferenceTitle": 1.5, "playoffWin": 0.8, "trip": 0.5, "execOfYear": 3.0,
+                     "dealsBOrBetter": 4.0, "draftedStarter": 0.1, "treeMember": 0.5 },
+    "words": [ { "word": "Lock", "from": 30 }, { "word": "Strong", "from": 22 }, { "word": "On the bubble", "from": 15 },
+               { "word": "Long shot", "from": -1000 } ]                            // placeholder (#119) thresholds
+  },
+
+  // ---- a voter's odds of a yes: the case word sets the base, his lean moves it, a long wait helps a little (Q5)
+  "odds": {
+    "base": { "Lock": 0.995, "Strong": 0.88, "On the bubble": 0.78, "Long shot": 0.5 }, // placeholder (#119)
+    "lean": 0.04,              // placeholder (#119): an analytics writer on the measured value, a hot-take host on stars
+                               // and titles (each -1..+1 against the ballot), a beat writer on his market's own man
+    "waitPerSeason": 0.003, "waitMax": 0.03 // placeholder (#119)
+  },
+
+  // ---- you (section 8): a former player or coach of yours inducted names you; a small reputation nod (#16)
+  "yourNod": 0.2,              // placeholder (#119)
+
+  // ---- the set history (Q6): its classes inducted by the same strict standard, so the hall is full from day one.
+  // The shipped 1946-2026 history isn't built yet: these classes are generated people (placeholder (#119)).
+  "seed": {
+    "firstClassAfter": 17,     // placeholder (#119): the first class this many years after the league was founded
+    "classSize": [0.12, 0.25, 0.3, 0.23, 0.1], // placeholder (#119): odds of 0, 1, 2, 3, 4 a year (about 2)
+    "routes": { "player": 0.8, "coach": 0.1, "contributor": 0.1 } // placeholder (#119)
+  },
+
+  // ---- soak (proposal's soak checks): a long career for the "1 in 200" check
+  "longCareer": 8              // placeholder (#119): seasons played
+}

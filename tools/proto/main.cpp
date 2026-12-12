@@ -34,12 +34,16 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/depth.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/fan_voice.h"
+#include "footballmgmt/posts.h"
 #include "footballmgmt/fa_engine.h"
 #include "footballmgmt/free_agency.h"
+#include "footballmgmt/franchise.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/hub.h"
 #include "footballmgmt/hub_play.h"
 #include "footballmgmt/mood.h"
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/preseason.h"
@@ -324,7 +328,7 @@ const std::vector<Section> kSections = {
     {"Staff", {"Staff chart", "Staff log"}},
     {"Scouting", {"Draft room", "Draft results"}},
     {"Transactions", {"Expiring contracts", "Negotiation", "Contract", "Free agency", "Trades", "Transaction log"}},
-    {"League", {"Standings", "Schedule and results", "News"}},
+    {"League", {"Standings", "Schedule and results", "Futures", "News", "Voices", "Season review", "Following"}},
     {"Data hub", {"Stats", "Advanced"}}, // #14 Part C: Stats (traditional) and Advanced (the catalogue)
 };
 
@@ -469,6 +473,11 @@ struct App {
     std::string player;     // a player page is open (over the screen), "" = none
     std::string boxGame;    // a box score is open (over the screen)
     std::string recapView = "Our game";
+    // #124 the season in review: the season (0 = the latest), the club the first tab reads ("" = yours), the page cached
+    int reviewSeason = 0;
+    std::string reviewTeam;
+    OJson reviewPage;
+    std::string reviewKey;
     std::string playerView = "Ratings";
     bool sidebarOpen = true, detailOpen = false, keepDetail = false; // keepDetail: the screenshot check (popups close when the window isn't focused)
     // the sim runs on a worker; the window shows only a progress line meanwhile (it never reads the World mid-day)
@@ -522,10 +531,10 @@ struct App {
     int planWeek = 1;          // the Preseason plan: the week a game is booked in
     bool planHome = true;      // ... at home or away
     std::string depthPick;     // the depth chart: "package/slot/rank" being filled
-    bool includeReserve = false, myNewsOnly = false;
+    bool includeReserve = false, myNewsOnly = false, voicesLeague = false;
     int faGroup = 0, schedWeek = 1, tradeTeam = 1;
     std::set<std::string> giveSel, getSel;
-    std::string tradeResult, confirmRelease;
+    std::string tradeResult, confirmRelease, voicesMsg;
     bool v2 = true;              // the second layout (F2 switches; --classic starts in the first)
     std::string rosterGroup;     // the roster's group filter ("" = all)
     char rosterSearch[64] = "";
@@ -534,6 +543,16 @@ struct App {
     HubFilter faFilter, tradeFilter;
     int tradeFindGroup = 0;
     bool tradeFindOpen = false;
+    // #86 the Transaction log's filters: club (0 yours, 1 league-wide, 2+ a team), type, other club (0 any), season, picks
+    int txTeam = 0, txType = 0, txOther = 0, txSeason = -1;
+    bool txPicks = false;
+    // #102 compare: whose staff the chart shows (0 yours, 1+ a team) and the two picked
+    int staffTeam = 0;
+    std::vector<std::string> cmpSel;
+    // #118 search; #101 the team picker on Following
+    char searchBuf[96] = "";
+    std::string searchFor;
+    int followTeamPick = 0;
     // standings cache (computed per day, not per frame)
     int standingsDay = -1;
     std::size_t standingsGames = 0;
@@ -637,6 +656,7 @@ struct App {
         case StopKind::DepthChart: go("Team", "Depth chart"); break;
         case StopKind::CheckIn: go("Team", "Game-day 48"); break;
         case StopKind::Career: go("Home", "Career"); break;
+        case StopKind::SeasonReview: go("League", "Season review"); reviewSeason = 0; reviewTeam.clear(); break;
         default: go("Home", v2 ? "Hub" : "Calendar"); break;
         }
     }
@@ -902,7 +922,12 @@ struct App {
     void transaction_log();
     void standings_screen(bool compact = false);
     void schedule();
+    void futures_screen();
     void news();
+    void voices();
+    void season_review_screen();
+    void following_screen();
+    void follow_bell(const std::string& id);
     void player_page();
     void box_score(const std::string& gameId);
     void stop_banner();
@@ -1203,6 +1228,7 @@ void App::stop_banner()
     case StopKind::DepthChart: ImGui::TextWrapped("Continue is held: your depth chart has empty starting spots. Fill them, or hand the chart to the head coach."); break;
     case StopKind::CheckIn: ImGui::TextWrapped("Game-day check-in: the doctor's report is in. Set your 48 for today's game (Team > Game-day 48), or take the staff's."); break;
     case StopKind::Career: ImGui::TextWrapped("Your career: openings, interviews and offers wait for you (Home > Career)."); break;
+    case StopKind::SeasonReview: ImGui::TextWrapped("The season in review: flip through the tabs, your team first (the picker reads any club's season). The almanac keeps it (League > Season review)."); break;
     case StopKind::Start: ImGui::TextWrapped("Your league is ready. Continue sims to the next stop; your staff handle what the prototype doesn't hand you."); break;
     default: break;
     }
@@ -1481,7 +1507,11 @@ void App::dispatch()
     else if (screen == "Stats") dh_stats();
     else if (screen == "Advanced") dh_advanced();
     else if (screen == "Schedule and results") schedule();
+    else if (screen == "Futures") futures_screen();
     else if (screen == "News") news();
+    else if (screen == "Voices") voices();
+    else if (screen == "Season review") season_review_screen();
+    else if (screen == "Following") following_screen();
 }
 
 void App::context()
@@ -1499,7 +1529,8 @@ void App::context()
     ImGui::Text("Roster %d / %d   PS %d", roster_count(w(), me()), roster_limit(w()), w().count(me(), Status::PracticeSquad));
     ImGui::Text("Cap room %s of %s", money(cap_room(w(), me(), cs)).c_str(), money(league_cap(w(), cs)).c_str());
     const auto ng = s->next_game();
-    if (ng.week) ImGui::Text("Next game: week %d, %s %s (%s)", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str(), record(ng.opponent).c_str());
+    if (ng.week && !ng.released) ImGui::Text("Next game: %s %s (dates at the schedule release)", ng.home ? "vs" : "at", tname(ng.opponent).c_str()); // #132 Q6
+    else if (ng.week) ImGui::Text("Next game: week %d, %s %s (%s)", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str(), record(ng.opponent).c_str());
     if (const GameResult* g = s->last_game()) {
         const bool home = g->home == me();
         const int us = home ? g->homeScore : g->awayScore, them = home ? g->awayScore : g->homeScore;
@@ -1743,10 +1774,7 @@ void App::recap()
     else {
         ImGui::SeparatorText("Headlines this week");
         int n = 0;
-        for (std::size_t i = w().news.size(); i > 0 && n < 30; --i) {
-            const NewsItem& it = w().news[i - 1];
-            if (it.day < w().today - 8) break;
-            if (it.tier != "headline") continue;
+        for (const NewsRow& it : s->headlines(w().today - 8, 30)) { // #118: muted groups stay out (never your own team's)
             ImGui::BulletText("%s", it.headline.c_str());
             ++n;
         }
@@ -2186,7 +2214,8 @@ void App::game_plan()
         planEditing = true;
     }
     const auto ng = s->next_game();
-    if (ng.week) ImGui::Text("Next game: week %d, %s %s", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str());
+    if (ng.week && !ng.released) ImGui::Text("Next game: %s %s (dates at the schedule release)", ng.home ? "vs" : "at", tname(ng.opponent).c_str());
+    else if (ng.week) ImGui::Text("Next game: week %d, %s %s", ng.week, ng.home ? "vs" : "at", tname(ng.opponent).c_str());
     else ImGui::TextColored(kDim, "No regular-season game left this season.");
     ImGui::TextColored(kDim, "Each part you set is used for every game until you hand it back; the rest stays your staff's call.");
     ImGui::TextColored(kDim, "Your staff draw up their plan on game day; the table below shows the last one beside what was used.");
@@ -2442,13 +2471,34 @@ void App::injuries()
 
 void App::staff_chart()
 {
-    ImGui::TextColored(kDim, "Staff are AI-run in the prototype (hiring, duties and practice are delegated).");
-    if (ImGui::BeginTable("staff", 4, kTable)) {
-        for (const char* c : {"Name", "Role", "Age", "Fit for role"}) ImGui::TableSetupColumn(c);
+    ImGui::TextColored(kDim, "Staff are AI-run in the prototype (hiring, duties and practice are delegated). Tick two of a kind to compare (#102); the bell follows (#101).");
+    // whose staff: yours, or any club's (to compare across clubs)
+    std::vector<std::string> clubs = {me()};
+    for (const auto& t : w().L.teams)
+        if (t.id != me()) clubs.push_back(t.id);
+    staffTeam = std::clamp(staffTeam, 0, static_cast<int>(clubs.size()) - 1);
+    ImGui::SetNextItemWidth(220);
+    if (ImGui::BeginCombo("Club##staffclub", staffTeam == 0 ? "Yours" : tname(clubs[static_cast<std::size_t>(staffTeam)]).c_str())) {
+        for (int i = 0; i < static_cast<int>(clubs.size()); ++i)
+            if (ImGui::Selectable(i == 0 ? "Yours" : tname(clubs[static_cast<std::size_t>(i)]).c_str(), i == staffTeam)) staffTeam = i;
+        ImGui::EndCombo();
+    }
+    const std::string club = clubs[static_cast<std::size_t>(staffTeam)];
+    if (ImGui::BeginTable("staff", 6, kTable)) {
+        for (const char* c : {"", "Name", "Role", "Age", "Fit for role", "Follow"}) ImGui::TableSetupColumn(c);
         ImGui::TableHeadersRow();
         for (const auto& st : w().st.staff) {
-            if (st.teamId != me()) continue;
+            if (st.teamId != club) continue;
+            ImGui::PushID(st.id.c_str());
             ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            bool on = std::find(cmpSel.begin(), cmpSel.end(), st.id) != cmpSel.end();
+            if (ImGui::Checkbox("##cmp", &on)) {
+                if (on) {
+                    cmpSel.push_back(st.id);
+                    if (cmpSel.size() > 2) cmpSel.erase(cmpSel.begin()); // two at a time, as for players
+                } else cmpSel.erase(std::remove(cmpSel.begin(), cmpSel.end(), st.id), cmpSel.end());
+            }
             ImGui::TableNextColumn();
             ImGui::Text("%s %s", st.first.c_str(), st.last.c_str());
             ImGui::TableNextColumn();
@@ -2456,11 +2506,47 @@ void App::staff_chart()
             ImGui::TableNextColumn();
             ImGui::Text("%d", st.age);
             ImGui::TableNextColumn();
-            auto it = st.roleFit.find(st.role);
-            ImGui::Text("%.1f", it == st.roleFit.end() ? 0.0 : it->second);
+            if (club == me()) {
+                auto it = st.roleFit.find(st.role);
+                ImGui::Text("%.1f", it == st.roleFit.end() ? 0.0 : it->second);
+            } else ImGui::TextColored(kDim, "(their club)");
+            ImGui::TableNextColumn();
+            follow_bell(st.id);
+            ImGui::PopID();
         }
         ImGui::EndTable();
     }
+    if (cmpSel.size() == 2) { // #102: the side by side, as your club sees them
+        ImGui::SeparatorText("Compare");
+        const OJson c = s->compare(cmpSel[0], cmpSel[1]);
+        if (c.contains("error")) ImGui::TextColored(kRed, "%s", c.at("error").get<std::string>().c_str());
+        else if (ImGui::BeginTable("cmp", 3, kTable)) {
+            ImGui::TableSetupColumn("");
+            ImGui::TableSetupColumn(c.at("a").at("name").get<std::string>().c_str());
+            ImGui::TableSetupColumn(c.at("b").at("name").get<std::string>().c_str());
+            ImGui::TableHeadersRow();
+            std::string cmpSection;
+            for (const auto& r : c.at("rows")) {
+                auto str = [](const OJson& x) { return x.is_string() ? x.get<std::string>() : x.dump(); };
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                if (r.at("section").get<std::string>() != cmpSection) {
+                    cmpSection = r.at("section").get<std::string>();
+                    ImGui::TextColored(kGold, "%s", cmpSection.c_str());
+                    ImGui::TableNextRow();
+                    ImGui::TableNextColumn();
+                }
+                ImGui::TextUnformatted(r.at("label").get<std::string>().c_str());
+                const std::string better = r.at("better").get<std::string>();
+                ImGui::TableNextColumn();
+                ImGui::TextColored(better == "a" ? kGreen : ImVec4(1, 1, 1, 1), "%s", str(r.at("a")).c_str());
+                ImGui::TableNextColumn();
+                ImGui::TextColored(better == "b" ? kGreen : ImVec4(1, 1, 1, 1), "%s", str(r.at("b")).c_str());
+            }
+            ImGui::EndTable();
+        }
+    }
+    if (club != me()) return;
     ImGui::SeparatorText("Who handles what");
     for (const auto& [duty, holders] : w().teams.at(me()).duties) {
         std::string h;
@@ -2713,9 +2799,19 @@ void App::draft_room()
     ImGui::BeginChild("board", ImVec2(wHalf, h));
     ImGui::TextColored(kGold, "Your board");
     ImGui::SameLine();
-    ImGui::TextColored(kDim, "(your scouts' order; players still there)");
-    if (ImGui::BeginTable("board", c.yours ? 7 : 6, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* col : {"#", "Player", "Pos", "Age", "Ovr", "Pot"}) ImGui::TableSetupColumn(col);
+    ImGui::TextColored(kDim, "(your scouts' order; players still there; Tier = his round grade, vs = the consensus rank minus yours)");
+    // #38: the public rank of each prospect (read once per pick, not every frame)
+    static int consDay = -1;
+    static std::size_t consPicks = 0;
+    static std::map<std::string, int> cons;
+    if (consDay != w().today || consPicks != w().draftHistory.size()) {
+        consDay = w().today;
+        consPicks = w().draftHistory.size();
+        cons.clear();
+        for (const auto& e : consensus_on(w(), 0, -1)) cons[e.playerId] = e.rank;
+    }
+    if (ImGui::BeginTable("board", c.yours ? 10 : 9, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* col : {"#", "Player", "Pos", "Age", "Ovr", "Pot", "Tier", "vs", "Grade"}) ImGui::TableSetupColumn(col);
         if (c.yours) ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 64);
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableHeadersRow();
@@ -2737,6 +2833,19 @@ void App::draft_room()
             ImGui::Text("%d", p->overall);
             ImGui::TableNextColumn();
             ImGui::Text("%d", p->potential(w().pd));
+            ImGui::TableNextColumn();
+            {
+                const int tier = tier_of_value(w(), b.value);
+                ImGui::TextUnformatted(tier <= 7 ? fmt("R%d", tier).c_str() : tier == 8 ? "PFA" : "-");
+            }
+            ImGui::TableNextColumn();
+            {
+                const int cr = cons.count(p->id) ? cons.at(p->id) : 0;
+                if (cr > 0 && cr <= 200) ImGui::TextColored(cr - b.rank >= 15 ? kGold : kDim, "%+d", cr - b.rank);
+                else ImGui::TextColored(kDim, "UR");
+            }
+            ImGui::TableNextColumn();
+            if (c.yours) ImGui::TextUnformatted(s->pick_preview(p->id).letter.c_str()); // #76 Q6: your staff's grade before you confirm
             if (c.yours) {
                 ImGui::TableNextColumn();
                 ImGui::PushID(p->id.c_str());
@@ -2757,8 +2866,8 @@ void App::draft_room()
     // the picks so far
     ImGui::BeginChild("picks", ImVec2(0, h));
     ImGui::TextColored(kGold, "The picks");
-    if (ImGui::BeginTable("picks", 5, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* col : {"Pick", "Rd", "Team", "Player", "Pos"}) ImGui::TableSetupColumn(col);
+    if (ImGui::BeginTable("picks", 8, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* col : {"Pick", "Rd", "Team", "Player", "Pos", "Tag", "Grades", "Why"}) ImGui::TableSetupColumn(col);
         ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableHeadersRow();
         const auto& hist = w().draftHistory;
@@ -2776,6 +2885,23 @@ void App::draft_room()
             player_link(d.playerId);
             ImGui::TableNextColumn();
             if (const Player* p = w().player(d.playerId)) ImGui::TextUnformatted(p->position.c_str());
+            // #38 6: reach or steal against the consensus and your board; #76: the instant grades; #109: the reason
+            ImGui::TableNextColumn();
+            const PickTags tags = s->pick_tags_of(d);
+            ImGui::TextColored(kDim, "%s%s%s", tags.consensus.c_str(), tags.yours.empty() ? "" : " / ", tags.yours.c_str());
+            ImGui::TableNextColumn();
+            std::string grades;
+            if (const PickGrade* g = s->pick_grades(d.playerId))
+                for (const auto& n : g->night) grades += (grades.empty() ? "" : " ") + n.grader.substr(0, 1) + ":" + n.letter;
+            ImGui::TextUnformatted(grades.c_str());
+            if (ImGui::IsItemHovered())
+                if (const PickGrade* g = s->pick_grades(d.playerId)) {
+                    std::string tip;
+                    for (const auto& n : g->night) tip += n.grader + " " + n.letter + ": " + n.reason + "\n";
+                    ImGui::SetTooltip("%s", tip.c_str());
+                }
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", d.reason.c_str());
         }
         ImGui::EndTable();
     }
@@ -2789,8 +2915,17 @@ void App::draft_results()
     for (const auto& d : w().draftHistory) year = std::max(year, d.year);
     if (!year) { ImGui::TextColored(kDim, "No draft yet."); return; }
     ImGui::Text("The %d draft: the first round and your picks", year);
-    if (ImGui::BeginTable("draft", 6, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* c : {"Pick", "Round", "Team", "Player", "Pos", "Note"}) ImGui::TableSetupColumn(c);
+    // #76 your class's grades; #109 the analysts' mocks against what happened
+    for (const ClassGrade* cg : team_classes(w(), me()))
+        if (cg->year == year) {
+            std::string line;
+            for (const auto& n : cg->night) line += (line.empty() ? "" : ", ") + n.grader + " " + n.letter;
+            ImGui::TextColored(kGold, "Your class on draft night: %s%s", line.c_str(), cg->locked ? (", 3-year hindsight " + cg->grade3).c_str() : "");
+        }
+    for (const auto& r : mock_track_records(w()))
+        if (r.mocks > 0) ImGui::TextColored(kDim, "%s: %.1f of 32 first-rounders right, %.1f exact (%d drafts)", r.name.c_str(), r.right, r.exact, r.mocks);
+    if (ImGui::BeginTable("draft", 8, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* c : {"Pick", "Round", "Team", "Player", "Pos", "Note", "Grades", "Why"}) ImGui::TableSetupColumn(c);
         ImGui::TableHeadersRow();
         for (const auto& d : w().draftHistory) {
             if (d.year != year || (d.team != me() && d.round > 1)) continue;
@@ -2807,6 +2942,15 @@ void App::draft_results()
             if (const Player* p = w().player(d.playerId)) ImGui::TextUnformatted(p->position.c_str());
             ImGui::TableNextColumn();
             ImGui::TextColored(kDim, "%s", d.note.c_str());
+            ImGui::TableNextColumn();
+            std::string grades;
+            if (const PickGrade* g = pick_grade_of(w(), d.playerId)) {
+                for (const auto& n : g->night) grades += (grades.empty() ? "" : " ") + n.grader.substr(0, 1) + ":" + n.letter;
+                if (!g->career.empty()) grades += "  hindsight " + (g->locked ? g->grade3 : g->career);
+            }
+            ImGui::TextUnformatted(grades.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", d.reason.c_str());
         }
         ImGui::EndTable();
     }
@@ -3168,20 +3312,69 @@ void App::trades()
 
 void App::transaction_log()
 {
-    std::vector<const Transaction*> list;
-    for (const auto& t : w().log)
-        if (t.teamId == me() && t.kind != "event") list.push_back(&t);
-    if (ImGui::BeginTable("tx", 4, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
-        for (const char* c : {"Date", "Kind", "Player", "Detail"}) ImGui::TableSetupColumn(c);
+    // #86: the one log, filtered - by club (a team page's Transactions tab is this opened on the club), type, the other
+    // club, season and picks only; kinds in no type are your own club's business ("Other", your club only)
+    std::vector<std::string> clubs;
+    for (const auto& t : w().L.teams) clubs.push_back(t.id);
+    auto club_label = [&](int i) { return i == 0 ? std::string("Your club") : i == 1 ? std::string("League-wide") : tname(clubs[static_cast<std::size_t>(i - 2)]); };
+    auto other_label = [&](int i) { return i == 0 ? std::string("Any") : tname(clubs[static_cast<std::size_t>(i - 1)]); };
+    const auto types = tx_types(w());
+    ImGui::SetNextItemWidth(200);
+    if (ImGui::BeginCombo("Club##tx", club_label(txTeam).c_str())) {
+        for (int i = 0; i < static_cast<int>(clubs.size()) + 2; ++i)
+            if (ImGui::Selectable(club_label(i).c_str(), i == txTeam)) txTeam = i;
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(200);
+    const std::string typeLabel = txType == 0 ? "Every type" : txType <= static_cast<int>(types.size()) ? types[static_cast<std::size_t>(txType - 1)].label : "Other";
+    if (ImGui::BeginCombo("Type##tx", typeLabel.c_str())) {
+        if (ImGui::Selectable("Every type", txType == 0)) txType = 0;
+        for (int i = 0; i < static_cast<int>(types.size()); ++i)
+            if (ImGui::Selectable(types[static_cast<std::size_t>(i)].label.c_str(), txType == i + 1)) txType = i + 1;
+        if (ImGui::Selectable("Other (your club only)", txType == static_cast<int>(types.size()) + 1)) txType = static_cast<int>(types.size()) + 1;
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(200);
+    if (ImGui::BeginCombo("With##tx", other_label(txOther).c_str())) {
+        for (int i = 0; i <= static_cast<int>(clubs.size()); ++i)
+            if (ImGui::Selectable(other_label(i).c_str(), i == txOther)) txOther = i;
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(90);
+    ImGui::InputInt("Season (-1 all)", &txSeason, 0);
+    ImGui::SameLine();
+    ImGui::Checkbox("Picks only", &txPicks);
+    TxFilter f;
+    f.team = txTeam == 0 ? me() : txTeam == 1 ? std::string() : clubs[static_cast<std::size_t>(txTeam - 2)];
+    f.type = txType == 0 ? "" : txType <= static_cast<int>(types.size()) ? types[static_cast<std::size_t>(txType - 1)].id : "other";
+    f.other = txOther == 0 ? "" : clubs[static_cast<std::size_t>(txOther - 1)];
+    f.season = txSeason;
+    f.picksOnly = txPicks;
+    f.max = 2000;
+    if (!f.team.empty() && !f.other.empty() && (f.type.empty() || f.type == "trades")) {
+        ImGui::TextColored(kGold, "%s", s->trades_summary(f.team, f.other).line.c_str());
+        if (f.team == me()) {
+            const std::string line = s->trade_history_line(f.other);
+            if (!line.empty()) ImGui::TextColored(kDim, "On the trade screen: %s", line.c_str());
+        }
+    }
+    const std::vector<TxRow> list = s->transactions(f);
+    if (ImGui::BeginTable("tx", 5, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        for (const char* c : {"Date", "Club", "Kind", "Player", "Detail"}) ImGui::TableSetupColumn(c);
         ImGui::TableHeadersRow();
         ImGuiListClipper clip;
         clip.Begin(static_cast<int>(list.size()));
         while (clip.Step())
             for (int i = clip.DisplayStart; i < clip.DisplayEnd; ++i) {
-                const Transaction& t = *list[list.size() - 1 - static_cast<std::size_t>(i)];
+                const TxRow& t = list[static_cast<std::size_t>(i)];
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
                 ImGui::TextColored(kDim, "%s", date_label(t.day).c_str());
+                ImGui::TableNextColumn();
+                ImGui::Text("%s%s%s", t.team.c_str(), t.other.empty() ? "" : " / ", t.other.c_str());
                 ImGui::TableNextColumn();
                 ImGui::TextUnformatted(t.kind.c_str());
                 ImGui::TableNextColumn();
@@ -3189,7 +3382,24 @@ void App::transaction_log()
                 if (!t.playerId.empty()) player_link(t.playerId);
                 ImGui::PopID();
                 ImGui::TableNextColumn();
-                ImGui::TextUnformatted((t.line.empty() ? t.detail : t.line).c_str());
+                if (!t.trade) {
+                    ImGui::TextUnformatted(t.line.c_str());
+                    continue;
+                }
+                // a deal: what each side gave, its GM, the signing grades and the hindsight grade, the winner picked out
+                for (const TradeSide& sd : t.sides) {
+                    std::string gave;
+                    for (const auto& id : sd.players)
+                        if (const Player* p = w().player(id)) gave += (gave.empty() ? "" : ", ") + p->position + " " + p->name();
+                    for (const auto& id : sd.picks) gave += (gave.empty() ? "" : ", ") + std::string("pick ") + id;
+                    std::string signing;
+                    for (const auto& g : sd.signing) signing += (signing.empty() ? "" : " ") + g;
+                    const bool won = t.winner == sd.team;
+                    ImGui::TextColored(won ? kGreen : ImVec4(1, 1, 1, 1), "%s (%s) gave %s · at signing %s · hindsight %s%s", sd.team.c_str(), holder_name(w(), sd.gm).c_str(),
+                                       gave.empty() ? "nothing" : gave.c_str(), signing.empty() ? "-" : signing.c_str(), sd.hindsight.empty() ? "-" : sd.hindsight.c_str(),
+                                       sd.hindsight.empty() || sd.settled ? "" : " (running)");
+                }
+                if (t.winner == "even") ImGui::TextColored(kDim, "even");
             }
         ImGui::EndTable();
     }
@@ -3259,6 +3469,34 @@ void App::schedule()
 {
     const int weeks = static_cast<int>(w().year.weekGames.size());
     if (weeks == 0) { ImGui::TextColored(kDim, "No schedule yet."); return; }
+    if (!schedule_released(w())) {
+        // #132 Q6: before the release day the opponents are known (the formula) but not the dates
+        int release = 0;
+        for (const auto& e : w().year.events)
+            if (e.id == "schedule_release") release = e.day;
+        ImGui::TextColored(kDim, "The schedule is released on %s. Your opponents are set by the formula; the dates come then.", date_label(release).c_str());
+        if (ImGui::BeginTable("opponents", 2, kTable)) {
+            ImGui::TableSetupColumn("Home", ImGuiTableColumnFlags_WidthFixed, 300);
+            ImGui::TableSetupColumn("Away", ImGuiTableColumnFlags_WidthFixed, 300);
+            ImGui::TableHeadersRow();
+            std::vector<std::string> home, away;
+            for (const auto& g : w().season.schedule.games) {
+                if (g.home == me()) home.push_back(tname(g.away));
+                if (g.away == me()) away.push_back(tname(g.home));
+            }
+            std::sort(home.begin(), home.end());
+            std::sort(away.begin(), away.end());
+            for (std::size_t i = 0; i < std::max(home.size(), away.size()); ++i) {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::TextUnformatted(i < home.size() ? home[i].c_str() : "");
+                ImGui::TableNextColumn();
+                ImGui::TextUnformatted(i < away.size() ? away[i].c_str() : "");
+            }
+            ImGui::EndTable();
+        }
+        return;
+    }
     schedWeek = std::clamp(schedWeek, 1, weeks);
     ImGui::SetNextItemWidth(200);
     ImGui::SliderInt("Week", &schedWeek, 1, weeks);
@@ -3266,10 +3504,13 @@ void App::schedule()
     if (ImGui::SmallButton("This week")) schedWeek = std::max(1, w().current_week());
     ImGui::SameLine();
     ImGui::TextColored(kDim, "%s", date_label(w().year.weekGames[static_cast<std::size_t>(schedWeek - 1)]).c_str());
-    if (ImGui::BeginTable("sched", 3, kTable)) {
+    const bool lines = s->lines_on(); // #126: the book's line under the teams
+    if (ImGui::BeginTable("sched", lines ? 5 : 4, kTable)) {
         ImGui::TableSetupColumn("Away", ImGuiTableColumnFlags_WidthFixed, 300);
         ImGui::TableSetupColumn("Home", ImGuiTableColumnFlags_WidthFixed, 300);
+        ImGui::TableSetupColumn("Slot", ImGuiTableColumnFlags_WidthFixed, 120); // #132 Q2
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 80);
+        if (lines) ImGui::TableSetupColumn("Line", ImGuiTableColumnFlags_WidthFixed, 360);
         ImGui::TableHeadersRow();
         for (const auto& g : w().season.schedule.games) {
             if (g.week != schedWeek) continue;
@@ -3283,9 +3524,81 @@ void App::schedule()
             ImGui::TableNextColumn();
             ImGui::TextColored(c, "%s%s", tname(g.home).c_str(), r ? fmt("  %d", r->homeScore).c_str() : "");
             ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s%s", g.slot.c_str(), g.flexed ? " (flexed)" : "");
+            ImGui::TableNextColumn();
             ImGui::PushID(g.id.c_str());
             if (r && s->engine().box(g.id) && ImGui::SmallButton("box score")) boxGame = g.id;
             ImGui::PopID();
+            if (lines) {
+                ImGui::TableNextColumn();
+                if (const GameLine* l = s->line(g.id)) {
+                    const std::string res = line_result_text(w(), *l), open = line_open_text(w(), *l);
+                    ImGui::TextColored(r ? kDim : ImVec4(1, 1, 1, 1), "%s", (res.empty() ? line_text(w(), *l) : res).c_str());
+                    if (!open.empty() && res.empty()) {
+                        ImGui::SameLine();
+                        ImGui::TextColored(kDim, "(%s)", open.c_str());
+                    }
+                    if (ImGui::IsItemHovered() || ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem)) {
+                        std::string tip;
+                        for (const auto& m : l->moves) tip += date_label(m.day).substr(0, 6) + "  " + m.why + "\n";
+                        if (!l->weather.empty()) tip += "Forecast: " + l->weather + "\n";
+                        char pub[64];
+                        std::snprintf(pub, sizeof pub, "Bets on %s: %.0f %%", w().L.team(l->home).name.c_str(), 100.0 * l->publicHome);
+                        tip += pub;
+                        ImGui::SetTooltip("%s", tip.c_str());
+                    }
+                } else ImGui::TextColored(kDim, "-");
+            }
+        }
+        ImGui::EndTable();
+    }
+}
+
+// #126 the futures page: the book's preseason win totals, title and division odds (opened and now), graded at the
+// season's end, beside the experts' preseason picks (#55, not built yet), and each team's record against the spread
+void App::futures_screen()
+{
+    if (!s->lines_on()) { ImGui::TextColored(kDim, "Betting lines are off in this league (league setting)."); return; }
+    const FuturesBoard* F = s->futures();
+    if (!F) { ImGui::TextColored(kDim, "The book opens its futures the Monday before week 1."); return; }
+    ImGui::TextColored(kGold, "%s futures, %d", book_name(w()).c_str(), F->season);
+    ImGui::TextColored(kDim, "Opened %s, last moved %s. The experts' preseason picks (#55) aren't built yet.", date_label(F->openDay).c_str(), date_label(F->updatedDay).c_str());
+    if (F->graded)
+        ImGui::Text("Graded: champion %s; win totals %d over, %d under, %d push; off by %.1f wins a team", F->champion.empty() ? "-" : tname(F->champion).c_str(), F->overs, F->unders,
+                    F->pushes, F->winTotalMiss);
+    auto ml = [](int v) { return v > 0 ? "+" + std::to_string(v) : std::to_string(v); };
+    if (ImGui::BeginTable("futures", 8, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+        ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_WidthFixed, 240);
+        ImGui::TableSetupColumn("Win total", ImGuiTableColumnFlags_WidthFixed, 80);
+        ImGui::TableSetupColumn("Projected", ImGuiTableColumnFlags_WidthFixed, 80);
+        ImGui::TableSetupColumn("Title (opened)", ImGuiTableColumnFlags_WidthFixed, 130);
+        ImGui::TableSetupColumn("Division (opened)", ImGuiTableColumnFlags_WidthFixed, 130);
+        ImGui::TableSetupColumn("ATS", ImGuiTableColumnFlags_WidthFixed, 70);
+        ImGui::TableSetupColumn("O/U", ImGuiTableColumnFlags_WidthFixed, 70);
+        ImGui::TableSetupColumn("Result", ImGuiTableColumnFlags_WidthFixed, 140);
+        ImGui::TableHeadersRow();
+        std::vector<const FutureRow*> rows;
+        for (const auto& r : F->rows) rows.push_back(&r);
+        std::stable_sort(rows.begin(), rows.end(), [](const FutureRow* a, const FutureRow* b) { return a->titleChance > b->titleChance; });
+        for (const FutureRow* r : rows) {
+            const AtsRecord a = s->ats(r->team);
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(r->team == me() ? kGold : ImVec4(1, 1, 1, 1), "%s", tname(r->team).c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text("%.1f", r->winTotal);
+            ImGui::TableNextColumn();
+            ImGui::Text("%.1f", r->projWins);
+            ImGui::TableNextColumn();
+            ImGui::Text("%s (%s)", ml(r->titleOdds).c_str(), ml(r->titleOddsOpen).c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text("%s (%s)", ml(r->divOdds).c_str(), ml(r->divOddsOpen).c_str());
+            ImGui::TableNextColumn();
+            ImGui::Text("%d-%d-%d", a.covers, a.fails, a.pushes);
+            ImGui::TableNextColumn();
+            ImGui::Text("%d-%d-%d", a.overs, a.unders, a.ouPushes);
+            ImGui::TableNextColumn();
+            if (F->graded) ImGui::Text("%d wins, %s%s", r->wins, r->winTotalResult.c_str(), r->wonTitle ? ", champion" : r->wonDivision ? ", division" : "");
         }
         ImGui::EndTable();
     }
@@ -3293,30 +3606,277 @@ void App::schedule()
 
 void App::news()
 {
-    ImGui::Checkbox("My team only", &myNewsOnly);
-    if (ImGui::BeginTable("news", 3, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
+    // #118 search: news, the Transaction log and History, results grouped
+    ImGui::SetNextItemWidth(320);
+    if (ImGui::InputTextWithHint("##search", "Search a name, a team or a season", searchBuf, sizeof searchBuf, ImGuiInputTextFlags_EnterReturnsTrue)) searchFor = searchBuf;
+    ImGui::SameLine();
+    if (ImGui::Button("Search")) searchFor = searchBuf;
+    if (!searchFor.empty()) {
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Clear search")) { searchFor.clear(); searchBuf[0] = 0; }
+        const auto hits = s->search(searchFor);
+        if (hits.empty()) ImGui::TextColored(kDim, "Nothing found for \"%s\".", searchFor.c_str());
+        std::string group;
+        for (std::size_t i = 0; i < hits.size(); ++i) {
+            const SearchHit& h = hits[i];
+            if (h.group != group) ImGui::TextColored(kGold, "%s", (group = h.group).c_str());
+            ImGui::PushID(static_cast<int>(i));
+            if (w().player(h.id)) {
+                ImGui::Bullet();
+                player_link(h.id);
+                ImGui::SameLine();
+                ImGui::TextColored(kDim, "%s", h.text.c_str());
+            } else ImGui::BulletText("%s%s", h.day >= 0 ? (date_label(h.day) + "  ").c_str() : "", h.text.c_str());
+            ImGui::PopID();
+        }
+        ImGui::Separator();
+    }
+    // #118 the filters (remembered: each change goes to the session), Reset, the headline muting
+    NewsPrefs np = s->news_prefs();
+    bool changed = false;
+    const auto groups = news_groups(w());
+    ImGui::TextColored(kDim, "Groups (none ticked = all):");
+    for (std::size_t i = 0; i < groups.size(); ++i) {
+        bool on = np.groups.count(groups[i].id) > 0;
+        if (i % 5 != 0) ImGui::SameLine();
+        if (ImGui::Checkbox(groups[i].label.c_str(), &on)) {
+            if (on) np.groups.insert(groups[i].id);
+            else np.groups.erase(groups[i].id);
+            changed = true;
+        }
+    }
+    bool mine = np.team == me();
+    if (ImGui::Checkbox("My team only", &mine)) { np.team = mine ? me() : ""; changed = true; }
+    ImGui::SameLine();
+    changed |= ImGui::Checkbox("My division", &np.myDivision);
+    ImGui::SameLine();
+    changed |= ImGui::Checkbox("My shortlists", &np.shortlists);
+    ImGui::SameLine();
+    changed |= ImGui::Checkbox("Following", &np.following);
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Reset")) s->reset_news();
+    if (changed) message = s->set_news_filters(np);
+    if (ImGui::TreeNode("Keep out of my headlines (Home card, recap, tickers; your own team's news always shows)")) {
+        std::vector<std::string> muted(np.muted.begin(), np.muted.end());
+        bool mchanged = false;
+        for (const auto& g : groups) {
+            bool m = np.muted.count(g.id) > 0;
+            if (ImGui::Checkbox(("##mute" + g.id).c_str(), &m)) {
+                if (m) muted.push_back(g.id);
+                else muted.erase(std::remove(muted.begin(), muted.end(), g.id), muted.end());
+                mchanged = true;
+            }
+            ImGui::SameLine();
+            ImGui::TextUnformatted(g.label.c_str());
+        }
+        if (mchanged) message = s->mute_headlines(muted);
+        ImGui::TreePop();
+    }
+    std::map<std::string, std::string> label;
+    for (const auto& g : groups) label[g.id] = g.label;
+    if (ImGui::BeginTable("news", 4, kTable, ImVec2(0, ImGui::GetContentRegionAvail().y))) {
         ImGui::TableSetupColumn("Date", ImGuiTableColumnFlags_WidthFixed, 110);
         ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_WidthFixed, 60);
+        ImGui::TableSetupColumn("Group", ImGuiTableColumnFlags_WidthFixed, 150);
         ImGui::TableSetupColumn("Headline", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableHeadersRow();
-        int n = 0;
-        for (std::size_t i = w().news.size(); i > 0 && n < 400; --i) {
-            const NewsItem& it = w().news[i - 1];
-            if (myNewsOnly && it.team != me()) continue;
-            ++n;
+        int i = 0;
+        for (const NewsRow& it : s->news(400)) {
+            ++i;
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
             ImGui::TextColored(kDim, "%s", date_label(it.day).c_str());
             ImGui::TableNextColumn();
             ImGui::TextUnformatted(it.team.c_str());
             ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s%s", label[it.group].c_str(), it.rumour ? " (rumour)" : "");
+            ImGui::TableNextColumn();
             ImGui::TextColored(it.tier == "headline" ? kGold : ImVec4(1, 1, 1, 1), "%s", it.headline.c_str());
+            if (it.kind == "season_review") { // #124: the headline links to the review
+                ImGui::SameLine();
+                ImGui::PushID(static_cast<int>(i));
+                if (ImGui::SmallButton("Read it")) { go("League", "Season review"); reviewSeason = 0; reviewTeam.clear(); }
+                ImGui::PopID();
+            }
         }
         ImGui::EndTable();
     }
 }
 
+// #124 the season in review: the tabs (the first a club's season, with the team picker), the almanac's seasons
+void App::season_review_screen()
+{
+    const std::vector<int> seasons = s->season_reviews();
+    if (seasons.empty()) { ImGui::TextColored(kDim, "The season in review opens the day after the awards."); return; }
+    const std::string key = std::to_string(reviewSeason) + "|" + reviewTeam + "|" + std::to_string(w().today);
+    if (key != reviewKey) { reviewPage = s->season_review(reviewSeason, reviewTeam); reviewKey = key; }
+    if (!reviewPage.is_object()) return;
+    const OJson& r = reviewPage;
+    ImGui::SetNextItemWidth(120);
+    if (ImGui::BeginCombo("Season", std::to_string(r.value("season", 0)).c_str())) {
+        for (auto it = seasons.rbegin(); it != seasons.rend(); ++it)
+            if (ImGui::Selectable(std::to_string(*it).c_str(), *it == r.value("season", 0))) reviewSeason = *it;
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine(0, 20);
+    ImGui::SetNextItemWidth(260);
+    const std::string team = r.value("team", "");
+    if (ImGui::BeginCombo("Team", team.empty() ? "-" : tname(team).c_str())) {
+        for (const auto& t : r.at("picker"))
+            if (ImGui::Selectable(t.value("name", "").c_str(), t.value("id", "") == team)) reviewTeam = t.value("id", "");
+        ImGui::EndCombo();
+    }
+    ImGui::TextColored(kGold, "%s", r.value("title", "").c_str());
+    if (ImGui::BeginTabBar("##review")) {
+        for (const auto& t : r.at("tabs")) {
+            if (!ImGui::BeginTabItem((t.value("title", "") + "##" + t.value("id", "")).c_str())) continue;
+            ImGui::BeginChild("##reviewTab", ImVec2(0, ImGui::GetContentRegionAvail().y));
+            int k = 0;
+            for (const auto& sec : t.at("sections")) {
+                ImGui::SeparatorText(sec.value("title", "").c_str());
+                if (sec.contains("note")) ImGui::TextColored(kDim, "%s", sec.value("note", "").c_str());
+                for (const auto& c : sec.at("cards")) {
+                    ImGui::PushID(k++);
+                    ImGui::TextColored(kGold, "%s", c.value("title", "").c_str());
+                    ImGui::TextWrapped("%s", c.value("blurb", "").c_str());
+                    for (const auto& l : c.value("links", OJson::array()))
+                        if (l.value("kind", "") == "player") { ImGui::SameLine(); player_link(l.value("id", "")); }
+                    ImGui::PopID();
+                }
+            }
+            if (ImGui::CollapsingHeader("Not built yet")) {
+                for (const auto& n : r.at("notBuilt")) ImGui::BulletText("%s", n.get<std::string>().c_str());
+            }
+            ImGui::EndChild();
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
+}
+
+// News -> Voices (#56 posts, #121 the fans' lines and Monday talk radio, #122 community work), and your Q6 social media
+// line and #122 community programme.
+void App::voices()
+{
+    const std::string team = voicesLeague ? "" : me();
+    ImGui::Checkbox("League (off: my team)", &voicesLeague);
+    ImGui::SameLine(0, 30);
+    ImGui::Text("Social media line: %s", social_line_label(w(), social_line(w(), me())).c_str());
+    for (const char* l : {"open", "careful", "locked"}) {
+        ImGui::SameLine();
+        if (ImGui::SmallButton(fmt("%s##line", social_line_label(w(), l).c_str()).c_str())) {
+            const std::string why = s->set_social_line(l);
+            voicesMsg = why;
+        }
+    }
+    ImGui::SameLine(0, 30);
+    ImGui::Text("Community programme: %s", community_programme_choice(w(), me()).c_str());
+    for (const char* c : {"run", "skip", "staff"}) {
+        ImGui::SameLine();
+        if (ImGui::SmallButton(fmt("%s##prog", c).c_str())) s->set_community_programme(c);
+    }
+    if (!voicesMsg.empty()) ImGui::TextColored(kRed, "%s", voicesMsg.c_str());
+    const float h = ImGui::GetContentRegionAvail().y;
+    ImGui::SeparatorText("Posts");
+    if (ImGui::BeginTable("posts", 4, kTable, ImVec2(0, h * 0.45f))) {
+        for (const char* c : {"Date", "Player", "Post", "After"}) ImGui::TableSetupColumn(c, std::string(c) == "Post" ? ImGuiTableColumnFlags_WidthStretch : 0);
+        ImGui::TableHeadersRow();
+        for (const Post* p : posts_feed(w(), team, 300)) {
+            const Player* pl = w().player(p->playerId);
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", date_label(p->day).c_str());
+            ImGui::TableNextColumn();
+            ImGui::PushID(static_cast<const void*>(p));
+            if (pl) player_link(p->playerId);
+            else ImGui::TextUnformatted(p->playerId.c_str());
+            ImGui::PopID();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(p->tone == "positive" ? ImVec4(1, 1, 1, 1) : p->tone == "neutral" ? kDim : kRed, "%s", p->text.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", p->cause.c_str());
+        }
+        ImGui::EndTable();
+    }
+    ImGui::SeparatorText("Fans");
+    if (ImGui::BeginTable("fanlines", 4, kTable, ImVec2(0, h * 0.25f))) {
+        for (const char* c : {"Date", "Team", "Fans", "Line"}) ImGui::TableSetupColumn(c, std::string(c) == "Line" ? ImGuiTableColumnFlags_WidthStretch : 0);
+        ImGui::TableHeadersRow();
+        for (const FanLine* f : fan_lines(w(), team, 200)) {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextColored(kDim, "%s", date_label(f->day).c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(f->team.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(f->type.c_str());
+            ImGui::TableNextColumn();
+            ImGui::TextColored(f->moved >= 0 ? kGreen : kRed, "%s", f->text.c_str());
+        }
+        ImGui::EndTable();
+    }
+    if (const RadioShow* r = latest_radio(w(), me())) {
+        ImGui::SeparatorText(fmt("Talk radio, %s", date_label(r->day).c_str()).c_str());
+        for (const auto& c : r->calls) ImGui::TextWrapped("%s", c.second.c_str());
+    }
+    ImGui::SeparatorText("Community work this season");
+    for (const CommunityEvent* e : community_events(w(), team, w().year.season)) ImGui::Text("%s  %s", date_label(e->day).c_str(), e->text.c_str());
+}
+
 // ---------------------------------------------------------------- pages
+
+// #101 the bell: follow or unfollow anyone (a player, any staff member) or a team; "remind me in 14 days"
+void App::follow_bell(const std::string& id)
+{
+    ImGui::PushID(("bell" + id).c_str());
+    if (s->following(id)) {
+        if (ImGui::SmallButton("Following (unfollow)")) message = s->unfollow(id);
+    } else {
+        if (ImGui::SmallButton("Follow")) message = s->follow(id);
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Remind me in 14 days")) message = s->follow_remind(id, 14);
+    }
+    ImGui::PopID();
+}
+
+// League -> Following (#101): who you follow, a team to follow, the shortlist setting, the latest alerts.
+void App::following_screen()
+{
+    ImGui::TextColored(kDim, "Alerts come only from public news and arrive as FYIs on your to-do list.");
+    bool lists = w().follow.shortlists;
+    if (ImGui::Checkbox("Tell me about everyone on my shortlists", &lists)) message = s->follow_shortlists(lists);
+    std::vector<std::string> clubs;
+    for (const auto& t : w().L.teams) clubs.push_back(t.id);
+    followTeamPick = std::clamp(followTeamPick, 0, static_cast<int>(clubs.size()) - 1);
+    ImGui::SetNextItemWidth(240);
+    if (ImGui::BeginCombo("##followteam", tname(clubs[static_cast<std::size_t>(followTeamPick)]).c_str())) {
+        for (int i = 0; i < static_cast<int>(clubs.size()); ++i)
+            if (ImGui::Selectable(tname(clubs[static_cast<std::size_t>(i)]).c_str(), i == followTeamPick)) followTeamPick = i;
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    follow_bell(clubs[static_cast<std::size_t>(followTeamPick)]);
+    ImGui::SeparatorText("Following");
+    if (s->follows().empty()) ImGui::TextColored(kDim, "Nobody yet: the bell is on every player page, the staff chart and here for teams.");
+    for (const FollowEntry& e : s->follows()) {
+        ImGui::PushID(e.id.c_str());
+        if (e.kind == "team") ImGui::Text("%s", tname(e.id).c_str());
+        else if (e.kind == "player") player_link(e.id);
+        else if (const Staff* st = find_staff(w(), e.id)) ImGui::Text("%s %s (%s)", st->role.c_str(), st->name().c_str(), st->teamId.empty() ? "out of work" : st->teamId.c_str());
+        else ImGui::TextColored(kDim, "%s (gone)", e.id.c_str());
+        ImGui::SameLine();
+        ImGui::TextColored(kDim, "since %s%s", date_label(e.since).c_str(), e.remindDay >= 0 ? (", reminder " + date_label(e.remindDay)).c_str() : "");
+        ImGui::SameLine();
+        if (ImGui::SmallButton("Unfollow")) message = s->unfollow(e.id);
+        ImGui::PopID();
+    }
+    ImGui::SeparatorText("Latest alerts");
+    const auto& alerts = s->follow_alerts();
+    int n = 0;
+    for (auto it = alerts.rbegin(); it != alerts.rend() && n < 40; ++it, ++n)
+        ImGui::TextWrapped("%s  %s%s", date_label(it->day).c_str(), it->text.c_str(), it->shortlist ? " (shortlist)" : "");
+    if (alerts.empty()) ImGui::TextColored(kDim, "No alerts yet.");
+}
 
 void App::player_page()
 {
@@ -3339,7 +3899,8 @@ void App::player_page()
 void App::player_body(const Player& pp)
 {
     const Player* p = &pp;
-    tabs({"Ratings", "Contract", "Stats", "Game log", "Card", "Injuries"}, playerView);
+    tabs({"Ratings", "Contract", "Stats", "Game log", "Card", "Injuries", "Posts"}, playerView);
+    follow_bell(p->id); // #101
     if (playerView == "Ratings") {
         ImGui::TextColored(kDim, "True ratings (the prototype shows the truth; the fogged view is the real game's).");
         std::map<std::string, std::vector<int>> groups;
@@ -3393,6 +3954,10 @@ void App::player_body(const Player& pp)
             hub_season_bar(false);
             dh_player_card(p->id, hub_season());
         }
+    } else if (playerView == "Posts") { // #56: his recent posts
+        const auto posts = player_posts(w(), p->id, 20);
+        if (posts.empty()) ImGui::TextColored(kDim, "No posts.");
+        for (const Post* x : posts) ImGui::TextWrapped("%s  \"%s\"  (after %s)", date_label(x->day).c_str(), x->text.c_str(), x->cause.c_str());
     } else {
         const PlayerFile& f = w().files.at(p->id);
         if (f.injuryGames > 0) ImGui::TextColored(kRed, "Hurt: %s (%s, %s): expected out %.0f-%.0f games", f.injuryPart.c_str(), f.injuryType.c_str(), f.injuryTier.c_str(), f.injuryLo, f.injuryHi);

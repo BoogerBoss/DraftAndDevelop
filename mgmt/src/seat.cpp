@@ -9,6 +9,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/legacy.h"
 #include "footballmgmt/news.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/relations.h"
@@ -435,6 +436,7 @@ YouInterview& invite_you(World& w, SeatSearch& s, int deadline)
     iv.questions = interview_questions(w, s.team, IV(w).value("first", 3));
     if (!std::count(s.invited.begin(), s.invited.end(), "you")) s.invited.push_back("you");
     w.you.interviewedThisCycle = true;
+    if (just_hired_cycle(w)) seat_count(w, "jhInterviews"); // #99 soak
     if (w.you.proxy) {
         iv.answers = proxy_answers(w, s.team, iv.questions);
         iv.done = true;
@@ -474,6 +476,14 @@ void make_offer_to_you(World& w, SeatSearch& s)
     s.offerYears = o.years;
     s.offerSalary = o.ask;
     s.stage = 3;
+    if (just_hired_cycle(w)) { // #99 soak: offers in the start's first cycle, and how many came from the weaker half
+        seat_count(w, "jhOffers");
+        const double sh = share_in(w, last_served(w), s.team);
+        if (sh >= 0 && sh < 0.5) seat_count(w, "jhOffersWeaker");
+        bool first = true;
+        for (const auto& x : w.seatOffers) first = first && x.day < just_hired_black_monday(w); // the cycle's first offer
+        if (first) seat_count(w, "jhOffered");
+    }
     w.seatOffers.push_back(o);
     w.log_tx(s.team, "you_offer", "", std::to_string(o.years) + " years (reply by day " + std::to_string(o.deadline) + ")");
     if (w.you.proxy) accept_offer(w, o.id); // the scripted you takes the first offer
@@ -790,6 +800,96 @@ void proxy_cycle_start(World& w)
     w.seatSoak[season]["proxyFired"] += 1;
 }
 
+// #99: how attractive an opening is (the guarantee's own read: last season's win share, plus the market)
+double seat_appeal(const World& w, const std::string& team)
+{
+    const double sh = share_in(w, last_served(w), team);
+    return (sh < 0 ? 0.5 : sh) + 0.05 * w.L.city_of(team).marketIndex;
+}
+
+// #99 the "just hired" start's first cycle, each day before the searches move (seat_daily)
+void just_hired_day(World& w, int bm)
+{
+    if (!just_hired_cycle(w) || bm < 0 || w.today < bm) return;
+    if (!w.you.seeking && w.today > bm) return; // sitting the season out
+    const Json& J = SC(w).at("justHired");
+    You& y = w.you;
+    // Black Monday: at least 3 open seats (the shakiest seats over the line), and the seat that guarantees your offer
+    if (w.today == bm) {
+        auto open_count = [&]() {
+            int n = 0;
+            for (const auto& s : w.seatSearches) n += s.stage < 4 && s.season == season_now(w);
+            return n;
+        };
+        // clubs whose season is over first (a playoff club only in a small league), lowest owner standing first
+        std::vector<std::pair<std::pair<int, double>, std::string>> shaky;
+        for (const auto& t : w.L.teams) {
+            if (seat_search_open(w, t.id) || seat_holder(w, t.id).empty() || seat_holder(w, t.id) == "you") continue;
+            shaky.push_back({{team_season_over(w, t.id) ? 0 : 1, w.teams.at(t.id).owner.standing}, t.id});
+        }
+        std::stable_sort(shaky.begin(), shaky.end());
+        const std::string why = J.value("pushReason", std::string("the owner wants a fresh start"));
+        for (const auto& [standing, team] : shaky) {
+            if (open_count() >= J.value("openings", 3)) break;
+            w.firings.push_back({season_now(w), w.today, team, kGM, why});
+            w.log_tx(team, "gm_fired", "", why);
+            seat_fired(w, team, why);
+            seat_count(w, "jhPushed");
+        }
+        seat_count(w, "jhOpenings", open_count());
+        std::string least;
+        double lowest = 1e18;
+        for (const auto& s : w.seatSearches)
+            if (s.stage < 4 && s.season == season_now(w) && tie_score(w, owner_id(s.team), "you") >= 0)
+                if (const double a = seat_appeal(w, s.team); a < lowest) { lowest = a; least = s.team; }
+        y.guaranteeTeam = least;
+        return; // the searches begin today (seat_daily's loop); the interviews follow
+    }
+    // at least 2 interviews, the weaker seats first
+    if (w.today >= bm + SC(w).at("guarantee").value("byDay", 2)) {
+        int had = 0;
+        for (const auto& iv : w.youInterviews) had += iv.stage == 1 && iv.day >= bm;
+        std::vector<std::pair<double, SeatSearch*>> open;
+        for (auto& s : w.seatSearches)
+            if (s.stage == 1 && !std::count(s.invited.begin(), s.invited.end(), "you") && !std::count(s.refused.begin(), s.refused.end(), "you") &&
+                tie_score(w, owner_id(s.team), "you") >= 0)
+                open.push_back({seat_appeal(w, s.team), &s});
+        std::stable_sort(open.begin(), open.end(), [](const auto& a, const auto& b) { return a.first != b.first ? a.first < b.first : a.second->team < b.second->team; });
+        for (auto& [a, s] : open) {
+            if (had >= J.value("interviews", 2)) break;
+            if (!s->score.count("you")) s->score["you"] = owner_rank(w, s->team, "you");
+            invite_you(w, *s, std::max(w.today + 1, s->opened + SC(w).at("search").value("firstBy", 3)));
+            seat_count(w, "guaranteeInterviews");
+            ++had;
+        }
+    }
+    // the guaranteed offer: the least attractive opening offers you the job when its interviews close, and holds it
+    if (y.guaranteeOffer != -1) return; // made (or answered)
+    SeatSearch* g = y.guaranteeTeam.empty() ? nullptr : open_search_of(w, y.guaranteeTeam);
+    if (g && g->stage == 3 && g->offerTo == "you") { // its own offer came first
+        for (const auto& o : w.seatOffers)
+            if (o.search == g->id && o.state == "open") y.guaranteeOffer = o.id;
+        return;
+    }
+    if (!g || g->stage > 2) { // gone to someone else: the least attractive search still interviewing
+        g = nullptr;
+        double lowest = 1e18;
+        for (auto& s : w.seatSearches)
+            if (s.stage >= 1 && s.stage <= 2 && tie_score(w, owner_id(s.team), "you") >= 0 && !std::count(s.refused.begin(), s.refused.end(), "you"))
+                if (const double a = seat_appeal(w, s.team); a < lowest) { lowest = a; g = &s; }
+        if (!g) return;
+        y.guaranteeTeam = g->team;
+    }
+    if (g->stage < 1 || w.today < g->opened + SC(w).at("search").value("secondBy", 6)) return;
+    g->direct = true;
+    seat_count(w, "guaranteeOffers");
+    make_offer_to_you(w, *g);
+    SeatOffer& o = w.seatOffers.back();
+    o.deadline = w.today + J.value("replyDays", 10);
+    g->offerDeadline = o.deadline;
+    y.guaranteeOffer = o.id;
+}
+
 } // namespace
 
 // ---------------------------------------------------------------- the seat
@@ -934,6 +1034,51 @@ void start_your_career(World& w, const std::string& team, const std::string& nam
     OwnerState& o = w.teams.at(team).owner;
     o.gmSeasons = o.seasonsKnown = 0; // newly hired: the stagger is for AI clubs only
     w.log_tx(team, "you_hired", "", "President of Football Operations (" + std::to_string(years) + " years)");
+}
+
+void start_just_hired(World& w, const std::string& name, const std::string& background)
+{
+    You& y = w.you;
+    y.active = true;
+    y.proxy = false;
+    y.retired = false;
+    y.name = name.empty() ? "You" : name;
+    y.background = background;
+    y.team.clear();
+    w.userTeam.clear();
+    y.reputation = SC(w).at("you").value("startReputation", 6.5); // Unproven, an empty resume
+    y.salary = 0;
+    y.contractEnd = 0;
+    y.outSince = -1; // new to the market, not fired: no slips
+    y.cyclesOut = 0;
+    y.directDue = false;
+    y.seeking = true;
+    y.interviewedThisCycle = false;
+    y.interest.clear();
+    y.justHiredSeason = season_now(w);
+    y.guaranteeTeam.clear();
+    y.guaranteeOffer = -1;
+    y.guaranteeAsked = false;
+    seat_count(w, "jhStarts");
+    w.log_tx("", "you_just_hired", "", "out of work: the league's owners decide");
+}
+
+int just_hired_black_monday(const World& w) { return black_monday(w); }
+
+bool just_hired_cycle(const World& w)
+{
+    const You& y = w.you;
+    return y.active && !y.proxy && !y.retired && y.team.empty() && y.justHiredSeason >= 0 && y.justHiredSeason == season_now(w);
+}
+
+std::string just_hired_question(const World& w)
+{
+    const You& y = w.you;
+    if (!just_hired_cycle(w) || !y.guaranteeAsked) return "";
+    for (const auto& o : w.seatOffers)
+        if (o.id == y.guaranteeOffer && o.state == "open")
+            return "You've turned down every other offer. Sit out a season, or take the " + w.L.team(o.team).fullName + " job?";
+    return "";
 }
 
 // ---------------------------------------------------------------- the owner's side
@@ -1124,6 +1269,7 @@ void seat_daily(World& w)
         w.you.interest.clear();
         proxy_cycle_start(w);
     }
+    just_hired_day(w, bm); // #99: the start's openings, interviews and guaranteed offer
     // your deadlines: interviews pass, offers expire, approaches lapse (a quiet no)
     for (std::size_t i = 0; i < w.seatOffers.size(); ++i)
         if (w.seatOffers[i].state == "open" && w.today > w.seatOffers[i].deadline) {
@@ -1314,7 +1460,10 @@ void seat_new_league_year(World& w)
 {
     You& y = w.you;
     if (!y.active) return;
-    if (!y.team.empty()) y.earningsM += static_cast<double>(y.salary) / 1e6;
+    if (!y.team.empty()) {
+        y.earningsM += static_cast<double>(y.salary) / 1e6;
+        y.earningsByTeam[y.team] += static_cast<double>(y.salary) / 1e6; // #100: the clubs that paid you
+    }
     else if (!y.retired && y.outSince >= 0) {
         const int out = season_now(w) - y.outSince;
         for (const auto& s : SC(w).at("outOfWork").at("slip"))
@@ -1496,6 +1645,15 @@ std::string decline_offer(World& w, int id)
     for (std::size_t i = 0; i < w.seatOffers.size(); ++i) {
         if (w.seatOffers[i].id != id) continue;
         if (w.seatOffers[i].state != "open") return "no open offer";
+        // #99: declining the guaranteed offer when it's your last: the game asks first (sit out a season, or take it)
+        if (just_hired_cycle(w) && id == w.you.guaranteeOffer && !w.you.guaranteeAsked) {
+            int others = 0;
+            for (const auto& o : w.seatOffers) others += o.state == "open" && o.id != id;
+            if (others == 0) {
+                w.you.guaranteeAsked = true;
+                return "your last offer: sit out a season, or take this job";
+            }
+        }
         w.seatOffers[i].state = "declined";
         const std::string team = w.seatOffers[i].team;
         const int search = w.seatOffers[i].search;
@@ -1547,6 +1705,14 @@ std::string answer_approach(World& w, int id, const std::string& answer)
 std::string sit_out(World& w, bool out)
 {
     if (!w.you.active || !w.you.team.empty()) return "only out of work";
+    // #99: the answer to "sit out a season, or take the guaranteed offer?": sitting out turns it down
+    if (out && !just_hired_question(w).empty()) {
+        const int id = w.you.guaranteeOffer;
+        w.you.guaranteeAsked = false;
+        w.you.guaranteeOffer = -2; // answered: no second guarantee this cycle
+        w.you.seeking = false;
+        return decline_offer(w, id);
+    }
     w.you.seeking = !out;
     return "";
 }
@@ -1555,11 +1721,13 @@ std::string retire_you(World& w)
 {
     You& y = w.you;
     if (!y.active || y.retired) return "no career";
+    const std::string lastTeam = !y.team.empty() ? y.team : y.career.empty() ? std::string() : y.career.back().team;
     if (!y.team.empty()) you_leave(w, "retired", "You retired");
     y.retired = true;
     y.seeking = false;
     withdraw_you(w, "");
     w.log_tx("", "you_retired", "", "you retired");
+    legacy_send_off(w, lastTeam); // #100: the send-off and the news; the legacy page becomes final
     return "";
 }
 

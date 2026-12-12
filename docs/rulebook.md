@@ -4695,7 +4695,7 @@ decides only the game: management (#33) still decides what it was and how long h
 - **What you see:** the game log's lines ("Injured on the play: ... (knee), questionable to return", "... is back in,
   playing hurt", "... won't return", "Aggravated: ..."), shown in 3D as a pop-up for 5 s. `Game::injuries()`.
 - **Management** (`ScoreLine::injuries`, `inflict_game_injury`): each injury the sim played is recorded as it happened:
-  the type drawn from #33's table limited to that body area (a bruise: the contusion), the games out limited to the
+  the type drawn from #33's table limited to that body area (a bruise: the thigh, shoulder or forearm bruise), the games out limited to the
   class the game played it as, an in-game aggravation adds #33's setback. Illness, which no play causes, still rolls
   after the game at its share (3 of #33's 101). Games management plays without the sim (the placeholder) keep the old
   roll after the game.
@@ -4706,6 +4706,13 @@ decides only the game: management (#33) still decides what it was and how long h
   backup QB plays in 1.8% of team-games. Toughness 40 against 99 for everyone: 3.5 against 1.9 injuries a team-game.
 - **Not built:** injuries on kicks (the units' efforts are placeholders), a third QB, the doctor's diagnosis fogging
   the read, your own return call when you hold game-day decisions (the head coach decides), the medical tent scene.
+- **Which ratings an injury lowers** (#184 item 55, Rob 2026-12-11; `data/health/health.json` `primary` / `secondary`):
+  every type names the ratings it costs, both for the loss at Serious or worse and for the playing-hurt dip (Minor 4,
+  Moderate 8 x the toughness factor, secondary ones half). Concussion: trigger and reading the offense; illness:
+  stamina; knee bruise: acceleration, change of direction; low ankle sprain: quickness, change of direction; hip
+  pointer: speed, acceleration; ribs: strength. The old "contusion / minor knock" (no body part, 16 of the 101 shares)
+  is split into a thigh bruise (7; speed, acceleration), a shoulder bruise (5; strength) and a forearm bruise (4;
+  catching, ball security), so the sim's hits on those areas find them. Measured at batch end.
 
 ## 43. Momentum (#90)
 
@@ -5052,8 +5059,10 @@ change in or keep a passed one out. The save switches to Commissioner mode for g
 - **International games:** each season's games go to North American clubs (the European clubs' home games are
   international already): volunteers first (an AI club volunteers 15 % of the time, more with a profit owner), then
   the clubs that hosted longest ago; no club hosts twice in 4 seasons. The game is one of the host's home games after
-  week 1, at a neutral city with no league team (Mexico City, Dublin, Frankfurt, Berlin, Barcelona, Sao Paulo). No
-  club makes transatlantic trips in consecutive games (an international game is a trip for both clubs). No home
+  week 1 (never a Thursday game), at a neutral city with no league team (Mexico City, Dublin, Frankfurt, Berlin,
+  Barcelona, Sao Paulo). A placement that would break a schedule rule that held before it is refused (#132: the road
+  blocks of section 64 replaced the old "no transatlantic trips in consecutive games"; a game abroad is a road game for
+  both clubs). A game in Europe moves to Sunday early (never primetime abroad). No home
   edge; the host's gate is paid as the league's fee; both clubs' international fans grow (the fan model's abroad game).
   A club may refuse once in 4 seasons with a reason; the league moves the game to the next club.
   (The 11v11 engine still gives the host its home side; a neutral-site flag is the sim session's work.)
@@ -5724,3 +5733,686 @@ session's list). Pressure came into range and sacks over it in 11-on-11, while g
 pass-rush proposals decide it. The slow set at this point: 70 of 84 pass; the 14 are #184 rating effects waiting on
 tuning proposals, QB realism's sacks (failing on main too), and three (the bell cow's share, scheme discipline's busts
 and freelancing) that moved with the tuning undone on 2026-12-09 (catch shift, batted balls, the pull read).
+
+## 64. The schedule (#132 schedule review, built 2026-12-11)
+
+Management (`mgmt/src/schedule.cpp`, `data/league/schedule.json`). Numbers marked placeholder are to tune; measured at
+batch end.
+
+**Opponents (the formula, 16-20 games, 2 conferences x 4 divisions x 4 teams).**
+- Division rivals twice (6); one own-conference division in full on a 3-year cycle (4); one other-conference division
+  in full on a 4-year cycle (4); the same-finish teams of the two other own-conference divisions (2).
+- **17th game:** the same-finish team of the other-conference division the club plays in full two years on. Home and
+  away 9 / 8: the first conference hosts the 17th game in even league years (counted from the first season), the second
+  in odd ones.
+- **Games 18-20** (#18's votes; judgement call, the proposal named no rule): same-finish games against the other
+  conference's two divisions still unplayed (one and three years on), then the opposite-finish team of the 17th game's
+  division. The 3- and 4-year cycles are unchanged.
+- Other league shapes: the balanced generator (division twice, the rest spread evenly).
+
+**Weeks.**
+- One bye (two at 18+ games, #18) in weeks 5-14; at most 6 clubs on a bye a week.
+- **Weeks 1-2 and the last two weeks are division games for every club** (Rob: always). Hard for the formula; the
+  balanced generator only tries.
+- **European road blocks** (replace "no back-to-back transatlantic away trips"). A trip is a run of road games in
+  consecutive weeks on the far side of the Atlantic; a bye or a game at home ends it. A North American club's European
+  club road games come in blocks of 2 back to back (one left over when it has an odd number); a European club's North
+  American road games come in swings of 2-3; no trip is longer than 3 games (international games included). Hard for the
+  formula; custom leagues (balanced generator) are held only to the length caps.
+- A division back from a road block takes its bye right after it where it can; otherwise the whole division rests the
+  same week (soft).
+- Soft: road trips at most 3 games, no rematch two weeks running, the holiday hosts at home in the holiday week.
+- The solver keeps the best schedule that meets the base rules (games, no clashes, byes); a road block or division week
+  it can't meet is reported (`check_schedule`, the soak's "fell short" row), never a crash.
+
+**Game days and slots** (all placeholder). The sim plays every game of a week on its game day; the slot bills it,
+sets rest days and the short-week preset.
+- Thursday night: one game a week (not the last week); a holiday week (week 12) gives the two traditional hosts (DET,
+  DAL) a Thursday day game when they are home. A club plays at most **one Thursday game** (holiday included), never a
+  road Thursday straight after a road game, never a Thursday after Monday night or a trip abroad, never in Europe. A
+  club off a bye isn't paired with one on a short week where avoidable.
+- Sunday night: one game; Monday night: one (two in week 1); late-season Saturdays: 2 games in each of the last 3 weeks.
+- **Primetime** (Thursday, Sunday night, Monday night) by draw: market (1-5) + last season's finish (4 - place) +
+  2 for rivals + 1 for a division game + a 0-3 random draw; at most **5 a club** (the design: about 5-6). Games in
+  Europe are Sunday early, never primetime.
+- The rest: Sunday early, or late when the home club sits 2+ hours west of the visitor; otherwise 35 % late.
+- Rest days: Thursday -3, Saturday -1, Sunday 0, Monday +1 from the week's Sunday.
+
+**Short week.** A Thursday game straight after last week's game takes the `short_week` practice preset (placeholder:
+recovery, two walkthrough days, Thursday-Friday off, no pads).
+
+**Travel ("where he flew from").** The travel penalty and the practice week's travel load use the leg the club flies
+to the game: from home; or, inside a road block, only the hop from the last game's city (no transatlantic flight).
+The transatlantic flight is paid once a trip, on the flight out (it stands for the flight home too). A home game never
+travels (fix: a European club's home game against a North American club used to load its practice week with an
+intercontinental travel day).
+
+**Flex (late season).** From 7 weeks before the end, 2 weeks ahead, the league moves a better Sunday afternoon game
+into Sunday night when its two clubs' win share beats the current game's by 0.15 (both under the primetime cap, not in
+Europe); once a week.
+
+**Release day.** Mid-May (May 13, placeholder): the schedule's news (primetime games, international games, the opener;
+your club's toughest stretch and any club whose draw is far out of line). Before it the opponents are known, the dates
+aren't (the UI shows the opponents only).
+
+**The fairness report** (`schedule_fairness`; the league tool's season report, the franchise export's
+`scheduleFairness`, the release news): per club the strength of schedule (opponents' win share last season), the rest
+differential (days of rest vs the opponent, summed), short weeks (5 days' rest or fewer), primetime and Thursday games,
+miles (every flight, out and home), trips abroad, the toughest 4-game stretch. Flags (placeholder): rest differential
+6+ days, 3+ short weeks, more than 5 primetime games, strength of schedule or miles 2 sd out of line.
+
+## 65. Stadiums, relocation, season tickets and business news (#103-#106, built 2026-12-11)
+
+Source: `docs/design/proposals/104-stadium-and-season-tickets.md` (#104, #105, approved 2026-12-01 with Rob's scope and
+Q1-Q7) and `101-small-extras.md` (#103, #106, approved 2026-12-01, Q3-Q5). Code: `mgmt/src/stadium.cpp`,
+`season_tickets.cpp`, `budget.cpp` (`budget_news`), `facilities.cpp` (the ribbon), hooks in `business.cpp`; data:
+`data/league/stadiums.json`, the `seasonTickets` and `budgetNews` blocks of `data/business/business.json`, the `ribbon`
+block of `data/facilities/facilities.json`. Every number is a placeholder to tune (#103-#106) except the proposals' own
+(holder shares, about one new stadium every 2-3 seasons, 3-4 build years, the 3/4 vote, about 10 % budget moves, 3-6
+budget stories and 3-8 ribbon cuttings a season). Measured at batch end.
+
+**A new stadium (#104).** The owner dictates it: no goals talk, no budget ask, no say for you. Each stadium has an age
+(at the save's start rolled 2-50 seasons). At each new league year (before the facilities' upkeep and the owner's
+letter) every club with no build under way and a stadium 20+ seasons old gets a weight: age ((age - 20 + 1) / 25, at
+most 2) x the stadium group's league rank (rank / teams: the worst highest) x (1 + 0.5 x (spending - 10.5) / 9.5) x
+(1 + 0.15 x (market - 3)); the league's chance of 0.4 a season is shared by weight (about one new stadium every 2.5
+seasons). An announced stadium opens 3 or 4 league years later; the club plays in the old one until then. The city
+deal is flavour: public money half the time; the owner pays 30-60 % of it with public money, 70-100 % without. News (a
+headline), a groundbreaking line, and a letter to you (a to-do) when it is yours.
+- **During the build:** every budget area's ceiling (#49: Players, Staff, Facilities) x (1 - 0.15 x his share); floors
+  stay (the Players floor still covers the cash floor). Half the owners add a profit goal ("Turn a profit while the new
+  stadium is built", #15) each build year when they have none. Stadium parts take no projects ("its parts come with
+  it").
+- **On opening:** every stadium part (#78) rolls upward 1 + floor(u x (1 + 3 x quality)) steps (at most State of the
+  art), its project ends and its ageing clock restarts. Quality = 0.6 x his spending scale (0-1) + 0.4 x the market
+  (0-1) (there is no owner wealth: the market stands in for it). Capacity moves by -5 % to +15 % (by quality and a
+  roll), rounded to 100, held at 50,000 or more (and at most 90,000 or the old capacity if larger). The roof may step
+  up open -> canopy -> dome -> retractable with chance 0.25 + 0.35 x quality (+ 0.2 in a cold city). Every fan type's
+  satisfaction target gets +8 the opening season, +5 the next, +2 the third. With chance 0.5 his budget style
+  (spending scale) moves 1-2: looser after public money, tighter when he paid 70 %+ privately. The new stadium gets a
+  new name (Rob 2026-12-11, review M7): with chance 0.7 naming rights ("<sponsor name> Stadium / Field / Park"), otherwise
+  "<city> Stadium / Field / Memorial Stadium"; a dome or retractable roof is a "Dome"; never the old name; the headline says
+  what it replaces. Placeholders (#104). A headline and, for yours, a to-do.
+
+**Relocation (#104).** AI clubs only. At a new league year an AI club with a stadium 25+ seasons old, in a market of 2
+or less or with fan confidence under 45, and an owner of patience 8 or less files to move with chance 0.03 (one filing
+a year at most; none while one is pending or within 8 seasons of the league's last move), to a free city
+(`stadiums.json`'s ten, or any data city no club uses). The owners vote at the annual meeting: 3/4 of them (24 of 32);
+each yes when 0.6 + the room's mood (sd 0.3) + noise (sd 0.45), - 0.8 for a city within 400 km of his own, > 0; the
+mover always yes. A passed move happens at the next new league year: the club keeps its id, history and records; a new
+identity era in the new city (name, colours and logo stay; the stadium takes the new city's stadium name); half the
+time an AI rebrand from the pool starts for draft day (#23); the old city's fans are lost: the fan base starts at half
+a normal one for the new market, mostly casual (casual 48 %, fair-weather 15 %, core 12 %, family 12 %, corporate 7 %,
+hardcore 4 %, international 2 %), drifting each season toward the city's own mix; satisfaction and confidence start at
+55; season-ticket holders start fresh. A new stadium opens with it 80 % of the time (a build under way opens with the
+move). Your owner never moves you: a passed filing for the club you run is dropped. **Commissioner mode**
+(`commissioner_relocate`, journalled): any club, yours included, any time, to a free city, at once, with the same
+results; the save becomes Commissioner mode. Divisions stay as they are (no realignment).
+
+**Season tickets (#105).** Each fan type has a holder share: hardcore 60 %, core 35 %, corporate 30 %, family 20 %,
+fair-weather 10 %, casual 5 %, international none. 75 % of the general seats are sold as season tickets. Demand each
+spring = those seats x (ticket demand at the market reference / the priority's fill rate) x (standard price) ^ -0.8,
+split over the types by mix x holder share; the base is the sum of every type's holders. At the new league year (after
+the season price is set) each type renews: base + sat x (satisfaction - 50) / 50 + win x (last season's win share -
+0.5) - price x (the standard price's rise), within 30-99 %:
+
+| Type | base | sat | win | price |
+|---|---|---|---|---|
+| Hardcore | 0.95 | 0.03 | 0.04 | 0.15 |
+| Core | 0.90 | 0.06 | 0.15 | 0.40 |
+| Family | 0.86 | 0.06 | 0.15 | 1.20 |
+| Fair-weather | 0.78 | 0.10 | 0.60 | 0.70 |
+| Corporate | 0.86 | 0.06 | 0.35 | 0.70 |
+| Casual | 0.75 | 0.08 | 0.30 | 0.80 |
+| International | 0.70 | 0.08 | 0.20 | 0.80 |
+
+Lapsed seats go back on sale: the waiting list first (by its type mix), then this spring's new demand; demand left
+over joins the list, and each type's names on the list stay with that type's renewal rate (so a winning club in a
+small stadium keeps a full base through a bad year). Fewer seats than holders (a smaller stadium) trims holders
+evenly. At every regular-season home game the holders come and pay the season price; single games sell the rest at
+the game's price (playoff and preseason gates as before). **Seat tiers:** standard (the season price), club, loge and
+luxury (the premium seats, split 60 / 25 / 15 %; each sells at the suites' price per seat x its price index, demand x
+index ^ -1.2, at most every seat). The business staff set them by default (standard: the season price for the
+priority's fill, as before; premium: the reference 1.0, as before #105); you can take them over (and hand them back);
+the standard price is set outside the regular season (before the first game it applies at once; after the last game
+from the next league year), every tier within 0.85-2.0. With the business layer off the staff handle it unseen (no
+renewals in the model). The view: holders (total and by type), seats, renewal rate, waiting list, the spring's
+lapsed / from the list / new sales, this season's season-ticket revenue, the tier prices, who sets them, and the risk
+line ("Business risk: N holders lost ...") when renewals fall under 85 % with seats unsold. No seat licences.
+
+**Owner budget news (#103).** After every owner's letter at the new league year, each club's total against last
+year's over the league's mean change (prices and revenue growth out); a move of 10 %+ is a story, the biggest 6 a
+season only, in words, never numbers: "Harbor's owner hands his GM a bigger budget after the title run" / "... tightens
+the purse strings after a losing season and falling attendance". His reasons, up to two, from #49's drivers: the title
+run, a winning or losing season, revenue against the league's (5 %+), attendance down 3+ points of fill, last year's
+carry-over or an advance being repaid (3 %+ of the total), a stadium build. Your own club like anyone's.
+
+**Ribbon cutting (#106).** When an upgrade opens, a story if it is big (its step's base cost in the top third of every
+part's step costs) or it lifts its group's word: "Ribbon cut in Harbor: a new medical centre opens (State of the art);
+Harbor's training facilities now rank among the league's best" (top 1/8 of the league in that group) or "... are now
+Excellent". At most 8 a season league-wide, yours always. A groundbreaking line when a big stadium project starts
+(Q5), and for every new stadium. No new effect: what #78 does on opening stays as built.
+
+**Soak (#20 register #101, #104).** Owner budget news a season (3-6); ribbon-cutting news a season (3-8); new
+stadiums announced a decade (3.3-5); relocations in the run (0-3) and your team moved by its owner (0); during builds
+every ceiling's cut (4-15 %) and the Players ceiling's room over its floor (5+ $M at 2027 prices); season-ticket
+renewal, the league mean (80-95 %), in a bad year (under 40 % wins) hardcore (90 %+) and fair-weather (40-80 %), and
+hardcore over fair-weather (10+ points); clubs with a waiting list (15-70 %).
+
+## 66. Betting odds (#126, Rob 2026-12-02)
+
+One fictional sportsbook (**Gold Coast Sportsbook**, an invented name) is the league's only market. It reads public
+information only and never true ratings, so it can be wrong for the same reasons the media are. Nothing in the game
+bets, and **nothing reads the odds back**: no rating, morale, sim, AI decision or other system moves with them (Q7; the
+odds' news items are all feed-tier, never headlines, because the power rankings' blurbs read headlines). Settings:
+`data/odds/odds.json`; every number there is a **placeholder (#126)** (the proposal gives only the soak targets).
+
+- **The league setting:** `sliders.bettingLines` in the rules (on by default). Off: no lines, futures, live odds or
+  mentions; every reader returns nothing.
+- **The book's points rating:** each team's offence and defence in points a game against the league mean. A new season
+  keeps 0.6 of last season's and adds the public roster view (the top 24 public profiles, as the power rankings read
+  them): 12 points per +100 % of the league mean, split evenly. With no rating yet (a new league), last season's point
+  differential a game x 0.35 stands in. Centred on 0 each season. After each game it moves by 0.12 of the scoring
+  miss against the closing expectation (each side's points capped at 21 off).
+- **A game's line** (the spread is the home side's number; half points): expected points for each side = the league's
+  mean points a team (this season's once two weeks are played, else last season's, else 22) + its offence - the other's
+  defence +/- half the edge - its missing starters. The edge: the placeholder model's home edge (base + travel tier +
+  altitude), the away team's travel fatigue (`travel_penalty` x 0.55 points), +0.5 to a team off its bye. Spread =
+  the expected margin's negative (+ public money's shade), total = the sum (+ the forecast). Win chance from the
+  spread: a normal curve with sd 13.5; the moneyline splits a 4.5 % margin over both sides, rounded to 5.
+- **Missing starters:** a regular starter is one who started half his team's games this season (after 3 games), else
+  8+ starts last season; a new league uses the published chart's base-package starters. His worth: by position, QB
+  5.5, WR / Edge 0.7, CB 0.6, RB / TE / OL / DL 0.5, LB / S 0.4, K 0.3, FB 0.2, P 0.1, LS 0, others 0.4; plus 0.04 per
+  public-profile point (at most +1). Only the starting QB (most starts) counts at QB. Offence groups cost points scored,
+  the rest points allowed. The chance he sits: Out 1, Doubtful 0.75, Questionable 0.25; suspended 1; on Monday an
+  injured starter whose seen range starts at 1+ games 1, a shorter one 0.5; Friday a starting QB not first on the chart
+  is benched (1).
+- **The week:** the **opener** on the Monday before the game (week 1: six days before). **Wednesday, Thursday and
+  Friday** the injury report after each practice (and late news: suspensions, a public QB benching) moves it;
+  **Saturday** the forecast and public money; the **closing line** at kick-off. Each move keeps a one-line why: "Moved
+  from Skyline -3 to Skyline -4.5: Freedom QB J. Smith listed Questionable". The week's moves are worked out on game day
+  (the injury report itself is built on game day in this code), dated to their day. A week's move of 2.5 points or
+  more makes the news feed.
+- **Weather** (management has no forecast; a simple one from city climate): open-air stadiums only (domes and
+  retractable roofs never). Snow (December to February, cold cities) 15 %, else rain 15 %, else wind 10 %; freezing
+  (December to February, a December high of 2 C or less) when nothing worse. Totals: snow -3, wind -2.5, rain -1.5,
+  freezing -1. The rules' weather slider off: none. Only the book reads the forecast; the game's own weather doesn't
+  follow it.
+- **Public money:** the share on the home side = 0.5 + 0.04 per market-index step (above 3) + 0.04 per win above 1.5
+  in the last 3, each team's against the other's, + 0.06 toward the favourite + noise (sd 0.04), 0.15-0.85. A side with
+  62 % or more gets a half-point shade ("the public is on the Skyline (68 % of bets)").
+- **Graded the Monday after:** who covered, over / under, the closing line kept on the result. Each team's record
+  against the spread and over / under per season. A closing underdog of 7+ points who wins makes the feed.
+- **Live odds in game:** a moneyline from a win probability (`live_moneyline`; the 3D game's `front_live_moneyline`),
+  for #14's public win probability (the booth's stand-in until #14's model is built).
+- **Futures:** opened with week 1's lines, moved each Monday and after the regular season, graded at the season's end.
+  2000 simulated seasons from the book's rating (each team's level may sit sd 2.5 from it over a full season, less as
+  games are played; games sd 13.5; division winners by wins; playoff seeds division winners first, byes, the best seed
+  hosts the worst, reseeded; a neutral final). The preseason win total is the projection to the half win (-110 both
+  ways); title and division odds carry a 25 % hold. Shown beside the experts' preseason picks: **#55's reporters aren't
+  built, so that column is empty**. Award futures: not built (management has no season awards yet).
+- **Where it shows:** schedule cards, the preview and the slate (`odds.h` `line_text` / `line_json`, `GameSession::line
+  / slate / futures / ats`, `NextGame::line`, the front's `FrontGame::line`, `FrontView::slate`, `matchupLine`,
+  `FrontMatch::line`), the prototype's Schedule (a Line column, the moves on hover) and League > Futures. The booth,
+  reporters (#55) and fans (#121) don't mention it yet (fans speak only when a mood moves notably).
+- **Soak** (register #126; the proposal's targets): closing spreads' average miss 10-11, sd 12-14; favourites win 63-70
+  %; home covers 45-55 % of decided games; the team furthest from 50 % against the spread inside 2.5 luck sd's; lines
+  moving over 3 points without a starting QB 0-1 % and the mean move 0-3 (our reading of "a few points at most");
+  preseason win totals miss by 2-3 wins. Measured at batch end.
+- Tests: `mgmt/tests/test_odds126.cpp`.
+
+## 67. The agency business (#65, built 2026-12-11)
+
+Builds on #42's agents (about 120 agents, five agencies). Agents compete for clients the way teams compete for players.
+It reaches you only as news, the Agent page, the agents list and packages in your talks: nothing to manage. Code:
+`mgmt/src/agency.cpp` (`agency.h`); settings `data/contracts/agency.json`. The proposal's own numbers are the 5-day
+notice, the +3 % statement ask, the 2-4 % package discount and the soak targets; **every other number is a placeholder
+(#65)**, to tune against the soak. Measured at batch end.
+
+**Agencies are records.** Each agency keeps its founding season, its strength, its clients and agents at each season's
+end (the trend on the agents list) and its history (hired, left, joined, started, folded, merged). An agent keeps his
+own moves. Every agent now has a school and a home region (a US state or a country) for recruiting ties; an agent who
+was a player has his own.
+
+**A1 Recruiting prospects.** A prospect has no agent until he declares: the upcoming class has declared; the class
+after it declares at the underclassmen's deadline (January, before the combine). That day every declared prospect
+without an agent is pitched:
+- an agent pitches 2 + work ethic x 0.4 / 4 + 0.4 per agent at his agency prospects (rounded, at least 1);
+- agency agents go first, best (Negotiation + Relationships) first, each picking at random among the best 3 x his
+  pitches still under 6 pitches (the consensus board's order);
+- independents pitch prospects they have a tie with first, then the ones with the fewest pitches (passed over);
+- a prospect nobody pitched picks among the independents.
+
+He picks one by odds, exp(score / 0.6), where the score is:
+- track record x 1.6: his agency's (an independent's own) first-round picks (1), second-round picks (0.5) in the last
+  3 drafts and big deals (ranked top 10 at the position when signed, 1 each) in the last 3 seasons, against the
+  league's best (0..1);
+- Relationships: 0.6 x (rating - 10) / 10; reputation: 0.4 x (career seasons / 20, at most 1, + 0.25 for a former
+  player);
+- ties: same school +1.0, same region +0.6, a former player from his school +0.5, the same surname (family) +1.5;
+- his personality (each (trait - 10.5) / 4.5): ego and financial ambition (their mean) x 0.6 x track record (the
+  biggest deals); loyalty x 0.5 when there's a tie; professionalism x the agent's professionalism x 0.4 (the honest
+  name).
+
+Target: agencies sign about 70 % of first-round picks.
+
+**A2 Switching agents.** Rolled on the first of each month for every player in the league (not prospects). His odds a
+season are 0.01 plus each reason that applies:
+- a poor deal: his latest signing (last 2 seasons) graded by the media at a log value-to-cost score of 0.25 or more
+  (#72): +0.05 ("unhappy with his last deal");
+- left unsigned: a free agent of 70+ still unsigned 30 days into the market: +0.08;
+- his agent is Hostile with the team he wants to stay with (on its roster, mood 0+, his deal ending this league year or
+  next): +0.06;
+- a rival's pitch is A3, his agent leaving or retiring A4.
+
+Then x (1 + 0.35 x (10.5 - loyalty) / 4.5 + 0.3 x (financial ambition - 10.5) / 4.5), at least 0.2; loyalty 16+
+x 0.3. Timing: before a big contract (a 70+ player whose deal ends this league year or next, or a 70+ free agent)
+x 2.5, otherwise x 0.6. Held to 0.95; a month is 1 - (1 - odds)^(1/12). The new agent is drawn by the recruiting
+odds over every other agent, an agency's agents +0.6 x his (ego + financial ambition) lean when he leans that way.
+
+The switch takes effect after **5 days' notice**. During it he can't sign: he won't talk (his ask says "changing
+agents: he can't sign until ..."), free agency skips him and a signing is refused. When it ends the switch is news
+("X switches agents before a big contract: A to B"); his relationship with your team is unchanged and the new agent's
+with your GM is his own (#42). **Statement deal:** the new agent's first opening ask for him is + 0.03 x (his
+financial ambition / 10), until the client's next deal. Target: 4-6 % of players a season, most before a big contract.
+
+**A3 Poaching.** On the first of each month an agent tries with chance (attempts / 12): attempts = 1.5 x (1 +
+(competitiveness - 10.5) / 9 + (financial ambition - 10.5) / 9 - (professionalism - 10.5) / 9), at least 0, x 1.4 at
+an agency. His target is another agent's client who is rising (25 or younger, 65+, potential 5+ above) or heading into
+a big contract, weighted by (overall - 50)^2. It works with logistic(poacher's score - holder's score - 1.5), the
+holder helped by the player's loyalty (0.5 x (loyalty - 10.5) / 4.5) and an agency (+0.5) and hurt by the player's
+switch reasons (10 x their sum). A success is a switch ("a rival's pitch") with its notice. Fallout: the loser's
+grudge against the poacher, 30 x (1 + ((resilience + ego) / 2 - 10.5) / 9), fading a third a season; at 15+ he
+shops each free-agent client to 2 more teams when the rival has a free agent at the same group (bidding harder
+against him).
+
+**A4 Agencies grow, shrink, start and fold** (season end, after #42's careers):
+- strength = the clients' share of the league's contract money + 1.0 x its share of early picks (rounds 1-2) in the
+  last 3 drafts;
+- hiring: each agency, strongest first, with chance 0.3 x (its strength / the mean, at most 1.5), hires the best
+  independent with 8+ clients and Negotiation 12+ (by clients x Negotiation); he says yes with 0.6 + (financial
+  ambition - ego) / 40. His clients come with him;
+- leaving: (0.02, + 0.1 when passed over: his agency hired this season, or his list is under half its mean while his
+  Negotiation is at its mean or better) x ego / 10. Each client follows him with 0.6 + 0.04 x (loyalty - 10.5) - 0.3 x
+  (the agency's track record - 0.5), held to 0.05..0.95; the rest stay with the agency (another of its agents by the
+  odds). A new hire doesn't leave in his first season;
+- starting: an independent with 12+ clients and (financial ambition + ego) / 2 of 13+ starts his own agency with
+  0.15 a season ("<surname> Sports Management" and the like);
+- folding: an agency founded before this season with under 12 clients folds; each agent joins the strongest other
+  agency with 0.5, else goes independent;
+- merging: the two weakest agencies, both under 0.5 x the mean strength, merge with 0.05 a season;
+- a retiring agent (#42 careers): the newcomer takes his seat at the agency (if it still runs); his clients go to the
+  agency's other agents by the odds, 0.3 of them choosing again among everyone; an independent's clients choose again.
+
+Agency moves are news (always in the feed). Target: about 4-6 agencies over 20 seasons, none holding most of the
+league.
+
+**A5 Packages.** In the re-signing window (the negotiating window to the new league year) and free agency's active
+period, an agent with two or more clients in one team's talks (its free-agency offers, its own players' talks this
+league year) may offer a package, rolled once a pair a window:
+- a discount for doing both: chance 0.08 (x 2.5 when he's Good or Close with the team and loyal 12+); 2-4 % of the
+  pair's value. Accepted, both players value that team's offers x 1 / (1 - the discount) until both sign there
+  (done), one signs elsewhere (broken) or the window ends;
+- leverage: a tough or hardline agent whose star (82+) is in the talks ties a lesser free-agent client (under 70) to
+  him with chance 0.12: "take him too". Accepted, the team puts in an offer for the lesser client at his market price.
+  Refused, he follows through with 0.6 x (resilience + ego) / 20: the star values that team's offers x 0.95 until he
+  signs.
+
+Your team answers within 3 days (no answer = declined; declining a fair package costs nothing). AI teams take every
+discount, and a leverage package when they have a need at the lesser client's group and the room for both. Target:
+a few a season league-wide, most of them discounts.
+
+**A6 What you know.** Public: client lists, switches and agency moves (news), the agent's agency history. Through your
+business side (your own player, or an agent your front office knows, #42 A7): why a player switched, the reason on a
+player's notice, and a rival agent's pitch to one of your players (heard with 0.25, x 2 when you know the agent).
+
+**Views.** Agent page, Clients tab: client history (gained, lost, why) and agency history. Player page, Contract tab:
+his agent and since when, a notice period, a rival pitch you heard. The agents list (`agencies_view`): each agency's
+agents, clients and trend (growing, steady, shrinking, new), the independents, the agencies gone. Packages:
+`GameSession::bundle_offers` / `bundles` / `bundle_answer` (journalled), `Front::bundle_answer`. Export:
+`franchise-agencies.json`.
+
+**Not built:** #101's follow bell (switches and agency moves as FYI alerts) waits for #101; #118's news filters wait for
+#118 (the news kinds are `agent_switch` and `agency_move`). The notice blocks free-agency and negotiated signings; the
+other signing paths (minimum deals, the practice squad, waiver claims) don't check it.
+
+## 68. Team discipline: the code of conduct's fines and benchings (#107, approved 2026-12-01)
+
+The proposal is `docs/design/proposals/107-team-discipline.md`. Numbers are `data/locker/discipline.json` (every one a
+placeholder to tune; the ones the proposal didn't give are marked "placeholder (#107)" there). Within-team only: arrests,
+substances, flagrant fouls and suspensions stay with the league office (section 48). Code: `mgmt/src/discipline.cpp`.
+
+- **The code (one row per infraction; 1st, 2nd, 3rd+ offence this season).** The league's usual code is the
+  proposal's 1st-offence column with the 2nd and 3rd filled by its own ladder, x2 then x3 and the benching a step longer
+  each time (Rob 2026-12-11, review L11): late $5,000 / $10,000 + 1 quarter / $15,000 + 2 quarters; missed meeting
+  $15,000 / $30,000 + 1 quarter / $45,000 + 2 quarters; missed practice $25,000 + 2 quarters / $50,000 + 3 quarters /
+  $75,000 + 1 game; missed treatment or rehab $10,000 / $20,000 + 1 quarter / $30,000 + 2 quarters; curfew $10,000 /
+  $20,000 + 1 quarter / $30,000 + 2 quarters; failed conditioning test (camp) $5,000 a day until passed; conduct
+  detrimental to the team $25,000 + 1 game / $50,000 + 2 games / $75,000 + 3 games; a post against the team (only under
+  Locked down) $10,000 / $20,000 + 1 quarter / $30,000 + 2 quarters (placeholder). Weight clauses are dropped (person Bible): the camp test is conditioning only, and nothing
+  fines a missed weight. A fine runs $0 to the team maximum ($100,000, placeholder; the CBA's schedule to check); a
+  benching none, 1-3 quarters, or whole games (up to 4; 4 quarters count as a game).
+- **The head coach writes it** at the new league year by his coaching style: fines x (1 + 0.05 x (style - 10.5)); a
+  Taskmaster (style 16+, or the Taskmaster trait) adds a benching step to every cell that benches, a Player's coach
+  (5 or less) takes one off. Steps: none, 1, 2, 3 quarters, 1, 2, 3, 4 games. You take it, edit any cell, refill a
+  row's repeat columns from the ladder (x2 then x3 the 1st fine, the benching a step longer each column), set the
+  social media line (Open, Careful (default), Locked down; one line for the team, #56's: the same setting drives the
+  posts) or hand it back to him (the social line stays as set). Your code carries over as next year's draft. **Announced
+  at camp and fixed for the season** (the social line too).
+- **The strictness word:** the code's weight (fine / $10,000 + quarters, a game 4, over every cell) against the usual
+  code's, x the social line (Open 0.95, Careful 1, Locked down 1.1): under 0.85 Lenient, under 1.15 Standard, under
+  1.5 Strict, else Iron-fisted. The staff's read: "your captains will like it; 3 players will chafe".
+- **Every player's standing reason from the code** (announced at camp; mood "The team's code", 1.5 x): (level - 1,
+  within +-1) x (standards pull - leash pull), each (average - 10) / 10 - standards: professionalism, work ethic,
+  competitiveness; leash: ego and 20 - coachability. x1.5 for a starter; resilience shrinks it (x (1 - 0.03 x
+  (resilience - 10))). It spreads through ties as other mood reasons do.
+- **Who breaks it (weekly, after each team's game):** #83's base rate (0.15 % a player-week) x the professionalism
+  curve, x deterrence (1 - 0.3 x (level - 1) x (20 - professionalism) / 19, within 0.6-1.4): a strict code deters
+  mostly the low-professionalism players. The kind by weight: late 35, missed meeting 20, curfew 15 (only after a road
+  game), missed practice 10, missed treatment 10 (only a hurt player), conduct 5. A post against the team is not drawn here:
+  under Locked down, each negative or cryptic post a player makes (#56) opens a case on the code's post row. At camp
+  whoever reported out of shape fails the conditioning test: 3 days (a little) or 7 (out of shape) at $5,000 a day.
+  #5's escalated practice fights and #6's walk-outs are conduct detrimental, on the code's line (the walk-out's old
+  $50,000 to the team's cash is unchanged).
+- **A case** is his nth of that kind this season; the counts reset at the new league year. **Your team:** a decision
+  card ("QB Marcus Webb: missed practice (2nd this season). The code says $50,000 and 1 game.") with the head coach's
+  advice. Stick to the code (accept; also what happens when nobody answers by your next game day), take the head
+  coach's call, or adjust: a fine from $0 to the maximum and a benching, with a reason - first time in years (true
+  only for his first offence with nothing in the two seasons before), a family matter (true in 10 % of cases, hidden),
+  he's done this before (true for a repeat), no reason. Hand the cards to the head coach, or tell him to apply the
+  code without asking (no card). **AI clubs and delegated cards:** the head coach sticks to the code 75 % of the time;
+  otherwise a Player's coach goes easier (fine x0.5, a benching step off), a Taskmaster harder (x1.5, a step on), a
+  balanced one either way; a Player's coach (8 or less) goes easy on his favourites (a leader or voice, or a Good tie
+  with him) 30 % more often.
+- **What a decision moves:** a fine is the "fined" mood reason as before (x1.5 for a high-ego player, 14+, under a
+  Strict or Iron-fisted code; x0.5 for a professional player, 14+, held to the code). A benching is "Benched by the
+  team" (-3, 6 weeks), x1.5 for a starter, x1.5 high-ego. Going easier than the code: his tie with you +3; harder -3.
+  The room: sticking to the code (or harder on a repeat) is +0.15 buy-in; harder on a first offence -0.3; a Team
+  leader or voice held to a benching +0.6 ("the code applies to everyone"). Going easier upsets professional players:
+  "Standards slipping" (-0.8) for every teammate whose professionalism, work ethic and competitiveness average 13+,
+  x (average - 12) / 4, x1.5 if he's a starter, x1.5 a repeat, x0.3 for a high-ego teammate, x0.4 with a reason that
+  fits. You overrule the head coach's advice: "overruled" on his morale (-1, 8 weeks).
+- **The double standard:** each decision against the team's earlier cases of the same infraction at the same offence
+  number (this season and last), each relative to its own code line (severity: fine / $10,000 + quarters). Softer
+  on a higher-standing player (Team leaders > Locker room voices > Core players > Low sway) is favouritism, harsher on
+  a lower-standing one scapegoating, when the gap is over 0.5 and the softer case had no fitting reason. Size = the
+  gap x (1 + 0.5 x (standing gap - 1)). The player who got the harsher deal: "A double standard" (-2 x size) and -15
+  on his tie with you, -5 toward the favoured player; his social group and players at his standing -1 x size ("rules
+  are for the backups here"); professional players "Standards slipping" x0.5 x size; every player -0.8 x size on his
+  tie with you, fading over a season. 3+ cases this season and last are a pattern: x1.5, remembered 2 seasons, and a
+  locker voice says it out loud. Repeat offenders treated harder than first-timers and the code's own ladder don't count.
+- **Benchings are served** from his team's next regular-season game: whole games through the game-day depth chart
+  (he's dressed but off the chart; his backup starts; the chart's usual fallback). **Quarter benchings are recorded
+  and felt, but not yet served on the field** (the sim hook, #107 point 6, isn't built). A benching left at the
+  season's end is dropped at the new league year. Benchings are public (the news feed); fines stay internal.
+- **Fog and history:** your players' cases are exact; his history follows him ("Fined 4 times; benched 1 game in 3
+  seasons"), and another team sees only his benchings.
+- **Not built:** quarter benchings on the field (sim hook); the media panel's question about a benching (#55) and a
+  high-ego player's public complaint (#56); the head coach's discipline record on his review; a pattern tipping The Room
+  to Tense beyond what the buy-in cost does by itself.
+- **Soak checks** (#20 register; the league soak's "discipline" rows): infractions a team a season 2-8 (the
+  proposal's "a handful", placeholder); of them by low-professionalism players (8 or less) 50 %+; starter benchings
+  0-3 a team a season; buy-in over a season level or higher for code-followers, lower for double-standard patterns.
+  Measured at batch end.
+## 69. Camp theme on game day (#127, built 2026-12-11)
+
+Management's camp theme (`docs/design/progression.md` 8c) changes what the sim plays with in **regular-season weeks
+1-4 only** (game days of weeks 1 to 4, the week-4 game included; nothing in preseason, nothing from week 5). The sim
+itself is unchanged: the bridge (`mgmt/include/footballmgmt/sim_team.h`, `Reader::r`) adds the team's theme delta to
+every rating it reads for that player, kept 0-99, the way scheme discipline already carries buy-in and scheme learning.
+"O" lifts offensive players (QB RB FB WR TE OL), "D" defensive ones (DL Edge LB CB S), "all" everyone.
+
+| Theme | Weeks 1-4 on the field |
+|---|---|
+| Ground and pound | O +5 vision, run block power, run block technique, run block footwork; D +5 block shedding, anchor |
+| Red zone | O +5 leg drive, catch in traffic; D +5 tackling, pass breakups |
+| Drop back pass | O +5 progressions; D +3 man coverage, +3 zone coverage |
+| Turnover battle | O +5 ball security, throw under pressure, short accuracy; D +5 interceptions, hit power |
+| The You You Could Be (its cost) | all -5 reading the offense, -5 reading the defense |
+| Business as usual | all +5 scheme discipline, reading the offense, reading the defense; penalties about 10 % less likely: the discipline sent becomes 100 - (100 - d) x 0.9^(1/1.3), so the sim's foul chance ((100 - d)^1.3, `foul_proneness`) falls by 10 % |
+| Conditioning | the in-game injury risk sent x 0.85 (placeholder, #127) and injury proneness -3 where management reads it (games out, nagging) |
+
+The other themes (Install, 1 on 1s, Marathon not a race) act in management only. Conditioning's stamina recovery +10 %
+is not built: the sim no longer reads a recovery rating. Every number is the proposal's starting number (to be set by
+the paired test, #116); measured at batch end.
+
+## 70. Scheme eras (#123, built 2026-12-11)
+
+Management names the league's long swings; nothing here changes how the schemes move (#18's trends, rule 49, move them).
+Data: `data/league/eras.json`; code: `mgmt/include/footballmgmt/eras.h`. Every number is the proposal's placeholder;
+those it doesn't give are marked "placeholder (#123)" in the data.
+
+**What makes an era** (checked after the awards each season, over every finished season of the save):
+- a scheme family above 35 % of the clubs (offence or defence) for 4 straight seasons or more; or
+- the league's style clearly moved for 4+ seasons: a style number at least its shift away from its mean over the 8
+  seasons before the run (at least 4 of them needed), the same way, every season. Shifts: pass rate 3 points, points a
+  team-game 2, play-action share 3 points, man rate 4 points. Pass rate and play-action come from the sim's team counts
+  when it played the season, else from the clubs' scheme tendencies (schemes.json); man rate from the defensive
+  families' coverages (the sim doesn't count man and zone); points from the season's results.
+- It starts at the run's first season. It ends when the shift fades: after 2 straight seasons without it (one off
+  season doesn't end it), at its last season with it. Two eras can run at once (an offence and a defence family).
+- A style shift that starts inside a family era is that era's, not its own.
+- Seasons with no era running are transition years.
+
+**Names** (the media, from templates): offence "the {family} years" (the Air Raid years), defence "the {family} decade"
+(the two-high decade), style "the passing boom" / "the ground-game revival", "the shootout years" / "the defensive
+grind", "the play-action years" / "the straight drop-back years", "the man-coverage years" / "the zone years". Shown with
+its span: "The Air Raid years (2031-2039)", running "(2031- )".
+
+**News**: on the league timeline (kind `era`, #118's Results and awards group) the season an era is detected
+("Analysts have a name for it: the Air Raid years (since 2031).") and the season it is seen to end ("Analysts call it:
+the Air Raid years are over. It ran 2031-2039.").
+
+**The almanac's Eras page** (`era_view`, the export's `schemeEras`): season by season the family shares, the style
+numbers, the champion, the eras running (or transition) and your club's families; per era its champions, its defining
+teams (best win share among the clubs in it at least half its seasons, top 3), their head coaches and (a family era) the
+side's coordinators, the rule changes in force inside it (rule 49), its stars (All-Pro 2, Pro Bowl 1 on the era's clubs
+while they ran it, top 5, with their era index) and your line ("You ran wide zone against the Air Raid years").
+
+**Era index** (100 = his era's league average, 120 = 20 % better): his number a game over the mean of the qualifying
+player-seasons of his season's era (a transition year: that season alone). A season qualifies at 6+ games and a floor a
+game: passing yards and TDs 14 attempts, rushing yards and TDs 6 carries, receiving yards and receptions 3 targets, sacks
+5 rush snaps (25+ looks), interceptions 15 coverage snaps. Career: the qualifying seasons' indexes weighted by games. On
+the person page's Stats tab (`eraIndex`). The sim's box scores only: the placeholder engine keeps no player stats.
+
+**The set history's eras**: FLA 1946-2026 ships seven named eras and its scheme mix by decade (placeholders until the
+set history itself is made, 01 #23). The league starts in today's mix, in transition (`current`: a family era's key
+instead carries that era on into the save until its shift fades).
+
+**Not built**: records pages and the Hall of Fame (they read the index when built); coaching trees for coaches (#16's
+trees are executives'); era rates for the sim (#141's motion and blitz by era, #147's caller table by era) are the sim's
+calibration card. Measured at batch end.
+
+## 71. Season in review (#124, built 2026-12-11)
+
+Nothing is simulated: a tabbed page read from what the season recorded. Data: `data/league/season_review.json`; code:
+`mgmt/include/footballmgmt/season_review.h`. The proposal gives three numbers (3 upsets, 3 breakouts, 3 disappointments,
+"at least one per side of the ball"); every other number is marked "placeholder (#124)" in the data.
+
+**When and where**: built the day after the awards (year.json `season_review`, 28 days before the new league year) and
+kept for the almanac's season page (`World::seasonReviews`, every season). A headline goes in the news (kind
+`season_review`, "The 2031 season in review: Boston Harbor on top", #118's Results and awards group) and on the league
+timeline; the session stops the next morning (stop "Season in review") with an FYI to-do. The proto's League > Season
+review shows it (season picker = the almanac's seasons), the export's `seasonReviews`, the front's `FrontView::review`.
+
+**The tabs**, in order, a section with nothing in it left out, a tab with no sections left out:
+1. **Your team** (first; a team picker reads any club's season the same way): your record, division finish and points;
+   against expectation; the playoffs (seed and how it ended); your stand-outs (top 3 WAR on the club, its all-league
+   picks); breakouts and disappointments (yours of the league's); your best and worst moves (2 each, #72 season grades);
+   your rookies (3); records and milestones set by your players; the questions for next season: expiring stars (deals
+   ending this season with an honour or WAR above 0, top 3), the cap (room under next season's cap as it stands), the
+   draft spot (your place in each round of next year's draft, and who holds your first-round pick if it's gone).
+2. **The season**: the champion's story (the record; the turning point = its longest run of straight wins, 3+, with the
+   record before it; the playoff run; the final); stand-out teams (the 3 biggest win totals above expectation, the
+   champion, the best offence and defence by EPA a play, by points a game without the sim's games); the highest-scoring
+   game (regular season and playoffs); the biggest upsets (the 3 lowest closing-line win chances that won, under 40 %;
+   #126's closing line, betting lines on only).
+3. **Players**: stand-out players (top 6 by WAR, at least 1 a side of the ball, then every all-league pick; without WAR
+   the all-league picks alone); breakouts and disappointments (the 3 biggest WAR rises and falls on last season, at least
+   0.5; a disappointment had 1.0+ WAR last season); the rookie class (top 5 by #76's measured value this season, with the
+   media's draft-night grade and the running hindsight grade).
+4. **Coaches and front offices**: stand-out coaches (2 head coaches by wins above expectation; 2 coordinators a side by
+   their unit's rise in rank on last season, 3+ places, by EPA a play or points a game); the best hire at each major
+   position (head coach, offensive and defensive coordinator, GM: a first-season hire whose season beat expectation by
+   the most, a coordinator by his unit's rise); #16's Executive of the Year; best and worst moves (3 each, #72 season
+   grades: a steal produced more than it cost, a miss less).
+5. **Records and milestones**: league records (single-season player records in ten box-score stats and career records,
+   from the sim's counts once 3 seasons are recorded, "counted since" the first; club seasons from the results: most
+   points, fewest allowed, most wins, once 3 seasons are in the books); club records (a club's single-season best by one
+   of its players); milestones (career marks crossed this season: passing yards every 10,000, passing TDs every 100,
+   rushing and receiving yards 5,000 / 10,000 / 15,000, catches 500 / 1,000, sacks 50 / 100 / 150, interceptions 25 /
+   50, games 100-250, a head coach's wins every 50).
+6. **Farewells**: retirements of note (10+ seasons or any Pro Bowl or all-league honour; head coaches with 5+ seasons in
+   the job; 8 at most), read again whenever the page opens, so the league year's retirements join it; the Hall of Fame
+   class elected in that season's vote (#119).
+7. **Trends**: scheme shares and eras (#123: the era the season belongs to, eras that ended, the top four families a
+   side); stand-out schemes (#18's measure: the 2 best families a side by win share, 2+ clubs; families that gained or
+   lost 2+ clubs on last season); the style numbers (pass rate, points a team-game, play-action share, man rate, beside
+   last season); next year's rules (the State of the League report's changes coming and this season's measured; the new
+   ballot is published at the combine).
+8. **Predictions**: left out (below).
+
+**Expectation** (a team's preseason expectation in wins): #126's preseason win total with betting lines on; otherwise last
+season's win share times this season's games (the power rankings' own preseason read); none in the league's first
+season with lines off.
+
+**Blurbs**: facts only, from the card's own numbers ("5.2 WAR; 4,300 passing yards, 33 TD, 9 INT", "12-5 against 7.5
+expected wins (the book's preseason win total): +4.5"). Never a true rating: WAR and EPA (#14), results, honours, #72 and
+#76's recorded grades, closing lines, scheme seasons, eras, careers and the Hall of Fame's vote.
+
+**Not built** (each listed on the page): #55's national voices' bylines on the blurbs and every team's beat writer's
+verdict (the reporters as people don't exist yet); the game of the year (every game's win-probability swing isn't
+stored); the biggest upsets with betting lines off (no stored pre-game win chance); the media's preseason picks, graded
+(the Predictions tab: #55's experts' picks are empty); breakouts and coaches against a preseason player or unit
+expectation (none recorded: last season stands in). Measured at batch end.
+
+## 72. Following people and teams (#101, Rob 2026-12-01)
+
+The bell sits on every person page (players, coaches, scouts, executives, business staff) and every team page. Follow
+is yours only: nothing in the league reads it. Settings: `data/story/follow.json`.
+
+- **Alerts** arrive as FYI items on your to-do list (kind `follow`), linked to his page (or the club's), after each
+  day; a follow counts from the day you follow.
+- **Only public news.** An alert reads only public records: the transaction kinds the league reports (follow.json
+  `person` and `team`), the news feed, rumours (with #63's likelihood word), the media's read of a club's direction
+  (#80; the real direction stays private) and the head-of-football interview lists (a search's interviews are filed
+  with the league). Private records never alert: a coach's raise request, a promise, a private interview, an expiring
+  decision, a mentor flag.
+- **A followed person:** released or waived, out of contract, claimed, traded, signed, re-signed or extended, tagged,
+  hurt or back from the list, retires, a public trade request or holdout; staff: available (fired, let go, his deal
+  ended), a new job or promotion (hired, agreed to join, a player turned coach), interviewed for a head-of-football
+  job, interim, extended, retires; discipline, honours, agent moves (#65); a rumour naming him (the trade block:
+  "shopped"; a cut rumour; free-agent interest; his agent's talk; talks stalled); a news item naming him.
+- **A followed team:** its trades (draft-day trades included); signings of a player with a public profile of 4+ (#10's
+  feed line) and big re-signings (5.5+, #10's headline line); cuts of a starter (profile 4+, #10's starter line); staff
+  firings and hires; a new head coach or GM (a hire into those roles); its direction changing in the media's read; the
+  news items about the club. One alert per transaction, even with both clubs (or the player and his club) followed.
+- **"Remind me about him in X days"** (7, 14, 30, 60 offered; the prototype's button is 14): follows him and raises a
+  reminder on the day.
+- **The shortlist setting:** "tell me about everyone on my shortlists": everyone on your shortlists alerts as if
+  followed, from the day it goes on. Coach shortlists aren't built yet (09: they stay with Staff -> Hiring); when they
+  are, their staff ids alert the same way.
+- **Where it shows:** `GameSession::follow / unfollow / follow_remind / follow_shortlists` (journalled), `follows`,
+  `follow_alerts`; the front's `follow`, `unfollow`, `follow_shortlists`, `FrontView::following`; the prototype's bell on
+  player pages and the staff chart, and League > Following (who you follow, a team picker, the shortlist setting, the
+  latest alerts).
+- **Soak** (register, #101-#106): no alert fires for something that wasn't public. Measured at batch end.
+- Tests: `mgmt/tests/test_follow101.cpp`.
+
+## 73. Comparing staff (#102, Rob 2026-12-01)
+
+Compare takes **two people of the same kind**: coach with coach (staff.json `duties.coachRoles`: head coach,
+coordinators, position, QC and strength coaches), scout with scout (director of player personnel, college and pro
+scouts), executive with executive (GM, assistant GM, director of analytics, director of team operations), medical with
+medical, business with business (`data/staff/compare.json`). Different kinds can't be compared. Two at a time, from any
+staff table (the prototype's staff chart: any club's staff, tick two).
+
+- **Rows are what their pages already show, fogged the same way** (the #71 page as your club sees it): role, club, age,
+  reputation word, the fit for his job (a number for your own staff, the quality word for others), personality word
+  ("Not known" without a tie), your tie; the ratings his role reads (primary and secondary of either man's role: numbers
+  for your own, words for others); traits, coaching style (his tendencies' words) and, for coaches, the two scheme
+  families he knows best; his latest three jobs (with their notes: unit ranks, "fired"); executives' seats (record,
+  playoff trips, titles) and #72's deal record; scouts' track record (#111's hit rate and percentile for your own, the
+  market's line for others); the contract's end, the salary (your own only) and the asking price (his market value for
+  his job).
+- **The better side** of each row is picked out where one is better: ratings and fit by their shown word (a number is
+  put on the word scale, so nothing finer than the words shows), reputation, seat record, big-deal rate, track record;
+  a lower asking price is the better side.
+- Where it shows: `compare_staff` (follow.h), `GameSession::compare`, the front's `compare` (`FrontView::compare`), the
+  prototype's staff chart.
+- Tests: `mgmt/tests/test_follow101.cpp`.
+
+## 74. Transaction history and trade history between clubs (#86, Rob 2026-12-01)
+
+No new list: the existing Transaction log, with filters; a team page's Transactions tab is the log opened on the club.
+Settings: `data/league/transactions.json`.
+
+- **Types** (the type filter): trades (deals, draft-day trades), signings, re-signings and extensions (restructures
+  too), tags (and tenders, the fifth-year option), releases (and cleared waivers), waiver claims, practice-squad moves,
+  IR (and its returns), draft picks, staff hires and firings. A kind in a type is public: every club's log shows it. A
+  kind in no type (a promise, a raise request, an expiring decision, depth and plan changes ...) is the club's own
+  business: only your own club's log shows it, under "Other".
+- **Other filters:** the other club (trades, waiver claims, players signed from or lost to a club), the GM (the head of
+  football in the club's seat that day, from the seat records), the season, picks only.
+- **One row a deal:** its players' and picks' own lines fold into it. Each side: what it gave, its GM that day, #72's
+  three signing grades (staff, media, fans) and the hindsight whole-deal grade (running until the deal is over: #72
+  follows traded players for three seasons). The winner is picked out when the two sides' grades are more than 1 step
+  apart (A+ = 0 .. F = 10); within 1 step it's even.
+- **Two clubs:** "6 trades: Harbor ahead in 3, Ridgeport in 2, 1 even. 4 trades with Dale Ruiz: he's won 3" (the record
+  against the other club's current head of football), and on the trade screen one line under their name: "3 trades
+  with this GM, you won 1, he won 2".
+- **It feeds the GMs' ties (#5 / #63), by odds,** once a trade is settled (both sides' grades final), judged once at
+  season end after #72's grades:
+  - **Clearly lopsided** (6+ steps apart, about two letter grades): with a 50 % chance the losing GM drops a step with
+    the winner's (-25 on the tie, fading over 3 seasons) and asks a little more in their next talks: +0.05 on his
+    acceptance margin against that club while the same two men sit in the seats, fading to nothing over 3 seasons
+    ("not again"). The winner gets nothing extra.
+  - **Even and good for both** (within 1 step, both B- or better): both ties up +3, fading over 3 seasons.
+  - AI GMs read their history with each other the same way, so a GM who keeps getting fleeced by one rival trades with
+    him less. **Your own feelings are yours:** you are never the losing side of a tie or an ask, and nothing stops you
+    trading with anyone.
+  - Every number above except the 3 seasons is a **placeholder (#86)**.
+- Where it shows: `transaction_rows`, `trades_between`, `trade_summary`, `trade_screen_line` (tx_history.h);
+  `GameSession::transactions / trades_summary / trade_history_line`; the front's `transactions` (`FrontView::transactions`,
+  `tradeSummary`); the prototype's Transactions > Transaction log (club, type, other club, season, picks only; the
+  summary and the trade screen's line).
+- **Soak** (register): lopsided trades a minority (under 20 % of settled trades, placeholder); ties dropped by trades a
+  small share of all tie changes; no pair of AI GMs stops trading for one deal (`World::tradeHistory` counts settled,
+  lopsided, drops and nudges). Measured at batch end.
+- Tests: `mgmt/tests/test_tx_history86.cpp`.
+
+## 75. News filters and search (#118, Rob 2026-12-01)
+
+Your view of League -> News; nothing in the league reads it. Settings: `data/story/news_groups.json`.
+
+- **Ten groups**, each with its kinds inside (tick a group; a kind may be ticked on its own):
+  - Trades: trades, trade requests, trade rumours (shopping).
+  - Signings and contracts: signings, extensions, holdouts and hold-ins, #72's deal grades and deals that turned,
+    agency moves (#65: `agent_switch`, `agency_move`), free-agent interest, holdout, stalled-talks and agents' rumours.
+  - Cuts and waivers: releases, waivers, claims, cut rumours.
+  - Injuries.
+  - Draft: risers and fallers, draft grades, the redraft.
+  - Staff: hot-seat and job-interest rumours (staff hires and firings aren't feed news yet; they're in the Transaction
+    log's staff type).
+  - Discipline: league rulings (#83), team benchings (#107 `discipline_bench`), joint-practice brawls.
+  - Business and facilities: owner budgets (#103), stadiums and relocations (#104), facilities, ribbon-cuttings and
+    groundbreakings (#106), rebrands and identities.
+  - Voices: player posts (#56), fans (#121), community work (#122), analysts' hot takes, cryptic-post rumours.
+  - Results and awards: stories, champions, retirements, the Hall of Fame and your send-off, analytics notes, the book's
+    odds (#126), the schedule release (#132), the spring league, the daily round-ups.
+  Rumours sit with their topic and carry #63's likelihood word. A kind not listed yet is placed by its name's start
+  (`hof_` results, `staff_` staff, `draft` draft, `trade` trades ...), else in Results and awards: the list grows and
+  nothing is lost.
+- **Filters:** groups, one team (my team), my division, my shortlists, and **Following** (#101: only news about people
+  and teams you follow). **Remembered** between visits (journalled, so a save keeps them), with **Reset** (show
+  everything; the muting stays).
+- **"Keep out of my headlines":** muted groups still fill the feed, but take no slot on the Home card, the Monday recap
+  or tickers. Your own team's news is never muted.
+- **Search:** one box over people (players, staff, the retired, seeded Hall of Fame members), teams, news (and rumours),
+  the Transaction log (public rows, your own club's too) and History (a season by its year or its champion). Results
+  grouped (people, teams, news, transactions, seasons), 12 a group, each linked. Public information only.
+- Where it shows: `news_feed`, `headline_news`, `news_search` (news_filters.h); `GameSession::news / headlines /
+  set_news_filters / reset_news / mute_headlines / search`; the front's `news_filter`, `news_reset`, `news_mute`,
+  `search` (`FrontView::news`, `headlines`, `newsGroups`, `searchResults`); the prototype's League > News (search box,
+  groups, Following, Reset, the muting) and the recap's headlines.
+- Tests: `mgmt/tests/test_news_filters118.cpp`.

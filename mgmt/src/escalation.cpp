@@ -1,4 +1,5 @@
 // #6 Locker-room upside and escalation (escalation.h).
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/escalation.h"
 
 #include <algorithm>
@@ -7,6 +8,7 @@
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/culture.h"
 #include "footballmgmt/depth.h"
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/mentoring.h"
 #include "footballmgmt/mood.h"
@@ -103,6 +105,7 @@ void good_events(World& w, const std::string& team, double style, Rng& r)
         } else if (kind == "community") {
             approval_add(w, team, "fans", K.at(kind).value("fans", 2.0));
             approval_add(w, team, "media", K.at(kind).value("media", 2.0));
+            community_event(w, team, p->id); // #122: one of the players' community events (news, his post, goodwill)
         }
         L.lastGoodDay = w.today;
         w.soakEsc["good"] += 1;
@@ -161,7 +164,7 @@ void do_break(World& w, const std::string& team, Player& p, int tierIdx, double 
             w.log_tx(team, "trade_demand", p.id, "demands a trade publicly");
         } else {
             form = "walks out of practice";
-            w.log_tx(team, "conduct_fine", p.id, "walked out of practice");
+            discipline_infraction(w, team, p.id, "conduct", "walked out of practice (insubordination)"); // #107: the code's line
             w.teams[team].cap.cash[w.year.season] += static_cast<Money>(B.value("walkoutFine", 50000.0));
         }
         story_fire(w, team, "break_extreme", form, {p.id});

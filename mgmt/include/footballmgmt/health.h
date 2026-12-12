@@ -70,6 +70,10 @@ double medical_centre_mult(const World& w, const std::string& team);
 void health_daily(World& w);
 // The placeholder result's travel penalty for the away team (strength points).
 double travel_penalty(const World& w, const std::string& home, const std::string& away);
+// #132 Q7: the same, for the leg the team actually flies to this game of the season's schedule ("where he flew from"):
+// from home, or - inside a road block across the Atlantic - only the hop from the last game's city. The transatlantic
+// flight is paid once a trip, on the flight out (it stands for the flight home too). 0 when the team doesn't travel.
+double travel_penalty(const World& w, const Game& g, const std::string& team);
 // Rotation adjustment to the backup's share for a group this week (keep fresh / grind).
 double rotation_backup_share(const World& w, const std::string& team, const std::string& group);
 

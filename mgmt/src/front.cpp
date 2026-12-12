@@ -7,6 +7,9 @@
 #include <cctype>
 #include <chrono>
 #include <condition_variable>
+#include <cstdio>
+#include <map>
+#include <set>
 #include <deque>
 #include <exception>
 #include <filesystem>
@@ -17,8 +20,12 @@
 #include <thread>
 
 #include "footballmgmt/dates.h"
+#include "footballmgmt/fan_voice.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/league.h"
+#include "footballmgmt/posts.h"
+#include "footballmgmt/seat.h"
+#include "footballmgmt/staff_career.h"
 
 namespace fmgmt {
 
@@ -45,12 +52,16 @@ struct Front::Impl {
     FrontView view;
     bool quit = false;
     std::atomic<bool> closing{false};   // the front is going: a running load gives up
+    int reviewSeason = 0;    // #124: the review the view shows (0 = the latest) and the club it reads ("" = yours)
+    std::string reviewTeam;
     std::thread worker;
     // the match out in the engine (guarded by m)
     std::shared_ptr<FrontMatch> match;   // waiting for take_match
     const SimMatch* matchSim = nullptr;  // the engine's match while one is out
     bool matchTaken = false, matchDone = false, matchCancel = false;
     SimBoxScore matchBox;
+    // views asked for (worker thread only): #118 search, #102 compare, #86 the log's filters
+    std::string searchQuery, compareA, compareB, txTeam, txType, txOther;
 
     Impl() { worker = std::thread([this] { loop(); }); }
     ~Impl()
@@ -67,9 +78,12 @@ struct Front::Impl {
     }
 
     // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
-    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {})
+    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {}, std::string line = {}, double vig = 0)
     {
         auto fm = std::make_shared<FrontMatch>();
+        fm->line = std::move(line); // #126
+        fm->linesOn = !fm->line.empty();
+        fm->vig = vig;
         fm->booth = std::move(booth);
         fm->setup = sm.setup;
         fm->you = sm.request.home == me ? 0 : 1;
@@ -305,14 +319,275 @@ struct Front::Impl {
         int lastWeek = 0;
         for (const auto& g : w.season.results) lastWeek = std::max(lastWeek, g.week);
         for (const auto& g : w.season.results)
-            if (g.week == lastWeek && lastWeek > 0)
-                v.scores.push_back({name(g.home), name(g.away), g.homeScore, g.awayScore, g.week, g.home == me || g.away == me});
+            if (g.week == lastWeek && lastWeek > 0) {
+                FrontGame fg{name(g.home), name(g.away), g.homeScore, g.awayScore, g.week, g.home == me || g.away == me};
+                if (const GameLine* l = game_line(w, g.gameId)) { // #126: the closing line kept on the result
+                    fg.line = line_text(w, *l);
+                    fg.lineResult = line_result_text(w, *l);
+                }
+                v.scores.push_back(fg);
+            }
 
+        // #126: next week's slate with the book's lines
+        v.linesOn = odds_on(w);
+        for (const GameLine* l : slate(w, lastWeek + 1)) {
+            FrontGame fg{name(l->home), name(l->away), 0, 0, l->week, l->home == me || l->away == me};
+            fg.line = line_text(w, *l);
+            v.slate.push_back(fg);
+        }
         for (const auto& t : s->todos())
             if (t.open) v.todos.push_back({t.id, t.text, t.recommendation, t.decision, t.kind});
+        { // #107 your code of conduct
+            const TeamCode& code = s->discipline_code();
+            v.codeWord = s->discipline_code_word();
+            v.codeRead = s->discipline_code_read();
+            v.disciplineMode = s->discipline_mode();
+            v.codeAnnounced = code.announced;
+            for (const auto& [k, row] : code.rows) {
+                std::string line = infraction_label(w, k) + ":";
+                for (std::size_t i = 0; i < row.cells.size(); ++i) line += (i ? " | " : " ") + code_cell_text(row.cells[i]);
+                v.code.push_back(line);
+            }
+        }
         const auto& log = s->staff_log();
         for (std::size_t i = log.size(); i > 0 && v.staffLog.size() < 12; --i)
             v.staffLog.push_back(date_label(log[i - 1].day).substr(0, 6) + "  " + log[i - 1].text);
+        { // #56 / #121 / #122: your team's voices, newest first
+            std::vector<std::pair<int, std::string>> vs;
+            for (const Post* p : posts_feed(w, me, 12))
+                if (const Player* pl = w.player(p->playerId)) vs.push_back({p->day, pl->name() + ": \"" + p->text + "\""});
+            for (const FanLine* f : fan_lines(w, me, 12)) vs.push_back({f->day, "Fans (" + f->type + "): \"" + f->text + "\""});
+            for (const CommunityEvent* e : community_events(w, me, w.year.season)) vs.push_back({e->day, e->text});
+            std::stable_sort(vs.begin(), vs.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+            for (std::size_t i = 0; i < vs.size() && v.voices.size() < 12; ++i) v.voices.push_back(date_label(vs[i].first).substr(0, 6) + "  " + vs[i].second);
+            if (const RadioShow* r = latest_radio(w, me))
+                for (const auto& c : r->calls) v.radio.push_back(c.second);
+            v.socialLine = social_line_label(w, social_line(w, me));
+            v.programme = community_programme_choice(w, me);
+        }
+
+        { // #118 the news through your filters, the headline spots, the groups; search
+            const NewsPrefs& np = s->news_prefs();
+            std::map<std::string, std::string> label;
+            for (const auto& g : news_groups(w)) {
+                v.newsGroups.push_back({g.id, g.label});
+                label[g.id] = g.label;
+            }
+            v.newsGroupsOn.assign(np.groups.begin(), np.groups.end());
+            v.newsMuted.assign(np.muted.begin(), np.muted.end());
+            v.newsFollowing = np.following;
+            for (const NewsRow& r : s->news(60)) v.news.push_back({date_label(r.day).substr(0, 6), r.team, label[r.group], r.headline, r.tier == "headline"});
+            for (const NewsRow& r : s->headlines(w.today - 7, 10)) v.headlines.push_back({date_label(r.day).substr(0, 6), r.team, label[r.group], r.headline, true});
+            v.searchQuery = searchQuery;
+            if (!searchQuery.empty())
+                for (const SearchHit& h : s->search(searchQuery)) v.searchResults.push_back(h.group + ": " + h.text);
+        }
+        { // #101 who you follow
+            for (const auto& e : s->follows()) {
+                if (e.kind == "team") v.following.push_back(name(e.id));
+                else if (const Player* p = w.player(e.id)) v.following.push_back(p->position + " " + p->name() + (p->teamId.empty() ? "" : " (" + p->teamId + ")"));
+                else if (const Staff* sf = find_staff(w, e.id)) v.following.push_back(sf->role + " " + sf->name() + (sf->teamId.empty() ? "" : " (" + sf->teamId + ")"));
+            }
+            v.followShortlists = w.follow.shortlists;
+        }
+        if (!compareA.empty()) { // #102
+            v.compareA = compareA;
+            v.compareB = compareB;
+            const OJson c = s->compare(compareA, compareB);
+            if (c.contains("error")) v.compareError = c.at("error").get<std::string>();
+            else
+                for (const auto& r : c.at("rows")) {
+                    auto str = [](const OJson& x) { return x.is_string() ? x.get<std::string>() : x.dump(); };
+                    v.compare.push_back({r.at("section").get<std::string>(), r.at("label").get<std::string>(), str(r.at("a")), str(r.at("b")), r.at("better").get<std::string>()});
+                }
+        }
+        { // #86 the Transaction log as filtered
+            TxFilter f;
+            f.team = txTeam.empty() ? me : txTeam == "all" ? std::string() : txTeam;
+            f.type = txType;
+            f.other = txOther;
+            f.max = 60;
+            for (const TxRow& r : s->transactions(f)) {
+                std::string line = date_label(r.day).substr(0, 6) + "  " + r.team + (r.other.empty() ? "" : " / " + r.other) + "  " + r.kind;
+                if (const Player* p = r.playerId.empty() ? nullptr : w.player(r.playerId)) line += "  " + p->position + " " + p->name();
+                if (!r.line.empty()) line += ": " + r.line;
+                if (r.trade && !r.sides.empty()) {
+                    for (const auto& sd : r.sides) line += "  [" + sd.team + " (" + holder_name(w, sd.gm) + ") " + (sd.hindsight.empty() ? "-" : sd.hindsight) + (sd.settled ? "" : " running") + "]";
+                    if (!r.winner.empty()) line += r.winner == "even" ? "  even" : "  winner " + r.winner;
+                }
+                v.transactionLog.push_back(line);
+            }
+            if (!f.team.empty() && !txOther.empty() && (txType.empty() || txType == "trades")) v.tradeSummary = s->trades_summary(f.team, txOther).line;
+        }
+
+        // #99 / #16: out of work, the job market
+        if (s->out_of_work()) {
+            v.outOfWork = true;
+            v.teamName.clear();
+            v.record.clear();
+            for (const auto& t : job_openings(w)) v.jobOpenings.push_back(name(t));
+            for (const auto& o : w.seatOffers)
+                if (o.state == "open") {
+                    char pay[32];
+                    std::snprintf(pay, sizeof pay, "$%.1fM", static_cast<double>(o.ask) / 1e6);
+                    v.jobOffers.push_back({o.id, name(o.team), name(o.team) + ": " + std::to_string(o.years) + " years, " + pay + " a year (reply by " + date_label(o.deadline) + ")",
+                                           o.id == w.you.guaranteeOffer});
+                }
+            const Json& Q = w.dir.cached("owner/interviews.json").at("questions");
+            for (const auto& iv : w.youInterviews) {
+                if (iv.done || w.today > iv.deadline) continue;
+                FrontInterview fi{iv.id, name(iv.team), date_label(iv.deadline), {}};
+                for (const auto& qid : iv.questions)
+                    for (const auto& q : Q)
+                        if (q.at("id").get<std::string>() == qid) {
+                            FrontQuestion fq{qid, q.value("text", qid), {}};
+                            for (const auto& r : q.at("replies")) fq.replies.push_back({r.at("id").get<std::string>(), r.value("text", std::string())});
+                            fi.questions.push_back(fq);
+                        }
+                v.jobInterviews.push_back(fi);
+            }
+            v.jobQuestion = just_hired_question(w);
+        }
+
+        // #133: your roster's Training tab facts
+        if (chosen)
+            for (const Player* p : w.on_team(me, Status::Roster)) {
+                const Json t = s->training(p->id);
+                if (t.empty()) continue;
+                FrontTraining x;
+                x.playerId = p->id;
+                x.name = p->name();
+                x.position = p->position;
+                x.option = t.value("option", "");
+                x.label = t.value("label", "");
+                x.setBy = t.value("setBy", "");
+                for (const auto& r : t.value("ratings", Json::array())) x.ratings.push_back(r.get<std::string>());
+                x.aimed = t.value("aimed", "");
+                x.extra = t.value("extra", "");
+                x.line = t.value("line", "");
+                if (t.contains("position")) x.position_line = t.at("position").value("line", "");
+                const Json& sg = t.at("suggestion");
+                x.suggestion = sg.value("option", "");
+                x.suggestionRole = sg.value("role", "");
+                x.suggestionCoach = sg.value("coach", "");
+                x.suggestionReason = sg.value("reason", "");
+                const Json& d = t.at("drivers");
+                x.snaps = d.value("snaps", 0.0);
+                x.age = d.value("age", 0);
+                x.development = d.value("development", "");
+                for (const auto& o : t.at("offered")) {
+                    FrontTrainingOption fo{o.value("id", ""), o.value("label", ""), o.value("area", ""), {}};
+                    for (const auto& r : o.at("ratings")) fo.ratings.push_back(r.get<std::string>());
+                    x.offered.push_back(std::move(fo));
+                }
+                v.training.push_back(std::move(x));
+            }
+
+        // #128: your roster's offseason plans
+        if (chosen) {
+            const Json pv = s->offseason_plans();
+            v.plansOpen = pv.value("open", false);
+            for (const auto& r : pv.at("players")) {
+                FrontPlan x;
+                x.playerId = r.value("player", "");
+                x.name = r.value("name", "");
+                x.position = r.value("position", "");
+                x.group = r.value("group", "");
+                x.weightLb = r.value("weightLb", 0);
+                x.option = r.value("option", "");
+                x.label = r.value("label", "");
+                x.goalLb = r.value("goalLb", 0);
+                x.setBy = r.value("setBy", "");
+                const Json& sg = r.at("suggestion");
+                x.suggestion = sg.value("option", "");
+                x.suggestionGoalLb = sg.value("goalLb", 0);
+                x.suggestionCoach = sg.value("coach", "");
+                x.suggestionReason = sg.value("reason", "");
+                for (const auto& o : r.at("offered")) x.offered.push_back({o.value("id", ""), o.value("label", ""), o.value("area", ""), {}});
+                for (const auto& g : r.at("weightGoals")) x.weightGoals.push_back({g.value("goalLb", 0), g.value("label", "")});
+                x.checkin = r.value("checkin", "");
+                if (r.contains("result")) {
+                    const Json& rs = r.at("result");
+                    x.result = rs.value("result", "");
+                    x.weightChange = rs.value("weightChange", 0);
+                    for (auto it = rs.at("moved").begin(); it != rs.at("moved").end(); ++it) x.moved.push_back({it.key(), it.value().get<double>()});
+                }
+                v.plans.push_back(std::move(x));
+            }
+        }
+
+        // #127: your camp theme and position battles
+        if (chosen) {
+            const Json c = s->camp_theme();
+            FrontCampTheme& x = v.campTheme;
+            x.pickOpen = c.value("pickOpen", false);
+            x.battlesOpen = c.value("battlesOpen", false);
+            x.named = c.value("named", false);
+            x.buffsOn = c.value("buffsOn", false);
+            x.theme = c.value("theme", "");
+            x.label = c.value("label", "");
+            x.text = c.value("text", "");
+            x.by = c.value("by", "");
+            x.pick = c.value("pick", "");
+            if (c.contains("suggestion")) {
+                const Json& sg = c.at("suggestion");
+                x.suggestion = sg.value("theme", "");
+                x.suggestionLabel = sg.value("label", "");
+                x.suggestionReason = sg.value("reason", "");
+            }
+            for (const auto& t : c.value("themes", Json::array())) x.themes.push_back({t.value("id", ""), t.value("label", ""), t.value("kind", ""), t.value("text", "")});
+            for (const auto& b : c.value("boosts", Json::array())) {
+                FrontCampBoost fb{b.value("player", ""), b.value("name", ""), b.value("position", ""), {}};
+                for (const auto& r : b.at("ratings")) fb.ratings.push_back({r.value("label", ""), r.value("delta", 0)});
+                x.boosts.push_back(std::move(fb));
+            }
+            for (const auto& b : c.value("battles", Json::array())) {
+                FrontBattle fb;
+                fb.package = b.value("package", "");
+                fb.slot = b.value("slot", "");
+                fb.role = b.value("role", "");
+                fb.by = b.value("by", "");
+                fb.open = b.value("open", false);
+                fb.leader = b.value("leader", "");
+                fb.read = b.value("read", "");
+                fb.winner = b.value("winner", "");
+                for (const auto& p : b.at("players")) {
+                    fb.playerIds.push_back(p.value("player", ""));
+                    fb.names.push_back(p.value("name", ""));
+                }
+                x.battles.push_back(std::move(fb));
+            }
+            x.maxBattles = c.value("maxBattles", 6);
+            x.report = c.value("report", "");
+        }
+
+        // #124: the season in review
+        if (chosen) {
+            const OJson r = s->season_review(reviewSeason, reviewTeam);
+            FrontSeasonReview& x = v.review;
+            x.seasons = s->season_reviews();
+            if (r.is_object()) {
+                x.season = r.value("season", 0);
+                x.title = r.value("title", "");
+                x.team = r.value("team", "");
+                x.yours = r.value("yours", false);
+                for (const auto& t : r.at("picker")) x.picker.push_back({t.value("id", ""), t.value("name", ""), ""});
+                for (const auto& t : r.at("tabs")) {
+                    FrontReviewTab ft{t.value("id", ""), t.value("title", ""), {}};
+                    for (const auto& sec : t.at("sections")) {
+                        FrontReviewSection fs{sec.value("id", ""), sec.value("title", ""), sec.value("note", ""), {}};
+                        for (const auto& c : sec.at("cards")) {
+                            FrontReviewCard fc{c.value("title", ""), c.value("blurb", ""), {}};
+                            for (const auto& l : c.value("links", OJson::array())) fc.links.push_back({l.value("kind", ""), l.value("id", "")});
+                            fs.cards.push_back(std::move(fc));
+                        }
+                        ft.sections.push_back(std::move(fs));
+                    }
+                    x.tabs.push_back(std::move(ft));
+                }
+                for (const auto& n : r.at("notBuilt")) x.notBuilt.push_back(n.get<std::string>());
+            }
+        }
 
         v.stepAtStop = stepAtStop;
         if (chosen) {
@@ -336,6 +611,8 @@ struct Front::Impl {
             if (ng.week > 0 && ng.day == w.today) {
                 v.canPlay = true;
                 v.matchup = matchup(ng);
+                v.matchupLine = ng.line; // #126
+                v.matchupOpen = ng.lineOpen;
             }
         }
         return v;
@@ -369,6 +646,11 @@ void Front::new_league(const FrontOptions& o)
         p_->s = o.dataDir.empty() ? std::make_unique<GameSession>(so) : std::make_unique<GameSession>(so, DataDir(o.dataDir));
         if (!o.dataDir.empty()) p_->dataDir = o.dataDir; // a load replays with the same data
         p_->live = p_->s.get();
+        if (o.start == "just_hired") { // #99: out of work; the AI plays the season to Black Monday
+            const std::string why = p_->s->start_just_hired(o.name);
+            if (!why.empty()) throw std::runtime_error(why);
+            p_->chosen = true; // your career has begun (the owners pick your club)
+        }
     });
 }
 
@@ -457,7 +739,8 @@ void Front::play_game()
             // The booth's snapshot (#110), taken here on the worker that owns the World; what it says comes back after.
             auto said = std::make_shared<std::vector<std::string>>();
             fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
-            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth));
+            const GameLine* gl = game_line(s.w(), m.request.id); // #126: the closing line (set before kick-off)
+            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), gl ? line_text(s.w(), *gl) : std::string(), odds_vig(s.w()));
             apply_booth_said(s.w(), *said);
             return box;
         };
@@ -572,6 +855,251 @@ void Front::load_game(const std::string& path)
     p_->push("Loading", [this, path] { p_->load_from(path); });
 }
 
+void Front::set_social_line(const std::string& line)
+{
+    p_->push("Setting the social media line", [this, line] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_social_line(line);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::discipline_answer(int id, const std::string& choice, long long fine, int quarters, int games, const std::string& reason)
+{
+    p_->push("Deciding the case", [this, id, choice, fine, quarters, games, reason] {
+        if (!p_->s) return;
+        const std::string why = p_->s->discipline_answer(id, choice, fine, quarters, games, reason);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::set_community_programme(const std::string& choice)
+{
+    p_->push("Setting the community programme", [this, choice] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_community_programme(choice);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::follow(const std::string& id)
+{
+    p_->push("Following", [this, id] {
+        if (!p_->s) return;
+        const std::string why = p_->s->follow(id);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::unfollow(const std::string& id)
+{
+    p_->push("Unfollowing", [this, id] {
+        if (!p_->s) return;
+        const std::string why = p_->s->unfollow(id);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::follow_shortlists(bool on)
+{
+    p_->push("Setting the shortlist alerts", [this, on] {
+        if (p_->s) p_->s->follow_shortlists(on);
+    });
+}
+
+void Front::news_filter(const std::vector<std::string>& groups, bool following, const std::string& team)
+{
+    p_->push("Filtering the news", [this, groups, following, team] {
+        if (!p_->s) return;
+        NewsPrefs np = p_->s->news_prefs();
+        np.groups = std::set<std::string>(groups.begin(), groups.end());
+        np.following = following;
+        np.team = team;
+        const std::string why = p_->s->set_news_filters(np);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::news_reset()
+{
+    p_->push("Showing all the news", [this] {
+        if (p_->s) p_->s->reset_news();
+    });
+}
+
+void Front::news_mute(const std::vector<std::string>& groups)
+{
+    p_->push("Setting the headline muting", [this, groups] {
+        if (!p_->s) return;
+        const std::string why = p_->s->mute_headlines(groups);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::search(const std::string& query)
+{
+    p_->push("Searching", [this, query] { p_->searchQuery = query; });
+}
+
+void Front::compare(const std::string& a, const std::string& b)
+{
+    p_->push("Comparing", [this, a, b] {
+        p_->compareA = a;
+        p_->compareB = b;
+    });
+}
+
+void Front::transactions(const std::string& team, const std::string& type, const std::string& other)
+{
+    p_->push("Filtering the transactions", [this, team, type, other] {
+        p_->txTeam = team;
+        p_->txType = type;
+        p_->txOther = other;
+    });
+}
+
+void Front::job_interest(const std::string& teamId)
+{
+    p_->push("Asking about the job", [this, teamId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_interest(teamId);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::job_answer(int interviewId, const std::vector<std::pair<std::string, std::string>>& answers)
+{
+    p_->push("Answering the owner", [this, interviewId, answers] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_answer_interview(interviewId, std::map<std::string, std::string>(answers.begin(), answers.end()));
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::job_accept(int offerId)
+{
+    p_->push("Taking the job", [this, offerId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_accept(offerId);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::job_decline(int offerId)
+{
+    p_->push("Turning down the job", [this, offerId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_decline(offerId);
+        if (!why.empty()) throw std::runtime_error(why); // the last offer: the view's jobQuestion asks first
+    });
+}
+
+void Front::job_sit_out(bool out)
+{
+    p_->push(out ? "Sitting the season out" : "Back on the market", [this, out] {
+        if (!p_->s) return;
+        const std::string why = p_->s->job_sit_out(out);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::bundle_answer(int id, bool accept)
+{
+    p_->push(accept ? "Taking the package" : "Turning the package down", [this, id, accept] {
+        if (!p_->s) return;
+        const std::string why = p_->s->bundle_answer(id, accept);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::discipline_mode(const std::string& mode)
+{
+    p_->push("Setting how discipline cards are handled", [this, mode] {
+        if (!p_->s) return;
+        const std::string why = p_->s->delegate_discipline(mode);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::set_training(const std::string& playerId, const std::string& option, const std::string& role)
+{
+    p_->push("Setting individual training", [this, playerId, option, role] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_training(playerId, option, role);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::apply_training(const std::string& group, const std::string& option)
+{
+    p_->push("Setting individual training", [this, group, option] {
+        if (!p_->s) return;
+        const std::string why = p_->s->apply_training(group, option);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::set_offseason_plan(const std::string& playerId, const std::string& option, int goalLb)
+{
+    p_->push("Setting an offseason plan", [this, playerId, option, goalLb] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_offseason_plan(playerId, option, goalLb);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::apply_offseason_plan(const std::string& group, const std::string& option, int goalLb)
+{
+    p_->push("Setting offseason plans", [this, group, option, goalLb] {
+        if (!p_->s) return;
+        const std::string why = p_->s->apply_offseason_plan(group, option, goalLb);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::offseason_plan_talk(const std::string& playerId, const std::string& approach)
+{
+    p_->push("A word on his offseason plan", [this, playerId, approach] {
+        if (!p_->s) return;
+        if (p_->s->offseason_plan_talk(playerId, approach).empty()) throw std::runtime_error("no running offseason plan to talk about");
+    });
+}
+
+void Front::set_camp_theme(const std::string& themeId)
+{
+    p_->push("Picking the camp theme", [this, themeId] {
+        if (!p_->s) return;
+        const std::string why = p_->s->set_camp_theme(themeId);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& playerIds)
+{
+    p_->push("Naming a position battle", [this, package, slot, playerIds] {
+        if (!p_->s) return;
+        const std::string why = p_->s->name_battle(package, slot, playerIds);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
+void Front::season_review(int season, const std::string& teamId)
+{
+    p_->push("Opening the season in review", [this, season, teamId] {
+        p_->reviewSeason = season;
+        p_->reviewTeam = teamId;
+    });
+}
+
+void Front::drop_battle(const std::string& package, const std::string& slot)
+{
+    p_->push("Dropping a position battle", [this, package, slot] {
+        if (!p_->s) return;
+        const std::string why = p_->s->drop_battle(package, slot);
+        if (!why.empty()) throw std::runtime_error(why);
+    });
+}
+
 void Front::stop()
 {
     // stop_request is atomic: safe to set from the caller's thread while the worker sims
@@ -647,6 +1175,12 @@ std::vector<FrontLeagueChoice> league_choices(const std::string& dataDir, std::s
     }
     std::stable_sort(out.begin(), out.end(), [](const FrontLeagueChoice& a, const FrontLeagueChoice& b) { return a.teams.size() > b.teams.size(); });
     return out;
+}
+
+std::string front_live_moneyline(double homeWinProb, double vig)
+{
+    const LiveOdds o = live_moneyline(homeWinProb, vig); // #126
+    return o.text;
 }
 
 } // namespace fmgmt

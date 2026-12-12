@@ -167,7 +167,7 @@ std::string begin(World& w, const std::string& team, IdentityEra next, bool thro
     TeamBrand& b = w.brand.teams.at(team);
     if (b.pending) return "a new identity is already waiting for draft day";
     const IdentityEra& now = b.eras.back();
-    next.city = now.city;               // not the city (relocation, later)
+    next.city = now.city;               // not the city (only a relocation moves it: brand_relocate, #104)
     next.stadiumName = now.stadiumName; // not the stadium's name (Rob 2026-11-27: only at creation or a relocation)
     next.fullName = next.city + " " + next.name;
     next.from = next.to = 0;
@@ -364,6 +364,47 @@ void brand_draft_day(World& w)
         n.tier = "headline";
         w.news.push_back(n);
         league_event(w, "identity_unveiled", buf, {{"team", t.id}, {"from", oldName}, {"to", next.fullName}, {"throwback", throwback}, {"costM", cost}});
+    }
+}
+
+void brand_relocate(World& w, const std::string& team, const std::string& city, const std::string& stadiumName, int season, bool rebrand)
+{
+    Team* t = team_mut(w, team);
+    if (!t) return;
+    if (!w.brand.ready || !w.brand.teams.count(team)) {
+        t->city = city;
+        t->fullName = city + " " + t->name;
+        t->stadium.name = stadiumName;
+        return;
+    }
+    TeamBrand& b = w.brand.teams.at(team);
+    IdentityEra next = b.eras.back();
+    next.city = city;
+    next.fullName = city + " " + next.name;
+    next.stadiumName = stadiumName; // the stadium name changes here (Rob 2026-11-27: at creation or a relocation)
+    next.how = "relocation";
+    if (b.eras.back().from >= season) b.eras.pop_back(); // worn no season yet: replaced
+    else b.eras.back().to = season - 1;
+    next.from = season;
+    next.to = 0;
+    b.eras.push_back(next);
+    wear(w, team, next);
+    if (b.pending) { // a new identity waiting for draft day moves with the club
+        b.next.city = city;
+        b.next.fullName = city + " " + b.next.name;
+        b.next.stadiumName = stadiumName;
+    } else if (rebrand && team != w.userTeam) {
+        Rng r = w.rng("brand:relocate/" + team);
+        IdentityEra pick;
+        if (pool_pick(w, team, r, &pick)) {
+            pick.city = city;
+            pick.fullName = city + " " + pick.name;
+            pick.stadiumName = stadiumName;
+            b.pending = true;
+            b.next = pick;
+            b.nextThrowback = false;
+            b.startedDay = w.today;
+        }
     }
 }
 

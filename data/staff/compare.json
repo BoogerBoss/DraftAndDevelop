@@ -1,0 +1,14 @@
+{
+  // #102 compare staff (docs/design/proposals/101-small-extras.md, approved 2026-12-01; follow.h compare_staff). Two
+  // people of the same kind side by side, on what their pages already show (fogged the same way). Different kinds
+  // can't be compared (a scout and a coordinator share too little). Coaches are staff.json duties.coachRoles; the rest
+  // by role here. A role in no kind is compared only with its own role.
+  "kinds": {
+    "scout": ["Director of player personnel", "College scout", "Pro scout"],
+    "executive": ["General manager", "Assistant GM", "Director of analytics", "Director of team operations"],
+    "medical": ["Team doctor", "Head athletic trainer", "Physio"],
+    "business": ["President of business operations", "Marketing and sales director", "PR director"]
+  },
+  // Scheme families shown for a coach (his best-known ones).
+  "schemesShown": 2
+}

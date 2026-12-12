@@ -28,3 +28,7 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Fixes F2, F3 (the Room's points, the extreme break at 20).
 - Person Bible Part 11 (Locked entries, to move or point here).
 - Backlog (00-systems): #5 relationships, #6 escalation, #7 promises, #8 mentoring, #87 the room's measures, #88 talks and meetings, #152 commitments, #63 rumours.
+- **To review (Rob 2026-12-11, open questions to settle in this bible):**
+  - #152 commitments: is "start next season" kept if he starts on opening day? Is "start when X leaves" kept within a set time? Does every promise get a deadline?
+  - #162 a "Starter" contract term: forced onto the chart, or a promise that hurts his mood if broken? One rule with #7/#40's Role promise? (also Roster Building)
+  - Owner-meeting incidents (see Owner, Business and Fans): which discipline cases count as a league incident?

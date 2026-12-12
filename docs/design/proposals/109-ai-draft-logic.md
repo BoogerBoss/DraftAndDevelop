@@ -178,3 +178,19 @@ you choose; the director only advises.
 - **Q7.** Mocks run the same score on public information (consensus board, needs as the media see them), from
   several outlets, at about 22–28 of 32 players and 8–14 exact matches? _Recommend yes._
 - **Q8.** Each AI pick's reason in the draft ticker, and a post-draft page per team? _Recommend yes._
+
+## As built (2026-12-11, worktree agent-a014; measured at batch end)
+- **Code:** `mgmt/src/draft_ai.cpp` (`draft_ai.h`); settings `data/draft/ai.json`. **Every new term is placeholder
+  (#109)**, waiting for #156's sizes: needCap 3, settled minus 8 / 1.5, picked-here minus by round 6/4/3/2/1.5/1/.5,
+  cliff 2 points, age .1 a year from 22, outlet noise 1.5 / 2.5 / 2.0.
+- **The score:** `pick_score` returns its parts: board, lean, need (capped), scarcity, minus settled, minus picked
+  here, character, small school, cliff, age. Every AI pick stores its reason (QB successor, a run, need, thin class,
+  best on the board).
+- **Settled positions:** QB, C, TE, K, P, LS count as one-starter slots (M23: the longer list). The settled minus is
+  full to 31 and fades out by 35. It applies only in rounds 1-3.
+- **Needs refresh** after every pick (`roster_audit_refresh`).
+- **The draft report** (`draftReports`): the first-round mix per 32, need hit rate, QBs onto a settled starter, QB
+  successors, doubling, specialist rounds, trades by round, consensus match, odd picks, undrafted stats.
+- **Mocks:** three outlets (analyst, network, insider) stand in for #55's reporters. They mock monthly from October
+  and after the combine and pro days, on the consensus board plus each team's audit needs. Mocks are graded on draft
+  night (right and exact). The post-draft page shows needs filled and left.

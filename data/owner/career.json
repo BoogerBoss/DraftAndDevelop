@@ -63,6 +63,13 @@
   // cycles without a job, the least attractive open seat offers you the job.
   "guarantee": { "byDay": 2, "cycles": 2 },
 
+  // ---- #99 the "just hired" start (approved 2026-12-01): the save opens on Black Monday with you out of work. At
+  // least `openings` seats open (P: 3; the shakiest seats, lowest owner standing first, pushed over the line); at
+  // least `interviews` interviews in the first cycle (P: 2; weaker seats first, by `byDay` days after Black Monday);
+  // the least attractive opening offers you the job when its interviews close, and holds it `replyDays` days
+  // (placeholder (#99)).
+  "justHired": { "openings": 3, "interviews": 2, "replyDays": 10, "pushReason": "the owner wants a fresh start" },
+
   // ---- Out of work (section 3): a season out clears the just-fired penalty; reputation slips after 2 and 4.
   "outOfWork": { "slip": [[2, -1.0], [4, -2.0]] },
 

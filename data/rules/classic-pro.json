@@ -437,6 +437,7 @@
     "fatigueRate": 1.0,
     "rustStrength": 1.0,
     "officialErrorRate": 1.0,
-    "weather": true                         // #31 consistency: no development luck setting (the slider is gone)
+    "weather": true,                        // #31 consistency: no development luck setting (the slider is gone)
+    "bettingLines": true                    // #126 Q8: the sportsbook's lines, futures and every mention (off hides them; nothing reads them)
   }
 }

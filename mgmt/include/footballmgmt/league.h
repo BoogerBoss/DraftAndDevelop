@@ -65,8 +65,12 @@ struct ScheduleSettings {
     int byesPerTeam = 1;
     int byeWindowFirst = 1, byeWindowLast = 17;
     int maxByesPerWeek = 6;
-    bool noBackToBackTransatlantic = true;
-    bool byeAfterTransatlantic = false;
+    // #132: division games open and close the season (weeks 1..open and the last `close` weeks)
+    int divisionOpenWeeks = 2, divisionCloseWeeks = 2;
+    // #132 Q7 road blocks (replace the old no-back-to-back-transatlantic rule): see data/league/schedule.json
+    int northAmericaTrip = 2, europeSwingMin = 2, europeSwingMax = 3, maxTripGames = 3;
+    bool byeAfterTrip = true;   // a team on a road block takes its bye right after the trip when it can
+    Json slots, flex, fairness; // #132 Q2 slots, Q4 flex, Q5 fairness (the data blocks, read where used)
     int maxConsecutiveAway = 3;
     bool avoidBackToBackRematch = true;
     int searchIterations = 400000;
@@ -108,6 +112,8 @@ struct League {
     bool transatlantic(const std::string& teamA, const std::string& teamB) const;
     // Playoff seeds per conference, from the rules.
     int seeds_per_conference() const { return rules.leagueAndCap.playoffTeams / static_cast<int>(conferences.size()); }
+    // #104 relocation: a city joins the league's list (no-op when it is there already); then a team's cityId may name it.
+    void add_city(const City& c);
 
 private:
     friend League load_league_config(const DataDir& dir, const Json& cfg);

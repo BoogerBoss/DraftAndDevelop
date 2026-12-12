@@ -1,0 +1,58 @@
+{
+  // #101 follow anyone (docs/design/proposals/101-small-extras.md, approved 2026-12-01; follow.h). The bell on every
+  // person page (players, coaches, scouts, executives, business staff) and every team page. Alerts arrive as FYI items
+  // on your to-do list, linked to his (or its) page. Only public news: an alert reads only the PUBLIC records below
+  // (transaction kinds the league reports, the news feed, rumours, the media's read of a club's direction, and the
+  // head-of-football interview lists), never a private one (a coach's private interview, a raise request, a promise).
+
+  // A followed person: public transaction kinds (his id on the line) -> the alert's kind.
+  "person": {
+    "release": "released", "waive": "released", "cleared_waivers": "released", "contract_expired": "free_agent",
+    "claim": "moved", "trade_acquire": "traded", "sign": "signed", "udfa": "signed", "offer_sheet": "signed",
+    "extension": "re_signed", "core_extension": "re_signed", "room_extension": "re_signed", "tag_extension": "re_signed",
+    "tag": "tagged", "tag_franchise": "tagged", "tag_transition": "tagged", "tag_exclusive": "tagged",
+    "injury": "injured", "reserve_injured_reserve": "injured", "activate": "returned",
+    "retire": "retired", "trade_request_public": "trade_request", "holdout": "holdout",
+    "staff_fired": "available", "staff_left": "available", "staff_expiring": "available", "gm_fired": "available", "gm_not_renewed": "available",
+    "staff_hired": "new_job", "staff_agreed": "new_job", "gm_hired": "new_job", "player_to_coach": "new_job", "staff_extended": "re_signed", "gm_extended": "re_signed",
+    "staff_retired": "retired", "gm_retired": "retired", "seat_open": "interim",
+    "league_ruling": "discipline", "discipline_bench": "discipline",
+    "hof_inducted": "honour", "pro_bowl": "honour", "all_league": "honour", "exec_of_year": "honour",
+    "agent_switch": "agent", "agency_move": "agent"
+  },
+  // A followed team: public transaction kinds (the club on either side of the line) -> the alert's kind. minProfile:
+  // only for a player whose public profile (news.h public_profile; contract, honours, role, never ratings) reaches it.
+  "team": {
+    "trade": { "alert": "trade" }, "three_team_trade": { "alert": "trade" }, "draft_trade": { "alert": "trade" },
+    "sign": { "alert": "signing", "minProfile": 4 },
+    "offer_sheet": { "alert": "signing", "minProfile": 4 },
+    "extension": { "alert": "re_signing", "minProfile": 5.5 }, "core_extension": { "alert": "re_signing", "minProfile": 5.5 },
+    "room_extension": { "alert": "re_signing", "minProfile": 5.5 }, "tag_extension": { "alert": "re_signing", "minProfile": 5.5 },
+    "release": { "alert": "starter_cut", "minProfile": 4 }, "waive": { "alert": "starter_cut", "minProfile": 4 },
+    "staff_fired": { "alert": "staff_fired" }, "hc_fired": { "alert": "staff_fired" }, "gm_fired": { "alert": "staff_fired" },
+    "gm_not_renewed": { "alert": "staff_fired" },
+    "staff_hired": { "alert": "staff_hired" }, "staff_agreed": { "alert": "staff_hired" }, "gm_hired": { "alert": "new_gm" },
+    "gm_retired": { "alert": "staff_fired" }
+  },
+  // Roles that make a hire the big one ("a new head coach or GM").
+  "bigRoles": ["Head coach", "General manager"],
+  // Rumours (#10 section 6; public, with the likelihood word): rumour kind -> alert kind, for the player it names
+  // ("trade block": shopped) and for the club.
+  "rumours": { "shopping": "trade_block", "cut_candidate": "cut_rumour", "fa_interest": "fa_interest", "agent_leak": "agent_leak",
+               "holdout": "holdout", "extension_stalled": "talks_stalled", "gm_hot_seat": "hot_seat" },
+  // News kinds that alert a followed team when it is the item's team (stories, stadiums, budgets ...): every one, as
+  // the feed already chose them; the person's items alert him when he is the item's player.
+  "newsForTeam": true,
+  // "Remind me about him in X days": the choices offered.
+  "remindDays": [7, 14, 30, 60],
+  // The words of each alert kind (the FYI's lead).
+  "words": {
+    "released": "Released", "free_agent": "Free agent", "moved": "Claimed", "traded": "Traded", "signed": "Signed", "re_signed": "Re-signed",
+    "tagged": "Tagged", "injured": "Injured", "returned": "Back from the list", "retired": "Retires", "trade_request": "Trade request",
+    "holdout": "Holdout", "available": "Available", "new_job": "New job", "interim": "Interim", "interviewed": "Interviewed",
+    "discipline": "Discipline", "honour": "Honour", "agent": "Agent", "trade": "Trade", "signing": "Signing", "re_signing": "Big re-signing",
+    "starter_cut": "Starter cut", "staff_fired": "Staff out", "staff_hired": "Staff hired", "new_head_coach": "New head coach", "new_gm": "New GM",
+    "direction": "Direction", "trade_block": "Trade block", "cut_rumour": "Cut rumour", "fa_interest": "Interest", "agent_leak": "Agent talk",
+    "talks_stalled": "Talks stalled", "hot_seat": "Hot seat", "news": "News", "remind": "Reminder"
+  }
+}

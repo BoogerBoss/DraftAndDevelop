@@ -1,3 +1,4 @@
+#include "footballmgmt/agency.h"
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/relations.h"
 #include "footballmgmt/gm_philosophy.h"
@@ -67,6 +68,7 @@ std::string sign_offer(World& w, const FaOffer& o, const std::string& how)
 {
     Player* p = w.player(o.playerId);
     if (!p || p->status != Status::FreeAgent) return "not a free agent";
+    if (const int until = agent_notice_until(w, o.playerId); until >= 0) return "changing agents: he can't sign until " + date_label(until); // #65 A2
     const ContractTerms t = shape_terms(w, *p, o.apy, o.years, o.shape, o.voidYears); // #45 A1: the offer's shape
     Contract c = build_contract(w, *p, o.team, "veteran", cap_season(w), t);
     add_terms(w, *p, c, o.escalator, o.role); // #45 A4 / A6
@@ -485,6 +487,7 @@ void fa_decide(World& w)
     std::set<std::string> withOffers;
     for (const auto& o : w.faOffers) withOffers.insert(o.playerId);
     for (const auto& id : withOffers) {
+        if (agent_notice_until(w, id) >= 0) continue; // #65 A2: changing agents, he decides after the notice
         const FaOffer* best = nullptr;
         double bestPull = 0;
         for (const auto& o : w.faOffers)
@@ -668,6 +671,7 @@ void fa_late(World& w)
         const FaOffer o{team, best->id, 1, bestApy, w.today, false, false};
         // AV4: one mechanism: his ask (fallen while unsigned) within his flexibility
         if (offer_pull(w, o) < 1.0 - F(w).at("ask").value("acceptWithin", 0.03)) continue;
+        if (agent_notice_until(w, best->id) >= 0) continue; // #65 A2: changing agents
         if (roster_count(w, team) + 1 > roster_limit(w)) {      // a full roster: cut the weakest at his position if he's better
             if (!w.makeRoom || !w.makeRoom(w, team, *best)) continue;
         }

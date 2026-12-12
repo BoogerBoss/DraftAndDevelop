@@ -41,7 +41,7 @@ TEST_CASE("culture: a league year brings conduct fines, league rulings, meetings
             CHECK(tf.approval.at(g) <= 100);
             CHECK_FALSE(approval_label(w, tf.approval.at(g)).empty());
         }
-        CHECK(tf.identity.size() == 10);
+        CHECK(tf.identity.size() == 11); // culture.json identity.list: ten, and #122's Community club
     }
     // rivalries: the data rivals start high; games between teams raise it
     int hot = 0;

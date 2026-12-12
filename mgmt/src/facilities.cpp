@@ -1,10 +1,13 @@
 #include "footballmgmt/facilities.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <vector>
 
 #include "footballmgmt/cap_economy.h"
+#include "footballmgmt/stadium.h"
 #include "footballmgmt/budget.h"
 #include "footballmgmt/business.h"
 #include "footballmgmt/dates.h"
@@ -85,6 +88,84 @@ std::string ai_plan(const World& w, const std::string& team)
 
 int ageing_due(const World& w, const Facility& f) { return f.clockDay + age_days(w); }
 
+// #106: a step's base cost (2027 $M, no club terms), and the cut for a big project: the top `bigShare` of every part's
+// step costs
+double base_step(const World& w, const std::string& part, int L)
+{
+    const double e = F(w).value("costExponent", 1.6);
+    return F(w).value("cost", 12.0) * size_of(w, part).value("costScale", 0.25) * (std::pow(L + 1.0, e) - std::pow(static_cast<double>(L), e));
+}
+
+double big_cut(const World& w)
+{
+    std::vector<double> all;
+    const Json& subs = F(w).at("subs");
+    for (auto it = subs.begin(); it != subs.end(); ++it)
+        for (int L = 1; L <= 4; ++L) all.push_back(base_step(w, it.key(), L));
+    if (all.empty()) return 1e18;
+    std::sort(all.begin(), all.end());
+    const double share = F(w).contains("ribbon") ? F(w).at("ribbon").value("bigShare", 0.333) : 0.333;
+    const std::size_t at = std::min(all.size() - 1, static_cast<std::size_t>(std::floor((1.0 - share) * all.size())));
+    return all[at];
+}
+
+std::string group_of(const World& w, const std::string& part) { return part_data(w, part).value("group", std::string()); }
+
+double group_mean(const World& w, const std::string& team, const std::string& group)
+{
+    double s = 0;
+    int n = 0;
+    for (const auto& [p, f] : w.teams.at(team).facilities)
+        if (F(w).at("subs").contains(p) && group_of(w, p) == group) {
+            s += f.level;
+            ++n;
+        }
+    return n ? s / n : 3.0;
+}
+
+int group_rank(const World& w, const std::string& team, const std::string& group)
+{
+    const double mine = group_mean(w, team, group);
+    int r = 1;
+    for (const auto& t : w.L.teams) r += group_mean(w, t.id, group) > mine + 1e-9;
+    return r;
+}
+
+// #106 the ribbon cutting: a big upgrade (or one that lifts its group's word) makes the league news; at most
+// `perSeason` a season, your own always
+void ribbon(World& w, const std::string& team, const std::string& part, int fromLevel, int wordBefore)
+{
+    if (!F(w).contains("ribbon")) return;
+    const Json& R = F(w).at("ribbon");
+    const std::string group = group_of(w, part);
+    const int wordAfter = static_cast<int>(std::lround(group_mean(w, team, group)));
+    const bool big = base_step(w, part, std::clamp(fromLevel, 1, 4)) >= big_cut(w) - 1e-9 || wordAfter > wordBefore;
+    if (!big) return;
+    const bool yours = you_run_team(w, team);
+    int& told = w.stadiums.ribbons[w.year.season];
+    if (!yours && told >= R.value("perSeason", 8)) return;
+    ++told;
+    const std::string city = w.L.team(team).city;
+    std::string label = part_data(w, part).value("label", part);
+    std::transform(label.begin(), label.end(), label.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    std::string glabel = F(w).at("groups").contains(group) ? F(w).at("groups").at(group).value("label", group) : group;
+    std::transform(glabel.begin(), glabel.end(), glabel.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    const bool one = group == "stadium"; // "the stadium ranks" / "the training facilities rank"
+    const int teams = static_cast<int>(w.L.teams.size());
+    std::string text = "Ribbon cut in " + city + ": a new " + label + " opens (" + facility_word(w, std::clamp(fromLevel + 1, 1, 5)) + ")";
+    if (group_rank(w, team, group) <= std::max(1, teams / 8)) text += "; " + city + "'s " + glabel + (one ? " now ranks" : " now rank") + " among the league's best";
+    else if (wordAfter > wordBefore) text += "; " + city + "'s " + glabel + (one ? " is" : " are") + " now " + facility_word(w, wordAfter);
+    NewsItem n;
+    n.day = w.today;
+    n.team = team;
+    n.kind = "facility";
+    n.tier = "feed";
+    n.headline = text;
+    w.news.push_back(n);
+    seat_count(w, "news:ribbon");
+    if (yours) seat_count(w, "news:ribbonYours");
+}
+
 std::string start_project(World& w, const std::string& team, const std::string& part, bool renovate)
 {
     const FacilityQuote q = facility_quote(w, team, part, renovate);
@@ -104,6 +185,18 @@ std::string start_project(World& w, const std::string& team, const std::string& 
     w.log_tx(team, renovate ? "facility_renovate" : "facility_order", "",
              label + (renovate ? ": renovation (" : ": to " + facility_word(w, f.level + 1) + " (") + money(cost) + ", ready " + iso_date(f.readyDay) + ")");
     seat_count(w, renovate ? "fac:renovations" : "fac:upgrades");
+    // #106 Q5: the groundbreaking line when a big stadium project starts
+    if (!renovate && group_of(w, part) == "stadium" && F(w).contains("ribbon") && F(w).at("ribbon").value("groundbreaking", true) &&
+        base_step(w, part, std::clamp(f.target - 1, 1, 4)) >= big_cut(w) - 1e-9) {
+        NewsItem n;
+        n.day = w.today;
+        n.team = team;
+        n.kind = "facility";
+        n.tier = "feed";
+        n.headline = "Groundbreaking in " + w.L.team(team).city + ": work starts on " + label + " (" + facility_word(w, f.target) + " when it opens, " + iso_date(f.readyDay) + ")";
+        w.news.push_back(n);
+        seat_count(w, "news:groundbreaking");
+    }
     return "";
 }
 
@@ -264,8 +357,11 @@ void facilities_daily(World& w)
             if (w.today < f.readyDay) continue;
             const std::string label = part_data(w, part).value("label", part);
             if (f.project == "upgrade") {
+                const int from = f.level;
+                const int wordBefore = static_cast<int>(std::lround(group_mean(w, t.id, group_of(w, part))));
                 f.level = std::clamp(f.target, 1, 5);
                 w.log_tx(t.id, "facility_ready", "", label + " now " + facility_word(w, f.level));
+                ribbon(w, t.id, part, from, wordBefore); // #106
             } else
                 w.log_tx(t.id, "facility_renovated", "", label + " renovated");
             f.clockDay = w.today;
@@ -323,6 +419,7 @@ FacilityQuote facility_quote(const World& w, const std::string& team, const std:
     if (it == t->second.facilities.end()) { q.why = "unknown facility " + part; return q; }
     const Facility& f = it->second;
     if (!f.project.empty()) { q.why = "already a project under way (ready " + iso_date(f.readyDay) + ")"; return q; }
+    if (group_of(w, part) == "stadium" && stadium_building(w, team)) { q.why = "a new stadium is being built: its parts come with it"; return q; } // #104
     if (!renovate && f.level >= 5) { q.why = "already " + facility_word(w, 5); return q; }
     if (renovate) {
         q.costM = F(w).value("renovateShare", 0.12) * step_cost(w, team, part, std::min(f.level, 4));

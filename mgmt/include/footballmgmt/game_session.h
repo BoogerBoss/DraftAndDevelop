@@ -19,15 +19,25 @@
 #include <string>
 #include <vector>
 
+#include "footballmgmt/agency.h"
 #include "footballmgmt/analytics.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/consensus.h"
+#include "footballmgmt/draft_ai.h"
+#include "footballmgmt/draft_grades.h"
+#include "footballmgmt/discipline.h"
 #include "footballmgmt/expiring.h"
+#include "footballmgmt/scout_review.h"
 #include "footballmgmt/fog.h"
+#include "footballmgmt/follow.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/negotiation.h"
+#include "footballmgmt/news_filters.h"
 #include "footballmgmt/seat.h"
+#include "footballmgmt/odds.h"
 #include "footballmgmt/sim_bridge.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/tx_history.h"
 
 namespace fmgmt {
 
@@ -35,7 +45,7 @@ namespace fmgmt {
 // your chart has a hole (fill it or hand the chart to the head coach)
 // CheckIn (Rob 2026-12-08): your regular-season game day's morning: the doctor's report is in, set your 48 (held until set
 // or handed to the head coach)
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career };
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket, SeasonReview };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -50,11 +60,14 @@ struct Stop {
 struct TodoItem {
     int id = 0;
     std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner, votes, the report) | cap_floor | league_ruling |
-                                 // committee_ballot | committee_result
+                                 // committee_ballot | committee_result | discipline (#107: a case on your team) |
+                                 // offseason_plans | offseason_plan_report (#128) |
+                                 // camp_theme | camp_theme_report (#127)
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;
     int offerId = -1;            // a trade offer's id (kind trade_offer)
+    int caseId = -1;             // #107: a discipline case's id (kind discipline)
     int created = 0, expires = -1; // days; at `expires` the staff decide
     bool open = true;
     std::string outcome;         // what happened to it
@@ -157,12 +170,31 @@ public:
     void follow_seat();                                  // after a day or a job move: fired or hired, the session follows
     bool cover_gate(const CoverMove& m);                 // world.coverGate: true = held for you (a to-do)
     std::string cover_apply(TodoItem& t, const std::string& choice, const std::string& who);
+    std::string discipline_apply(TodoItem& t, const std::string& choice, Money fine, int quarters, int games, const std::string& reason, const std::string& who);
     bool after_check_in();         // your game day: the morning (the doctor's report) and the check-in's to-do
     std::vector<std::string> last_sim;                  // summary of what the last Continue simulated
     // Stop (any thread): the running Continue / fast-forward returns at the end of the current day.
     std::atomic<bool> stop_request{false};
     // Your team, while the league is new (the Start stop): "" or why not.
     std::string choose_team(const std::string& teamId);
+
+    // --- #99 the "just hired" start and your job market (#16; seat.h), each journalled
+    // At the Start stop instead of choose_team: you start out of work; the AI plays the season to Black Monday and
+    // the save opens there (a JobMarket stop): openings, your interviews, offers. Until you're hired your staff (the
+    // session's team) is just the league's AI.
+    std::string start_just_hired(const std::string& name = "You");
+    bool out_of_work() const { return w().you.active && !w().you.retired && w().you.team.empty(); }
+    // (job_interest / job_accept / job_decline / job_sit_out / retire: "your seat" below; retire's send-off finals
+    // your legacy page, #100)
+    std::string job_answer_interview(int interviewId, const std::map<std::string, std::string>& answers) { return job_interview(interviewId, answers); }
+    // --- #119 / #100 pages
+    OJson hall_of_fame() const;                                // the almanac: every class, every vote's public ballots
+    OJson legacy(const std::string& id = "you") const;         // a legacy page (you, or any executive)
+    // #124 the season in review (season_review.h): a season's page (0 = the latest) read for a team ("" = yours; the
+    // team picker), null before the first; the seasons with one (the almanac's season pages). The day after the awards
+    // the session stops there (StopKind::SeasonReview) and a to-do (kind season_review) points to it.
+    OJson season_review(int season = 0, const std::string& team = "") const;
+    std::vector<int> season_reviews() const;
 
     // --- what happened
     const std::vector<TodoItem>& todos() const { return todos_; }
@@ -173,10 +205,21 @@ public:
     // Your latest game (regular season), nullptr before the first.
     const GameResult* last_game() const;
     // Your next scheduled regular-season game (week, opponent, home); week 0 = none left.
-    struct NextGame { int week = 0, day = 0; std::string opponent; bool home = false; };
+    // released (#132 Q6): the schedule is out (mid-May); before it a UI shows the opponent but not the week or date.
+    // slot: thursday | holiday | saturday | sunday_early | sunday_late | sunday_night | monday.
+    // #126: its id and the book's line as previews show it ("" with lines off or not open yet)
+    struct NextGame { int week = 0, day = 0; std::string opponent; bool home = false; bool released = true; std::string slot; std::string gameId, line, lineOpen; };
     NextGame next_game() const;
     // The standings as of today (the World keeps them only at season end).
     Standings standings_now() const;
+    // --- #126 betting odds (the book's read on every game; nothing reads them back; empty / null with the league
+    // setting off). A game's line (the closing line stays on the result), a week's slate, the futures beside the
+    // experts' preseason picks, a team's record against the spread and over / under.
+    bool lines_on() const { return odds_on(w()); }
+    const GameLine* line(const std::string& gameId, int season = 0) const { return game_line(w(), gameId, season); }
+    std::vector<const GameLine*> slate(int week) const { return fmgmt::slate(w(), week); }
+    const FuturesBoard* futures(int season = 0) const { return fmgmt::futures(w(), season); }
+    AtsRecord ats(const std::string& team, int season = 0) const { return ats_record(w(), team, season); }
 
     // --- commands (each returns "" when done, else why not)
     std::string set_depth(const std::string& package, const std::string& slot, const std::string& playerId);
@@ -209,6 +252,25 @@ public:
     std::string cover_answer(int todoId, const std::string& choice); // cover_ir: "ir" | "keep"; cover_sign: an option's id | "none"
     std::string delegate_cover(bool toStaff);
     bool cover_delegated() const { return delegated_.count("roster_cover") > 0; }
+
+    // --- team discipline (#107; discipline.h). The code: the head coach drafts it at the new league year; until it's
+    // announced at camp you can edit any cell, refill a row's repeat columns from the ladder, set the social media line
+    // (#56's one line: set_social_line, open | careful | locked) or hand it back to him. Then it's fixed for the season. Each infraction on your team is
+    // a "discipline" decision card: stick to the code (accept; the default when nobody answers by your next game day),
+    // take the head coach's call, or adjust the fine and benching with a reason (discipline.json "reasons"). The mode:
+    // ask (cards) | head_coach (he decides them) | apply_code (the code without asking). All journalled.
+    const TeamCode& discipline_code() { return team_code(w(), team_); }
+    std::string discipline_code_word() { return code_strictness_word(w(), team_code(w(), team_)); }
+    std::string discipline_code_read() { return code_room_read(w(), team_, team_code(w(), team_)); }
+    std::string code_set(const std::string& kind, int offence, Money fine, int quarters, int games);
+    std::string code_fill(const std::string& kind);
+    std::string code_head_coach();
+    // choice: code | head_coach | adjust (then fine, quarters, games and a reason id)
+    std::string discipline_answer(int todoId, const std::string& choice, Money fine = 0, int quarters = 0, int games = 0, const std::string& reason = "");
+    std::string delegate_discipline(const std::string& mode);
+    std::string discipline_mode() const;
+    std::string discipline_history(const std::string& playerId) const { return discipline_history_line(w(), playerId, team_); }
+    std::string discipline_gate(const DisciplineCase& c); // World::disciplineGate
 
     // --- your seat (#16; Rob 2026-12-09). Fired, you're out of work: team() stays your last club for its views, but
     // nothing of its holds for you (no game-day holds, trades, plans or calls) and its head coach takes the chart and
@@ -253,7 +315,39 @@ public:
     std::string ballot_vote(const std::string& proposalId, bool yes); // #18: your vote on the open ballot
     std::string ballot_override(const std::string& proposalId);   // #18: reverse a vote (the save becomes Commissioner mode)
     std::string refuse_international(const std::string& reason);  // #18: refuse this season's game abroad
+    // #105 season tickets (season_tickets.h; the view: season_tickets_view): take the prices over from your business
+    // staff (or hand them back), and set a seat tier's price index (standard | club | loge | luxury; the standard
+    // tier is the season price, set outside the regular season)
+    std::string season_tickets_take_over(bool you);
+    std::string season_ticket_price(const std::string& tier, double index);
+    // #104 Commissioner mode: move any club (yours included) to a free city now (stadium.h relocation_cities); the save
+    // becomes Commissioner mode
+    std::string commissioner_relocate(const std::string& team, const std::string& cityId);
     std::string release(const std::string& playerId);
+    // Individual training (#133; practice.h): the Training tab for one of your players (his option, what it trains,
+    // the shift, extra work, this season's points and the part from training, his coaches' suggestion and reason, the
+    // drivers, the options offered, a position change's stages); set his option ("" = none, "staff" = his coaches'
+    // suggestion from now on; `role` for a position change); apply one to a position group ("" = the team).
+    Json training(const std::string& playerId) const;
+    std::string set_training(const std::string& playerId, const std::string& option, const std::string& role = "");
+    std::string apply_training(const std::string& group, const std::string& option); // "" or why not (none took it)
+    // Offseason plans (#128; offseason_plan.h), from the plan step at the season's end (after your futures to-do) to
+    // the end of OTAs: the view (every player's plan, his coaches' suggestion and reason, the options and weight goals
+    // open to him, phase 1's read, the result at camp); one player's plan ("" none, "staff" his coaches' suggestion,
+    // "weight" with a goal of +-3 / 6 / 9 lb); one plan for a position group ("" = the team; "staff" hands them all to
+    // the staff); the phase-1 word (a #6 talk on his plan: land | nothing | backfire, "" = no running plan).
+    Json offseason_plans() const;
+    std::string set_offseason_plan(const std::string& playerId, const std::string& option, int goalLb = 0);
+    std::string apply_offseason_plan(const std::string& group, const std::string& option, int goalLb = 0); // "" or why not (none took it)
+    std::string offseason_plan_talk(const std::string& playerId, const std::string& approach);
+    // Camp theme (#127; camp_theme.h): the camp screen / team page view (the theme, the head coach's suggestion and
+    // reason, the themes, the boosted ratings with their "Camp theme" marker, the battles, the end-of-camp line); your
+    // pick for the coming camp ("" / "staff" = his suggestion; from a week before camp until it opens); a position
+    // battle named (2-3 players at package/slot) or dropped (from a week before camp to the cut-down).
+    Json camp_theme() const;
+    std::string set_camp_theme(const std::string& themeId);
+    std::string name_battle(const std::string& package, const std::string& slot, const std::vector<std::string>& players);
+    std::string drop_battle(const std::string& package, const std::string& slot);
     std::string accept_offer(int offerId);
     std::string reject_offer(int offerId);
     // Proposes a trade from your team (proposal.from is set to yours); the other GM answers now.
@@ -291,6 +385,13 @@ public:
     Ask ask(const std::string& playerId, const std::vector<std::string>& promises = {}) const; // what he asks you for
     NegotiationResult check_offer(const std::string& playerId, const Offer& o) const;         // would he sign? (nothing happens)
     NegotiationResult offer_extension(const std::string& playerId, const Offer& o);            // he signs if he accepts (journalled)
+    // #65 A5 packages: an agent with two clients in your talks may offer them as one (a discount for doing both, or a
+    // tough agent's "take him too"); shown in negotiation, answered like any offer (journalled). No answer by its day =
+    // declined. The agents list: agency sizes and their trend (agency.h for the Agent page's histories).
+    std::vector<BundleOffer> bundle_offers() const;     // open packages to your team
+    OJson bundles() const { return bundles_view(w(), team_); } // every package to your team this year and last
+    std::string bundle_answer(int bundleId, bool accept);
+    OJson agencies() const { return agencies_view(w()); }
 
     // --- free-agent bidding (#40 A5, AV4): your offer against the AI's in free agency's active period. He signs at
     // the end of a day with the best offer within his ask's reach (offer_pull); rivals raise when they see a contest.
@@ -311,6 +412,58 @@ public:
     std::string draft_pick(const std::string& playerId); // your pick (you must be on the clock)
     // Your director's board for this draft, players still there, best first.
     std::vector<BoardEntry> draft_board() const;
+    // #38 the draft page: the public top 200 (then Unranked), risers and fallers, your director's rows (tiers, versus
+    // the consensus, the scout split, the needs overlay) and your marks on them (each journalled)
+    std::vector<PublicRow> public_board(const std::string& group = "") const { return public_board_view(w(), group); }
+    std::vector<Mover> board_movers(bool risers) const { return risers_fallers(w(), risers); }
+    std::vector<DirectorRow> director_board() const { return director_rows(w(), team_); }
+    std::vector<ScoutView> scout_reads(const std::string& playerId) const { return scout_split(w(), team_, playerId); }
+    std::string board_tier(const std::string& playerId, int tier);           // 1-7 rounds, 8 priority FA, 9 don't draft, 0 clears
+    std::string board_pin(const std::string& playerId, bool pin);
+    std::string board_dont_draft(const std::string& playerId, bool flag);
+    // #38 6 / #76: each pick's tags (against the consensus and your board) and its grades; your staff's grade of a pick
+    // before you confirm it
+    PickTags pick_tags_of(const DraftRecord& r) const { return pick_tags(w(), r, team_); }
+    const PickGrade* pick_grades(const std::string& playerId) const { return pick_grade_of(w(), playerId); }
+    NightGrade pick_preview(const std::string& playerId) const { return preview_pick_grade(w(), team_, playerId); }
+    // #109 the analysts' latest mocks (one an outlet) and a team's post-draft page
+    std::vector<MockDraft> latest_mocks() const;
+    PostDraftPage post_draft(const std::string& team, int year) const { return post_draft_page(w(), team, year); }
+    // #111 your scouting review: the table, your answer for one scout (keep | let_go | extend | to_pro | to_college),
+    // or your director's advice for all (each journalled)
+    std::vector<ScoutRow> scout_review() const { return scout_review_table(w(), team_); }
+    std::string scout_review_answer(const std::string& scoutId, const std::string& action);
+    std::string scout_review_accept();
+
+    // --- #56 / #121 / #122 the public voices (each journalled). The feeds are read through posts.h and fan_voice.h
+    // (posts_feed, player_posts, fan_lines, latest_radio, community_events).
+    std::string set_social_line(const std::string& line);           // Q6 code of conduct: open | careful | locked (before the season)
+    std::string set_community_programme(const std::string& choice); // #122 the club programme: run | skip | staff
+
+    // --- #101 follow anyone (follow.h; each journalled): the bell on a person (player, coach, scout, executive, business
+    // staff) or a team. Alerts (public news only) arrive as FYI to-dos ("follow", linked to his page) after each day.
+    std::string follow(const std::string& id);
+    std::string unfollow(const std::string& id);
+    std::string follow_remind(const std::string& id, int days); // "remind me about him in X days"
+    std::string follow_shortlists(bool on);                     // everyone on your shortlists
+    const std::vector<FollowEntry>& follows() const { return w().follow.entries; }
+    const std::vector<FollowAlert>& follow_alerts() const { return w().follow.alerts; }
+    bool following(const std::string& id) const { return is_following(w(), id); }
+    // --- #102 compare two staff of the same kind, as your club sees them ({"error"} for different kinds)
+    OJson compare(const std::string& a, const std::string& b) const { return compare_staff(w(), a, b, team_); }
+    // --- #86 the Transaction log with its filters (a team page's Transactions tab: f.team = the club), the summary for
+    // two clubs, and the trade screen's line ("3 trades with this GM, you won 1, he won 2")
+    std::vector<TxRow> transactions(TxFilter f) const { f.viewer = team_; return transaction_rows(w(), f); }
+    TradeSummary trades_summary(const std::string& a, const std::string& b) const { return trade_summary(w(), a, b); }
+    std::string trade_history_line(const std::string& them) const { return trade_screen_line(w(), team_, them); }
+    // --- #118 the news through your filters (remembered: journalled), the headline spots, search
+    std::vector<NewsRow> news(std::size_t max = 400) const { return news_feed(w(), w().newsPrefs, max); }
+    std::vector<NewsRow> headlines(int sinceDay, std::size_t max) const { return headline_news(w(), w().newsPrefs, sinceDay, max); }
+    const NewsPrefs& news_prefs() const { return w().newsPrefs; }
+    std::string set_news_filters(const NewsPrefs& p);           // the filters (the muting stays as set)
+    std::string reset_news();                                    // Reset: show everything (the muting stays)
+    std::string mute_headlines(const std::vector<std::string>& groups); // "Keep out of my headlines"
+    std::vector<SearchHit> search(const std::string& q) const { return news_search(w(), q, team_); }
 
     // --- the game plan
     const PlanChoice& plan_choice() const { return plan_; }
@@ -354,6 +507,7 @@ private:
     std::set<std::string> hurt_;         // your players already reported hurt
     std::size_t logCursor_ = 0;          // transactions already read for the staff log
     std::size_t timelineCursor_ = 0;     // #17: league timeline events already turned into FYIs
+    std::size_t followCursor_ = 0;       // #101: follow alerts already turned into FYIs
     int holesSeen_ = 0;                  // your chart's holes at the last check (a to-do when they grow)
     int floorSeason_ = -1;               // #17: the league year whose cash-floor check has run
     int nextTodo_ = 1, nextOffer_ = 1;

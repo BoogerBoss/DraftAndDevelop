@@ -18,7 +18,9 @@
 #include "footballmgmt/draft_types.h"
 #include "footballmgmt/fog.h"
 #include "footballmgmt/development.h"
+#include "footballmgmt/discipline_types.h"
 #include "footballmgmt/leaguegen.h"
+#include "footballmgmt/odds_types.h"
 #include "footballmgmt/preseason.h"
 #include "footballmgmt/season.h"
 #include "footballmgmt/staff.h"
@@ -90,6 +92,18 @@ struct PracticeEvaluation {
     std::string readerId, verdict, roleFit, bestPosition, outlook, comparison;
     std::map<std::string, std::string> letters; // athleticism | technique | mental | potential -> letter grade
     std::vector<std::string> strengths, weaknesses;
+};
+// #127: a camp position battle (two or three players for one depth-chart spot; camp_theme.h). Open from its naming
+// to the cut-down; the position coach's weekly read (fogged) names who's ahead; the cut-down names the winner.
+struct PositionBattle {
+    std::string package, slot, role;
+    std::vector<std::string> players;
+    int season = 0, namedDay = 0;
+    std::string by = "you";            // you | staff
+    bool open = true;
+    std::string leader, read;          // the latest weekly read: who's ahead and the word (too close to call | slightly ahead | clearly ahead)
+    int reads = 0;
+    std::string winner;                // at the cut-down ("" while open)
 };
 // #19: a joint-practice booking (camp only).
 struct JointBooking {
@@ -268,6 +282,17 @@ struct SponsorState {
     std::vector<FanCut> fanCuts;
     std::vector<std::string> past;        // "2028: Summit Motors (C2), you"
 };
+// #105 season tickets (season_tickets.h): holders by fan type, the waiting list, the spring's renewal, prices by tier
+struct SeasonTicketState {
+    int season = -1;                                      // the league year of the last spring renewal (-1: not started)
+    double seats = 0;                                     // seats sold as season tickets (general seats x seatShare)
+    std::map<std::string, double> holders, waiting;       // fan type -> people holding / on the waiting list
+    std::map<std::string, double> renewRate;              // fan type -> share renewed last spring
+    double before = 0, renewed = 0, lapsed = 0, fromList = 0, newSales = 0, unsold = 0, demand = 0; // last spring
+    double lastPrice = 0;                                 // the standard tier's price at the last renewal (a rise costs renewals)
+    bool userPrices = false;                              // you took the prices over from the business staff
+    std::map<std::string, double> tierPrice;              // standard | club | loge | luxury -> price index (1 = reference)
+};
 struct BusinessState {
     std::string priority = "balanced";                    // fill_seats | balanced | profit (the delegate layer)
     double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers (ticketPrice: the last regular-season game's)
@@ -297,6 +322,8 @@ struct BusinessState {
     std::map<std::string, int> lastNo;
     std::map<std::string, int> dealOk;
     SponsorState sponsor;                                 // #49 B7
+    SeasonTicketState tickets;                            // #105
+    double letterRevenueM = 0, prevLetterRevenueM = 0;    // #103: the revenue this letter and the last were built on
 };
 struct FiringRecord {
     int season = 0, day = 0;
@@ -324,6 +351,43 @@ struct Rumour {
     double chance = 0;
     std::string source;   // #42: "agent" for an agent's leak ("" = from the activity itself)
     bool accurate = true; // #42: an agent's leak may be inflated
+};
+// #56 / #121 / #122 the public voices (posts.h, fan_voice.h): players' posts, the fans' lines, Monday talk radio and
+// community work. Each is the public face of something that already happened (its `cause`).
+struct Post {
+    int day = 0;
+    std::string team, playerId, trigger, tone, text; // tone: positive | neutral | cryptic | negative
+    std::string cause;                               // what happened (a transaction kind, a result, a break's form)
+    std::string about;                               // a teammate, coach or friend the post names ("" = none)
+    bool major = false;                              // a #6 break or a big-name move: it also reaches the headlines
+};
+struct FanLine {
+    int day = 0;
+    std::string team, type, cause, text; // type: a fan type (business.json); cause: what moved their mood
+    double moved = 0;                    // satisfaction points since the type's last line
+};
+struct RadioShow {
+    int day = 0;
+    std::string team;
+    std::vector<std::pair<std::string, std::string>> calls; // fan type, the call
+};
+struct CommunityEvent {
+    int day = 0, season = 0;
+    std::string team, playerId, kind, text; // playerId "" = the club's programme
+};
+struct SocialState {
+    std::vector<Post> posts;
+    std::vector<FanLine> fanLines;
+    std::vector<RadioShow> radio;
+    std::vector<CommunityEvent> community;
+    std::size_t logCursor = 0;                                   // transactions already read for posts
+    std::map<std::string, std::string> line;                     // team -> the social media line: open | careful | locked (absent: careful)
+    std::map<std::string, std::string> programme;                // team -> the community programme: run | skip | staff (absent: staff)
+    std::map<std::string, std::map<std::string, double>> fanBase; // team -> fan type -> satisfaction at its last line
+    std::map<std::string, std::string> role;                     // player -> starter | benched, as last seen after a game
+    std::map<std::string, int> goodwillSeason;                   // player -> the last season he did community work
+    std::set<std::string> friendCalls;                           // "poster|free agent|season": one "come home" each
+    std::map<std::string, double> soak;                          // running counters (franchise_soak.cpp)
 };
 // #72 one grader's grade of a deal at signing (staff | media | fans).
 struct DealGrade {
@@ -356,10 +420,42 @@ struct Agent {
     std::string style;                   // quick | fair | tough (from personality)
     double bandPoint = 0.5;              // his own point inside the style's band
     bool hardliner = false, retired = false, formerPlayer = false;
+    // #65: his ties for recruiting (a school, a home region: a US state or a country) and, for a former player, who he
+    // was; his agency moves (hired, left, started, folded, merged)
+    std::string college, region, exPlayerId;
+    struct Move { int day = 0, season = 0; std::string kind, from, to; };
+    std::vector<Move> moves;
     int trait(const PlayerDefs& d, const char* k) const { const int i = d.trait(k); return i >= 0 && static_cast<std::size_t>(i) < personality.size() ? personality[static_cast<std::size_t>(i)] : 10; }
     int mind_of(const char* k) const { auto it = mind.find(k); return it == mind.end() ? 10 : it->second; }
     std::string name() const { return first + " " + last; }
 };
+// #65 agency business (proposals/65-agency-business.md; agency.h): an agency (the five at league start and any an agent
+// starts), its strength and size by season, and its history.
+struct AgencyNote { int day = 0, season = 0; std::string kind, agentId, text; }; // founded | hired | left | joined | folded | merged
+struct Agency {
+    std::string name;
+    int founded = 0, folded = 0;        // seasons (founded 0 = before the league began; folded 0 = still going)
+    std::string founder;                // agent id ("" = before the league began)
+    double strength = 0;                // A4: clients' contract value share + early-pick share (last season end)
+    std::map<int, int> clientsBySeason; // season -> clients at its end (the trend)
+    std::map<int, int> agentsBySeason;
+    std::vector<AgencyNote> history;
+};
+// #65 a client's move between agents: recruited (A1), switched (A2), poached (A3), followed / handed_on / chose_again (A4)
+struct ClientMove { int day = 0, season = 0; std::string playerId, from, to, kind, reason; bool beforeBig = false; };
+// #65 A2 a switch waiting out its notice: he can't sign a contract until `until`.
+struct AgentNotice { std::string from, to, kind, reason; int day = 0, until = 0; bool beforeBig = false; };
+// #65 A5 a package offer from an agent to a team: two of his clients as one offer.
+struct BundleOffer {
+    int id = 0, day = 0, until = 0, season = 0;
+    std::string agentId, team, star, other, kind; // kind: discount | leverage (star: the client the package hangs on)
+    double share = 0;                             // discount: what he takes off the pair; leverage: the push on the star if refused
+    Money combined = 0;                           // the pair's combined value a year (asks)
+    std::string status = "open";                  // open | accepted | declined | done | broken | expired
+    bool followedThrough = false;                 // leverage refused: he pushed harder on the star
+};
+// #65 A3 / A6 a rival agent's pitch to a team's player, as the team heard it (through its business side)
+struct PoachPitch { int day = 0; std::string team, playerId, agentId; bool took = false; };
 // #5 (group 7 G1): one lasting reason on a relationship: a dated change with its fade (a year-by-year schedule for the
 // heaviest, else linear over `seasons`; neither: a formation reason that fades only while the two are apart).
 struct TieReason {
@@ -512,9 +608,30 @@ struct PlayerFile {
     double seasonPeakWear = 0;         // #32: the season's highest wear (physical growth reads it)
     double careerLoad = 0;             // #32 section 8 hook: the sum of each season's peak wear
     std::string outOfShape;            // #32 5b: "" | little | out (this camp)
-    std::string trainFocus;            // individual training: a rating group (blocking, coverage, physical, ...) or ""
+    std::string trainFocus;            // individual training (#133): an option id (practice.json "training"), an old rating group id, or ""
+    bool trainByUser = false;          // #133: you set it (the AI's camp and monthly picks leave it alone)
+    double trainExtraPending = 0;      // #133: block 3 units on his option since the last development step
+    double trainSeasonGain = 0;        // #133: this season's change on his option's ratings (mean points a rating)
+    double trainFromTraining = 0;      // #133: the part of it from training (the shift and extra work)
+    double trainMonthGain = 0;         // #133: change on his option's ratings since the last monthly line
+    double leadCarry = 0;              // #133: leadership training toward the next point
+    int leadStart = -1;                // #133: his leadership when he first trained it (the soft potential's base)
     std::string retrainRole;           // position retraining toward this role, or ""
     std::string offseasonFocus;        // the offseason programme's focus this year
+    // #128 offseason plan (offseason_plan.h): one #133 option or a weight goal, from season end to the end of OTAs
+    std::string planOption;            // option id ("" = none; "weight" = a weight goal)
+    int planGoalLb = 0;                // weight goal: +-3 / 6 / 9 lb (0 = none)
+    bool planByUser = false;           // you set it (else his coaches' suggestion)
+    int planYear = 0;                  // the season the plan leads into (0 = never had one)
+    double planOwnSum = 0, planTeamSum = 0; // the plan's weekly work, on his own and with the coaches
+    int planOwnWeeks = 0, planTeamWeeks = 0;
+    double planTalk = 0;               // a phase-1 word (#6): + landed / - backfired, on his programme work
+    std::string planCheckin;           // phase 1's read (fogged): on track | behind | ahead
+    std::string planResult;            // Met | Partly | Missed ("" until the plan ends)
+    double planScore = 0;              // the result's score (the truth; never shown)
+    int planWeightChange = 0;          // lb the plan moved
+    bool planBadCut = false;           // a badly missed Cut weight goal (#32 out of shape)
+    std::map<std::string, double> planMoved; // rating key -> points the weight change moved
     // MG26 health; #33 injury types
     std::string injuryPart;            // current injury's body part ("" = none)
     std::string injuryType, injuryTier; // #33: the type id and tier (by true games out at the injury)
@@ -580,6 +697,53 @@ struct PlayerFile {
 
     SeasonLine& line(int season, const std::string& teamId);
     const SeasonLine* line_of(int season) const;
+};
+
+// #101 follow anyone (follow.h): the people and teams you follow and the alerts they raised. Yours only: nothing in the
+// league reads it. Alerts come only from public records (the transaction log's public kinds, the news feed, rumours,
+// the media's read of a club's direction, head-of-football interview lists), never from private ones.
+struct FollowEntry {
+    std::string id;          // a player or staff id, or a team id
+    std::string kind;        // player | staff | team
+    int since = 0;           // the day you followed
+    int remindDay = -1;      // "remind me about him in X days" (-1 none)
+};
+struct FollowAlert {
+    int day = 0;
+    std::string subject;     // whom it is about (a person or team id)
+    std::string kind;        // the alert's kind (follow.json `alerts`)
+    std::string text;        // the line on the FYI
+    std::string playerId;    // a person the alert links to ("" = the team)
+    bool shortlist = false;  // raised through "everyone on my shortlists", not a follow
+};
+struct FollowState {
+    std::vector<FollowEntry> entries;
+    bool shortlists = false;                          // "tell me about everyone on my shortlists" (coaches' too, when built)
+    std::vector<FollowAlert> alerts;
+    int shortlistsSince = -1;                         // the day the shortlist setting went on
+    std::size_t logCursor = 0;                        // transactions already read (the log is never trimmed)
+    int scanDay = -1;                                 // the day of the last scan (news and rumours are trimmed: read by day)
+    std::map<std::string, int> told;                  // de-duplication key -> day (news, rumours, interviews; old ones pruned)
+    std::map<std::string, std::string> directionRead; // followed team -> the media's read last seen
+};
+// #86 trade history (tx_history.h): trades judged once settled, and the GMs they burned (point 3).
+struct TradeBurn {
+    int season = 0;                // the season the trade settled
+    std::string loser, winner;     // decision makers ("you" or a GM's staff id) on the trade's day
+    std::string loserTeam, winnerTeam;
+};
+struct TradeHistoryState {
+    std::set<int> judged;          // deal ids (the first side's DealRecord) already judged
+    std::vector<TradeBurn> burns;
+    int lopsided = 0, settled = 0, tieDrops = 0, tieNudges = 0; // soak counts
+};
+// #118 your news view (news_filters.h): remembered between visits; nothing in the league reads it.
+struct NewsPrefs {
+    std::set<std::string> groups;  // ticked groups (empty = every group)
+    std::set<std::string> kinds;   // kinds ticked inside an opened group (empty = the whole group)
+    std::string team;              // one team ("" = all)
+    bool myDivision = false, shortlists = false, following = false;
+    std::set<std::string> muted;   // "Keep out of my headlines": groups kept off the Home card, recap and tickers
 };
 
 struct Transaction {
@@ -705,6 +869,19 @@ struct TeamFile {
     std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
     std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)
     int outOfShapeCamp = 0;                      // #32 5b: players who reported to this camp out of shape
+    int planYear = 0;                            // #128: the plan year whose plan step this team has had
+    // #127 camp theme (camp_theme.h): this season's theme (named at camp opening), who picked it, the head coach's
+    // suggestion and reason (before camp), your pick for the coming camp, The You You Could Be's rolls, the position
+    // battles, and the day the theme's weeks 1-4 ended (Business as usual's morale lifted)
+    std::string campTheme, campThemeBy;
+    int campThemeSeason = 0;
+    std::string campThemeSuggest, campThemeReason;
+    int campThemeSuggestSeason = 0;
+    std::string campThemePick;
+    int campThemePickSeason = 0;
+    int campThemeRolls = 0, campThemeHits = 0;
+    int campThemeEnded = 0;                      // the season whose theme has ended (after week 4's game)
+    std::vector<PositionBattle> battles;
     // 04 A4 coaching duties (duties.h): duty id -> holders (up to 3 where shareable; empty = uncovered; a missing
     // duty = not set yet, its default role holds it). #28's practice reports are reports_offence / reports_defence.
     // Then this season's weekly practice notes (#28).
@@ -969,6 +1146,29 @@ struct BrandState {
     int soakSeason = 0;                // the soak's forced rebrand: unveiled in this season (0 = none)
     std::string soakTeam;
 };
+// #104 (stadium.h): a club's stadium - its age, a build the owner dictated, and an opening's fading fan bump
+struct TeamStadium {
+    int opened = 0;                        // the season the stadium opened
+    int buildFrom = -1, buildOpens = -1;   // a new stadium: the league year announced, the league year it opens (-1 none)
+    bool publicMoney = false;              // the city deal (flavour)
+    double ownerPays = 0;                  // his share of the build (budget ceilings cut by it)
+    bool moneyGoal = false;                // he adds a profit goal each build year
+    int bumpSeason = -1;                   // the season a new stadium opened (the fans' bump fades from it)
+    std::vector<std::string> history;      // "2031: Harbor Field opened (public money)" lines, oldest first
+};
+// #104 relocation: an AI owner's filing, voted at the annual meeting, moving at the next new league year
+struct Relocation {
+    std::string team, fromCity, toCity;    // city ids
+    int filed = 0, season = 0;             // the day filed; the league year of the vote
+    bool voted = false, passed = false, done = false, commissioner = false;
+    int yes = 0, need = 0;
+};
+struct StadiumLeague {
+    bool ready = false;
+    std::map<std::string, TeamStadium> teams;
+    std::vector<Relocation> relocations;
+    std::map<int, int> ribbons, budgetNews; // #106 / #103: news told by season (the caps)
+};
 struct SpringAlum {
     int firstSeason = 0, lastSeason = 0, overallAtSpring = 0, ageAtSpring = 0;
     bool returned = false, starter = false, bloomer = false;
@@ -1023,8 +1223,11 @@ public:
     CapEconomy capEco;                                     // group 10 M2 (#17): year types, the price index, TV deals
     LeagueOffice office;                                   // group 10 M3 (#83): the commissioner and his rulings
     LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
+    std::map<std::string, int> erasKnown;                  // #123 (eras.h): "key@from" -> its end season (0 running), as the timeline has told it
+    std::map<int, OJson> seasonReviews;                    // #124 (season_review.h): season -> its review, built the day after the awards (the almanac keeps it)
     SpringLeague spring;                                   // group 10 M5 (#84): the spring league
     BrandState brand;                                      // group 10 M6 (#23): identities by season, rebrands
+    StadiumLeague stadiums;                                // #104-#106: new stadiums, relocations, the news caps
     // #13 soak: counts by season ("hcChanges", "coordChanges", "inflow:college", "topUps", "retiredPlayers", ...)
     std::map<int, std::map<std::string, double>> staffSoak;
     std::set<std::string> staffTried; // "team|role|staff" offers turned down this cycle (cleared each Black Monday)
@@ -1051,6 +1254,7 @@ public:
     std::map<int, std::map<std::string, double>> seatSoak;
     AnalyticsStore analytics;                  // #14 Part B (analytics.h): counts, percentiles, WAR, tidbits
     std::vector<RetiredPerson> retiredPeople;  // #71: everyone who retired, so his page lives on (person_page.h)
+    HallOfFame hall;                           // #119: the committee, the members and every year's vote (hall_of_fame.h)
     std::map<std::string, std::vector<std::string>> staffInterviews; // R9: "team|role" -> coaches it interviewed this cycle
     std::set<std::string> interviewsRefused;                         // R9: "staff|season" you refused sideways interviews for
     DepthData depthData;
@@ -1187,6 +1391,22 @@ public:
     std::map<std::string, int> settlementUntil;             // #5 A4: "team|player" -> no re-signing before this day
     int practiceFights = 0, fightEscalations = 0;           // #5 soak (running totals)
     std::map<std::string, int> agentDealings;              // "agent|team" -> talks and deals done (A7 fog)
+    // #65 agency business (agency.h)
+    std::vector<Agency> agencies;                          // every agency, folded ones kept (their history)
+    std::vector<ClientMove> clientMoves;                   // every client gained or lost, with the reason
+    std::map<std::string, AgentNotice> agentNotice;        // player -> his switch in its notice period
+    std::map<std::string, int> agentSince;                 // player -> the day he joined his agent (absent: before the league began)
+    std::map<std::string, std::string> statementDue;       // player -> the new agent whose first deal for him is still to come (A2)
+    std::map<std::string, double> agentGrudges;            // "agent|rival" -> a grudge from a poached client (A3; fades)
+    std::vector<BundleOffer> bundles;                      // A5 package offers (this league year and last)
+    int nextBundleId = 1;
+    std::map<std::string, double> bundleFactor;            // "team|player" -> his offers from the team valued x this while a package stands
+    std::set<std::string> bundleTried;                     // "agent|team|star|other|season": a pair rolled once a window
+    std::vector<PoachPitch> poachPitches;                  // A6: rival pitches a team heard of (two seasons)
+    std::map<int, std::string> dealAgent;                  // #72 deal id -> the agent who did it (track records)
+    std::size_t agencyDealCursor = 0;
+    std::map<int, std::map<std::string, double>> agencySoak; // season -> counter (switches, bundles, recruits ...)
+    std::map<std::string, std::vector<double>> agencyStatementInfl; // soak: statement-deal opening inflation by style
     std::vector<ShoppingRow> shopping;                     // the Shopping to-do rows (kept 30 days)
     std::vector<DealRecord> deals;                         // #72 every graded deal
     int nextDealId = 1;
@@ -1275,6 +1495,23 @@ public:
     struct StarFa { std::string id; int age = 0, day = 0; };
     std::map<int, std::vector<StarFa>> starFaIds; // #185: the 85+ free agents at the opening, to split where they went
     std::map<int, Json> tierHistory; // MG24M: draft year -> tier -> {truth, public, teams{}} as seen on draft day
+    // #38 the public board: each class's refreshes (draft year -> monthly and event snapshots), real shocks (player ->
+    // shock), each team's marks on its director's board, the soak's draft-day gap check (draft year -> json)
+    std::map<int, std::vector<ConsensusSnap>> consensusSnaps;
+    std::map<std::string, ConsensusShock> consensusShocks;
+    std::map<std::string, BoardMarks> boardMarks;
+    std::map<int, Json> consensusChecks;
+    // #109: mock drafts (draft year -> every outlet's mocks, oldest first), each team's needs and settled positions
+    // before the draft (draft year -> json), the draft report (draft year -> json)
+    std::map<int, std::vector<MockDraft>> mocks;
+    std::map<int, Json> draftPre, draftReports;
+    // #76 draft grades and hindsight; #111 the scouts' reads and the season-end reviews
+    std::vector<PickGrade> pickGrades;
+    std::vector<ClassGrade> classGrades;
+    std::map<int, std::vector<std::string>> redrafts; // draft year -> player ids by 3-year value (after the lock)
+    std::vector<ScoutRead> scoutReads;
+    std::vector<ScoutReview> scoutReviews;
+    std::map<int, Json> scoutReviewStats;               // season -> soak counters (#111)
     // long-run health (MG23): one snapshot per season at week 1, every retirement, daily invariant results
     Json seasonSnapshots = Json::array();
     Json lastPracticeSummary;          // #22 / #32: the last finished season's practice and health summary (soak)
@@ -1313,6 +1550,7 @@ public:
     Json moodData;                    // MG27
     Json roomData;                    // MG28
     Json cultureData;                 // MG29
+    DisciplineState discipline;       // #107 the code of conduct, its cases, benchings and history
     std::map<std::string, double> rivalries; // MG29: "A|B" (sorted) -> intensity 0-100
     std::size_t rivalryLogCursor = 0;
     // MG31
@@ -1328,7 +1566,12 @@ public:
     std::vector<WeekRecap> recaps;
     std::vector<std::string> cast;
     std::vector<Rumour> rumours;         // AV8
+    SocialState social;                  // #56 posts, #121 fans' voice, #122 community work
+    FollowState follow;                  // #101 your follows and their alerts (follow.h)
+    TradeHistoryState tradeHistory;      // #86 trades judged in hindsight, burned GMs (tx_history.h)
+    NewsPrefs newsPrefs;                 // #118 your news filters and headline muting (news_filters.h)
     std::vector<PowerWeek> powerRankings; // AV8
+    OddsState odds;                       // #126 the book's lines, futures and rating (odds.h); nothing reads it back
     Json reasonData;                      // AV8: data/ai/reasons.json
     Json avStats = Json::object();        // AV9: the #9 / #10 soak records, per season (av_soak.h)
     std::map<std::string, int> boothSaid; // #110 C8: the commentary booth's season memory, "player|topic" -> the season it was said
@@ -1384,6 +1627,9 @@ public:
     std::function<bool(const World&, const std::string& team, const std::string& playerId)> faOfferHold;
     // ui-prototype: roster cover (Rob 2026-12-09) - true = the move waits for the human (a to-do); false = the staff make it
     std::function<bool(World&, const CoverMove&)> coverGate;
+    // #107 team discipline: a case on the human's team - "hold" = a decision card waits for him, "code" = apply the code
+    // without asking, "" = the head coach decides (as for an AI club)
+    std::function<std::string(World&, const DisciplineCase&)> disciplineGate;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);

@@ -44,7 +44,11 @@ Each file starts with a `meta` block:
 ## schedule.json
 - `weeks`: number of regular-season weeks.
 - `games[]`: `id`, `week`, `home`, `away`, `neutral`, `travelKm` (for the away team), `travelTier`,
-  `transatlantic` (the trip crosses the Atlantic).
+  `transatlantic` (the trip crosses the Atlantic), `kind`, `slot` (#132: thursday | holiday | saturday | sunday_early |
+  sunday_late | sunday_night | monday), `flexed`.
+- `fairness` (#132): league spread (`sosMean`, `sosSd`, `milesMean`, `milesSd`, `restDiffMin/Max`, `shortWeeksMax`,
+  `primetimeMin/Max`, `thursdayMax`, `flagged`) and `teams[]` (`team`, `sos`, `restDiff`, `shortWeeks`, `primetime`,
+  `thursday`, `miles`, `trips`, `toughFrom`, `toughTo`, `toughSos`, `flags`).
 - `byes`: team id → bye week.
 
 ## season.json
