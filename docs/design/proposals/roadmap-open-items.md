@@ -55,3 +55,34 @@ Each milestone's done check passes as a headless test (test_m3_roster, test_m4_r
   - your staff cut past 53 at the cut-down deadline;
   - they decide options still open at their deadline;
   - they fill a staff seat still open when camp opens.
+
+## The staff pop-up (Rob 2026-12-12)
+
+Rule noted in the Calendar and Weekly Flow Bible (Rules, to review) and 00-systems §15. Before any staff move on your
+behalf in an undelegated area, a pop-up shows what the staff would do and offers three choices:
+1. a one-time staff fix;
+2. full delegation of that area;
+3. leaving it to you.
+
+Not built yet. Today these act for your club without a pop-up first. Each should go through it:
+- **Silent, a log line after:**
+  - the cut-down cuts past 53;
+  - fifth-year and team options at their deadline;
+  - a staff seat still open when camp opens (the seat has a to-do, but no warning first).
+- **Staff take over after a wait:**
+  - a trade offer left past its days;
+  - a roster-cover call left until game day;
+  - a discipline card left until your next game day;
+  - one-on-ones the head coach holds after `openDays`;
+  - the team meeting the head coach calls for you.
+- **Staff defaults you never confirmed** (the pop-up should name them once):
+  - the camp theme (the head coach's suggestion stands);
+  - the camp programme;
+  - each week's practice while you've set none;
+  - training options while a player is on his coaches' pick;
+  - offseason plans;
+  - scouting auto-assign;
+  - joint practices and preseason bookings;
+  - the draft picks made when you advance on the clock.
+- **The existing to-dos** (cover calls, actives, depth-chart holes) already show the staff's pick, and "Delegate"
+  hands over the kind. They need the same three choices, worded the same way.

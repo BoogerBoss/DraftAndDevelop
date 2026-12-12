@@ -819,6 +819,10 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   duration. Default owners in 08 I2. **You have the final say on everything for your own team unless you delegate
   it** (Rob 2026-11-26, dropping #66); the depth chart starts with you. **Delegation never does anything stupid**: ratings set how well, never whether it
   is sensible.
+- **The staff pop-up (Rob 2026-12-12; to review in the Calendar and Weekly Flow Bible's Rules):** before a staff
+  member does anything on your behalf in an area you haven't delegated, a pop-up says exactly what he would do and
+  offers a one-time staff fix, full delegation of the area, or leaving it to you. Nothing moves without you knowing,
+  legality deadlines included (cut-down, options, a staff seat at camp).
 - **Why? and numbers (09 6e, 6g):** every explained number opens a Why? panel (definition, number and confidence,
   source, contributions, changes, history, suggestion). **Numbers for skill and quality scales; words for states,
   personality and categories.** Your own staff show numbers; other clubs' staff, free-agent coaches and candidates show words (Rob 2026-11-18).
