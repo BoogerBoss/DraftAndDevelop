@@ -54,6 +54,9 @@ FLook LookFor(FootballLighting::EPreset P)
 	case E::Dusk: return {-7.f, 150.f, 3.5f, 3300.f, 1.5f, 0.55f, 0.006f, 0.8f, 1.f, 25.f, 1.2f};
 	// Night: the sun under the horizon (the sky goes dark), the banks light everything.
 	case E::Night: return {20.f, -35.f, 0.f, 5800.f, 1.f, 0.35f, 0.008f, 1.2f, 1.f, 60.f, 1.f};
+	// Indoor (step 6): night's banks under a shut roof - no sun, the sky light a little up for the bounce off the roof, the
+	// air clearer, less glare.
+	case E::Indoor: return {20.f, -35.f, 0.f, 5800.f, 1.f, 0.5f, 0.002f, 0.8f, 1.f, 40.f, 1.f};
 	default: return {-38.f, -35.f, 9.f, 6500.f, 0.5357f, 1.f, 0.004f, 0.4f, 0.f, 0.f, 0.f};
 	}
 }
@@ -74,17 +77,38 @@ float BankScale()
 }
 } // namespace
 
+namespace
+{
+bool GIndoor = false; // a shut roof over the current ground (SetIndoor)
+
+// -FootballLight=: the preset asked for, and whether one was.
+FootballLighting::EPreset AskedPreset(bool* bAsked = nullptr)
+{
+	using E = FootballLighting::EPreset;
+	static FString S;
+	static const bool bGiven = FParse::Value(FCommandLine::Get(), TEXT("FootballLight="), S);
+	if (bAsked) *bAsked = bGiven;
+	if (!bGiven) return E::Day;
+	if (S.Equals(TEXT("old"), ESearchCase::IgnoreCase)) return E::Old;
+	if (S.Equals(TEXT("dusk"), ESearchCase::IgnoreCase)) return E::Dusk;
+	if (S.Equals(TEXT("night"), ESearchCase::IgnoreCase)) return E::Night;
+	if (S.Equals(TEXT("indoor"), ESearchCase::IgnoreCase)) return E::Indoor;
+	return E::Day;
+}
+} // namespace
+
 FootballLighting::EPreset FootballLighting::Preset()
 {
-	static const EPreset P = [] {
-		FString S;
-		if (!FParse::Value(FCommandLine::Get(), TEXT("FootballLight="), S)) return EPreset::Day;
-		if (S.Equals(TEXT("old"), ESearchCase::IgnoreCase)) return EPreset::Old;
-		if (S.Equals(TEXT("dusk"), ESearchCase::IgnoreCase)) return EPreset::Dusk;
-		if (S.Equals(TEXT("night"), ESearchCase::IgnoreCase)) return EPreset::Night;
-		return EPreset::Day;
-	}();
-	return P;
+	bool bAsked = false;
+	const EPreset P = AskedPreset(&bAsked);
+	return GIndoor && !bAsked ? EPreset::Indoor : P;
+}
+
+void FootballLighting::SetIndoor(UWorld* World, bool bIndoor)
+{
+	if (GIndoor == bIndoor) return;
+	GIndoor = bIndoor;
+	ApplyToWorld(World);
 }
 
 bool FootballLighting::MegaLights()
@@ -100,6 +124,7 @@ const TCHAR* FootballLighting::PresetName(EPreset P)
 	case EPreset::Old: return TEXT("old");
 	case EPreset::Dusk: return TEXT("dusk");
 	case EPreset::Night: return TEXT("night");
+	case EPreset::Indoor: return TEXT("indoor");
 	default: return TEXT("day");
 	}
 }
@@ -143,7 +168,7 @@ void FootballLighting::ApplyToWorld(UWorld* World)
 	}
 }
 
-void FootballLighting::DressStadium(AActor* Stadium, float BackY, float BackZ, float EndX, const TArray<FTransform>& TowerHeads)
+void FootballLighting::DressStadium(AActor* Stadium, const FStadiumRig& Rig)
 {
 	const EPreset P = Preset();
 	if (!Stadium || P == EPreset::Old) return;
@@ -165,47 +190,78 @@ void FootballLighting::DressStadium(AActor* Stadium, float BackY, float BackZ, f
 		C->RegisterComponent();
 	};
 
-	// The light banks. Each rim: one big soft rect light 60 m long, aimed just past midfield; with MegaLights, 24 spot lights
-	// along the rim instead (two rows, aimed at points spread down the field), the same light in all.
-	for (const float S : {-1.f, 1.f})
+	// The light banks: each one big soft rect light (Width long) aimed at Target; with MegaLights, rows of spot lights along it
+	// instead (on a long side two rows of 12 aimed at points spread down the field, as step 3; a tower 2 x 3), the same light
+	// in all.
+	struct FBank
 	{
-		const FVector Bank(0.f, S * (BackY + 300.f), BackZ + 1200.f);
+		FVector At, Target;
+		float Width, Height, Cd;
+		bool bLongSide;
+		float S; // the long side's sign
+	};
+	TArray<FBank> Banks;
+	if (Rig.bTowerBanks)
+	{
+		for (const FTransform& T : Rig.TowerHeads)
+		{
+			const FVector Head = T.GetLocation();
+			Banks.Add({Head - T.GetRotation().GetForwardVector() * 80.f, FVector(Head.X * 0.25f, Head.Y * 0.2f, 0.f), 1100.f, 500.f, kRimCd * 0.5f, false, 0.f});
+		}
+	}
+	else
+		for (const float S : {-1.f, 1.f})
+		{
+			const FVector At = Rig.bUnderRoof ? FVector(0.f, S * (Rig.RoofFrontY + 150.f), Rig.RoofFrontZ - 150.f)
+											  : FVector(0.f, S * (Rig.BackY + 300.f), Rig.BackZ + 1200.f);
+			Banks.Add({At, FVector(0.f, -S * 800.f, 0.f), 6000.f, Rig.bUnderRoof ? 400.f : 500.f, kRimCd, true, S});
+		}
+	for (const FBank& B : Banks)
+	{
 		if (!MegaLights())
 		{
 			URectLightComponent* R = NewObject<URectLightComponent>(Stadium);
 			R->SetIntensityUnits(ELightUnits::Candelas);
-			R->SetIntensity(kRimCd * L.Banks);
-			R->SetSourceWidth(6000.f);
-			R->SetSourceHeight(500.f);
+			R->SetIntensity(B.Cd * L.Banks);
+			R->SetSourceWidth(B.Width);
+			R->SetSourceHeight(B.Height);
 			R->SetAttenuationRadius(30000.f);
 			R->SetUseTemperature(true);
 			R->SetTemperature(kBankKelvin);
 			R->SetCastShadows(true);
-			Attach(R, Bank, Aim(Bank, FVector(0.f, -S * 800.f, 0.f)));
+			Attach(R, B.At, Aim(B.At, B.Target));
+			continue;
 		}
-		else
+		const int32 Cols = B.bLongSide ? 12 : 3;
+		for (int32 k = 0; k < 2 * Cols; ++k)
 		{
-			for (int32 k = 0; k < 24; ++k)
+			const int32 Col = k % Cols, Row = k / Cols;
+			FVector At, Target;
+			if (B.bLongSide)
 			{
-				const int32 Col = k % 12, Row = k / 12;
-				const FVector At(-5500.f + Col * 1000.f, S * (BackY + 300.f), BackZ + 1100.f + Row * 250.f);
-				const FVector Target(-5000.f + Col * 910.f, -S * (Row == 0 ? 300.f : 1800.f), 0.f);
-				USpotLightComponent* Sp = NewObject<USpotLightComponent>(Stadium);
-				Sp->SetIntensityUnits(ELightUnits::Candelas);
-				Sp->SetIntensity(kRimCd * L.Banks / 24.f * 1.6f); // (a cone: no light spills past the field, so a little more each)
-				Sp->SetInnerConeAngle(18.f);
-				Sp->SetOuterConeAngle(34.f);
-				Sp->SetSourceRadius(60.f);
-				Sp->SetAttenuationRadius(30000.f);
-				Sp->SetUseTemperature(true);
-				Sp->SetTemperature(kBankKelvin);
-				Sp->SetCastShadows(true);
-				Attach(Sp, At, Aim(At, Target));
+				At = FVector(-5500.f + Col * 1000.f, B.At.Y, B.At.Z - 100.f + Row * 250.f);
+				Target = FVector(-5000.f + Col * 910.f, -B.S * (Row == 0 ? 300.f : 1800.f), 0.f);
 			}
+			else
+			{
+				At = B.At + FVector(0.f, 0.f, -110.f + Row * 220.f);
+				Target = B.Target + FVector((Col - 1) * 1500.f, 0.f, 0.f);
+			}
+			USpotLightComponent* Sp = NewObject<USpotLightComponent>(Stadium);
+			Sp->SetIntensityUnits(ELightUnits::Candelas);
+			Sp->SetIntensity(B.Cd * L.Banks / float(2 * Cols) * 1.6f); // (a cone: no light spills past the field, so a little more each)
+			Sp->SetInnerConeAngle(18.f);
+			Sp->SetOuterConeAngle(34.f);
+			Sp->SetSourceRadius(60.f);
+			Sp->SetAttenuationRadius(30000.f);
+			Sp->SetUseTemperature(true);
+			Sp->SetTemperature(kBankKelvin);
+			Sp->SetCastShadows(true);
+			Attach(Sp, At, Aim(At, Target));
 		}
 	}
 	{
-		// The one over the field: soft light from above, filling the shadows the rims cast.
+		// The one over the field: soft light from above, filling the shadows the banks cast.
 		URectLightComponent* R = NewObject<URectLightComponent>(Stadium);
 		R->SetIntensityUnits(ELightUnits::Candelas);
 		R->SetIntensity(kTopCd * L.Banks);
@@ -215,11 +271,11 @@ void FootballLighting::DressStadium(AActor* Stadium, float BackY, float BackZ, f
 		R->SetUseTemperature(true);
 		R->SetTemperature(kBankKelvin);
 		R->SetCastShadows(true);
-		Attach(R, FVector(0.f, 0.f, 9000.f), FRotator(-90.f, 0.f, 0.f));
+		Attach(R, FVector(0.f, 0.f, Rig.TopZ), FRotator(-90.f, 0.f, 0.f));
 	}
 
-	// What you see of them: a dark canopy on each rim with two rows of glowing fixtures facing the field, and glowing faces
-	// on the four towers' heads.
+	// What you see of them: a dark canopy on each rim with two rows of glowing fixtures facing the field (or the rows under
+	// the roof's edge), and glowing faces on the towers' heads.
 	auto MakeIsm = [&](UMaterialInterface* M) {
 		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(Stadium);
 		C->SetStaticMesh(Cube);
@@ -243,12 +299,21 @@ void FootballLighting::DressStadium(AActor* Stadium, float BackY, float BackZ, f
 	};
 	for (const float S : {-1.f, 1.f})
 	{
-		Box(Canopy, FVector(0.f, S * (BackY + 480.f), BackZ + 1200.f), 0.f, FVector(12500.f, 300.f, 800.f));
+		if (Rig.bUnderRoof)
+		{
+			for (int32 Row = 0; Row < 2; ++Row)
+				for (int32 k = 0; k < 30; ++k)
+					Box(Fixtures, FVector(-5800.f + k * 400.f, S * (Rig.RoofFrontY + 60.f + Row * 120.f), Rig.RoofFrontZ - 60.f - Row * 40.f), 0.f,
+						FVector(220.f, 120.f, 30.f));
+			continue;
+		}
+		if (!Rig.bRimFixtures) continue;
+		Box(Canopy, FVector(0.f, S * (Rig.BackY + 480.f), Rig.BackZ + 1200.f), 0.f, FVector(12500.f, 300.f, 800.f));
 		for (int32 Row = 0; Row < 2; ++Row)
 			for (int32 k = 0; k < 30; ++k)
-				Box(Fixtures, FVector(-5800.f + k * 400.f, S * (BackY + 320.f), BackZ + 1050.f + Row * 300.f), 0.f, FVector(220.f, 30.f, 200.f));
+				Box(Fixtures, FVector(-5800.f + k * 400.f, S * (Rig.BackY + 320.f), Rig.BackZ + 1050.f + Row * 300.f), 0.f, FVector(220.f, 30.f, 200.f));
 	}
-	for (const FTransform& T : TowerHeads)
+	for (const FTransform& T : Rig.TowerHeads)
 	{
 		const FVector In = -T.GetRotation().GetForwardVector(); // toward the field
 		for (int32 Row = 0; Row < 2; ++Row)
@@ -259,31 +324,56 @@ void FootballLighting::DressStadium(AActor* Stadium, float BackY, float BackZ, f
 			}
 	}
 
-	// The video boards: one over each end of the upper deck, a dark frame and a screen the score is drawn into.
+	// The video boards: over the ends of the upper deck (both, or the +X end), or four faces hung over midfield; each a dark
+	// frame and a screen the score is drawn into.
 	if (!Plane || !BoardMat) return;
 	UTextureRenderTarget2D* Screen = UKismetRenderingLibrary::CreateRenderTarget2D(World, 1024, 384, RTF_RGBA8_SRGB, FLinearColor(0.01f, 0.01f, 0.015f));
 	UMaterialInstanceDynamic* BoardMid = UMaterialInstanceDynamic::Create(BoardMat, Stadium);
 	BoardMid->SetTextureParameterValue(TEXT("Screen"), Screen);
 	BoardMid->SetScalarParameterValue(TEXT("Intensity"), L.Board);
 	BoardMid->SetVectorParameterValue(TEXT("Flip"), FLinearColor(0.f, 0.f, 0.f, 0.f));
-	for (const float S : {-1.f, 1.f})
-	{
-		const FVector At(S * (EndX + 200.f), 0.f, BackZ + 1100.f);
-		Box(Canopy, At + FVector(S * 90.f, 0.f, 0.f), 0.f, FVector(150.f, 5000.f, 1950.f));
-		// Its structure (step 5): two legs down to the deck's back wall, a catwalk under the screen.
-		for (const float Y : {-1800.f, 1800.f})
-			Box(Canopy, FVector(At.X + S * 120.f, Y, BackZ - 150.f + 175.f), 0.f, FVector(140.f, 140.f, 350.f + 300.f));
-		Box(Canopy, FVector(At.X + S * 40.f, 0.f, BackZ + 160.f), 0.f, FVector(220.f, 4900.f, 25.f));
+	// A screen W x H at At facing Facing (the field), its X across from the viewer's left to right.
+	auto ScreenAt = [&](const FVector& At, const FVector& Facing, float W, float H) {
 		UStaticMeshComponent* Sc = NewObject<UStaticMeshComponent>(Stadium);
 		Sc->SetStaticMesh(Plane);
 		Sc->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Sc->SetCastShadow(false);
 		Sc->SetMaterial(0, BoardMid);
 		Sc->ComponentTags.Add(kBoardTag);
-		// The plane faces +Z; turned so it faces the field, its X across the board (the viewer's left to right).
-		const FRotator Rot = FRotationMatrix::MakeFromZX(FVector(-S, 0.f, 0.f), FVector(0.f, S, 0.f)).Rotator();
+		const FRotator Rot = FRotationMatrix::MakeFromZX(Facing, FVector::CrossProduct(Facing, FVector::UpVector)).Rotator();
 		Attach(Sc, At, Rot);
-		Sc->SetRelativeScale3D(FVector(48.f, 18.f, 1.f));
+		Sc->SetRelativeScale3D(FVector(W / 100.f, H / 100.f, 1.f));
+	};
+	const float W = Rig.BoardWidth, H = W * 0.375f;
+	if (Rig.BoardPlace == 2)
+	{
+		const float Long = W * 0.6f, End = W * 0.35f, Hc = Long * 0.375f, Depth = End;
+		const FVector C(0.f, 0.f, Rig.CentreZ);
+		Box(Canopy, C, 0.f, FVector(Long + 60.f, Depth + 60.f, Hc + 80.f));
+		for (const float S : {-1.f, 1.f})
+		{
+			ScreenAt(C + FVector(0.f, S * (Depth * 0.5f + 32.f), 0.f), FVector(0.f, S, 0.f), Long, Hc);
+			ScreenAt(C + FVector(S * (Long * 0.5f + 32.f), 0.f, 0.f), FVector(S, 0.f, 0.f), Depth, Hc);
+			for (const float T : {-1.f, 1.f}) // the cables up to the roof
+				Box(Canopy, FVector(S * Long * 0.4f, T * Depth * 0.4f, (Rig.CentreZ + Hc * 0.5f + Rig.HangTo) * 0.5f), 0.f,
+					FVector(12.f, 12.f, FMath::Max(10.f, Rig.HangTo - Rig.CentreZ - Hc * 0.5f)));
+		}
+		return;
+	}
+	for (const float S : {-1.f, 1.f})
+	{
+		if (Rig.BoardPlace == 1 && S < 0.f) continue;
+		const FVector At(S * Rig.BoardX, 0.f, Rig.BoardZ);
+		Box(Canopy, At + FVector(S * 90.f, 0.f, 0.f), 0.f, FVector(150.f, W + 200.f, H + 150.f));
+		if (Rig.bBoardLegs)
+		{
+			// Its structure (step 5): two legs down to the deck's back wall, a catwalk under the screen.
+			for (const float Y : {-W * 0.375f, W * 0.375f})
+				Box(Canopy, FVector(At.X + S * 120.f, Y, (Rig.BackZ - 150.f + At.Z - H * 0.5f) * 0.5f), 0.f,
+					FVector(140.f, 140.f, At.Z - H * 0.5f - Rig.BackZ + 150.f));
+			Box(Canopy, FVector(At.X + S * 40.f, 0.f, At.Z - H * 0.5f - 40.f), 0.f, FVector(220.f, W + 100.f, 25.f));
+		}
+		ScreenAt(At, FVector(-S, 0.f, 0.f), W, H);
 	}
 }
 

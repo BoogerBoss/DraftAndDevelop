@@ -1,0 +1,16 @@
+{
+  // Fells Point Field, Baltimore (Baltimore Harbormasters). Its roof (open), surface (grass) and capacity
+  // (70,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // By the harbour.
+  "slot": "BAL",
+  "decks": 2,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#34363F",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 44},
+  "lights": "rim",
+  "around": "water",
+  "crowd": {"away": 0.05, "loud": 1.1, "standing": "home-end"}
+}

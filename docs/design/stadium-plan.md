@@ -35,6 +35,24 @@ Nothing in the repo was changed.
 > -X end, lit inside. Legs and a catwalk under the end-zone video boards. The upper rim is about 3.3 m higher and
 > as far back as before. `-FootballOldBowl` builds the two straight decks as before; `-FootballCrowdCam=press|tunnel`
 > for review. Not yet: vomitories, stair rails, roof, seat colours per team (step 6 data).
+> **Step 6 (2026-12-12):** each team's ground from data. `data/stadiums/<slot>.json` (32 files, format in its README) holds
+> the look: two or three decks, suites or none, seat colours (a team colour, a hex, or mixed), the facade, the end zones
+> (each team's colour as before, or both the home colour; the names, or the city in one end and the name in the other),
+> the home logo or name at midfield (`M_FieldLogo`, `Scripts/make_field_logo.py`, from the helmet logo atlas), the video
+> board (both ends, one end, or four faces hung over midfield; its width), the lights (rims, towers or both), what's
+> around it (city, trees, hills, mountains, water, desert, plain) and the crowd (the visitors' share, how loud, which
+> ends stand). Roof, surface and capacity stay in `league/teams.json`, which management reads: the surface sets the turf,
+> the capacity the number of rows (the bowl adds upper and lower rows until its seats reach it: 58,000 to 82,500), the
+> roof is built - a canopy over the upper deck with the lights under its front edge, a dome's lid, a retractable's rails
+> and panels (shut, or parked open over the ends) - and under a shut roof the game uses an indoor light preset (banks
+> at full, no sun). `FootballStadiums.cpp` reads it; the game director, the menu backdrop and Play Now use the home
+> team's ground. A team without a file, and `-FootballOldBowl`, get the plain ground (step 5's). Switches:
+> `-FootballStadium=<slot>|plain`, `-FootballRoof=open|closed`, `-FootballHome=<slot> -FootballAway=<slot>` (watch games).
+> **Bowl extras (2026-12-12):** vomitories - a portal in the middle of every other section on the straights, six rows
+> deep in the lower deck's middle and four in the upper deck's front, a dark mouth to the field and a rail round the top
+> (24 in the plain ground); a handrail up the middle of every aisle with a post every fourth row. Fixed: the corner
+> aisles drifted from row to row (the spacing's phase); they now run straight up the slope as step 5 meant. Not built:
+> lit windows in the skyline, the press box strip in daylight.
 
 ## The answer
 

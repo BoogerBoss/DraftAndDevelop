@@ -1,0 +1,16 @@
+{
+  // Starfall Pictures Stadium, Los Angeles (Los Angeles Comets). Its roof (canopy), surface (turf) and capacity
+  // (70,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // A canopy over the stands, a board hung from it.
+  "slot": "LA",
+  "decks": 3,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#1A2233",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "centre", "width": 40},
+  "lights": "rim",
+  "around": "city",
+  "crowd": {"away": 0.12, "loud": 0.9, "standing": "home-end"}
+}

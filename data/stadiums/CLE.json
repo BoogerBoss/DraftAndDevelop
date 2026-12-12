@@ -1,0 +1,16 @@
+{
+  // Cuyahoga Steel Field, Cleveland (Cleveland Iron). Its roof (open), surface (grass) and capacity
+  // (67,500) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // An old two-deck bowl on the lake; no suites, towers.
+  "slot": "CLE",
+  "decks": 2,
+  "suites": false,
+  "seats": "primary",
+  "facade": "#4A4C50",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "name",
+  "board": {"place": "ends", "width": 40},
+  "lights": "towers",
+  "around": "water",
+  "crowd": {"away": 0.05, "loud": 1.1, "standing": "home-end"}
+}

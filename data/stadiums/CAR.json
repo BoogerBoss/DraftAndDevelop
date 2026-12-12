@@ -1,0 +1,16 @@
+{
+  // Clover Field, Charlotte (Carolina Charm). Its roof (open), surface (grass) and capacity
+  // (74,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Green seats among the pines.
+  "slot": "CAR",
+  "decks": 2,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#30343A",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 44},
+  "lights": "rim",
+  "around": "trees",
+  "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"}
+}

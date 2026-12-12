@@ -1,0 +1,17 @@
+{
+  // The Refinery, Houston (Houston Slicks). Its roof (retractable), surface (turf) and capacity
+  // (72,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // The roof shut against the heat.
+  "slot": "HOU",
+  "decks": 3,
+  "suites": true,
+  "seats": "secondary",
+  "facade": "#2A2D30",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 48},
+  "lights": "rim",
+  "around": "city",
+  "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"},
+  "roofClosed": true
+}

@@ -1,0 +1,16 @@
+{
+  // Revere Field, Boston (Boston Freedom). Its roof (open), surface (grass) and capacity
+  // (66,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Red brick, two decks, light towers on the corners.
+  "slot": "BOS",
+  "decks": 2,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#6E3528",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "one-end", "width": 40},
+  "lights": "towers",
+  "around": "city",
+  "crowd": {"away": 0.05, "loud": 1.05, "standing": "home-end"}
+}

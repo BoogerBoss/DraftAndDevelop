@@ -1,0 +1,16 @@
+{
+  // Allegheny Works, Pittsburgh (Pittsburgh Forge). Its roof (open), surface (grass) and capacity
+  // (68,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Orange seats, black steel, towers; the hills over the rivers.
+  "slot": "PIT",
+  "decks": 2,
+  "suites": true,
+  "seats": "secondary",
+  "facade": "#2A2A2C",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "one-end", "width": 40},
+  "lights": "towers",
+  "around": "hills",
+  "crowd": {"away": 0.04, "loud": 1.2, "standing": "home-end"}
+}

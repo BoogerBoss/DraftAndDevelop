@@ -22,20 +22,41 @@ enum class EPreset : uint8
 	Old,
 	Day,
 	Dusk,
-	Night
+	Night,
+	Indoor // under a shut roof (step 6): the banks at full, no sun, little fog
 };
 EPreset Preset();
+// A shut roof (a dome, a retractable shut): the indoor preset, unless -FootballLight= picked one; re-applies the world's
+// lighting when it changes (called by FootballField::SpawnStadium for each ground).
+void SetIndoor(UWorld* World, bool bIndoor);
 bool MegaLights();
 const TCHAR* PresetName(EPreset P);
 
 // The map's sun, sky light, fog and post-process set for the preset (once, at the start; Old leaves them alone).
 void ApplyToWorld(UWorld* World);
 
-// The stadium's lights (called by FootballField::SpawnStadium once it has built the bowl): two big soft shadowed lights on
-// the roof rims of the long sides and one high over the field, standing in for the light banks; rows of glowing fixtures
-// on the rims and the towers' heads; a video board over each end of the upper deck. BackY / BackZ: the upper deck's back
-// (cm from midfield) and its top; EndX: the deck's back at the ends; TowerHeads: the light towers' heads (X outward).
-void DressStadium(AActor* Stadium, float BackY, float BackZ, float EndX, const TArray<FTransform>& TowerHeads);
+// Where a ground's lights and boards go (FootballField::SpawnStadium fills it from the bowl and the stadium file).
+struct FStadiumRig
+{
+	float BackY = 0.f, BackZ = 0.f; // the upper deck's back on the long sides (cm from midfield) and its wall's top
+	float EndX = 0.f;               // the upper deck's back at the ends
+	TArray<FTransform> TowerHeads;  // the light towers' heads (X outward); empty: no towers
+	bool bRimFixtures = true;       // the dark canopies with rows of fixtures on the long sides' rims
+	bool bTowerBanks = false;       // the field's light from the towers' heads (else from the rims, or under the roof)
+	bool bUnderRoof = false;        // banks and fixtures under the roof's front edge on the long sides
+	float RoofFrontY = 0.f, RoofFrontZ = 0.f; // ... that edge (its Y on the long sides, its underside)
+	float TopZ = 9000.f;            // the soft light over the field
+	int32 BoardPlace = 0;           // 0 over each end, 1 over the +X end, 2 hung over midfield (four faces)
+	float BoardWidth = 4800.f;      // the end boards' width (a centre board's long faces 0.6 of it, its ends 0.35)
+	float BoardX = 0.f, BoardZ = 0.f; // the end boards' centre (X: +/-)
+	bool bBoardLegs = true;         // legs and a catwalk under the end boards (not when they hang from a roof)
+	float CentreZ = 0.f, HangTo = 0.f; // a centre board's middle, and the roof its cables go up to
+};
+
+// The stadium's lights (called by FootballField::SpawnStadium once it has built the bowl): big soft shadowed lights standing
+// in for the light banks (on the rims of the long sides, under a roof's front edge, or on the towers) and one high over the
+// field; rows of glowing fixtures where the banks are and on the towers' heads; the video boards.
+void DressStadium(AActor* Stadium, const FStadiumRig& Rig);
 
 // The ribbon boards (step 5): a band of panels round the bowl's deck fronts, each a transform for the engine's 1 m plane (its
 // +Z facing the field, X along the band, scaled to the panel), all showing one repeating panel: the two teams in their

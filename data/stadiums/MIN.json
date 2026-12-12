@@ -1,0 +1,16 @@
+{
+  // North Woods Stadium, Minneapolis (Minneapolis Pines). Its roof (open), surface (grass) and capacity
+  // (63,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // North woods; towers.
+  "slot": "MIN",
+  "decks": 2,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#3A3530",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 40},
+  "lights": "towers",
+  "around": "trees",
+  "crowd": {"away": 0.05, "loud": 1.05, "standing": "home-end"}
+}

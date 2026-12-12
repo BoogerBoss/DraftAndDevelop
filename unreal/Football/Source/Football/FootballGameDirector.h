@@ -6,6 +6,7 @@
 #include "FootballLookAhead.h"
 #include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
+#include "FootballStadiums.h"
 #include "FootballTeams.h"
 #include "footballcall/booth.h"
 #include "footballsim/game.h"
@@ -259,6 +260,8 @@ private:
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
 	UPROPERTY() TObjectPtr<AActor> Stadium; // the bowl (spawned once, moved with the field each snap)
 	bool bNoStadium = false;                // -FootballNoStadium
+	FFootballStadium Ground;                // (step 6) the home team's ground: its stadium file (read at the first snap)
+	bool bGroundSet = false;
 
 	// Step 3, the pace between plays (rulebook 45). The break: the offense leaves the huddle and the defence its spots and
 	// both jog to the formation (BreakDur s), then the play clock (real seconds, 25 at the break; -1 off) runs and the

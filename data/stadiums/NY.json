@@ -1,0 +1,16 @@
+{
+  // Five Boroughs Stadium, New York (New York Skyline). Its roof (open), surface (turf) and capacity
+  // (82,500) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // The biggest bowl in the league; three decks, the skyline over the rim.
+  "slot": "NY",
+  "decks": 3,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#2E3238",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 52},
+  "lights": "rim",
+  "around": "city",
+  "crowd": {"away": 0.05, "loud": 1.0, "standing": "home-end"}
+}

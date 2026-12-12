@@ -149,7 +149,9 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   `-FootballCrowdStill` (no animation), `-FootballCrowdMood=H,A|cycle` (force each side's mood: -1 dismay .. 2 wild),
   `-FootballCrowdCam=side|away|end|press|tunnel` (close on the lower deck, the press box, the tunnel, for review).
   Bowl (step 5, in `FootballField.cpp`): three decks, curved rake, seats, suites, ribbon boards, press box, tunnel;
-  `-FootballOldBowl` the two straight decks as before.
+  `-FootballOldBowl` the two straight decks as before; portals and aisle rails. Each team's ground (step 6): `data/stadiums/<slot>.json`
+  (README there) with roof, surface and capacity from `league/teams.json`; `-FootballHome=<slot> -FootballAway=<slot>` in watch
+  games, `-FootballStadium=<slot>|plain`, `-FootballRoof=open|closed`; the midfield logo's material by headless `Scripts/make_field_logo.py`.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 

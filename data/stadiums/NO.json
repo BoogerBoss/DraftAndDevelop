@@ -1,0 +1,16 @@
+{
+  // Crescent Dome, New Orleans (New Orleans Bayou). Its roof (dome), surface (turf) and capacity
+  // (73,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // The dome: purple seats, as loud as anywhere.
+  "slot": "NO",
+  "decks": 3,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#2E2A36",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 44},
+  "lights": "rim",
+  "around": "city",
+  "crowd": {"away": 0.05, "loud": 1.3, "standing": "home-end"}
+}

@@ -1,0 +1,16 @@
+{
+  // Kessler Motoren Arena, Munich (Munich Monks). Its roof (open), surface (hybrid) and capacity
+  // (66,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Light panels, gold seats; both ends stand.
+  "slot": "MUN",
+  "decks": 3,
+  "suites": true,
+  "seats": "secondary",
+  "facade": "#C9CED6",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 40},
+  "lights": "rim",
+  "around": "city",
+  "crowd": {"away": 0.08, "loud": 1.15, "standing": "both-ends"}
+}

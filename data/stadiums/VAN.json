@@ -1,0 +1,17 @@
+{
+  // Coal Harbour Stadium, Vancouver (Vancouver Orcas). Its roof (retractable), surface (turf) and capacity
+  // (58,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // The roof shut against the rain; mountains over the harbour.
+  "slot": "VAN",
+  "decks": 2,
+  "suites": true,
+  "seats": "mixed",
+  "facade": "#3C4248",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "centre", "width": 30},
+  "lights": "rim",
+  "around": "mountains",
+  "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"},
+  "roofClosed": true
+}

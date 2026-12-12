@@ -1,0 +1,16 @@
+{
+  // The Crown, Cincinnati (Cincinnati Monarchs). Its roof (open), surface (turf) and capacity
+  // (65,500) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // On the river; no suites.
+  "slot": "CIN",
+  "decks": 2,
+  "suites": false,
+  "seats": "primary",
+  "facade": "#34303C",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "one-end", "width": 40},
+  "lights": "rim",
+  "around": "water",
+  "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"}
+}

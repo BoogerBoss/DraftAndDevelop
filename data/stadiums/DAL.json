@@ -1,0 +1,17 @@
+{
+  // Brazos Petroleum Stadium, Dallas (Dallas Wranglers). Its roof (retractable), surface (turf) and capacity
+  // (80,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // The biggest board, hung over midfield; the roof shut.
+  "slot": "DAL",
+  "decks": 3,
+  "suites": true,
+  "seats": "secondary",
+  "facade": "#C6B79B",
+  "endZones": {"colour": "secondary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "centre", "width": 50},
+  "lights": "rim",
+  "around": "plain",
+  "crowd": {"away": 0.07, "loud": 1.0, "standing": "home-end"},
+  "roofClosed": true
+}

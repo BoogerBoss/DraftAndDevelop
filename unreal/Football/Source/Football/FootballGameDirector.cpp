@@ -138,6 +138,22 @@ void AFootballGameDirector::BeginPlay()
 	else
 	{
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
+		// -FootballHome=<slot> -FootballAway=<slot>: the league's teams (their look and ground) for a watch or drill game.
+		FString HomeId, AwayId;
+		const bool bHomeId = FParse::Value(FCommandLine::Get(), TEXT("FootballHome="), HomeId);
+		const bool bAwayId = FParse::Value(FCommandLine::Get(), TEXT("FootballAway="), AwayId);
+		if (!bPlayNow && (bHomeId || bAwayId))
+		{
+			FFootballTeamInfo T[2] = {TeamInfo[0], TeamInfo[1]};
+			for (const FFootballTeamInfo& L : FootballTeams::All())
+			{
+				if (bHomeId && L.Id.Equals(HomeId, ESearchCase::IgnoreCase)) T[0] = L;
+				if (bAwayId && L.Id.Equals(AwayId, ESearchCase::IgnoreCase)) T[1] = L;
+			}
+			SetTeams(T[0], T[1]);
+			Names[0] = T[0].FullName;
+			Names[1] = T[1].FullName;
+		}
 		// (-FootballHomeOnly was the old way to play only Home: that's now the default, both ways.)
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseOnly"))) bOffenseOnly = true;
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballDefenceBot"))) bDefenceBot = true;
@@ -531,21 +547,49 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 	}
 	FieldActors.Reset();
 	const bool bHome = Offense == 0;
-	for (AActor* A : FootballField::SpawnGame(GetWorld(), Yardline, ToGo, TeamColour[bHome ? 0 : 1], TeamColour[bHome ? 1 : 0],
-											   bScrimmageLines))
+	if (!bGroundSet)
+	{
+		// The home team's ground (stadium plan step 6): its stadium file and teams.json's roof, surface and capacity.
+		Ground = FootballStadiums::For(TeamInfo[0]);
+		bGroundSet = true;
+		if (Ground.bSurfaceSet) FootballField::SetSurface(Ground.bArtificial);
+	}
+	using FS = FFootballStadium;
+	// The end zones: each in its defending team's colour (the plain ground), or both in the ground's.
+	const FLinearColor OwnZone = Ground.bEndZonesTeams ? TeamColour[bHome ? 0 : 1] : Ground.EndZoneColour;
+	const FLinearColor TheirZone = Ground.bEndZonesTeams ? TeamColour[bHome ? 1 : 0] : Ground.EndZoneColour;
+	for (AActor* A : FootballField::SpawnGame(GetWorld(), Yardline, ToGo, OwnZone, TheirZone, bScrimmageLines))
 	{
 		FieldActors.Add(A);
 	}
-	// The painting (yard numbers, the names in the end zones) and the stadium round it (3D roadmap step 1).
+	// The painting (yard numbers, the words in the end zones, midfield) and the stadium round it (3D roadmap step 1).
 	FootballField::FFieldPaint Paint;
-	Paint.OwnEndZone = TeamInfo[bHome ? 0 : 1].Name;
-	Paint.TheirEndZone = TeamInfo[bHome ? 1 : 0].Name;
-	Paint.Midfield = TeamInfo[0].Name; // the home team's name at midfield (step 6; a logo when there's a logo library)
+	const FString HomeEnd = Ground.EndZoneText == FS::EEndZoneText::CityName ? Ground.City : TeamInfo[0].Name; // the end home defends
+	switch (Ground.EndZoneText)
+	{
+	case FS::EEndZoneText::Teams:
+		Paint.OwnEndZone = TeamInfo[bHome ? 0 : 1].Name;
+		Paint.TheirEndZone = TeamInfo[bHome ? 1 : 0].Name;
+		break;
+	case FS::EEndZoneText::None: break;
+	default:
+		Paint.OwnEndZone = bHome ? HomeEnd : TeamInfo[0].Name;
+		Paint.TheirEndZone = bHome ? TeamInfo[0].Name : HomeEnd;
+		break;
+	}
+	if (Ground.Midfield != FS::EMidfield::None) Paint.Midfield = TeamInfo[0].Name;
 	Paint.MidfieldColour = FMath::Lerp(TeamInfo[0].Primary, FLinearColor::White, 0.35f);
+	if (Ground.Midfield == FS::EMidfield::Logo && TeamInfo[0].Logo >= 0)
+	{
+		Paint.MidfieldLogo = TeamInfo[0].Logo;
+		Paint.LogoPrimary = TeamInfo[0].Primary;
+		Paint.LogoSecondary = TeamInfo[0].Secondary;
+	}
+	Paint.bHomeOffense = bHome;
 	TArray<AActor*> Painted;
 	FootballField::PaintGame(GetWorld(), Yardline, Paint, Painted);
 	FieldActors.Append(Painted);
-	if (!bNoStadium && !IsValid(Stadium)) Stadium = FootballField::SpawnStadium(GetWorld(), TeamColour[0], TeamColour[1]);
+	if (!bNoStadium && !IsValid(Stadium)) Stadium = FootballField::SpawnStadium(GetWorld(), TeamColour[0], TeamColour[1], &Ground);
 	FootballField::PlaceStadium(Stadium, Yardline, bHome);
 }
 
@@ -2276,7 +2320,7 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 	float Level = 1.f + 0.06f * float(Game->momentum_level());
 	const fsim::GameState& S = Game->state();
 	if (Stage == EStage::PreSnap && S.down == 3) Level = S.offense == 1 ? 1.6f : 0.55f;
-	A->SetCrowd(FMath::Max(Level, CrowdSwell));
+	A->SetCrowd(FMath::Max(Level, CrowdSwell) * Ground.Loud); // (step 6: how loud the ground is)
 	A->Tick(DeltaSeconds);
 
 	// The fans (step 4): each side's mood. A big moment holds for a few seconds (the cheering side wild, the other in

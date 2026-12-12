@@ -1,0 +1,17 @@
+{
+  // Estadio Imperial, Madrid (Madrid Imperials). Its roof (retractable), surface (hybrid) and capacity
+  // (68,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Stone facade, red seats; both ends stand; the roof open.
+  "slot": "MAD",
+  "decks": 3,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#D9D2C3",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "centre", "width": 34},
+  "lights": "rim",
+  "around": "city",
+  "crowd": {"away": 0.07, "loud": 1.1, "standing": "both-ends"},
+  "roofClosed": false
+}
