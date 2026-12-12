@@ -27,16 +27,33 @@ void SetupBall(UStaticMeshComponent* Ball, UObject* Outer);
 // and optionally the QB's spot 7 yards deep.
 void Spawn(UWorld* World, int32 MinYard, int32 MaxYard, bool bQbSpot);
 
+// How the game's field looks (stadium plan steps 1-2, docs/design/stadium-plan.md), from the command line for now
+// (step 6 moves it to data/stadiums): -FootballOldField the old field of boxes; -FootballCollegeHashes; -FootballTurf=artificial;
+// -FootballWear=<0..1.5> (default 0.45), -FootballWet=<0..1>, -FootballStripes=<0..0.3> (default 0.14).
+struct FFieldStyle
+{
+	bool bPainted = true;        // the turf material with the marks painted in (M_Turf); false: the old boxes
+	bool bCollegeHashes = false; // hashes 60 ft in from the sidelines instead of the NFL's 70 ft 9 in
+	bool bArtificial = false;    // artificial turf: flatter, more even colour
+	float Wear = 0.45f;          // how worn between the hashes, the goal mouths and before the benches
+	float Wet = 0.f;             // rain: darker and shinier
+	float Stripes = 0.14f;      // the mowing bands' strength
+};
+const FFieldStyle& Style();
+
 // The whole field for one snap of a game, drawn relative to the ball (the line of scrimmage at
-// X = 0, the offense going +X): end zones in the two teams' colours, a line every 5 yards (goal
-// lines heavier), goalposts on both end lines, the line of scrimmage in blue and the line to gain
-// in yellow (bScrimmageLines: not for kickoffs and punts). Yardline is measured from the offense's
+// X = 0, the offense going +X): end zones in the two teams' colours, goalposts (padded) on both end lines, the line of
+// scrimmage in blue and the line to gain in yellow (bScrimmageLines: not for kickoffs and punts). Painted (Style()): the
+// turf material carries every mark of NFL Rule 1 - the 6 ft border, goal lines, a line every 5 yards, the 1-yard ticks
+// at the border and the hashes, the try line, the numbers and arrows, the coaches' yellow line - and orange pylons
+// stand at the end zones' corners; the old way: a box per line every 5 yards. Yardline is measured from the offense's
 // own goal line. Returns the actors so they can be cleared next snap.
 TArray<AActor*> SpawnGame(UWorld* World, int32 Yardline, int32 ToGo, const FLinearColor& OwnEndZone, const FLinearColor& TheirEndZone,
 						  bool bScrimmageLines = true);
 
-// The painting on the turf for one snap (step 1 of the 3D roadmap): the yard numbers every 10 yards on both sides, the
-// teams' names across their end zones, and (Midfield non-empty) a name at midfield. Same frame as SpawnGame.
+// The painting on the turf for one snap (step 1 of the 3D roadmap): the yard numbers every 10 yards on both sides (only
+// on the old field; the painted turf has them), the teams' names across their end zones, and (Midfield non-empty) a
+// name at midfield. Same frame as SpawnGame.
 struct FFieldPaint
 {
 	FString OwnEndZone, TheirEndZone; // the names painted in the offense's own end zone and the far one

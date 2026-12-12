@@ -25,7 +25,9 @@ public class Football : ModuleRules
 			"CommonUI",
 			"CommonInput",
 			"GameplayTags",
-			"SlateCore"
+			"SlateCore",
+			"RenderCore",
+			"RHI"
 		});
 
 		// The pure C++ sim (repo root sim/) is compiled into this module, so the game runs the

@@ -72,9 +72,15 @@ Phase 1 turns the remaining silent failures into load errors, makes the broadcas
 
 **Done when:** the loader passes all 26 rule files plus the families file, and fixing what it finds is part of the phase; the fog test passes; a rule that can never match gives a zero-line golden diff after 1d; every line in 1e's golden diff traces to a dropped-after-pick case.
 
+| Step | Status |
+| --- | --- |
+| 1a–1c | Done (73819ba) |
+| 1d | Done (Session 2, 2026-12-10): tiebreak, chance and bag draws each hashed from the game seed and a key; the city turn and the full-name coin keyed the same way. A never-matching rule now moves 2 lines in 1 game (was 262) |
+| 1e | Done (Session 2): `select` is pure, `commit` records; the angle check runs before commit; the opening hand-off's take-back restores everything it recorded. Golden diff: 8 lines, each traced to the hand-off leak |
+
 ## Fixes from the week 14 review
 
-A review of the week 14 broadcast (`docs/booth_bug_report.md`) found eight suspected bugs and four missed moments. Three fixes are in commit 55fc705 and Session B1 fixed six more. Session B2 waits until Phase 1d lands, so each fix's golden diff stays small enough to review.
+A review of the week 14 broadcast (`docs/booth_bug_report.md`) found eight suspected bugs and four missed moments. Three fixes are in commit 55fc705, Session B1 fixed six more and Session B2 (after Phase 1d) three more.
 
 | Item | Status |
 | --- | --- |
@@ -85,14 +91,14 @@ A review of the week 14 broadcast (`docs/booth_bug_report.md`) found eight suspe
 | Three-and-out counter counts punts, not drives, and counts a recovered muff | Fixed in Session B1: counts drives, resets on any other drive end and on a recovered muff |
 | "40th" printed as digits | Fixed in Session B1: ordinal words to 999 |
 | Run note right after the run team's own giveaway | Fixed in Session B1: skipped; `run_team_gave_it_away` fact added for reframing lines later |
-| Momentum note lands on a kickoff return | To do: a cause fact |
+| Momentum note lands on a kickoff return | Fixed in Session B2: `mom_cause` and `mom_cause_ago`; "stops them cold" needs a stop or takeaway in the last 2 plays, a score gets its own lines |
 | "Quick to Evans" when Evans wasn't the target | Fixed in Session B1: 15 pass calls exclude it; 8 wordings for the caught-by-another call |
 | No clock fact on momentum, game-end and elsewhere events | Fixed in Session B1, plus the other segment events |
-| A missed extra point never gets airtime after a touchdown | To do: a post-score time window, plus a fact for what a touchdown does now (win, tie, not enough) |
+| A missed extra point never gets airtime after a touchdown | Fixed in Session B2: a post-score window on the try, `kf.xp.miss*` follow-ups, `td_result` and four two-minute lines |
 | A coach shares a surname with one of his players (9 of 800 staff) | To do, in management: extend the sound-alike check to staff |
 | 3 of 17 Skyline completions caught by an unintended receiver | To check, in the sim: deflection frequency |
 
-Harmon's fourth-and-one sneak preference now has a setup and payoffs (Session B1). Postgame facts (game leaders, turnover margin, the pregame take) are content work; they join Phase 4 and the writing track.
+Harmon's fourth-and-one sneak preference now has a setup and payoffs (Session B1). Postgame facts (the leaders' numbers, the turnover margin, the pregame take) are in from Session B2, with seven rules; more lines for them join the writing track.
 
 ## Phase 2 — Observability
 
@@ -117,6 +123,13 @@ Today's baseline is 3,169 variants across 986 rules, about 3.2 a rule. Sorting b
 **2c. Why-not.** Following Felt's `whyNot`, which tests clauses on their own to find the one that fails: `--booth-why-not <rule>` lists every moment the rule missed by exactly one condition, with that condition and the fact's actual value.
 
 **Done when:** the report runs over a full simulated season; `--booth-why-not place.said.turf` on a grass stadium answers in one line that `place_surface` was grass; the first report's dead and shadowed rules are each fixed, merged or deleted.
+
+| Step | Status |
+| --- | --- |
+| 2a | Done (Session 3, 2026-12-11): `--booth-log` in `tune --booth` and `leaguesim --booth-season W [--booth-after Y]` (every game of a season called on its game day, with a past season first) |
+| 2b | Done: `tools/commentary/coverage.py`; `docs/booth-coverage.csv`, `docs/reports/booth-coverage.md` (spacing target 3 games: still open) |
+| 2c | Done: `--booth-why-not place.said.turf` answers "place_surface = grass, needs turf" |
+| Triage | `docs/reports/booth-coverage-triage.md`: dead rules 158 to 59 after 6 bug fixes; the rest kept as rare or playoff-only, or waiting on Rob (never produced by the sim or management; shadowed by design) |
 
 ## Phase 3 — Selection core (folded in)
 
@@ -143,6 +156,12 @@ Phase 4 shrinks to one real fix: season memory that survives a save. Rule write-
 **4c. A repeatable fallback per Story family.** Hades' pattern is the target: most story lines play once a season, and a repeatable pool covers the gaps. The loader warns when a Story family has no rule without a once or season limit.
 
 **Done when:** after save, load and one more game, season memory matches a run with no save, for a headless game and for a game played in 3D; a callback variant fires in a simulated season.
+
+| Step | Status |
+| --- | --- |
+| 4a | Done (Session 3): `record_played` journals the booth's season writes; a load replays them. Test: "save and load: the booth's season memory from a game you played comes back". Not yet checked in a real 3D game |
+| 4b | Done: `self.games_since_heard` (by the rule's topic, or its id); `res.safety.again` fired 29 times in a logged season |
+| 4c | Done: loader warning `no_repeatable_story`; it found story 6 (last meeting), which now has `story.meeting.known` |
 
 ## Phase 5 — Story sifting
 
@@ -182,6 +201,17 @@ Variables such as `?qb` must bind to the same player across stages. Plays betwee
 
 **Done when:** patterns load from their own folder and pass the loader's checks; the four ported detectors give a zero golden diff with their C++ removed; a unit test feeds a hand-written play log and gets exactly the expected matches; each new pattern completes in some simulated games but not most; one rule uses a `brewing` fact and one uses a `called_wrong` fact.
 
+| Step | Status |
+| --- | --- |
+| 5a | The booth's own chronicle (record index, drive counter, people as team * 100 + index). Not built: stable player ids and journaling 3D games' plays; nothing reads across games yet |
+| 5b-5d | Done: `commentary/src/sifter.cpp`, `data/commentary/patterns/`, event `Sifted`, facts `story.*`, `brewing.*`, `called_wrong.*` |
+| 5e | Three-and-out and the QB hot / cold streaks ported (`10-ported.json`), C++ counters removed; run side by side with the old counters over 300 games: no play differs. Momentum and payoffs not ported (see below). New: answer drive, short-field gift, bend-don't-break, lead collapse, workhorse drive, revenge play: 2.5% to 46% of games each (200 games) |
+| 5f | Done: `tune --booth N --booth-sift` |
+
+Momentum is a running meter (levels, decay, a swing when it crosses even) and the payoffs follow setups the booth's
+own lines open, not plays; neither is a sequence of events, so neither was ported. Rob to decide whether they stay in
+C++.
+
 ## Phase 6 — Story selection and blind evaluation
 
 Phase 6 picks the best-fitting story when several match, and gives you a blind test for whether any change made the booth better.
@@ -202,6 +232,12 @@ Phase 6 picks the best-fitting story when several match, and gives you a blind t
 
 **Done when:** fit ranks tied Story candidates in the decision log; stories never fire during a two-minute drill in leaguesim; in a first harness session, the mismatch control rates below real commentary. If it doesn't, the rating scales are not sensitive enough to trust.
 
+| Step | Status |
+| --- | --- |
+| 6a | Done (2026-12-11): `fit` on rules (README "Fit"), in the selector and the decision log. First fits: `story.season.race`, `ranks.scoring`, `ranks.power`. In a logged season the race won every tie from week 13 on (47 of 47) |
+| 6b | Done: the fit floor (0.25). Stories already never fire in a hurry-up: 0 of 3,800 in a logged season |
+| 6c | Built: `tools/commentary/ab.py` (make / score; A vs B and a mismatch control C). Waiting for Rob's first rating session |
+
 ## Phase 7 — Stale lines in the Unreal ticker
 
 Headless, the time budget already keeps every line inside its gap: 2.7 words a second, 38 s between snaps with 10 s left to the crowd, and lines of at most 15 s, so nothing overlaps a snap and the budget doubles as a density limit. The gap is in 3D: the Unreal ticker queues every line and never drops one, so a line about one play can still be speaking after the next snap. This phase is mostly Unreal work.
@@ -214,11 +250,18 @@ Headless, the time budget already keeps every line inside its gap: 2.7 words a s
 
 **Done when:** in a 3D session log, no line about play N starts after play N+1 snaps; a cut story resumes at least once in a played game; the headless golden set is unchanged.
 
+| Step | Status |
+| --- | --- |
+| 7a | Done (2026-12-11): each line carries its play (`snap`), `optional` and `survives_snap` |
+| 7b | Text ticker: an optional line still queued at the next snap is dropped (logged "Booth: dropped a line about play N"). Cutting a line mid-sentence waits on voiced or text |
+| 7c | `Booth::cut` and event `Resume` (README "Stale lines in 3D"); a booth test playing the ticker's part: 12 stories cut, 9 resumed. Not yet seen in a played 3D game |
+
 ## Later and optional
 
 These four items wait until Phases 0–5 are in, because each depends on the schema, the decision log or the memory system.
 
 - **Spreadsheet view.** Export the 27 rule files to CSV (one row per rule, one column per condition, as Valve's Dota writers worked) and import them back. A round-trip test must give identical JSON. Ruskin's drag-and-drop tool went unused, so build only the view you'd actually edit in.
+  *Done (2026-12-11), as one row per line (the view Rob already edits in, `tools/commentary/lines_csv.py`), not one per rule: the importer now rewrites only files whose content changed, keeps each rule's key order, an empty `when` and a file's other keys. `lines_csv.py selftest`: an export and import with no edits leaves all 29 files byte-identical; one edited line changes only that file and that line. Story patterns (`patterns/`) stay JSON only.*
 - **Broadcast graphics.** New non-voice speakers (`Graphics`, `Replay`) whose rules pick lower-third stats and replay angles from the same facts, so the screen agrees with the booth. Ruskin describes the system as a small language for game logic, not only for dialogue.
 - **Recording script export.** If the booth is ever voiced, export each rule's variants with their slots to a recording script, and have the checker limit which slots may appear where.
 - **Offline variant drafting.** A script sends one rule's conditions and existing variants to a language model and writes the drafts to a review file. Nothing reaches the JSON without passing the checker and your edit, and nothing runs at game time, which keeps fog and seeded replays intact.
@@ -233,8 +276,10 @@ Phases 2 and 4 can go in either order once Phase 1 lands, and Phase 7 can start 
 
 A writing track runs alongside everything after Phase 2: write variants for the rules at the top of the "variants needed" list, then re-run the report.
 
+*2026-12-11: 111 variants for the 33 rules on the list (draft `docs/booth-scripts/variants-2026-12-11.md`, put in on Rob's go-ahead). With them the report's worklist is empty at a 3-game spacing (from a season logged before they went in; the next logged season will say how far apart repeats really are).*
+
 Open questions:
 
 - [ ] Is the booth text-only for now, or will it be voiced? This decides how Phase 7 cuts a line and whether a recording export matters.
-- [ ] What spacing between repeats should the vocabulary target use: once every 2, 3 or 5 games? (Phase 2b)
+- [x] What spacing between repeats should the vocabulary target use? Rob 2026-12-11: 3 games by default; `coverage.py --spacing` sets it. (Phase 2b)
 - [ ] Keep or restore the regenerated `docs/sample-booth-league-game.txt`? (Phase 0.3)

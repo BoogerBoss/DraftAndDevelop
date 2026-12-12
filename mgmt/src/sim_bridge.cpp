@@ -423,6 +423,9 @@ std::vector<ScoreLine> SimEngine::play(World& w, const std::vector<GameRequest>&
                 s.picks += pl.style.interceptions;
                 s.targetsAllowed += pl.style.targets_allowed;
                 add_stat_line(s.line, pl.line);
+                // #74's style stats on his file too (the booth's reputations, the player page): until now only
+                // leaguesim's tendencies run wrote them (booth plan 2b found every reputation line dead)
+                if (w.player(pl.playerId)) add_style_stats(w.file(pl.playerId).style[b.season], pl.style);
             }
         ++gamesPlayed;
         analytics_ingest(w, b); // #14 Part B: the play records into the analytics counts

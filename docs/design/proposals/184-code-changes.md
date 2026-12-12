@@ -933,7 +933,9 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     First contact (drill.cpp:594) a curve, 85 / 50 / 15 / 5%, inside hands shifting the sustain. Climbing
     (passplay.cpp:1282-1285, the seal's 2958): footwork for arrival, technique for the sustain. Holding chance in the
     two shed bands from penalty proneness (today only on a run_beaten or a torn link). Penetration moves to run block
-    footwork's entry.
+    footwork's entry. **Amended 2026-12-10 (item 28):** the five bands become a per-tick shed chance with a
+    time-to-get-off calibration table; "finishes" becomes the seal (plus a designed-angle bonus); holding when he's
+    losing the sustain.
 20. **Run block footwork** (Locked 2026-12-09): **the position contest** (new): at the snap for every in-line run
     block, footwork against get-off (on the line) or reading the offense and trigger (off the ball), in five bands
     (wins clean / fit / even / late / beaten; the Person Bible table), each block type scaling its difficulty
@@ -958,11 +960,11 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     with combined momentum, footwork, technique and power steering); **the collision** (momentum plus the pop);
     **side hits** testing balance (blind side ×1.2); **leaving is easy** (the hands break easily straight away from
     the blocker; a hold keeps him), replacing the direction-blind break force (drill.cpp:600-601, world.cpp:225).
-    **Note for items 9-21's blocking contests:** the five-band tables are **calibration targets** for continuous
+    **Note for items 9-21's blocking contests:** the five-band tables are [Design target] for continuous
     contact, not single rolls at contact.
 23. **Blocking in space** (Locked 2026-12-09): replace the wall roll (passplay.cpp:1260-1305) and the return blocks'
     roll (kickplay.cpp:438-461) with **the approach** (Square / Gets a piece / Whiffed against block shedding, a
-    calibration target) and **the settle** into a regular block (about 0.5 s locked or both slowed: run block technique
+    [Design target]) and **the settle** into a regular block (about 0.5 s locked or both slowed: run block technique
     and power take over); space or in-line by block type (a flag per block in the play data, with the Blocks review).
     Linemen in space read their own blocking in space (not 0). The approach reads the blocker's footwork in space
     (stalk movement today reads no rating, passplay.cpp:1941-1966). Holding on a whiff and in the shed bands (walls
@@ -974,6 +976,25 @@ From **hand fighting** (Locked 2026-12-09, person-bible.md; every number a start
     speed moves (dip, dip and rip, ghost, stutter) when built, the mirror of footwork's counter, speed rush setting
     their development. Every rusher who rushes (blitzers on their own card; the rush plan picks when).
 25. **Power rush** (Locked 2026-12-09): the counter (item 10's mirror); **the push and the shed** against anchor
-    (Gets home / Walks him into the QB / Drives him back / Stalemate / Anchored, a calibration target), the shed off
+    (Gets home / Walks him into the QB / Drives him back / Stalemate / Anchored, [Design target]), the shed off
     the push owned by power rush; a rusher held near the QB can affect the throw while engaged; long arm lock-out;
     push-pull, hump, speed to power when built; physical fatigue; pass only (runs: anchor and block shedding).
+26. **Technique rush** (Locked 2026-12-09): first contact and the counter mirrored from pass block technique (item
+    15); **the move's result** (Clean win / Half a man / Stalled / Stuffed); the hand moves (swim, spin, club, rip,
+    chop family, snatch-trap) when built; shedding in the pass rush from hand moves (block shedding not read on a
+    pass); combinations as a second move after Stalled (the rush plan).
+27. **Get-off** (Locked 2026-12-09): **the snap lag** (0.15 / 0.25 / 0.35 / 0.45 s from the ball moving, for every
+    defender attacking at the snap); **the offense moves on the count** with a fixed 0.05 s lag (today everyone starts
+    together); the head start through the physics, no bonus; the stunt's looper starts on get-off (pressure.cpp:74
+    read speed); take get-off out of the lineman footwork slot (traction and turn rate, drill.cpp:109-114,
+    sim_team.h:296; the blitzer pickup, passplay.cpp:4625).
+28. **Block shedding** (Locked 2026-12-10; amends item 19): replace the run engage roll's shed (drill.cpp:567-625,
+    the 2%-50% clamp, the hold against strength) with **the sustain as a per-tick shed chance** (time to get off a
+    [Design target]; run block technique's table the mirror); **the seal** (20 / 8 / 3 / 1% on a straight drive
+    block plus a designed-angle bonus from blocking contact's angle) and **driven off the ball** (run block power's
+    push, about 2 yd); a run's hands stop reading shedding alone (drill.cpp:594). **The shed side:** his fit's
+    shoulder before the read, toward the ball after it, across the blocker's face costing extra. **The switch from
+    rushing:** a blocked rusher keeps his rush ratings until the QB tucks it to run or the ball is caught, handed
+    off, fumbled or intercepted, seen after reading the offense's new row (0.20 / 0.30 / 0.45 / 0.60 s) and his
+    trigger lag. **Avoiding in space** is the mirror of item 23's approach. Remove the blitzer stand-ins
+    (passplay.cpp:2968-2969). Special teams scores (game.cpp:1244-1246) wait for the role weight review.

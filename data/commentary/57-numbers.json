@@ -36,7 +36,7 @@
    "lines": ["{Team.s} have {rush_words} rushing today. Without a run game, {other.v} can sit back and wait for the throw.", "{rush_words} on the ground for {team.o}. If I'm {other.t}, I drop an extra man into coverage and dare them to run."]},
 
   {"id": "note.flags", "event": "Note", "speaker": "pbp", "when": {"note": 4},
-   "lines": ["That's {flags} accepted penalties on {team.o} today.", "{Team.s} have been flagged {flags} times.", "{flags} flags against {team.o} today."]},
+   "lines": ["That's {flags} accepted penalties on {team.o} today.", "{Team.s} have been flagged {flags} times.", "{flags} flags against {team.o} today.", "{Team.s} are up to {flags} penalties.", "The flags keep coming for {team.o}: {flags} of them today."]},
 
   {"id": "clock.off_timeouts", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"max": 0}, "blowout": 0, "clock": {"min": 10}}, "chance": 60, "topic": "timeouts", "cooldown": 4, "lines": ["{Off.s} have {timeouts_off_words} left.", "{timeouts_off_words} left for {off.o}.", "{Off.s} have {timeouts_off_words}, so they can run it and still stop the clock.", "{Off.s} still have {timeouts_off_words}."]},
   {"id": "clock.off_none", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "margin": {"max": 0}, "timeouts_off": 0, "blowout": 0, "clock": {"min": 10}}, "topic": "timeouts", "cooldown": 6, "priority": 1, "lines": ["{Off.s} are out of timeouts.", "No timeouts left for {off.o}. The ball carrier has to get out of bounds.", "{Off.s} have no timeouts, so every tackle in bounds costs them clock."]},
@@ -60,5 +60,9 @@
    "lines": ["{Top_team.s} have had the ball for {top_words}. A defense that's out there that long can wear down by the fourth quarter.", "{top_words} of possession for {top_team.o}, six minutes or more longer than the other side. Their defense gets the rest; the other one doesn't."]},
   {"id": "seg.stats.half.yards", "event": "SegmentStats", "speaker": "pbp", "when": {"quarter": 2, "home_yards": {"min": 20}, "away_yards": {"min": 20}}, "chance": 80, "lines": ["Yards at the half: {home.t}, {home_yards_words}; {away.t}, {away_yards_words}.", "The first half in yards: {home_yards_words} for {home.o}, {away_yards_words} for {away.o}."]},
   {"id": "seg.stats.third", "event": "SegmentStats", "speaker": "pbp", "when": {"home_third_att": {"min": 4}, "away_third_att": {"min": 4}}, "chance": 60,
-   "lines": ["On third down, {home.s} are {home_third}, {away.t} {away_third}.", "Third downs: {home.t} {home_third}, {away.t} {away_third}."]}
+   "lines": ["On third down, {home.s} are {home_third}, {away.t} {away_third}.", "Third downs: {home.t} {home_third}, {away.t} {away_third}."]},
+  {"id": "clock.td.wins", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "late_close": 1, "td_result": "lead", "margin": {"min": -5, "max": -4}, "clock": {"min": 10}}, "max_per_game": 1, "lines": ["A field goal won't do it. {Off.s} need a touchdown, and a touchdown puts them in front.", "{Off.s} need the end zone. A field goal leaves them short."]},
+  {"id": "clock.td.six", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "late_close": 1, "td_result": "lead", "margin": -6, "clock": {"min": 10}}, "max_per_game": 1, "lines": ["Down six. A touchdown ties it, and the extra point wins it.", "{Off.s} need a touchdown. Get it, make the kick, and they're ahead."]},
+  {"id": "clock.td.ties", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "late_close": 1, "td_result": "tie", "clock": {"min": 10}}, "max_per_game": 1, "lines": ["{Off.s} need a touchdown and the kick just to tie this one."]},
+  {"id": "clock.td.short", "event": "ClockNote", "speaker": "pbp", "when": {"two_minute": 1, "late_close": 1, "td_result": "not_enough", "clock": {"min": 10}}, "max_per_game": 1, "lines": ["Even a touchdown and the kick leave {off.o} a point short. They'd have to go for two."]}
 ]}

@@ -6,14 +6,19 @@
 //   leaguesim [--data DIR] [--seed N] [--weeks W] [--config NAME] [--out FILE]
 //   leaguesim --booth W [--booth-why] [--out FILE] [--booth-golden FILE] [--booth-data DIR]: plays the first W weeks through the sim (full engine, box scores kept), then
 //     calls week W+1's first game with the commentary booth (#110): real names, backgrounds, season memory (--booth-why: each line's rule).
+//   leaguesim --booth-season W [--booth-after Y] [--booth-log FILE] [--booth-why-not RULE] [--booth-data DIR]: every game of the first W
+//     weeks called by the booth (booth plan 2a-2c): its decisions as JSON lines, and why-not for one rule; --booth-after Y
+//     plays Y whole league years first (the season stories, records and honours need a past).
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include "footballcall/booth_log.h"
 #include "footballcall/broadcast.h"
 #include "footballmgmt/booth_feed.h"
 #include "footballmgmt/depth.h"
@@ -21,6 +26,7 @@
 #include "footballmgmt/health.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/sim_team.h"
+#include "footballmgmt/sim_tracker.h"
 #include "footballmgmt/tendencies.h"
 
 using namespace fmgmt;
@@ -89,7 +95,6 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why, const s
     SimEngine engine;
     engine.install(w);
     f.run_until(w.year.weekGames.at(std::size_t(weeks)) - 1);
-    const int season = w.year.season;
     const Game* g = nullptr;
     for (const auto& sg : w.season.schedule.games)
         if (sg.week == weeks + 1) {
@@ -97,28 +102,48 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why, const s
             break;
         }
     if (!g) return 1;
-    // Game day's own steps for the two teams (the week's injury report, practice, the readiness roll), as the day would run
-    // them before kickoff: the booth reads this week's report.
-    for (const std::string& team : {g->home, g->away}) {
-        health_week(w, team, weeks + 1);
-        practice_week(w, team, weeks + 1);
-        health_game_day(w, team, weeks + 1);
-    }
-    const GameRequest req{g->id, season, weeks + 1, g->home, g->away, g->neutral, false, false, w.seed ^ Rng::hash("booth/" + g->id)};
-    // The day's other games first (they kick off together; the booth tells them in progress at its breaks, the finals
-    // after): the engine's scoreboard, as on a game day in the front end.
-    std::vector<GameRequest> others;
-    for (const auto& sg : w.season.schedule.games)
-        if (sg.week == weeks + 1 && sg.id != g->id)
-            others.push_back({sg.id, season, weeks + 1, sg.home, sg.away, sg.neutral, false, false, w.seed ^ Rng::hash("booth/" + sg.id)});
-    engine.play(w, others);
-    const SimMatch m = prepare_sim_match(w, req, false);
+    const std::string gameId = g->id, homeId = g->home, awayId = g->away;
     const fcall::RuleSet rules = booth_data.empty() ? fcall::load_rules() : fcall::load_rules(booth_data);
-    const fcall::BoothInfo info = booth_snapshot(w, m, &engine, std::make_shared<std::vector<std::string>>());
-    const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, info);
+    // the loader's checks (booth plan 1b): report them, and stop on an error as tune does
+    for (const std::string& e : rules.errors()) std::fprintf(stderr, "line files: %s\n", e.c_str());
+    for (const std::string& e : rules.warnings()) std::fprintf(stderr, "line files (warning): %s\n", e.c_str());
+    if (!rules.errors().empty()) return 1;
+    // Called from inside its game day (booth plan 2, Rob 2026-12-11), as the game you play is (Front::play_game): the
+    // day runs the week's injury report, practice and plans first, and the day's other games are the scoreboard
+    // (played once on a copy of the World, as in --booth-season).
+    std::optional<fcall::Broadcast> called;
+    fcall::BoothInfo info;
+    engine.mine = [&](const GameRequest& r) { return r.id == gameId; };
+    engine.human = [&](const SimMatch& m) {
+        std::vector<GameRequest> day;
+        for (const auto& sg : w.season.schedule.games)
+            if (sg.week == m.request.week)
+                day.push_back({sg.id, w.year.season, sg.week, sg.home, sg.away, sg.neutral, false, w.rules.overtime.tiesAllowedRegularSeason,
+                               w.seed ^ Rng::hash("simgame/" + std::to_string(w.year.season) + "/" + sg.id)});
+        SimEngine board;
+        board.fast = false;
+        World scratch = w;
+        board.play(scratch, day);
+        SimEngine view = engine; // the league's engine (season stats, past games) with the day's scoreboard
+        view.mine = nullptr;
+        view.human = nullptr;
+        view.board = board.board;
+        info = booth_snapshot(w, m, &view, std::make_shared<std::vector<std::string>>());
+        std::unique_ptr<SimGameTracker> tracker;
+        called.emplace(fcall::broadcast_game(m.setup, rules, info, false, [&](const fsim::Game& gm) {
+            if (!tracker) tracker = std::make_unique<SimGameTracker>(gm);
+            else tracker->observe(gm);
+        }));
+        return finish_sim_match(m, *called->game, *tracker);
+    };
+    f.run_until(w.year.weekGames.at(std::size_t(weeks)) + 1); // through game day
+    engine.mine = nullptr;
+    engine.human = nullptr;
+    if (!called) return 1;
+    const fcall::Broadcast& b = *called;
     std::ostringstream o;
-    o << "Week " << weeks + 1 << ", " << w.L.team(g->away).fullName << " at " << w.L.team(g->home).fullName << " (after " << weeks
-      << " weeks through the sim; names, backgrounds and season memory from management)\n";
+    o << "Week " << weeks + 1 << ", " << w.L.team(awayId).fullName << " at " << w.L.team(homeId).fullName << " (after " << weeks
+      << " weeks through the sim; called on game day; names, backgrounds and season memory from management)\n";
     int shown = -2, shown_q = -1; // a new heading for each snap, and when the quarter turns (the break, then the new quarter's first play)
     for (const fcall::Line& l : b.booth->lines()) {
         if (l.snap != shown || l.quarter != shown_q) {
@@ -148,11 +173,97 @@ int call_game(Franchise& f, int weeks, const std::string& out, bool why, const s
     return 0;
 }
 
+// --booth-season W (booth plan 2): every game of the first W weeks called by the booth, as management would call it (real
+// names, backgrounds, the day's scoreboard, season memory written back after each game), for the decision log and
+// why-not. The booth's games are its own broadcasts: the league's results come from the franchise's own run, so a week's
+// game is played twice (once for the record, once for the booth) and the injury report is the one before game day.
+int call_season(Franchise& f, int weeks, int after, const std::string& log_path, const std::string& why_not, const std::string& booth_data)
+{
+    World& w = f.w();
+    SimEngine engine;
+    engine.install(w);
+    // --booth-after: whole league years first (playoffs, honours, the offseason), so the called season has a past
+    for (int y = 0; y < after; ++y) {
+        f.run_league_year();
+        std::fprintf(stderr, "league year %d played\n", y + 1);
+    }
+    if (after > 0 && w.today >= w.year.nextStart) begin_league_year(w, w.year.season + 1); // (run_league_year opens it next time)
+    const fcall::RuleSet rules = booth_data.empty() ? fcall::load_rules() : fcall::load_rules(booth_data);
+    for (const std::string& e : rules.errors()) std::fprintf(stderr, "line files: %s\n", e.c_str());
+    if (!rules.errors().empty()) return 1;
+    fcall::DecisionLog dlog(rules, log_path, why_not);
+    if (!dlog.ok()) {
+        std::fprintf(stderr, "can't write %s\n", log_path.c_str());
+        return 1;
+    }
+    if (!why_not.empty() && !dlog.why_not_known()) {
+        std::fprintf(stderr, "--booth-why-not: no rule %s\n", why_not.c_str());
+        return 1;
+    }
+    int games = 0;
+    // Every game is called from inside its game day, as the game you play is (Front::play_game): the week's injury
+    // report, practice and plans are made first, and the scoreboard fills as the day's games end. (Called the day
+    // before, 2b's first report found who's-missing never heard: the week's report isn't out yet.)
+    std::vector<std::string> daySaid;
+    std::shared_ptr<Scoreboard> dayBoard; // the day's scores around the league (every game here is "yours")
+    int boardWeek = -1;
+    engine.mine = [](const GameRequest&) { return true; };
+    engine.human = [&](const SimMatch& m) {
+        if (m.request.week != boardWeek) { // the day's games, once, on a copy of the World (after the day's prep)
+            std::vector<GameRequest> day;
+            for (const auto& sg : w.season.schedule.games)
+                if (sg.week == m.request.week)
+                    day.push_back({sg.id, w.year.season, sg.week, sg.home, sg.away, sg.neutral, false, w.rules.overtime.tiesAllowedRegularSeason,
+                                   w.seed ^ Rng::hash("simgame/" + std::to_string(w.year.season) + "/" + sg.id)});
+            SimEngine board;
+            board.fast = false;
+            World scratch = w;
+            board.play(scratch, day);
+            dayBoard = board.board;
+            boardWeek = m.request.week;
+        }
+        SimEngine view = engine; // the league's engine (season stats, past games) with the day's scoreboard
+        view.mine = nullptr;
+        view.human = nullptr;
+        view.board = dayBoard;
+        auto said = std::make_shared<std::vector<std::string>>();
+        fcall::BoothInfo info = booth_snapshot(w, m, &view, said);
+        dlog.attach(info, "w" + std::to_string(m.request.week) + "_" + m.request.id);
+        std::unique_ptr<SimGameTracker> tracker;
+        const fcall::Broadcast b = fcall::broadcast_game(m.setup, rules, info, false, [&](const fsim::Game& g) {
+            if (!tracker) tracker = std::make_unique<SimGameTracker>(g);
+            else tracker->observe(g);
+        });
+        dlog.end_game();
+        daySaid.insert(daySaid.end(), said->begin(), said->end());
+        ++games;
+        return finish_sim_match(m, *b.game, *tracker);
+    };
+    for (int wk = 0; wk < weeks && wk < static_cast<int>(w.year.weekGames.size()); ++wk) {
+        f.run_until(w.year.weekGames.at(std::size_t(wk)) + 1); // through game day
+        apply_booth_said(w, daySaid); // the season memory, after the day (the other games ran on the pool)
+        daySaid.clear();
+        std::fprintf(stderr, "week %d: %d games called\n", wk + 1, games);
+    }
+    std::printf("booth season: %d games over %d weeks\n", games, weeks);
+    if (!why_not.empty()) {
+        std::printf("why not %s: its event raised %d times, every condition held %d times, one condition short %zu times\n", why_not.c_str(),
+                    dlog.why_not_evals(), dlog.why_not_held(), dlog.why_not().size());
+        std::map<std::string, int> by_key;
+        for (const std::string& x : dlog.why_not()) ++by_key[x.substr(x.find(": ") + 2, x.find(" = ") - x.find(": ") - 2)];
+        for (const auto& [k, n] : by_key) std::printf("  %s failed alone %d times\n", k.c_str(), n);
+        for (std::size_t i = 0; i < std::min<std::size_t>(40, dlog.why_not().size()); ++i) std::printf("  %s\n", dlog.why_not()[i].c_str());
+    }
+    if (!log_path.empty()) std::printf("decision log: %s\n", log_path.c_str());
+    return 0;
+}
+
 int main(int argc, char** argv)
 {
     std::string data = "data", config = "default-32", out = "docs/tuning-tendencies-mgmt.txt";
     std::uint64_t seed = 2027;
-    int weeks = 4, booth = 0;
+    int weeks = 4, booth = 0, booth_season = 0, booth_after = 0;
+    std::string booth_log, booth_why_not; // booth plan 2: the decision log, why-not
     bool booth_why = false;
     std::string booth_golden, booth_data; // the golden set (tools/commentary/golden; output only, off by default)
     for (int i = 1; i < argc; ++i) {
@@ -167,8 +278,13 @@ int main(int argc, char** argv)
         else if (a == "--booth-why") booth_why = true; // each line's rule id
         else if (a == "--booth-golden") booth_golden = next(); // also write the game as a golden transcript (tsv)
         else if (a == "--booth-data") booth_data = next();     // the line files from another folder (the diff tool's self-test)
+        else if (a == "--booth-season") booth_season = std::atoi(next().c_str());
+        else if (a == "--booth-log") booth_log = next();
+        else if (a == "--booth-after") booth_after = std::atoi(next().c_str());
+        else if (a == "--booth-why-not") booth_why_not = next();
     }
     Franchise f(DataDir(data), {config, seed});
+    if (booth_season > 0) return call_season(f, booth_season, booth_after, booth_log, booth_why_not, booth_data);
     if (booth > 0) return call_game(f, booth, out == "docs/tuning-tendencies-mgmt.txt" ? std::string("docs/sample-booth-league-game.txt") : out, booth_why, booth_golden, booth_data);
     World& w = f.w();
     f.run_until(w.year.weekGames.front() - 1);

@@ -10,6 +10,7 @@ add_library(footballcall
     src/booth.cpp
     src/broadcast.cpp
     src/names.cpp
+    src/sifter.cpp
 )
 target_include_directories(footballcall PUBLIC include)
 target_link_libraries(footballcall PUBLIC footballsim)
@@ -20,12 +21,20 @@ else()
     target_compile_options(footballcall PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
+# The decision log and why-not (booth plan 2a, 2c): tools only, never in a game (Unreal doesn't compile it).
+add_library(footballcall_log src/booth_log.cpp)
+target_link_libraries(footballcall_log PUBLIC footballcall)
+if(MSVC)
+    target_compile_options(footballcall_log PRIVATE /W4 /permissive- /utf-8)
+endif()
+
 if(FOOTBALLSIM_BUILD_TESTS)
     add_executable(footballcall_tests
         tests/main.cpp
         tests/test_words.cpp
         tests/test_rules.cpp
         tests/test_booth.cpp
+        tests/test_sifter.cpp
     )
     target_link_libraries(footballcall_tests PRIVATE footballcall doctest::doctest)
     if(MSVC)

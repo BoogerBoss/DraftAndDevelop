@@ -9,10 +9,13 @@
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
+#include "footballcall/booth_log.h"
 #include "footballcall/broadcast.h"
+#include "footballcall/sifter.h"
 
 using namespace fsim;
 using namespace fcall;
@@ -127,13 +130,20 @@ int run_booth(int games, int argc, char** argv)
     // The golden set (tools/commentary/golden; output only, off by default): --booth-golden DIR writes every game's
     // transcript to DIR/seed_<seed>.tsv; --booth-seeds A-B plays the game seeds A..B themselves (B-A+1 games) instead
     // of the usual series; --booth-data DIR reads the line files from DIR (the diff tool's self-test).
-    std::string golden_dir, data_dir = FCALL_DATA_DIR;
+    // --booth-log FILE: every decision as JSON lines (booth plan 2a); --booth-why-not RULE: every moment RULE missed by
+    // exactly one condition (2c). --booth-sift: the story sifter (plan 5f) - game 1's news play by play, and per
+    // pattern how many games it finished in, how often it brewed or was called wrong, and the furthest stage it got.
+    std::string golden_dir, data_dir = FCALL_DATA_DIR, log_path, why_not;
+    bool sift = false;
     long long seed_a = -1, seed_b = -1;
     for (int i = 1; i < argc; ++i) {
         why = why || !std::strcmp(argv[i], "--booth-why");
         per_rule = per_rule || !std::strcmp(argv[i], "--booth-rules"); // every rule's count, most heard first
+        sift = sift || !std::strcmp(argv[i], "--booth-sift");
         if (!std::strcmp(argv[i], "--booth-golden") && i + 1 < argc) golden_dir = argv[i + 1];
         if (!std::strcmp(argv[i], "--booth-data") && i + 1 < argc) data_dir = argv[i + 1];
+        if (!std::strcmp(argv[i], "--booth-log") && i + 1 < argc) log_path = argv[i + 1];    // booth plan 2a
+        if (!std::strcmp(argv[i], "--booth-why-not") && i + 1 < argc) why_not = argv[i + 1]; // booth plan 2c
         if (!std::strcmp(argv[i], "--booth-seeds") && i + 1 < argc) {
             const std::string r = argv[i + 1];
             const std::size_t dash = r.find('-');
@@ -146,6 +156,15 @@ int run_booth(int games, int argc, char** argv)
     for (const std::string& e : rules.errors()) std::printf("line files: %s\n", e.c_str());
     for (const std::string& e : rules.warnings()) std::printf("line files (warning): %s\n", e.c_str());
     if (!rules.errors().empty()) return 1;
+    DecisionLog dlog(rules, log_path, why_not);
+    if (!dlog.ok()) {
+        std::printf("can't write %s\n", log_path.c_str());
+        return 1;
+    }
+    if (!why_not.empty() && !dlog.why_not_known()) {
+        std::printf("--booth-why-not: no rule %s\n", why_not.c_str());
+        return 1;
+    }
     std::printf("Booth: %zu rules, %zu lines in data/commentary\n\n", rules.rules().size(),
                 [&] { std::size_t n = 0; for (const Rule& r : rules.rules()) n += r.response.lines.size(); return n; }());
 
@@ -157,6 +176,11 @@ int run_booth(int games, int argc, char** argv)
     int said = 0, again = 0, worst_total = 0;
     std::map<std::string, int> worst_by; // a wording's most uses in one game, over all games
     std::array<double, 10> wp_n{}, wp_won{};
+    struct SiftCount {
+        int games = 0, completes = 0, brewing = 0, wrong = 0, furthest = -1;
+    };
+    std::map<std::string, SiftCount> sift_count;
+    std::vector<std::string> sift_news; // game 1
     for (int g = 0; g < games; ++g) {
         GameSetup s;
         s.teams[0].name = "Home";
@@ -167,7 +191,36 @@ int run_booth(int games, int argc, char** argv)
         info.city = {"Boston", "Philadelphia"};
         info.seed = s.seed;
         placeholder_names(info);
+        if (!log_path.empty() || !why_not.empty()) dlog.attach(info, "seed_" + std::to_string(s.seed));
+        std::set<std::string> sift_done; // the patterns finished this game
+        if (sift)
+            info.sift_log = [&, g](int index, const std::string& what) {
+                if (g == 0) sift_news.push_back("  record " + std::to_string(index) + ": " + what);
+                const std::string kind = what.substr(0, what.find(' ', what.rfind("called", 0) == 0 ? 7 : 0));
+                const std::size_t at = what.find(' ', kind.size()) + 1;
+                const std::string id = what.substr(at, what.find(' ', at) - at);
+                SiftCount& c = sift_count[id];
+                if (kind == "complete") {
+                    ++c.completes;
+                    sift_done.insert(id);
+                } else if (kind == "brewing") ++c.brewing;
+                else ++c.wrong;
+            };
         const Broadcast b = broadcast_game(s, rules, info);
+        dlog.end_game();
+        if (sift && rules.patterns()) {
+            for (const std::string& id : sift_done) ++sift_count[id].games;
+            for (const Pattern& p : rules.patterns()->patterns()) {
+                SiftCount& c = sift_count[p.id];
+                c.furthest = std::max(c.furthest, b.booth->sifter().furthest(p.id));
+            }
+            if (g == 0) {
+                sift_news.push_back("  live at the final whistle: " + std::to_string(b.booth->sifter().live().size()) + " partial matches");
+                for (const Sifter::Partial& m : b.booth->sifter().live())
+                    sift_news.push_back("    " + m.p->id + (m.done ? " (spent)" : " stage " + std::to_string(m.stage + 1) + " of " +
+                                                                            std::to_string(m.p->stages.size()) + ", " + std::to_string(m.count) + " in it"));
+            }
+        }
         if (!golden_dir.empty()) std::ofstream(golden_dir + "/seed_" + std::to_string(s.seed) + ".tsv", std::ios::binary) << golden_transcript(*b.booth, info);
         const auto& plays = b.game->plays();
         const auto& lines = b.booth->lines();
@@ -264,5 +317,25 @@ int run_booth(int games, int argc, char** argv)
         std::printf("\nRules heard over %d games (count, rule):\n", games);
         for (const auto& [n, id] : by) std::printf("  %5d  %s\n", n, id.c_str());
     }
+    if (!why_not.empty()) { // booth plan 2c
+        std::printf("\nwhy not %s: its event raised %d times, every condition held %d times, one condition short %zu times\n", why_not.c_str(),
+                    dlog.why_not_evals(), dlog.why_not_held(), dlog.why_not().size());
+        std::map<std::string, int> by_key;
+        for (const std::string& w : dlog.why_not()) ++by_key[w.substr(w.find(": ") + 2, w.find(" = ") - w.find(": ") - 2)];
+        for (const auto& [k, n] : by_key) std::printf("  %s failed alone %d times\n", k.c_str(), n);
+        for (std::size_t i = 0; i < std::min<std::size_t>(40, dlog.why_not().size()); ++i) std::printf("  %s\n", dlog.why_not()[i].c_str());
+    }
+    if (sift && rules.patterns()) { // booth plan 5f
+        std::printf("\nStory sifting, game 1:\n");
+        for (const std::string& n : sift_news) std::printf("%s\n", n.c_str());
+        std::printf("\nStory patterns over %d games (games finished in, times, brewing, called wrong, furthest stage):\n", games);
+        for (const Pattern& p : rules.patterns()->patterns()) {
+            const SiftCount& c = sift_count[p.id];
+            std::printf("  %-18s %4d games (%4.1f%%)  %4d times  %3d brewing  %3d called wrong  furthest %d of %zu%s\n", p.id.c_str(), c.games,
+                        100.0 * c.games / std::max(1, games), c.completes, c.brewing, c.wrong, c.furthest, p.stages.size(),
+                        c.furthest < static_cast<int>(p.stages.size()) ? (c.furthest < 0 ? "  (never started)" : "  (never finished: stage " + p.stages[std::size_t(std::max(0, c.furthest))].bind + ")").c_str() : "");
+        }
+    }
+    if (!log_path.empty()) std::printf("\ndecision log: %s\n", log_path.c_str());
     return 0;
 }

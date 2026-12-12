@@ -78,7 +78,8 @@ struct Front::Impl {
     }
 
     // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
-    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {}, std::string line = {}, double vig = 0)
+    SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {},
+                          std::string line = {}, double vig = 0, std::shared_ptr<std::vector<std::string>> said = nullptr)
     {
         auto fm = std::make_shared<FrontMatch>();
         fm->line = std::move(line); // #126
@@ -116,7 +117,8 @@ struct Front::Impl {
             sim_rest_of_game(game, t);
             box = finish_sim_match(sm, game, t);
         }
-        if (s) s->record_played(box); // a save keeps the game as played
+        // a save keeps the game as played, and what the booth told for the season (booth plan 4a)
+        if (s) s->record_played(box, said ? *said : std::vector<std::string>{});
         return box;
     }
 
@@ -740,7 +742,7 @@ void Front::play_game()
             auto said = std::make_shared<std::vector<std::string>>();
             fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
             const GameLine* gl = game_line(s.w(), m.request.id); // #126: the closing line (set before kick-off)
-            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), gl ? line_text(s.w(), *gl) : std::string(), odds_vig(s.w()));
+            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), gl ? line_text(s.w(), *gl) : std::string(), odds_vig(s.w()), said);
             apply_booth_said(s.w(), *said);
             return box;
         };

@@ -19,11 +19,11 @@ RuleSet make(const std::string& json)
     rs.validate();
     return rs;
 }
-std::string pick(const RuleSet& rs, const Facts& f, Memory& m, fsim::Pcg32& rng, int snap = 0)
+std::string pick(const RuleSet& rs, const Facts& f, Memory& m, std::uint64_t rng, int snap = 0)
 {
     Facts q = f;
     m.add_to(q, snap);
-    const Pick p = choose(rs, "Test", q, m, rng, snap, [](const std::string& t) { return t == "name" ? std::string("Okafor") : std::string("him"); });
+    const Pick p = choose(rs, "Test", q, m, DrawKey{rng, snap, "Test"}, snap, [](const std::string& t) { return t == "name" ? std::string("Okafor") : std::string("him"); });
     return p ? p.text : std::string("(silence)");
 }
 } // namespace
@@ -37,7 +37,7 @@ TEST_CASE("the most specific rule that holds wins")
     ]})");
     REQUIRE(rs.errors().empty());
     Memory m;
-    fsim::Pcg32 rng(1);
+    const std::uint64_t rng = 1;
     CHECK(pick(rs, {{"down", 1}, {"gain", 3}}, m, rng) == "General");
     CHECK(pick(rs, {{"down", 3}, {"gain", 3}}, m, rng) == "Third down");
     CHECK(pick(rs, {{"down", 3}, {"gain", 12}}, m, rng) == "Third down, a big one");
@@ -48,7 +48,7 @@ TEST_CASE("variants: every one before any repeats; tokens filled")
     const RuleSet rs = make(R"({"rules": [{"id": "a", "event": "Test", "lines": ["{name} one", "{name} two", "{name} three"]}]})");
     REQUIRE(rs.errors().empty());
     Memory m;
-    fsim::Pcg32 rng(7);
+    const std::uint64_t rng = 7;
     std::set<std::string> seen;
     for (int i = 0; i < 3; ++i) seen.insert(pick(rs, {}, m, rng, i));
     CHECK(seen == std::set<std::string>{"Okafor one", "Okafor two", "Okafor three"});
@@ -64,7 +64,7 @@ TEST_CASE("once per game, topics rest, written-back facts expire")
     ]})");
     REQUIRE(rs.errors().empty());
     Memory m;
-    fsim::Pcg32 rng(3);
+    const std::uint64_t rng = 3;
     CHECK(pick(rs, {{"down", 1}}, m, rng, 0) == "Once");
     CHECK(pick(rs, {{"down", 1}}, m, rng, 1) == "Fallback");
     CHECK(pick(rs, {{"down", 2}}, m, rng, 2) == "Rested");
@@ -143,9 +143,9 @@ TEST_CASE("the line link: after-variants pick up the subject just said, plain li
     auto fill = [](const std::string&) { return std::string("Halsley"); };
     for (std::uint64_t seed = 1; seed <= 8; ++seed) {
         Memory m;
-        fsim::Pcg32 rng(seed);
+        const std::uint64_t rng = seed;
         // after the quote: the linking rule outscores its equal and says its after-variant
-        const Pick linked = choose(rs, "Test", Facts{{"down", 2}, {"after_details", 1}}, m, rng, 0, fill);
+        const Pick linked = choose(rs, "Test", Facts{{"down", 2}, {"after_details", 1}}, m, DrawKey{rng, 0, "Test"}, 0, fill);
         REQUIRE(linked);
         CHECK(linked.rule->id == "qb");
         CHECK(linked.link == "details");
@@ -153,10 +153,10 @@ TEST_CASE("the line link: after-variants pick up the subject just said, plain li
     }
     // the quote was cut: no link, the plain line (and the tie with "plain" is open again)
     Memory m;
-    fsim::Pcg32 rng(3);
+    const std::uint64_t rng = 3;
     std::set<std::string> seen;
     for (int i = 0; i < 6; ++i) {
-        const Pick p = choose(rs, "Test", Facts{{"down", 2}}, m, rng, i, fill);
+        const Pick p = choose(rs, "Test", Facts{{"down", 2}}, m, DrawKey{rng, i, "Test"}, i, fill);
         REQUIRE(p);
         CHECK(p.link.empty());
         seen.insert(p.text);
@@ -226,7 +226,7 @@ TEST_CASE("phrase families rest across rules and variants")
     REQUIRE(rs.errors().empty());
     REQUIRE(rs.families().size() == 1);
     Memory m;
-    fsim::Pcg32 rng(11);
+    const std::uint64_t rng = 11;
     // whichever of rule a's lines comes first, an "If I'm" line on snap 0 rests the family until snap 5
     std::string first = pick(rs, {{"down", 1}}, m, rng, 0);
     if (first.rfind("If I'm", 0) != 0) first = pick(rs, {{"down", 1}}, m, rng, 0);
@@ -252,9 +252,9 @@ TEST_CASE("restates: a rule doesn't repeat what the line before carried")
     rs.validate();
     REQUIRE(rs.errors().empty());
     Memory m;
-    fsim::Pcg32 rng(5);
+    const std::uint64_t rng = 5;
     auto say = [&](const Facts& f) {
-        const Pick p = choose(rs, "Test", f, m, rng, 0, [](const std::string&) { return std::string(); });
+        const Pick p = choose(rs, "Test", f, m, DrawKey{rng, 0, "Test"}, 0, [](const std::string&) { return std::string(); });
         return p ? p.text : std::string("(silence)");
     };
     CHECK(say({{"down", 1}}) == "The penalty cost them.");
@@ -305,8 +305,8 @@ TEST_CASE("fact types: a label in a condition is its number; an unknown label is
     CHECK(rs.errors().size() == 1);
     // and the label picks the rule
     Memory m;
-    fsim::Pcg32 rng(1);
-    const Pick p = choose(rs, "Test", Facts{{"surface", 2}}, m, rng, 0, [](const std::string&) { return std::string(); });
+    const std::uint64_t rng = 1;
+    const Pick p = choose(rs, "Test", Facts{{"surface", 2}}, m, DrawKey{rng, 0, "Test"}, 0, [](const std::string&) { return std::string(); });
     REQUIRE(p);
     CHECK(p.rule->id == "a");
 }
@@ -366,6 +366,63 @@ TEST_CASE("check empty_event: a declared event with no rules is a warning")
     CHECK(has(rs.warnings(), "empty_event: event Angle"));
 }
 
+TEST_CASE("self.games_since_heard: a rule reads its own last airing, by topic when it has one (booth plan 4b)")
+{
+    RuleSet rs;
+    rs.declare({"Test", {"x"}, {}, {}});
+    rs.declare_global_facts({kSelfHeard});
+    rs.load_json(R"({"rules": [
+        {"id": "plain", "event": "Test", "when": {"x": 1}, "topic": "t", "lines": ["plain"]},
+        {"id": "again", "event": "Test", "when": {"x": 1, "self.games_since_heard": 1}, "topic": "t", "lines": ["again"]},
+        {"id": "own", "event": "Test", "when": {"x": 1, "self.games_since_heard": {"max": 3}}, "priority": 5, "lines": ["own"]}
+    ]})", "test.json");
+    rs.validate();
+    REQUIRE(rs.errors().empty());
+    const Rule* again = nullptr;
+    const Rule* own = nullptr;
+    for (const Rule& r : rs.rules()) {
+        if (r.id == "again") again = &r;
+        if (r.id == "own") own = &r;
+    }
+    REQUIRE(again);
+    REQUIRE(own);
+    CHECK(heard_key(*again) == "topic:t");
+    CHECK(heard_key(*own) == "own");
+    Facts f{{"x", 1}};
+    CHECK(fact_for(*again, kSelfHeard, f) == kNotHeard); // nobody said: not heard this season
+    CHECK(!holds_for(*again, again->when[1], f));
+    f["heard_ago:topic:t"] = 1;
+    CHECK(holds_for(*again, again->when[1], f));
+    CHECK(!holds_for(*own, own->when[1], f)); // its own key, not the topic's
+    f["heard_ago:own"] = 2;
+    CHECK(holds_for(*own, own->when[1], f));
+    Memory m;
+    const Pick p = choose(rs, "Test", f, m, DrawKey{1, 0, "Test"}, 0, [](const std::string&) { return std::string(); });
+    REQUIRE(p);
+    CHECK(p.rule->id == "own");
+}
+
+TEST_CASE("check no_repeatable_story: a Story family whose rules are all limited is a warning (booth plan 4c)")
+{
+    auto story = [](const std::string& json) {
+        RuleSet rs;
+        rs.declare({"Story", {"story", "said_place", "x"}, {}, {}});
+        rs.set_data_checks(true);
+        rs.load_json(json, "test.json");
+        rs.validate();
+        return rs;
+    };
+    const RuleSet limited = story(R"({"rules": [
+        {"id": "a", "event": "Story", "when": {"story": 5}, "once_per_game": true, "lines": ["x"]},
+        {"id": "b", "event": "Story", "when": {"story": 5, "said_place": 0}, "set": {"said_place": 1}, "lines": ["y"]},
+        {"id": "c", "event": "Story", "when": {"story": 6, "x": 1}, "max_per_game": 1, "lines": ["z"]},
+        {"id": "d", "event": "Story", "when": {"story": 6}, "lines": ["w"]}
+    ]})");
+    CHECK(limited.errors().empty());
+    CHECK(has(limited.warnings(), "no_repeatable_story: Story family story=5: all 2 rules are limited"));
+    CHECK(!has(limited.warnings(), "story=6")); // d can repeat
+}
+
 TEST_CASE("check exceptions: a listed violation is let through; one that no longer applies is a warning")
 {
     const std::string rules = R"({"rules": [
@@ -386,4 +443,68 @@ TEST_CASE("check exceptions: a listed violation is let through; one that no long
     CHECK(excused.warnings().size() == 1);
     const RuleSet broken = typed(rules, R"({"exceptions": [{"check": "bad_value", "id": "fifth"}]})");
     CHECK(has(broken.errors(), "needs check, id and reason"));
+}
+
+// Booth plan 1e: select() records nothing (the use, the rest, the bag, the written-back facts); commit() does.
+TEST_CASE("select changes nothing; commit records the line")
+{
+    const RuleSet rs = make(R"({"rules": [
+        {"id": "a", "event": "Test", "when": {"down": 1}, "topic": "t", "cooldown": 3, "set": {"said_x": [1, 0]}, "lines": ["one", "two", "three"]}
+    ]})");
+    REQUIRE(rs.errors().empty());
+    Memory m;
+    m.set_seed(9);
+    const Pick p1 = select(rs, "Test", Facts{{"down", 1}}, m, DrawKey{9, 0, "Test"}, 0);
+    REQUIRE(p1);
+    CHECK(m.uses("a") == 0);
+    CHECK(m.last_used("a") == Memory::kNever);
+    CHECK(m.topic_last("t") == Memory::kNever);
+    Facts live;
+    m.add_to(live, 0);
+    CHECK(live.count("said_x") == 0);
+    // dropped: the same pick again, the same variant (the bag wasn't touched)
+    const Pick p2 = select(rs, "Test", Facts{{"down", 1}}, m, DrawKey{9, 0, "Test"}, 0);
+    REQUIRE(p2);
+    CHECK(p2.variant == p1.variant);
+    // said: now it counts, and the bag moves on
+    commit(rs, m, p2, 0);
+    CHECK(m.uses("a") == 1);
+    CHECK(m.topic_last("t") == 0);
+    const Pick p3 = select(rs, "Test", Facts{{"down", 1}, {"said_x", 1}}, m, DrawKey{9, 5, "Test"}, 5);
+    REQUIRE(p3);
+    CHECK(p3.variant != p1.variant);
+}
+
+TEST_CASE("fit: tied Story rules go to the best fit; a poor fit stays quiet on an optional event (booth plan 6a, 6b)")
+{
+    RuleSet rs;
+    rs.declare({"Story", {"week", "rank"}, {}, {}});
+    rs.load_json(R"({"rules": [
+        {"id": "race", "event": "Story", "when": {"week": {"min": 1}}, "fit": {"week": {"ideal": 17, "span": 10}}, "lines": ["race"]},
+        {"id": "rank", "event": "Story", "when": {"week": {"min": 1}}, "fit": {"rank": {"ideal": 1, "span": 4}}, "lines": ["rank"]},
+        {"id": "plain", "event": "Story", "when": {"week": {"min": 1}}, "lines": ["plain"]}
+    ]})", "test.json");
+    rs.validate();
+    REQUIRE(rs.errors().empty());
+    auto win = [&](double week, double rank) {
+        Memory m;
+        const Pick p = select(rs, "Story", Facts{{"week", week}, {"rank", rank}}, m, DrawKey{3, 0, "Story"}, 0);
+        return p.rule ? p.rule->id : std::string("quiet");
+    };
+    CHECK(win(16, 4) == "race");  // race 0.9, rank 0.25, plain 0.5
+    CHECK(win(10, 1) == "rank");  // race 0.3, rank 1
+    CHECK(win(9, 4) == "plain");  // race 0.2, rank 0.25: a rule with no ideal (0.5) beats both
+    RuleSet bad;
+    bad.declare({"Story", {"week"}, {}, {}});
+    bad.load_json(R"({"rules": [{"id": "a", "event": "Story", "when": {}, "fit": {"nope": 1}, "lines": ["a"]},
+                                 {"id": "b", "event": "Story", "when": {}, "fit": {"week": {"ideal": 1, "span": 0}}, "lines": ["b"]}]})", "test.json");
+    bad.validate();
+    CHECK(bad.errors().size() == 2);
+    RuleSet lone;
+    lone.declare({"Story", {"week"}, {}, {}});
+    lone.load_json(R"({"rules": [{"id": "early", "event": "Story", "when": {}, "fit": {"week": {"ideal": 17, "span": 10}}, "lines": ["x"]}]})", "test.json");
+    lone.validate();
+    Memory m;
+    CHECK(!select(lone, "Story", Facts{{"week", 2}}, m, DrawKey{3, 0, "Story"}, 0).rule); // fit 0 < floor: quiet
+    CHECK(select(lone, "Story", Facts{{"week", 12}}, m, DrawKey{3, 0, "Story"}, 0).rule);
 }

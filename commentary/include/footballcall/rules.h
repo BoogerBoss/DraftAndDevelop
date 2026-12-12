@@ -12,6 +12,7 @@
 #include <cctype>
 #include <functional>
 #include <map>
+#include <memory>
 #include <regex>
 #include <set>
 #include <string>
@@ -21,6 +22,8 @@
 #include "footballsim/rng.h"
 
 namespace fcall {
+
+class PatternSet; // footballcall/sifter.h (booth plan 5)
 
 using Facts = std::map<std::string, double>;
 using Tokens = std::map<std::string, std::string>;
@@ -37,6 +40,9 @@ struct Response {
     std::vector<std::string> lines;
     int chance = 100;            // % it speaks when it wins (below 100: sometimes silence)
     bool once_per_game = false;
+    // Booth plan 7: an optional line about this play that the 3D ticker still shows after the next snap starts
+    // (most optional lines are dropped then: a line about play N never starts after play N+1 snaps).
+    bool survives_snap = false;
     int max_per_game = 0;        // 0 = no cap
     std::string topic;           // a topic rests `cooldown` snaps once any rule on it speaks
     int cooldown = 0;
@@ -66,14 +72,38 @@ struct Response {
     std::string setup_kind, setup_who, pays;
 };
 
+// Booth plan 6a, after SCoReS: a story's ideal state, one fact at a time. Closeness = 1 - |value - ideal| / span,
+// at least 0; a rule's fit is the mean over its features. It ranks only rules tied on score.
+struct FitFeature {
+    std::string key;
+    double ideal = 0, span = 8; // (SCoReS's inning feature: (8 - |g - s|) / 8)
+};
+
 struct Rule {
     std::string id, event, file;
+    std::vector<FitFeature> fit; // empty: no ideal (neutral, kNeutralFit)
     Speaker speaker = Speaker::PlayByPlay;
     std::string slot;            // where it goes in the snap (set-up, live, result, analyst, segment)
     std::vector<Condition> when;
     Response response;
     int score() const { return static_cast<int>(when.size()) + response.priority; }
 };
+
+// A rule's own facts (booth plan 4b, callbacks to itself): `self.games_since_heard` is the weeks since this rule last
+// aired, this season ("turf again here"). A rule with a topic shares that memory with the topic's other rules (so
+// "a safety again" can follow last week's plain safety call). The booth puts it in the query as
+// "heard_ago:<heard_key>"; not there: 99 (not heard this season). Every other key reads the query as it is.
+inline const std::string kSelfHeard = "self.games_since_heard";
+constexpr double kNotHeard = 99;
+inline std::string heard_key(const Rule& r) { return r.response.topic.empty() ? r.id : "topic:" + r.response.topic; }
+double fact_for(const Rule& r, const std::string& key, const Facts& f);
+bool holds_for(const Rule& r, const Condition& c, const Facts& f);
+// Booth plan 6a/6b: how well a rule's ideal state fits the moment (0..1); a rule without one is neutral. Among tied
+// rules the best fit wins (only when one of them has a fit). A winner with a fit below the floor stays quiet on an
+// optional event ("silence is its normal answer when nothing fits").
+constexpr double kNeutralFit = 0.5;
+constexpr double kFitFloor = 0.25;
+double fit_of(const Rule& r, const Facts& f);
 
 // What an event's queries carry: the facts a rule may test and the tokens a line may use. A token can need a
 // condition (e.g. {catcher} only on a rule that requires completed = 1), so a line never names someone who isn't
@@ -150,8 +180,10 @@ public:
     void load_exceptions_json(const std::string& text, const std::string& file = "check_exceptions.json");
     // Loads one file's rules (JSON text); problems go to errors(). Returns the rules loaded.
     int load_json(const std::string& text, const std::string& file);
-    // Loads every *.json in a directory, in name order.
+    // Loads every *.json in a directory, in name order; and the story patterns in its patterns/ folder (booth plan 5).
     int load_dir(const std::string& dir);
+    const PatternSet* patterns() const { return patterns_.get(); }
+    void set_patterns(std::shared_ptr<const PatternSet> p) { patterns_ = std::move(p); }
     // Checks every rule against the declared events: known event, known facts, tokens it may use, at least one line.
     // Then the data checks (Phase 1b): bad_value (a condition no value of its fact can meet), no_fallback (a required
     // event without a rule of at most one condition), twin_rules (two rules on one event and speaker with the same
@@ -178,6 +210,7 @@ public:
     const std::vector<Family>& families() const { return families_; }
 
 private:
+    std::shared_ptr<const PatternSet> patterns_;
     bool fact_known(const EventDef& e, const std::string& key) const;
     std::vector<Family> families_;
     std::vector<Rule> rules_;
@@ -190,9 +223,52 @@ private:
     void data_checks();
 };
 
+// Per-draw seeds (booth plan 1d): every random draw the booth makes is seeded from a stable key, never from a
+// shared stream, so a change moves only its own lines. A fixed, platform-independent hash: FNV-1a over the seed's
+// eight bytes and the key's bytes, then splitmix64's finalizer.
+inline std::uint64_t draw_hash(std::uint64_t seed, const std::string& key)
+{
+    std::uint64_t h = 0xcbf29ce484222325ULL;
+    for (int i = 0; i < 8; ++i) {
+        h ^= (seed >> (8 * i)) & 0xffu;
+        h *= 0x100000001b3ULL;
+    }
+    for (const char c : key) {
+        h ^= static_cast<unsigned char>(c);
+        h *= 0x100000001b3ULL;
+    }
+    h ^= h >> 30;
+    h *= 0xbf58476d1ce4e5b9ULL;
+    h ^= h >> 27;
+    h *= 0x94d049bb133111ebULL;
+    h ^= h >> 31;
+    return h;
+}
+// A uniform draw in [0, bound) for a key (bound > 0).
+inline std::uint32_t draw_below(std::uint64_t seed, const std::string& key, std::uint32_t bound)
+{
+    fsim::Pcg32 r(draw_hash(seed, key));
+    return r.next_below(bound);
+}
+
+// Where a choice is made, independent of what the booth said before it: the game's seed, the record it is about (the
+// sim's events, counted), the event, and how deep in follow-ups ("then") it is.
+struct DrawKey {
+    std::uint64_t seed = 0;
+    int index = 0;
+    std::string event;
+    int depth = 0;
+    std::string key(const char* purpose) const
+    {
+        return std::string(purpose) + "|" + std::to_string(index) + "|" + event + "|" + std::to_string(depth);
+    }
+};
+
 // What the booth has said: per-rule use (shuffle bags, counts, last snap), topics, written-back facts.
 class Memory {
 public:
+    // The game's seed, for the shuffle bags' draws (each bag's shuffle: hash(seed, bag, refill)).
+    void set_seed(std::uint64_t seed) { seed_ = seed; }
     void set(const std::string& key, double value, int expire_snap) { facts_[key] = {value, expire_snap}; }
     void add_to(Facts& f, int snap) const; // live facts into a query
     int uses(const std::string& rule) const;
@@ -204,9 +280,18 @@ public:
     // The next variant of a rule (a shuffle bag). A long variant (kWornWords words or more) is said once a game
     // (reviews 2026-12-01: one analyst paragraph six times in a game); spent() when a rule has nothing left to say.
     // `avoid` (optional): a variant to pass over while the bag holds another (a resting phrase family).
-    int next_variant(const Rule& r, fsim::Pcg32& rng, const std::function<bool(int)>& avoid = {});
+    // Booth plan 1e (commit only what plays): dealing changes nothing; take() deals it for real, once the line is said.
+    struct Deal {
+        std::string key;      // the bag
+        std::vector<int> bag; // the bag after the deal
+        int cycle = 0;        // its refills after the deal
+        int v = 0;            // the variant dealt
+        std::string worn;     // a long line said ("" none)
+    };
+    Deal deal_variant(const Rule& r, const std::function<bool(int)>& avoid = {}) const;
     // The same for a rule's `after` variants on one subject (their own shuffle bag).
-    int next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng, const std::function<bool(int)>& avoid = {});
+    Deal deal_after_variant(const Rule& r, const std::string& subject, const std::function<bool(int)>& avoid = {}) const;
+    void take(const Deal& d);
     // Phrase families: the snap a family was last said (kNever never).
     int family_last(const std::string& id) const
     {
@@ -218,7 +303,9 @@ public:
     static constexpr int kWornWords = 14;
 
 private:
-    int next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng, const std::function<bool(int)>& avoid);
+    Deal deal_from(const std::string& key, const std::vector<std::string>& lines, const std::function<bool(int)>& avoid) const;
+    std::uint64_t seed_ = 0;
+    std::map<std::string, int> cycles_; // each bag's refills so far
     std::map<std::string, int> family_last_;
     struct Fact {
         double value = 0;
@@ -237,6 +324,8 @@ struct Pick {
     int score = 0;
     std::string link;            // the subject it picked up from the line before ("" none)
     int variant = -1;            // which of the rule's lines (of its `after` lines when linked) was dealt (tools: the golden set)
+    std::string raw;             // the dealt line before its tokens are filled
+    Memory::Deal deal;           // what commit() takes from the shuffle bag
     explicit operator bool() const { return rule != nullptr; }
 };
 
@@ -244,7 +333,7 @@ struct Pick {
 // writes back its facts. An empty pick is silence (nothing fits, or the winner's chance roll said no).
 // `fill` turns a token name into its words (booth: names on first mention in full, numbers spotted ...).
 template <class Fill>
-Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, Memory& mem, fsim::Pcg32& rng, int snap, Fill&& fill);
+Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, Memory& mem, const DrawKey& draw, int snap, Fill&& fill);
 
 // A line's template with its team form tokens read back as written before them ({Off.s} -> "The {off}", {off.d} ->
 // "{off}"), for the patterns that look at templates (the phrase families).
@@ -293,10 +382,45 @@ std::string fill_line(const std::string& line, Fill&& fill)
 // that explain a pick).
 std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& event, const Facts& query, const Memory& mem, int snap);
 
-template <class Fill>
-Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, Memory& mem, fsim::Pcg32& rng, int snap, Fill&& fill)
+// Booth plan 2a (the decision log): what select() saw - the candidates in score order, how many shared the top score
+// and how many of those were least recently used (the tiebreak's draw), the rule that won the score (also when its
+// chance roll then said no), and why nothing was said: "none" (nothing fits), "resting" (an optional event with every
+// line resting), "chance" (the winner's roll), "worn" (only resting lines left). Empty: a line was picked.
+struct SelectTrace {
+    std::vector<double> fits; // each candidate's fit (booth plan 6a), when any candidate has one
+    std::vector<const Rule*> candidates;
+    int tie = 0, pool = 0;
+    const Rule* winner = nullptr;
+    std::string silent;
+};
+
+// Booth plan 1e (commit only what plays): select() changes nothing (the rule, its variant dealt from a copy of the bag,
+// the raw line); commit() records it (the use, its topic and rests, its phrase families, its written-back facts, the
+// bag) and is called only for a line that is said. A line chosen and then dropped leaves no trace.
+// Optional lines (the analyst, angles, stories, notes, tallies, momentum, sifted stories, a resumed story): silence
+// is fine, and the 3D ticker drops one still waiting when the next snap starts (booth plan 7). An answer to a hand-off
+// (a "...Follow" event) still speaks: the question was asked.
+inline bool optional_line(const std::string& event, Speaker speaker)
+{
+    const bool follow = event.size() > 6 && event.compare(event.size() - 6, 6, "Follow") == 0;
+    return !follow && (speaker == Speaker::Analyst || event == "Angle" || event == "Story" || event == "Note" || event == "Tally" ||
+                       event == "Momentum" || event == "Sifted" || event == "Resume");
+}
+
+inline Pick select(const RuleSet& rules, const std::string& event, const Facts& query, const Memory& mem, const DrawKey& draw, int snap,
+                   SelectTrace* trace = nullptr)
 {
     const std::vector<const Rule*> c = candidates(rules, event, query, mem, snap);
+    SelectTrace none;
+    SelectTrace& tr = trace ? *trace : none;
+    if (trace) {
+        tr.candidates = c;
+        bool fitted = false;
+        for (const Rule* r : c) fitted = fitted || !r->fit.empty();
+        if (fitted)
+            for (const Rule* r : c) tr.fits.push_back(fit_of(*r, query));
+    }
+    tr.silent = "none";
     if (c.empty()) return {};
     // A line in a resting phrase family (review 2026-12-08, 4b): passed over while anything else fits.
     auto resting = [&](const std::string& raw) {
@@ -320,35 +444,72 @@ Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, 
         if (fresh(*r)) live.push_back(r);
     // Nothing fresh: a call the snap needs (the live call, the result, the flag) still gets said, from a resting line
     // if it must; anything else (the analyst, an angle, a story) waits its rest out in silence.
-    // (an answer to a hand-off, a "...Follow" event, still speaks: the question was asked)
-    const bool follow = event.size() > 6 && event.compare(event.size() - 6, 6, "Follow") == 0;
-    const bool optional = !follow && (c.front()->speaker == Speaker::Analyst || event == "Angle" || event == "Story" ||
-                                      event == "Note" || event == "Tally" || event == "Momentum");
+    const bool optional = optional_line(event, c.front()->speaker);
+    tr.silent = "resting";
     if (live.empty() && optional) return {};
     const std::vector<const Rule*>& from = live.empty() ? c : live;
     const int top = score_of(*from.front(), query);
     std::vector<const Rule*> best;
     for (const Rule* r : from)
         if (score_of(*r, query) == top) best.push_back(r);
+    // Booth plan 6a: the tied rules' best fit, when any of them declares an ideal state
+    bool fitted = false;
+    for (const Rule* r : best) fitted = fitted || !r->fit.empty();
+    if (fitted && best.size() > 1) {
+        double hi = 0;
+        for (const Rule* r : best) hi = std::max(hi, fit_of(*r, query));
+        std::vector<const Rule*> fit_best;
+        for (const Rule* r : best)
+            if (fit_of(*r, query) >= hi - 1e-9) fit_best.push_back(r);
+        best.swap(fit_best);
+    }
     int oldest = 1 << 30;
     for (const Rule* r : best) oldest = std::min(oldest, mem.last_used(r->id));
     std::vector<const Rule*> pool;
     for (const Rule* r : best)
         if (mem.last_used(r->id) == oldest) pool.push_back(r);
-    const Rule* win = pool[pool.size() == 1 ? 0 : rng.next_below(static_cast<std::uint32_t>(pool.size()))];
-    if (win->response.chance < 100 && static_cast<int>(rng.next_below(100)) >= win->response.chance) return {};
+    const Rule* win = pool[pool.size() == 1 ? 0 : draw_below(draw.seed, draw.key("tiebreak"), static_cast<std::uint32_t>(pool.size()))];
+    tr.tie = static_cast<int>(best.size());
+    tr.pool = static_cast<int>(pool.size());
+    tr.winner = win;
+    tr.silent = "fit"; // booth plan 6b
+    if (optional && !win->fit.empty() && fit_of(*win, query) < kFitFloor) return {};
+    tr.silent = "chance";
+    if (win->response.chance < 100 && static_cast<int>(draw_below(draw.seed, draw.key("chance"), 100)) >= win->response.chance) return {};
     const std::string link = link_of(*win, query);
     const std::vector<std::string>& lines = link.empty() ? win->response.lines : win->response.after.at(link);
     auto avoid = [&](int i) { return resting(lines[static_cast<std::size_t>(i)]); };
-    const int v = link.empty() ? mem.next_variant(*win, rng, avoid) : mem.next_after_variant(*win, link, rng, avoid);
-    if (optional && avoid(v)) return {}; // only resting lines left that aren't worn out: the analyst waits
-    mem.used(*win, snap);
-    for (const RuleSet::Family& f : rules.families())
-        if (std::regex_search(plain_teams(lines[static_cast<std::size_t>(v)]), f.re)) mem.family_used(f.id, snap);
-    for (const Response::Set& s : win->response.set) mem.set(s.key, s.value, s.expire > 0 ? snap + s.expire : 0);
-    Pick p{win, capitalise(fill_line(lines[static_cast<std::size_t>(v)], fill)), top};
+    Memory::Deal d = link.empty() ? mem.deal_variant(*win, avoid) : mem.deal_after_variant(*win, link, avoid);
+    tr.silent = "worn";
+    if (optional && avoid(d.v)) return {}; // only resting lines left that aren't worn out: the analyst waits
+    tr.silent.clear();
+    Pick p;
+    p.rule = win;
+    p.score = top;
     p.link = link;
-    p.variant = v;
+    p.variant = d.v;
+    p.raw = lines[static_cast<std::size_t>(d.v)];
+    p.deal = std::move(d);
+    return p;
+}
+
+inline void commit(const RuleSet& rules, Memory& mem, const Pick& p, int snap)
+{
+    mem.take(p.deal);
+    mem.used(*p.rule, snap);
+    for (const RuleSet::Family& f : rules.families())
+        if (std::regex_search(plain_teams(p.raw), f.re)) mem.family_used(f.id, snap);
+    for (const Response::Set& s : p.rule->response.set) mem.set(s.key, s.value, s.expire > 0 ? snap + s.expire : 0);
+}
+
+// select, commit and fill in one (tools and tests: a line that is always said).
+template <class Fill>
+Pick choose(const RuleSet& rules, const std::string& event, const Facts& query, Memory& mem, const DrawKey& draw, int snap, Fill&& fill)
+{
+    Pick p = select(rules, event, query, mem, draw, snap);
+    if (!p) return p;
+    commit(rules, mem, p, snap);
+    p.text = capitalise(fill_line(p.raw, fill));
     return p;
 }
 

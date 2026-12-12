@@ -72,13 +72,15 @@ After after_of(const fsim::Game& g, std::size_t i)
 }
 } // namespace
 
-Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info, bool live_presnap)
+Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, const BoothInfo& info, bool live_presnap,
+                         const std::function<void(const fsim::Game&)>& watch, const std::function<void(Booth&)>& before_presnap)
 {
     Broadcast b;
     b.game = std::make_unique<fsim::Game>(setup);
     b.booth = std::make_unique<Booth>(rules, info);
     fsim::Game& g = *b.game;
     Booth& booth = *b.booth;
+    if (watch) watch(g);
     booth.open();
     // Records wait for the next one (their "after" is its "before"); the snap's own record keeps its detail.
     struct Held {
@@ -108,6 +110,7 @@ Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, con
     };
     while (!g.over()) {
         const fsim::PassSetup s = g.setup_for_next();
+        if (watch) watch(g);
         if (!g.pending()) {
             feed(false);
             continue;
@@ -116,11 +119,13 @@ Broadcast broadcast_game(const fsim::GameSetup& setup, const RuleSet& rules, con
         if (live_presnap) {
             feed(true); // everything before this snap first (kicks, flags), as the game shows them
             const PreSnapLook look = look_of(s, p.report());
+            if (before_presnap) before_presnap(booth);
             booth.presnap(g.state(), &look);
         }
         while (!p.over()) p.step();
         const std::size_t first_new = g.plays().size();
         g.apply(p.report());
+        if (watch) watch(g);
         // The first record apply made is the snap's.
         if (g.plays().size() > first_new) {
             Held h;

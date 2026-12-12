@@ -1,5 +1,5 @@
 {"rules": [
-  {"id": "ang.rookie_first", "event": "Angle", "speaker": "pbp", "when": {"angle_rookie_first": {"min": 1}}, "topic": "angle:rookie_first",
+  {"id": "ang.rookie_first", "event": "Angle", "speaker": "pbp", "when": {"angle_rookie_first": {"min": 1}}, "topic": "angle:rookie_first", "then": "Follow",
    "lines": ["The first touchdown of {rookie_first_player}'s career.", "{rookie_first_player}, a rookie, has his first touchdown as a pro.", "That's career touchdown number one for {rookie_first_player}.", "A rookie's first! {rookie_first_player} finds the end zone."]},
   {"id": "ang.rookie_first.follow", "event": "Follow", "speaker": "analyst", "when": {"angle_rookie_first": {"min": 1}}, "lines": ["Somebody get that ball to the sideline for {rookie_first_player}. A rookie keeps his first one.", "{rookie_first_player} will keep that ball. A first touchdown in this league only happens once.", "I bet that first-touchdown ball goes home with {rookie_first_player}."], "chance": 70},
   {"id": "ang.revenge", "event": "Angle", "speaker": "analyst", "when": {"angle_revenge": {"min": 1}}, "topic": "angle:revenge",

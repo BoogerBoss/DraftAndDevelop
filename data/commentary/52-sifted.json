@@ -1,0 +1,18 @@
+{"rules": [
+  {"id": "sift.answer_drive", "event": "Sifted", "speaker": "analyst", "when": {"now.answer_drive": 1, "sift_kind": 1},
+   "lines": ["And {story_team.s} answer right back. A touchdown for a touchdown.", "That's the answer. {Story_other.s} scored, and {story_team.s} went right down the field and matched it.", "{Story_team.s} didn't let that sit for long. Next possession, seven right back."]},
+  {"id": "sift.short_field", "event": "Sifted", "speaker": "analyst", "when": {"now.short_field_gift": 1, "sift_kind": 1},
+   "lines": ["That's what a short field does. {Story_other.s} gave it away, and {story_team.s} cashed it in.", "The turnover turns into points, just like that.", "{Story_team.s} barely had to move the ball. The giveaway did most of the work."]},
+  {"id": "sift.bend", "event": "Sifted", "speaker": "analyst", "when": {"now.bend_dont_break": 1, "sift_kind": 1},
+   "lines": ["{Story_team.s} bend again and don't break. That's two trips inside the twenty for {story_other.o} and no touchdown.", "Twice now {story_other.s} have gotten in close, and twice {story_team.s} kept them out of the end zone."]},
+  {"id": "sift.lead_collapse.brewing", "event": "Sifted", "speaker": "analyst", "when": {"now.lead_collapse": 1, "sift_kind": 2, "brewing.lead_collapse": 1},
+   "lines": ["It was a two-score lead for {story_team.o}. It's a one-score game now, and they can feel it slipping.", "That was a two-score cushion for {story_team.o}, and almost all of it is gone."]},
+  {"id": "sift.lead_collapse", "event": "Sifted", "speaker": "pbp", "when": {"now.lead_collapse": 1, "sift_kind": 1},
+   "lines": ["{Story_team.s} were up two scores in this game. Now they're behind.", "That's the whole lead gone. {Story_other.s} have come all the way back on {story_team.o}."]},
+  {"id": "sift.lead_collapse.wrong", "event": "Sifted", "speaker": "analyst", "when": {"now.lead_collapse": 1, "sift_kind": 3, "called_wrong.lead_collapse": 1},
+   "lines": ["I said {story_team.s} were letting this one slip. I'll take that back. They've pulled away again.", "So much for the comeback. {Story_team.s} have their cushion back, and I was wrong about this one."]},
+  {"id": "sift.workhorse", "event": "Sifted", "speaker": "analyst", "when": {"now.workhorse_drive": 1, "sift_kind": 1},
+   "lines": ["{story_player} again. That's six carries on this drive, and they keep handing it to him.", "Six carries on one drive for {story_player}. {Story_team.s} have found what works and they're not changing it."]},
+  {"id": "sift.revenge", "event": "Sifted", "speaker": "analyst", "when": {"now.revenge_play": 1, "sift_kind": 1},
+   "lines": ["{story_victim} got beat by {story_player} for a touchdown earlier. This time he takes the ball away from him.", "Remember who gave up that touchdown to {story_player}? {story_victim}. And {story_victim} just picked him off."]}
+]}

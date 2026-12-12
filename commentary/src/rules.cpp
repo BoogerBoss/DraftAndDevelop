@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include "footballcall/json.h"
+#include "footballcall/sifter.h"
 
 namespace fcall {
 
@@ -34,6 +35,30 @@ bool Condition::holds(const Facts& f) const
     const auto it = f.find(key);
     const double v = it == f.end() ? 0.0 : it->second; // a fact nobody set is 0 (not said, not happened)
     return v >= lo && v <= hi;
+}
+
+double fact_for(const Rule& r, const std::string& key, const Facts& f)
+{
+    if (key == kSelfHeard) {
+        const auto it = f.find("heard_ago:" + heard_key(r));
+        return it == f.end() ? kNotHeard : it->second;
+    }
+    const auto it = f.find(key);
+    return it == f.end() ? 0.0 : it->second;
+}
+
+double fit_of(const Rule& r, const Facts& f)
+{
+    if (r.fit.empty()) return kNeutralFit;
+    double sum = 0;
+    for (const FitFeature& x : r.fit) sum += std::max(0.0, 1.0 - std::abs(fact_for(r, x.key, f) - x.ideal) / std::max(1e-9, x.span));
+    return sum / static_cast<double>(r.fit.size());
+}
+
+bool holds_for(const Rule& r, const Condition& c, const Facts& f)
+{
+    const double v = fact_for(r, c.key, f);
+    return v >= c.lo && v <= c.hi;
 }
 
 namespace {
@@ -141,6 +166,21 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
             }
             rule.when.push_back(c);
         }
+        // booth plan 6a: "fit": {"team_games": 15} (span 8) or {"team_games": {"ideal": 15, "span": 10}}
+        for (const auto& [key, val] : r["fit"].items()) {
+            FitFeature x;
+            x.key = key;
+            if (val.is_number()) x.ideal = val.as_number();
+            else if (val.is_object() && val["ideal"].is_number()) {
+                x.ideal = val["ideal"].as_number();
+                x.span = val.value("span", 8.0);
+            } else {
+                errors_.push_back(where + ": fit " + key + " must be a number or {ideal, span}");
+                continue;
+            }
+            if (x.span <= 0) errors_.push_back(where + ": fit " + key + ": span must be above 0");
+            rule.fit.push_back(x);
+        }
         Response& resp = rule.response;
         const Json& lines = r["lines"];
         for (std::size_t k = 0; k < lines.size(); ++k) {
@@ -149,6 +189,7 @@ int RuleSet::load_json(const std::string& text, const std::string& file)
         }
         resp.chance = r.value("chance", 100);
         resp.once_per_game = r.value("once_per_game", false);
+        resp.survives_snap = r.value("survives_snap", false); // booth plan 7
         resp.max_per_game = r.value("max_per_game", 0);
         resp.topic = r.value("topic", "");
         resp.cooldown = r.value("cooldown", 0);
@@ -229,6 +270,10 @@ int RuleSet::load_dir(const std::string& dir)
         ss << in.rdbuf();
         n += load_json(ss.str(), p.filename().string());
     }
+    auto pats = std::make_shared<PatternSet>();
+    pats->load_dir((std::filesystem::path(dir) / "patterns").string());
+    for (const std::string& e : pats->errors()) errors_.push_back(e);
+    patterns_ = std::move(pats);
     return n;
 }
 
@@ -288,6 +333,8 @@ void RuleSet::validate()
         if (r.response.lines.empty()) errors_.push_back(where + ": no lines");
         for (const Condition& c : r.when)
             if (!fact_known(*e, c.key)) errors_.push_back(where + ": unknown fact \"" + c.key + "\" for " + r.event);
+        for (const FitFeature& x : r.fit)
+            if (!fact_known(*e, x.key)) errors_.push_back(where + ": fit on an unknown fact \"" + x.key + "\" for " + r.event);
         for (const Response::Set& s : r.response.set)
             if (!fact_known(*e, s.key)) errors_.push_back(where + ": sets \"" + s.key + "\", which isn't a memory fact (said_* / mem_*)");
         if (!r.response.setup_who.empty()) {
@@ -367,7 +414,7 @@ void RuleSet::data_checks()
             fallback = fallback || r->when.size() <= 1;
         }
         const bool follow = name.size() > 6 && name.compare(name.size() - 6, 6, "Follow") == 0;
-        const bool optional = !follow && (analyst_only || name == "Angle" || name == "Story" || name == "Note" || name == "Tally" || name == "Momentum");
+        const bool optional = !follow && (analyst_only || name == "Angle" || name == "Story" || name == "Note" || name == "Tally" || name == "Momentum" || name == "Sifted" || name == "Resume");
         if (!optional && !fallback) found.push_back({"no_fallback", name, "event " + name + " is required but has no rule of at most one condition"});
     }
     // twin_rules: the same event, speaker and conditions (they always tie)
@@ -385,13 +432,36 @@ void RuleSet::data_checks()
         const auto [it, fresh] = seen.emplace(key, r.id);
         if (!fresh) found.push_back({"twin_rules", r.id, r.file + " rule " + r.id + ": the same event, speaker and conditions as " + it->second});
     }
+    // no_repeatable_story (booth plan 4c, Hades' pattern): each Story family (its rules with one `story` value) keeps
+    // a rule that can come back - not once a game, no game cap, and not held back by a `said_...` mark it sets itself -
+    // so a family whose limited lines are used up still has something to say. A warning.
+    std::map<int, std::pair<int, int>> families; // story value -> (rules, repeatable rules)
+    for (const Rule& r : rules_) {
+        if (r.event != "Story") continue;
+        int story = -1;
+        for (const Condition& c : r.when)
+            if (c.key == "story" && c.lo == c.hi) story = static_cast<int>(c.lo);
+        if (story < 0) continue;
+        bool limited = r.response.once_per_game || r.response.max_per_game > 0;
+        for (const Response::Set& st : r.response.set)
+            for (const Condition& c : r.when)
+                limited = limited || (c.key == st.key && st.key.rfind("said_", 0) == 0 && !(st.value >= c.lo && st.value <= c.hi));
+        auto& fam = families[story];
+        ++fam.first;
+        fam.second += !limited;
+    }
+    for (const auto& [story, fam] : families)
+        if (fam.second == 0)
+            found.push_back({"no_repeatable_story", "story " + std::to_string(story),
+                             "Story family story=" + std::to_string(story) + ": all " + std::to_string(fam.first) +
+                                 " rules are limited (once, a game cap, or a said_ mark they set); add one that can repeat"});
     std::vector<char> used(exceptions_.size(), 0);
     for (const Violation& v : found) {
         bool excused = false;
         for (std::size_t i = 0; i < exceptions_.size(); ++i)
             if (exceptions_[i].check == v.check && exceptions_[i].id == v.id) excused = true, used[i] = 1;
         if (excused) continue;
-        (v.check == "empty_event" ? warnings_ : errors_).push_back(v.check + ": " + v.what);
+        (v.check == "empty_event" || v.check == "no_repeatable_story" ? warnings_ : errors_).push_back(v.check + ": " + v.what);
     }
     for (std::size_t i = 0; i < exceptions_.size(); ++i)
         if (!used[i]) warnings_.push_back("check_exceptions.json: " + exceptions_[i].check + " " + exceptions_[i].id + " no longer applies (remove it)");
@@ -455,19 +525,31 @@ bool Memory::spent(const Rule& r) const
     return true;
 }
 
-int Memory::next_variant(const Rule& r, fsim::Pcg32& rng, const std::function<bool(int)>& avoid)
+Memory::Deal Memory::deal_variant(const Rule& r, const std::function<bool(int)>& avoid) const
 {
-    return next_from(r.id, r.response.lines, rng, avoid);
+    return deal_from(r.id, r.response.lines, avoid);
 }
 
-int Memory::next_after_variant(const Rule& r, const std::string& subject, fsim::Pcg32& rng, const std::function<bool(int)>& avoid)
+Memory::Deal Memory::deal_after_variant(const Rule& r, const std::string& subject, const std::function<bool(int)>& avoid) const
 {
-    return next_from(r.id + "|after:" + subject, r.response.after.at(subject), rng, avoid);
+    return deal_from(r.id + "|after:" + subject, r.response.after.at(subject), avoid);
 }
 
-int Memory::next_from(const std::string& key, const std::vector<std::string>& lines, fsim::Pcg32& rng, const std::function<bool(int)>& avoid)
+void Memory::take(const Deal& d)
 {
-    std::vector<int>& bag = bags_[key];
+    bags_[d.key] = d.bag;
+    cycles_[d.key] = d.cycle;
+    if (!d.worn.empty()) worn_.insert(d.worn);
+}
+
+// The next variant from a copy of the bag (booth plan 1e): take() makes it so.
+Memory::Deal Memory::deal_from(const std::string& key, const std::vector<std::string>& lines, const std::function<bool(int)>& avoid) const
+{
+    Deal d;
+    d.key = key;
+    if (const auto it = bags_.find(key); it != bags_.end()) d.bag = it->second;
+    if (const auto it = cycles_.find(key); it != cycles_.end()) d.cycle = it->second;
+    std::vector<int>& bag = d.bag;
     const int n = static_cast<int>(lines.size());
     auto wkey = [&](int i) { return key + "|" + std::to_string(i); };
     auto fresh = [&](int i) { return !long_line(lines[std::size_t(i)]) || !worn_.count(wkey(i)); };
@@ -476,10 +558,12 @@ int Memory::next_from(const std::string& key, const std::vector<std::string>& li
         if (!bag.empty()) break;
         for (int i = 0; i < n; ++i)
             if (fresh(i)) bag.push_back(i);
+        // this bag's own draw (booth plan 1d): the game's seed, the bag, which refill
+        fsim::Pcg32 rng(draw_hash(seed_, "bag|" + key + "|" + std::to_string(d.cycle++)));
         for (int i = int(bag.size()) - 1; i > 0; --i)
             std::swap(bag[std::size_t(i)], bag[std::size_t(rng.next_below(static_cast<std::uint32_t>(i + 1)))]);
     }
-    if (bag.empty()) return 0; // (spent rules aren't candidates)
+    if (bag.empty()) return d; // (spent rules aren't candidates)
     if (avoid && avoid(bag.back())) // a resting family: the next fresh one in the bag goes first
         for (std::size_t i = bag.size(); i-- > 0;)
             if (!avoid(bag[i])) {
@@ -489,13 +573,14 @@ int Memory::next_from(const std::string& key, const std::vector<std::string>& li
     if (avoid && avoid(bag.back())) // nothing fresh left in this round of the bag: a fresh line from outside it
         for (int i = 0; i < n; ++i)
             if (fresh(i) && !avoid(i)) {
-                if (long_line(lines[std::size_t(i)])) worn_.insert(wkey(i));
-                return i;
+                d.v = i;
+                if (long_line(lines[std::size_t(i)])) d.worn = wkey(i);
+                return d;
             }
-    const int v = bag.back();
+    d.v = bag.back();
     bag.pop_back();
-    if (long_line(lines[std::size_t(v)])) worn_.insert(wkey(v));
-    return v;
+    if (long_line(lines[std::size_t(d.v)])) d.worn = wkey(d.v);
+    return d;
 }
 
 std::string link_of(const Rule& r, const Facts& query)
@@ -525,7 +610,7 @@ std::vector<const Rule*> candidates(const RuleSet& rules, const std::string& eve
             if (t != Memory::kNever && snap - t < p.cooldown) continue;
         }
         bool ok = true;
-        for (const Condition& c : r->when) ok = ok && c.holds(query);
+        for (const Condition& c : r->when) ok = ok && holds_for(*r, c, query);
         if (ok) out.push_back(r);
     }
     std::stable_sort(out.begin(), out.end(), [&](const Rule* a, const Rule* b) { return score_of(*a, query) > score_of(*b, query); });

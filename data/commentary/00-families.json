@@ -3,7 +3,7 @@
  "families": [
   {
    "id": "if_im",
-   "pattern": "If I'm (the|calling|[A-Z])",
+   "pattern": "If I'm (the|calling|[A-Z{])",
    "rest": 15
   },
   {
