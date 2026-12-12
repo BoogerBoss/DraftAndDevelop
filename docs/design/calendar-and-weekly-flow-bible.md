@@ -48,6 +48,12 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   Every staff fallback for your club goes through the same pop-up; the list to sweep is in
   proposals/roadmap-open-items.md. On screen it shows on the Game Modes, Menus and Saves Bible's to-do and pop-up
   surface.
+
+  **"Leave it to me" can be a hard wall (Rob 2026-12-12):** some things the game can't go on without: too few
+  players at a position, over 53 at the cut-down, no legal game-day 48. For those, choosing "leave it to me"
+  doesn't let you Continue past it. Continue holds there until you fix it, take the one-time staff fix, or delegate
+  the area. Where nothing illegal follows (an option, a camp theme, a practice week), "leave it to me" lets the
+  deadline pass, as it does today.
 - **To review (Rob 2026-12-11, open questions to settle in this bible):**
   - #150 / #22 practice types and the weekly schedule (as revised 2026-11-19): approve? Keep Light / Normal / High with a "Hard" warning at 20%+ past the default field time?
   - #132 schedule: one team's most primetime games a season, 5 or 6? (Holiday games count as primetime: yes, Rob 2026-12-11.)

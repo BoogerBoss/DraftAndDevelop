@@ -86,3 +86,8 @@ Not built yet. Today these act for your club without a pop-up first. Each should
   - the draft picks made when you advance on the clock.
 - **The existing to-dos** (cover calls, actives, depth-chart holes) already show the staff's pick, and "Delegate"
   hands over the kind. They need the same three choices, worded the same way.
+
+"Leave it to me" is a hard wall where the game can't go on without the fix (too few at a position, over 53 at the
+cut-down, no legal 48): Continue stays held until you fix it, take the one-time fix, or delegate. Today's depth-chart
+and actives holds already work this way; the cut-down doesn't yet (the staff cut past 53 at the deadline).
+The Game Modes, Menus and Saves Bible points to the rule and owns the pop-up's screen behavior.
