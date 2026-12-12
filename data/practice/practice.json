@@ -400,7 +400,7 @@
     "accept": 0.6, "liked": 0.15, "rival": 0.25,
     "relationship": { "liked": 0.2, "hostile": 0.08 },
     "scuffle": { "base": 0.10, "dirtiness": 0.02, "division": 0.03, "influence": [1.2, 0.4] },
-    "brawlShare": 0.2, "scuffleInjury": 0.15, "scuffleInjuryTypes": ["contusion", "hand_wrist", "neck_strain"],
+    "brawlShare": 0.2, "scuffleInjury": 0.15, "scuffleInjuryTypes": ["thigh_bruise", "shoulder_bruise", "hand_wrist", "neck_strain"],
     "scouting": { "starter": 4, "depth": 6 }, "revealPerDay": 0.5
   },
   "offseason": {

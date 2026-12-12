@@ -4681,7 +4681,7 @@ decides only the game: management (#33) still decides what it was and how long h
 - **What you see:** the game log's lines ("Injured on the play: ... (knee), questionable to return", "... is back in,
   playing hurt", "... won't return", "Aggravated: ..."), shown in 3D as a pop-up for 5 s. `Game::injuries()`.
 - **Management** (`ScoreLine::injuries`, `inflict_game_injury`): each injury the sim played is recorded as it happened:
-  the type drawn from #33's table limited to that body area (a bruise: the contusion), the games out limited to the
+  the type drawn from #33's table limited to that body area (a bruise: the thigh, shoulder or forearm bruise), the games out limited to the
   class the game played it as, an in-game aggravation adds #33's setback. Illness, which no play causes, still rolls
   after the game at its share (3 of #33's 101). Games management plays without the sim (the placeholder) keep the old
   roll after the game.
@@ -4692,6 +4692,13 @@ decides only the game: management (#33) still decides what it was and how long h
   backup QB plays in 1.8% of team-games. Toughness 40 against 99 for everyone: 3.5 against 1.9 injuries a team-game.
 - **Not built:** injuries on kicks (the units' efforts are placeholders), a third QB, the doctor's diagnosis fogging
   the read, your own return call when you hold game-day decisions (the head coach decides), the medical tent scene.
+- **Which ratings an injury lowers** (#184 item 55, Rob 2026-12-11; `data/health/health.json` `primary` / `secondary`):
+  every type names the ratings it costs, both for the loss at Serious or worse and for the playing-hurt dip (Minor 4,
+  Moderate 8 x the toughness factor, secondary ones half). Concussion: trigger and reading the offense; illness:
+  stamina; knee bruise: acceleration, change of direction; low ankle sprain: quickness, change of direction; hip
+  pointer: speed, acceleration; ribs: strength. The old "contusion / minor knock" (no body part, 16 of the 101 shares)
+  is split into a thigh bruise (7; speed, acceleration), a shoulder bruise (5; strength) and a forearm bruise (4;
+  catching, ball security), so the sim's hits on those areas find them. Measured at batch end.
 
 ## 43. Momentum (#90)
 
@@ -5808,8 +5815,10 @@ headline), a groundbreaking line, and a letter to you (a to-do) when it is yours
   roll), rounded to 100, held at 50,000 or more (and at most 90,000 or the old capacity if larger). The roof may step
   up open -> canopy -> dome -> retractable with chance 0.25 + 0.35 x quality (+ 0.2 in a cold city). Every fan type's
   satisfaction target gets +8 the opening season, +5 the next, +2 the third. With chance 0.5 his budget style
-  (spending scale) moves 1-2: looser after public money, tighter when he paid 70 %+ privately. The stadium keeps its
-  name (the proposal leaves a new name open: review M7). A headline and, for yours, a to-do.
+  (spending scale) moves 1-2: looser after public money, tighter when he paid 70 %+ privately. The new stadium gets a
+  new name (Rob 2026-12-11, review M7): with chance 0.7 naming rights ("<sponsor name> Stadium / Field / Park"), otherwise
+  "<city> Stadium / Field / Memorial Stadium"; a dome or retractable roof is a "Dome"; never the old name; the headline says
+  what it replaces. Placeholders (#104). A headline and, for yours, a to-do.
 
 **Relocation (#104).** AI clubs only. At a new league year an AI club with a stadium 25+ seasons old, in a market of 2
 or less or with fan confidence under 45, and an owner of patience 8 or less files to move with chance 0.03 (one filing
@@ -6060,12 +6069,13 @@ placeholder to tune; the ones the proposal didn't give are marked "placeholder (
 substances, flagrant fouls and suspensions stay with the league office (section 48). Code: `mgmt/src/discipline.cpp`.
 
 - **The code (one row per infraction; 1st, 2nd, 3rd+ offence this season).** The league's usual code is the
-  proposal's table: late $5,000 / $10,000 / $20,000 + 1 quarter; missed meeting $15,000 / $30,000 + 1 quarter /
-  $45,000 + 2 quarters; missed practice $25,000 + 2 quarters / $50,000 + 1 game / $75,000 + 1 game; missed treatment
-  or rehab $10,000 / $20,000 / $30,000 + 1 quarter; curfew $10,000 / $20,000 + 1 quarter / $30,000 + 2 quarters;
-  failed conditioning test (camp) $5,000 a day until passed; conduct detrimental to the team $25,000 + 1 game /
-  $50,000 + 1 game / $75,000 + 2 games; a post against the team (only under Locked down) $10,000 / $20,000 / $30,000 +
-  1 quarter (placeholder). Weight clauses are dropped (person Bible): the camp test is conditioning only, and nothing
+  proposal's 1st-offence column with the 2nd and 3rd filled by its own ladder, x2 then x3 and the benching a step longer
+  each time (Rob 2026-12-11, review L11): late $5,000 / $10,000 + 1 quarter / $15,000 + 2 quarters; missed meeting
+  $15,000 / $30,000 + 1 quarter / $45,000 + 2 quarters; missed practice $25,000 + 2 quarters / $50,000 + 3 quarters /
+  $75,000 + 1 game; missed treatment or rehab $10,000 / $20,000 + 1 quarter / $30,000 + 2 quarters; curfew $10,000 /
+  $20,000 + 1 quarter / $30,000 + 2 quarters; failed conditioning test (camp) $5,000 a day until passed; conduct
+  detrimental to the team $25,000 + 1 game / $50,000 + 2 games / $75,000 + 3 games; a post against the team (only under
+  Locked down) $10,000 / $20,000 + 1 quarter / $30,000 + 2 quarters (placeholder). Weight clauses are dropped (person Bible): the camp test is conditioning only, and nothing
   fines a missed weight. A fine runs $0 to the team maximum ($100,000, placeholder; the CBA's schedule to check); a
   benching none, 1-3 quarters, or whole games (up to 4; 4 quarters count as a game).
 - **The head coach writes it** at the new league year by his coaching style: fines x (1 + 0.05 x (style - 10.5)); a

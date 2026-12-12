@@ -4,6 +4,7 @@
 // groups sign camp bodies.
 #include <doctest/doctest.h>
 
+#include <map>
 #include <set>
 
 #include "footballmgmt/franchise.h"
@@ -48,8 +49,10 @@ TEST_CASE("roster cover: three corners hurt short of IR, the game day still dres
     World& w = league().w();
     const std::string team = w.L.teams[2].id;
     revert_elevations(w);
-    hurt(w, team, "CB", 3, 2);
+    // leave 2 healthy corners whatever weeks 1-2 did to the room (the league's earlier injuries are random)
+    hurt(w, team, "CB", static_cast<int>(healthy_at(w, team, "CB").size()) - 2, 2);
     const int before = static_cast<int>(game_day_actives(w, team).actives.size());
+    const int streakBefore = w.teams.at(team).coverStreak.count("CB") ? w.teams.at(team).coverStreak.at("CB") : 0;
     cover_game_day(w, team, w.current_week());
     const GameDay gd = game_day_actives(w, team);
     INFO("actives before " << before << ", after " << gd.actives.size() << ", elevated " << w.teams.at(team).elevatedThisGame);
@@ -58,7 +61,7 @@ TEST_CASE("roster cover: three corners hurt short of IR, the game day still dres
     int cbs = 0;
     for (const auto& id : gd.actives) cbs += w.player(id)->group == "CB";
     CHECK(cbs >= w.policy.minimumByGroup.at("CB") - 1); // the short group covered first (2 elevations a game)
-    CHECK(w.teams.at(team).coverStreak.at("CB") == 1);
+    CHECK(w.teams.at(team).coverStreak.at("CB") == streakBefore + 1); // one more game covered (it may already be short)
     revert_elevations(w);
 }
 

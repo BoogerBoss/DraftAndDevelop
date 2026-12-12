@@ -29,3 +29,6 @@ Waiting items, each pointing to where it came from. Each moves into its section 
   offers, the shopping list, futures deals, staff promotions, waiver flags, contract approvals, dated decisions and
   the rest) into one table.
 - Audit Q10 (open): the automatic weekly post-game meeting and auto-picked decision cards for the user's team.
+- **To review (Rob 2026-12-11, open questions to settle in this bible):**
+  - #150 / #22 practice types and the weekly schedule (as revised 2026-11-19): approve? Keep Light / Normal / High with a "Hard" warning at 20%+ past the default field time?
+  - #132 schedule: one team's most primetime games a season, 5 or 6? (Holiday games count as primetime: yes, Rob 2026-12-11.)

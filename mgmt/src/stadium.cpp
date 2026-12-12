@@ -203,6 +203,33 @@ void open_stadium(World& w, const std::string& team, int season)
             roofLine = "; a new " + t->stadium.roof + " roof";
         }
     }
+    // Rob 2026-12-11: the new building gets a new name (naming rights or a local name; never the old one)
+    std::string oldStadium;
+    if (t && N.contains("naming")) {
+        const Json& NM = N.at("naming");
+        oldStadium = t->stadium.name;
+        const bool dome = t->stadium.roof == "dome" || t->stadium.roof == "retractable";
+        const bool sponsor = r.chance(NM.value("sponsorChance", 0.7));
+        const Json& names = w.dir.cached("business/sponsors.json").at("names");
+        for (int tries = 0; tries < 8; ++tries) {
+            std::string name;
+            if (sponsor) {
+                const Json& suf = NM.at("sponsorSuffix");
+                name = names.at("first")[r.below(static_cast<int>(names.at("first").size()))].get<std::string>() + " " +
+                       names.at("second")[r.below(static_cast<int>(names.at("second").size()))].get<std::string>() + " " +
+                       (dome ? NM.value("domeSuffix", std::string("Dome")) : suf[r.below(static_cast<int>(suf.size()))].get<std::string>());
+            } else {
+                const Json& suf = NM.at("localSuffix");
+                name = w.L.city_of(team).name + " " + (dome ? NM.value("domeSuffix", std::string("Dome")) : suf[r.below(static_cast<int>(suf.size()))].get<std::string>());
+            }
+            if (name != oldStadium) {
+                t->stadium.name = name;
+                t->stadium.naming = sponsor ? "sponsor" : "local";
+                break;
+            }
+        }
+        if (t->stadium.name == oldStadium) oldStadium.clear();
+    }
     s.opened = season;
     s.bumpSeason = season;
     const bool pub = s.publicMoney;
@@ -221,7 +248,7 @@ void open_stadium(World& w, const std::string& team, int season)
         seat_count(w, dir > 0 ? "stadium:styleLooser" : "stadium:styleTighter");
     }
     const Team& tt = w.L.team(team);
-    const std::string text = "Ribbon cut: the " + tt.fullName + " open their new stadium, " + tt.stadium.name + " (" + thousands(tt.stadium.capacity) + " seats" + roofLine + ")" + style;
+    const std::string text = "Ribbon cut: the " + tt.fullName + " open their new stadium, " + tt.stadium.name + " (" + thousands(tt.stadium.capacity) + " seats" + roofLine + ")" + (oldStadium.empty() ? std::string() : ", replacing " + oldStadium) + style;
     news(w, team, "stadium", text, "headline");
     league_event(w, "stadium_opened", text, {{"team", team}, {"capacity", tt.stadium.capacity}, {"roof", tt.stadium.roof}});
     s.history.push_back(std::to_string(season) + ": the new stadium opened (" + thousands(tt.stadium.capacity) + " seats, " + tt.stadium.roof + ")");

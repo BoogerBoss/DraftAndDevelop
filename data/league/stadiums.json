@@ -21,7 +21,10 @@
                   "qualitySpending": 0.6, "qualityMarket": 0.4, "maxExtraSteps": 3,
                   "capacity": { "low": -0.05, "high": 0.15, "min": 50000, "max": 90000 },
                   "roofOrder": ["open", "canopy", "dome", "retractable"], "roofChance": 0.25, "roofQuality": 0.35, "roofCold": 0.2,
-                  "fanBump": [8, 5, 2], "styleChance": 0.5, "styleSteps": [1, 2] },
+                  "fanBump": [8, 5, 2], "styleChance": 0.5, "styleSteps": [1, 2],
+                  // A new stadium gets a new name (Rob 2026-12-11; placeholder (#104)): naming rights sold to a sponsor (sponsors.json
+                  // names) with chance sponsorChance, otherwise a local name from the city; never the old name.
+                  "naming": { "sponsorChance": 0.7, "sponsorSuffix": ["Stadium", "Field", "Park"], "localSuffix": ["Stadium", "Field", "Memorial Stadium"], "domeSuffix": "Dome" } },
   // Relocation: AI clubs only (your owner never moves you; Commissioner mode can move anyone any time). At each new
   // league year an AI club whose stadium is minAge+ old, in a market of marketMax or less or with fan confidence under
   // confidenceMax, and whose owner's patience is patienceMax or less, files to move with `chance` - never within

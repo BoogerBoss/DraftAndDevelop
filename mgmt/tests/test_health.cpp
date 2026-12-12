@@ -57,7 +57,7 @@ TEST_CASE("health: an injury has a type, a tier, a severity and a recovery range
     L.w.file(q->id).injuryGames = 0;
     bool knock = false;
     for (int k = 0; k < 40 && !knock; ++k) {
-        inflict_injury(L.w, L.A, q->id, "injury", r, "contusion");
+        inflict_injury(L.w, L.A, q->id, "injury", r, "thigh_bruise");
         knock = L.w.log.back().kind == "knock";
         if (!knock) L.w.file(q->id).injuryGames = 0;
     }
@@ -77,7 +77,7 @@ TEST_CASE("health: tiers by games out; the draw leans by position; ACL rare, ham
     CHECK(injury_tier(L.w, 9) == "Severe");
     CHECK(injury_tier(L.w, 16) == "Severe");
     CHECK(injury_tier(L.w, 17) == "Major");
-    CHECK(L.w.healthData.at("injuryTypes").size() == 35);
+    CHECK(L.w.healthData.at("injuryTypes").size() == 37); // the contusion split into three bruises (Rob 2026-12-11)
     // 2000 draws for a WR and a QB: counts by type from the log's labels
     auto draws = [&](const std::string& group) {
         std::map<std::string, int> n;
@@ -294,7 +294,7 @@ TEST_CASE("health: a coach has 0-2 special traits (most have one); facilities ar
     CHECK(facility_effect(L.w, L.A, "training") > before);
 }
 
-TEST_CASE("health: every injury type lowers a real rating, except the minor knock (#184 55)")
+TEST_CASE("health: every injury type lowers a real rating (#184 55; contusion split into named bruises, Rob 2026-12-11)")
 {
     Lab L;
     for (const auto& [type, T] : L.w.healthData.at("injuryTypes").items()) {
@@ -304,7 +304,6 @@ TEST_CASE("health: every injury type lowers a real rating, except the minor knoc
                 CHECK_MESSAGE(L.w.pd.rating(x.get<std::string>()) >= 0, type << ": " << x.get<std::string>());
                 ++n;
             }
-        if (type == "contusion") CHECK(n == 0); // Rob 2026-12-11: too broad a type to name ratings (no body part)
-        else CHECK_MESSAGE(n > 0, type << " lowers nothing");
+        CHECK_MESSAGE(n > 0, type << " lowers nothing");
     }
 }

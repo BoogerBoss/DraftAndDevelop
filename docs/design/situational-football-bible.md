@@ -26,3 +26,5 @@ Waiting items, each pointing to where it came from. Each moves into its section 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md section A11 (call tables, the defense call sheet, the fourth-down grid, the clock, overtime, coach game day).
 - 00-systems #177 notes: the AI hurries up in Q2 under 2:00 even when ahead (Rob 2026-12-09); the coach's game-management blunder; press or off by matchup.
 - Backlog (00-systems): #143 situation-adjusted effects, #147 AI play-calling from the data, #155 calling thresholds, #176 hard rules review.
+- **To review (Rob 2026-12-11, open questions to settle in this bible):**
+  - #155 placeholder sizes for #97's play-caller in-game reads, tuned to +1.5 to +3 points a game?

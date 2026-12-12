@@ -3003,6 +3003,8 @@ Done after every entry is ruled (Rob 2026-12-07).
    alone 0–12%), though slow-reacting athletes should stink. **The goal is to replace the mental roll's talent link**
    (Part 12) with that balanced overall: the overall, the draft board and development then sort the mind by its real
    value.
+   - **To do (Rob 2026-12-11, #108):** the Slot and H-back roles' weights are set in this review (the 00-systems #108
+     weights stay unconfirmed until then; #70, #113 and #117 wait on it).
 4. **The juke type rework** (Rob 2026-12-08: the juke and its five moves parked for a full rework). The draft ruling
    shown that day, as a starting point:
    - Juke stays a derived average of the five; the per-move definitions (dead leg, jump cut, spin, hurdle, stop and
@@ -3015,6 +3017,11 @@ Done after every entry is ruled (Rob 2026-12-07).
      balance, hurdle jumping; a short hurdle clips the tackler); today only the jump cut folds in quickness.
    - Scout lines per move.
    Ties to #178 (a button per move) and #179 (the Tackling Bible).
+5. **To review (Rob 2026-12-11, open questions to settle in this bible):**
+   - #165 one method for every person: scope it now, before more people systems are built? One way to generate, grow
+     and decline, see, and move between jobs, replacing the separate ones?
+   - #166 non-player traits (job ratings, GM scales) changing over a playing career: scope it with #165? (Also in the
+     Development and Health Bible.)
 
 # Known gaps (for #184)
 Found while building this bible; each goes to the audit, and fixes to the session that owns the code.

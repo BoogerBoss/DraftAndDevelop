@@ -54,9 +54,9 @@ TEST_CASE("#107 the usual code is the proposal's table, read as Standard; quarte
     CHECK(u.rows.size() == infraction_ids(w).size());
     CHECK(code_line(w, u, "late", 1).fine == 5000);
     CHECK(code_line(w, u, "missed_practice", 1) == CodeCell{25000, 2, 0});
-    CHECK(code_line(w, u, "missed_practice", 2) == CodeCell{50000, 0, 1});
+    CHECK(code_line(w, u, "missed_practice", 2) == CodeCell{50000, 3, 0}); // the ladder (Rob 2026-12-11)
     CHECK(code_line(w, u, "missed_practice", 7) == CodeCell{75000, 0, 1}); // 3rd and later
-    CHECK(code_line(w, u, "conduct", 3) == CodeCell{75000, 0, 2});
+    CHECK(code_line(w, u, "conduct", 3) == CodeCell{75000, 0, 3});
     CHECK(code_level(w, u) == doctest::Approx(1.0));
     CHECK(code_strictness_word(w, u) == "Standard");
     CHECK(code_cell_text(CodeCell{50000, 0, 1}) == "$50,000 and 1 game");
@@ -130,28 +130,33 @@ TEST_CASE("#107 a case: the code's line by offence number, repeats climb, a whol
     const int fines = count_tx(w, "conduct_fine", p->id);
     const int a = discipline_infraction(w, team, p->id, "missed_practice");
     const int b = discipline_infraction(w, team, p->id, "missed_practice");
+    const int c3 = discipline_infraction(w, team, p->id, "missed_practice");
     REQUIRE(a > 0);
     REQUIRE(b > 0);
+    REQUIRE(c3 > 0);
     const DisciplineCase* ca = find_case(w, a);
     const DisciplineCase* cb = find_case(w, b);
+    const DisciplineCase* cc = find_case(w, c3);
     CHECK(ca->offence == 1);
     CHECK(cb->offence == 2);
-    CHECK(cb->decided == CodeCell{50000, 0, 1});
+    CHECK(cc->offence == 3);
+    CHECK(cb->decided == CodeCell{50000, 3, 0}); // the ladder (Rob 2026-12-11): a step longer each time
+    CHECK(cc->decided == CodeCell{75000, 0, 1});
     CHECK(cb->by == "code");
-    CHECK(count_tx(w, "conduct_fine", p->id) == fines + 2);
-    CHECK(count_tx(w, "discipline_bench", p->id) == 2); // 2 quarters, then a game (benchings are public)
+    CHECK(count_tx(w, "conduct_fine", p->id) == fines + 3);
+    CHECK(count_tx(w, "discipline_bench", p->id) == 3); // 2 quarters, 3 quarters, then a game (benchings are public)
     CHECK(w.discipline.benchGames[p->id] == 1);
-    CHECK(w.discipline.benchQuarters[p->id] == 2); // recorded; not served (the sim hook)
+    CHECK(w.discipline.benchQuarters[p->id] == 5); // recorded; not served (the sim hook)
     CHECK(case_card_text(w, *cb).find("2nd this season") != std::string::npos);
     w.today = w.year.weekGames.front();
     CHECK(discipline_benched(w, p->id));
     discipline_after_game(w, team);
     CHECK_FALSE(discipline_benched(w, p->id));
     // his history follows him; another team sees only the benchings (fog)
-    CHECK(discipline_history_line(w, p->id, team).find("Fined 2 times") != std::string::npos);
+    CHECK(discipline_history_line(w, p->id, team).find("Fined 3 times") != std::string::npos);
     const std::string other = discipline_history_line(w, p->id, w.L.teams[3].id);
     CHECK(other.find("Fined") == std::string::npos);
-    CHECK(other.find("enched 1 game and 2 quarters") != std::string::npos);
+    CHECK(other.find("enched 1 game and 5 quarters") != std::string::npos);
     // the conditioning test: per day until passed
     const int c = discipline_infraction(w, team, p->id, "conditioning", "failed the conditioning test", 3);
     CHECK(find_case(w, c)->decided.fine == 15000);

@@ -50,7 +50,10 @@
     "ribs": {"label": "Ribs / rib cartilage", "part": "torso", "share": 1.5, "games": [[0, 0.45], [1, 0.3], [2, 0.15], [4, 0.1]], "primary": [], "secondary": ["strength"], "potential": 0, "reinjury": 1.2},
     "back_strain": {"label": "Back strain", "part": "back", "share": 3, "games": [[0, 0.55], [1, 0.3], [2, 0.1], [3, 0.05]], "primary": [], "secondary": ["strength", "balance"], "potential": 0.1, "reinjury": 1.5},
     "illness": {"label": "Illness", "part": "illness", "share": 3, "games": [[0, 0.75], [1, 0.25]], "primary": ["stamina"], "secondary": [], "potential": 0, "reinjury": 1.0},
-    "contusion": {"label": "Contusion / minor knock", "part": "any", "share": 16, "games": [[0, 0.85], [1, 0.15]], "primary": [], "secondary": [], "potential": 0, "reinjury": 1.0}
+    // Rob 2026-12-11: the old "contusion / minor knock" (no body part) split into three named bruises; shares 7/5/4 of its 16
+    "thigh_bruise": {"label": "Thigh bruise", "part": "thigh", "share": 7, "games": [[0, 0.85], [1, 0.15]], "primary": [], "secondary": ["speed", "acceleration"], "potential": 0, "reinjury": 1.0},
+    "shoulder_bruise": {"label": "Shoulder bruise", "part": "shoulder", "share": 5, "games": [[0, 0.85], [1, 0.15]], "primary": [], "secondary": ["strength"], "potential": 0, "reinjury": 1.0},
+    "forearm_bruise": {"label": "Forearm bruise", "part": "arm", "share": 4, "games": [[0, 0.85], [1, 0.15]], "primary": [], "secondary": ["catching", "ball_security"], "potential": 0, "reinjury": 1.0}
   },
   "positionRates": { "WR": 30, "TE": 27, "CB": 24, "S": 24, "RB": 22, "FB": 22, "LB": 21, "Edge": 18, "DL": 16, "OL": 13, "QB": 12, "ST": 5 },
   "leanings": {
