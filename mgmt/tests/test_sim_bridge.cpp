@@ -1017,3 +1017,46 @@ TEST_CASE("punts read the punter's punt ratings, field goals and kickoffs the ki
     CHECK(strong > weak + 1);
     CHECK(std::abs(strong_kicker - strong) < 1.5); // the kicker's ratings aren't the punter's
 }
+
+TEST_CASE("M2 the game plan's pass rate and the play-caller's lean call the offence together: a pass-first plan throws more, a run-first caller pulls it back [slow]")
+{
+    // Rob 2026-12-12: the plan and the play-caller's own run <-> pass lean combine ("so it can fight it or add to it")
+    Lab L;
+    const std::string a = L.w.L.teams[0].id, b = L.w.L.teams[1].id;
+    const int ix = L.w.pd.tendency("run_pass");
+    REQUIRE(ix >= 0);
+    auto lean = [&](int v) { // the offence's caller (the coordinator; the head coach when he calls it) leans v
+        for (auto& st : L.w.st.staff)
+            if (st.teamId == a && (st.role == "Offensive coordinator" || st.role == "Head coach") && static_cast<std::size_t>(ix) < st.tendencies.size())
+                st.tendencies[static_cast<std::size_t>(ix)] = v;
+    };
+    auto share = [&](double rate) {
+        GamePlan gp;
+        gp.season = L.w.year.season;
+        gp.passRate = rate;
+        auto& plans = L.w.teams.at(a).plans;
+        plans.clear();
+        plans.push_back(gp);
+        int pass = 0, run = 0;
+        for (std::uint64_t seed = 1; seed <= 16; ++seed) {
+            const SimBoxScore g = play_sim_game(L.w, req(L.w, a, b, seed), true);
+            pass += g.stats[0].pass_att + g.stats[0].sacks;
+            run += g.stats[0].rush_att;
+        }
+        return double(pass) / double(pass + run);
+    };
+    lean(10); // a neutral caller: the plan alone moves it
+    const double hi = share(0.70), mid = share(kPlanNeutralPassRate), lo = share(0.40);
+    // the same neutral plan: a run-first caller (4) runs more, a pass-first one (16) throws more (his lean on top)
+    lean(4);
+    const double runCaller = share(kPlanNeutralPassRate);
+    lean(16);
+    const double passCaller = share(kPlanNeutralPassRate);
+    MESSAGE("pass share over 16 games, neutral caller: plan 0.70 -> " << hi << ", 0.55 -> " << mid << ", 0.40 -> " << lo
+            << "; plan 0.55 with a run-first caller (4) -> " << runCaller << ", a pass-first one (16) -> " << passCaller);
+    CHECK(hi > mid);
+    CHECK(mid > lo);
+    CHECK(hi - lo > 0.06);
+    CHECK(runCaller < mid);
+    CHECK(passCaller > mid);
+}

@@ -131,5 +131,6 @@
 #include "footballmgmt/trades.h"
 #include "footballmgmt/tx_history.h"
 #include "footballmgmt/valuation.h"
+#include "footballmgmt/watch.h"
 #include "footballmgmt/weekly.h"
 #include "footballmgmt/world.h"

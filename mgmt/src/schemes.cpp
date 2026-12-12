@@ -287,8 +287,9 @@ GamePlan suggest_game_plan(const World& w, const std::string& team, const std::s
     g.target = passDef - runDef; // + = their run defence is the weaker one: run more
     const double maxTilt = G.value("maxTilt", 0.08);
     g.tilt = -std::clamp(g.target * G.value("tiltPerPoint", 0.008), -maxTilt, maxTilt);
-    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise + trait_add(w, team, "pass") +
-                                         coach_effect(w, "pass", coach_tendency(w, play_caller(w, team, true), "run_pass")), 0.3, 0.8); // #95
+    // (#95's play-caller lean is no longer added here: since M2 the sim adds his own run <-> pass lean to the plan in the
+    // game, Rob 2026-12-12, so the plan is the club's call and his lean fights it or adds to it)
+    g.passRate = std::clamp(tend(o, "passRate", 0.55) + g.tilt + kn.gauss("pass") * noise + trait_add(w, team, "pass"), 0.3, 0.8);
     g.playAction = tend(o, "playAction", 0.2);
     // pressure young quarterbacks; respect elite receivers
     const Player* qb = nullptr;

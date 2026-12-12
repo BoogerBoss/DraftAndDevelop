@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdarg>
 #include <cstdio>
+#include <map>
 #include <set>
 
 #include "footballmgmt/contracts.h"
@@ -15,6 +16,7 @@
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/mood.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/schemes.h"
 #include "footballmgmt/standings.h"
 #include "footballmgmt/world.h"
 
@@ -190,24 +192,52 @@ HomeWeek home_week(const GameSession& s)
     const auto ros = w.on_team(me, Status::Roster);
     HomeWeek v;
 
-    // the starters: the best at each group, and the best healthy one who plays
+    // the starters (Rob 2026-12-12): read from your depth chart, so Home shows the lineup the game plays. Each spot of
+    // the base packages (the biggest share a side) and the kicker and punter: the first healthy player in the spot's
+    // order; a hurt starter's backup is marked; a spot nobody in the order can fill is open (the head coach picks)
     int startersOut = 0, hurt = 0;
-    for (const auto& g : w.pd.groupOrder) {
-        const Player *best = nullptr, *plays = nullptr;
-        for (const Player* p : ros) {
-            if (p->group != g) continue;
-            if (!best || p->overall > best->overall) best = p;
-            if (!injured(w, *p) && (!plays || p->overall > plays->overall)) plays = p;
-        }
-        if (!best) continue;
-        Starter st;
-        st.group = g;
-        st.plays = player_line(w, plays ? *plays : *best);
-        if (plays && plays != best) {
-            st.forHurt = best->last;
-            ++startersOut;
-        }
-        v.starters.push_back(st);
+    {
+        std::map<std::string, std::pair<double, const DepthPackage*>> base;
+        for (const auto& pk : team_packages(w, me))
+            if (pk.side != "special" && (!base[pk.side].second || pk.share > base[pk.side].first)) base[pk.side] = {pk.share, &pk};
+        const TeamDepth* td = w.teams.count(me) ? &w.teams.at(me).depth : nullptr;
+        auto plays_now = [&](const Player* p) {
+            if (!p || p->teamId != me || injured(w, *p)) return false;
+            return p->status == Status::Roster || (p->status == Status::PracticeSquad && w.files.count(p->id) && w.files.at(p->id).elevated);
+        };
+        auto spots = [&](const DepthPackage& pk, const std::set<std::string>& only) {
+            const std::map<std::string, std::vector<std::string>>* chart = nullptr;
+            if (td && td->chart.count(pk.id)) chart = &td->chart.at(pk.id);
+            for (const auto& sl : pk.slots) {
+                if (!only.empty() && !only.count(sl.id)) continue;
+                std::vector<std::string> order;
+                if (chart && chart->count(sl.id)) order = chart->at(sl.id);
+                Starter st;
+                st.package = pk.id;
+                st.slot = sl.id;
+                st.side = pk.side;
+                const Player* first = order.empty() || order.front().empty() ? nullptr : w.player(order.front());
+                const Player* who = nullptr;
+                for (const auto& id : order)
+                    if (!id.empty() && plays_now(w.player(id))) { who = w.player(id); break; }
+                if (who) {
+                    st.plays = player_line(w, *who);
+                    st.group = who->group;
+                    if (first && first != who && first->teamId == me) {
+                        st.forHurt = first->last;
+                        ++startersOut;
+                    }
+                } else {
+                    st.open = true;
+                    st.plays.name = "open: the head coach picks";
+                }
+                v.starters.push_back(st);
+            }
+        };
+        for (const char* side : {"offence", "defence"})
+            if (base.count(side) && base[side].second) spots(*base[side].second, {});
+        for (const auto& pk : team_packages(w, me))
+            if (pk.side == "special") spots(pk, {"K", "P"});
     }
     for (const Player* p : ros) hurt += injured(w, *p);
 

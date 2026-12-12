@@ -1,5 +1,6 @@
 // Screen views (screen_views.h): each screen's content from the session, the same for any UI. Built with the sim
 // (footballmgmt_play). One league into its regular season, read the way the screens read it.
+#include <algorithm>
 #include <doctest/doctest.h>
 
 #include <set>
@@ -36,7 +37,7 @@ std::string dump(const ui::HomeWeek& h)
     for (const auto& c : h.checklist) t += "|" + c.item + ":" + c.state;
     for (const auto& n : h.needs) t += "|" + n.section + ":" + n.chip;
     for (const auto& d : h.practice) t += "|" + d.kind;
-    for (const auto& st : h.starters) t += "|" + st.group + ":" + st.plays.id + ":" + st.forHurt;
+    for (const auto& st : h.starters) t += "|" + st.slot + ":" + st.plays.id + ":" + st.forHurt;
     for (const auto& p : h.injuries) t += "|" + p.id + ":" + p.right;
     for (const auto& a : h.add) t += "|" + a.label + ":" + a.state;
     return t;
@@ -83,24 +84,34 @@ TEST_CASE("screen views: Home's week reads the next game, the starters and the w
     }
     CHECK(games == (ng.day - w.today < 7 ? 1 : 0));
 
-    // the starters: one a group, healthy; a stand-in names the hurt starter, who is better and out
-    std::set<std::string> groups;
-    int out = 0;
+    // the starters (Rob 2026-12-12): your depth chart's base spots and the kicker and punter, each the first healthy
+    // player in the spot's order; a stand-in names the hurt starter at the top of the order; an open spot has nobody
+    const TeamDepth& td = w.teams.at("CLE").depth;
+    std::set<std::string> spots;
+    int out = 0, kickers = 0;
     for (const auto& st : h.starters) {
-        CHECK(groups.insert(st.group).second);
+        CHECK(spots.insert(st.side + "/" + st.slot).second);
+        kickers += st.slot == "K" || st.slot == "P";
+        const std::vector<std::string>* order = nullptr;
+        if (td.chart.count(st.package) && td.chart.at(st.package).count(st.slot)) order = &td.chart.at(st.package).at(st.slot);
+        if (st.open) { CHECK(st.plays.id.empty()); continue; }
         const Player* p = w.player(st.plays.id);
         REQUIRE(p);
+        REQUIRE(order);
         CHECK(p->group == st.group);
         CHECK(p->teamId == "CLE");
+        CHECK(w.files.at(p->id).injuryGames <= 0);
+        for (const auto& id : *order) { // everyone above him in the order is out
+            if (id == p->id) break;
+            if (const Player* q = w.player(id); q && q->teamId == "CLE") CHECK(w.files.at(q->id).injuryGames > 0);
+        }
         if (!st.forHurt.empty()) {
             ++out;
-            CHECK(w.files.at(p->id).injuryGames <= 0);
-            bool found = false;
-            for (const Player* q : w.on_team("CLE", Status::Roster))
-                if (q->group == st.group && q->last == st.forHurt && q->overall >= p->overall && w.files.at(q->id).injuryGames > 0) found = true;
-            CHECK(found);
+            CHECK(w.player(order->front())->last == st.forHurt);
         }
     }
+    CHECK(kickers == 2);
+    CHECK(spots.size() >= 22);
     CHECK(h.checklist[1].ok == (out == 0));
 
     // the injury report is your hurt players, and nobody else

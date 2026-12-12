@@ -29,6 +29,7 @@ class SFootballTicker;
 class SFootballShell : public SCompoundWidget
 {
 public:
+	TSharedPtr<class SFootballWatch> GetWatch() const { return Watch; } // M2: the watched game on show (null none)
 	SLATE_BEGIN_ARGS(SFootballShell) {}
 		SLATE_ARGUMENT(fmgmt::Front*, Front)
 		SLATE_ARGUMENT(std::function<FootballUI::EPad()>, Device) // the device in use (the action bar's prompts)
@@ -83,6 +84,9 @@ private:
 	TSharedPtr<SBox> Root;
 	TSharedPtr<SFootballFront> Pick; // the league and team pick, before the shell
 	TSharedPtr<SFootballTicker> Ticker;
+	// M2: a watched game on show (over the shell until Done); the replay last shown
+	TSharedPtr<class SFootballWatch> Watch;
+	int ReplaySeen = 0;
 
 	// the built screens' pages: each one's own settings and scroll, the controller's focus, the last command's note
 	std::map<std::string, fmgmt::ui::PageArgs> Args;

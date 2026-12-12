@@ -1,4 +1,5 @@
 #include "FootballMgmtShell.h"
+#include "FootballWatch.h"
 
 #include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
@@ -121,6 +122,12 @@ void SFootballShell::Tick(const FGeometry& AllottedGeometry, const double InCurr
 			Here = {"Home", "Hub"};
 			FocusKey.clear();
 		}
+		if (V.replay && V.replayId != ReplaySeen)
+		{
+			// M2: your watched game, over the shell until you're done with it
+			ReplaySeen = V.replayId;
+			Watch = SNew(SFootballWatch).Replay(V.replay).OnDone([this] { Watch.Reset(); bDirty = true; });
+		}
 		if (V.pageNoteId != NoteSeen)
 		{
 			NoteSeen = V.pageNoteId;
@@ -175,6 +182,12 @@ void SFootballShell::Rebuild()
 	if (!V.screens)
 	{
 		Root->SetContent(Pick.ToSharedRef()); // the league and team pick (it reads the front itself)
+		return;
+	}
+	if (Watch.IsValid())
+	{
+		Focusables.clear();
+		Root->SetContent(SNew(SBox).Padding(FMargin(24, 16))[Watch.ToSharedRef()]);
 		return;
 	}
 	Ticker->SetLines(V.staffLog);
@@ -321,6 +334,7 @@ void SFootballShell::Continue()
 bool SFootballShell::HandleKey(const FKey& Key)
 {
 	if (!V.screens) return false;
+	if (Watch.IsValid()) return Watch->HandleKey(Key);
 	const auto& Secs = Sections();
 	const auto& P = Pills(Here.Section);
 	auto OpenPill = [this](const std::string& Sec, const Pill& Pl) { Go(Sec, Pl.Screens.empty() ? Pl.Label : Pl.Screens.front()); };

@@ -67,6 +67,7 @@ private:
 	int AutoStops = -1;
 	int AutoDone = 0;
 	bool bAutoPlay = false;
+	bool bAutoWatch = false, bWatched = false; // M2: -FootballFrontWatch, the check watches its first regular-season game
 	float MatchTime = 4.f;
 	float MatchFor = 0.f;
 	bool bMatchShot = false;

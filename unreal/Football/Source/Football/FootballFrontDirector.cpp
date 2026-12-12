@@ -38,6 +38,7 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballTeam="), AutoTeam);
 	FParse::Value(Cmd, TEXT("FootballMatchTime="), MatchTime);
 	bAutoPlay = FParse::Param(Cmd, TEXT("FootballFrontPlay"));
+	bAutoWatch = FParse::Param(Cmd, TEXT("FootballFrontWatch"));
 	FParse::Value(Cmd, TEXT("FootballFrontGo="), GoTo);
 	FParse::Value(Cmd, TEXT("FootballFrontArgs="), GoArgs, false); // a built screen's own settings: "view=Scores;box=..."
 	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
@@ -267,6 +268,16 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		std::string Id = V.teams.empty() ? std::string() : V.teams.front().id;
 		if (!AutoTeam.IsEmpty()) Id = TCHAR_TO_UTF8(*AutoTeam);
 		Front->choose_team(Id);
+		return;
+	}
+	if (bAutoWatch && !bWatched && V.chosen && !V.busy && V.home.game.hasGame && V.home.game.week >= 1)
+	{
+		for (const fmgmt::FrontTodo& T : V.todos)
+			if (T.decision) Front->todo_accept(T.id);
+		Front->watch_game(); // M2: then the shell shows it, and the shot catches it at 1x
+		bWatched = true;
+		AutoDone = AutoStops;
+		SettledFor = 0.f;
 		return;
 	}
 	if (V.chosen && AutoDone < AutoStops)

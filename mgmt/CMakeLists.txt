@@ -149,7 +149,7 @@ target_compile_definitions(footballmgmt PUBLIC FMGMT_DATA_DIR="${CMAKE_CURRENT_S
 # (stops, to-dos, commands), the front, and the commentary booth's feed (#110). Its own library so the
 # management library stays free of the sim.
 if(TARGET footballsim)
-    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp src/analytics_ingest.cpp src/hub_play.cpp src/screen_views.cpp src/pages.cpp src/pages_week.cpp src/pages_team.cpp src/pages_moves.cpp src/pages_league.cpp src/pages_draft.cpp src/pages_home.cpp src/pages_you.cpp src/save.cpp)
+    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp src/analytics_ingest.cpp src/hub_play.cpp src/screen_views.cpp src/pages.cpp src/pages_week.cpp src/pages_team.cpp src/pages_moves.cpp src/pages_league.cpp src/pages_draft.cpp src/pages_home.cpp src/pages_you.cpp src/save.cpp src/watch.cpp)
     # M1 saves: save_io_gen.inc lists every struct's fields; regenerated from the headers when Python is here (the
     # checked-in copy otherwise), so a new field is saved without anyone remembering to.
     find_package(Python3 COMPONENTS Interpreter QUIET)
