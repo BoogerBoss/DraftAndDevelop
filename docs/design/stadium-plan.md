@@ -26,6 +26,15 @@ Nothing in the repo was changed.
 > clapping; momentum 3+ brings a side into it. The section behind one end zone stands. A change ripples through a section
 > over a third of a second. Switches: `-FootballOldCrowd`, `-FootballCrowdSeat=<cm>` (43 gives about 60,000),
 > `-FootballCrowdFill=`, `-FootballCrowdStill`, `-FootballCrowdMood=H,A|cycle`, `-FootballCrowdCam=side|away|end`.
+> **Step 5 (2026-12-11):** the bowl in `FootballField::SpawnStadium` - three decks: the lower bowl (26 rows, rake 20 to 28
+> degrees), a club deck (8 rows, 26-30) and the upper deck (22 rows, 30-34), each row a little steeper than the one below.
+> 54,177 seats (a pan and a back each, a dark shade of the home colour) every 55 cm, an aisle every 14 m (radial on the
+> corners). Behind the club deck a ring of suites: two storeys of glass, mullions every 4 m, lit strips. Ribbon boards
+> (`FootballLighting::DressRibbons`, one repeating panel with the score and clock) on the lower deck's back wall and the
+> upper deck's front. A press box across from the home bench over the club deck's back rows. A players' tunnel under the
+> -X end, lit inside. Legs and a catwalk under the end-zone video boards. The upper rim is about 3.3 m higher and
+> as far back as before. `-FootballOldBowl` builds the two straight decks as before; `-FootballCrowdCam=press|tunnel`
+> for review. Not yet: vomitories, stair rails, roof, seat colours per team (step 6 data).
 
 ## The answer
 

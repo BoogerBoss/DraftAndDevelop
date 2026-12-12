@@ -4,6 +4,7 @@
 
 class AActor;
 class UWorld;
+class UMaterialInterface;
 struct FFootballHudState;
 
 // The stadium's lighting (stadium plan step 3, docs/design/stadium-plan.md). Everything is dynamic: the stadium is moved to
@@ -35,6 +36,15 @@ void ApplyToWorld(UWorld* World);
 // on the rims and the towers' heads; a video board over each end of the upper deck. BackY / BackZ: the upper deck's back
 // (cm from midfield) and its top; EndX: the deck's back at the ends; TowerHeads: the light towers' heads (X outward).
 void DressStadium(AActor* Stadium, float BackY, float BackZ, float EndX, const TArray<FTransform>& TowerHeads);
+
+// The ribbon boards (step 5): a band of panels round the bowl's deck fronts, each a transform for the engine's 1 m plane (its
+// +Z facing the field, X along the band, scaled to the panel), all showing one repeating panel: the two teams in their
+// colours with their scores, and the clock. UpdateBoards redraws it with the big boards.
+void DressRibbons(AActor* Stadium, const TArray<FTransform>& Panels);
+
+// A warm glow for lit windows (the suites, the press box, the tunnel's lights), as bright as the preset's night needs;
+// nullptr with the old lighting.
+UMaterialInterface* WindowGlow(UObject* Outer);
 
 // The boards show the score bug: the two teams in their colours with their scores, the period and clock, the down. Redrawn
 // only when what they show changes.

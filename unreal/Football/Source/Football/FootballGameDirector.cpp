@@ -1362,6 +1362,8 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 		FVector From(0.f, 2300.f, 350.f), To(900.f, 4700.f, 650.f);
 		if (CrowdCam == TEXT("away")) { From = FVector(3600.f, -900.f, 450.f); To = FVector(6400.f, -4100.f, 700.f); }
 		if (CrowdCam == TEXT("end")) { From = FVector(-5200.f, 600.f, 450.f); To = FVector(-7800.f, -500.f, 700.f); }
+		if (CrowdCam == TEXT("press")) { From = FVector(-1500.f, 2000.f, 500.f); To = FVector(0.f, -6400.f, 2000.f); }
+		if (CrowdCam == TEXT("tunnel")) { From = FVector(-4300.f, 900.f, 250.f); To = FVector(-7400.f, 0.f, 250.f); }
 		const FVector Loc = T.TransformPosition(From);
 		Camera->SetActorLocationAndRotation(Loc, (T.TransformPosition(To) - Loc).Rotation());
 		return;

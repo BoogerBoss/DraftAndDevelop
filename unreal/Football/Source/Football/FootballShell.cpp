@@ -37,7 +37,7 @@ bool AFootballShell::WantsMenu()
 										   TEXT("FootballOldField"), TEXT("FootballCollegeHashes"), TEXT("FootballTurf"), TEXT("FootballWear"),
 										   TEXT("FootballWet"), TEXT("FootballStripes"), TEXT("FootballLight"), TEXT("FootballMegaLights"),
 										   TEXT("FootballFrameStats"), TEXT("FootballOldCrowd"), TEXT("FootballCrowdSeat"), TEXT("FootballCrowdFill"),
-										   TEXT("FootballCrowdStill"), TEXT("FootballCrowdCam"), TEXT("FootballCrowdMood")};
+										   TEXT("FootballCrowdStill"), TEXT("FootballCrowdCam"), TEXT("FootballCrowdMood"), TEXT("FootballOldBowl")};
 	TArray<FString> Tokens, Switches;
 	FCommandLine::Parse(Cmd, Tokens, Switches);
 	for (const FString& S : Switches)

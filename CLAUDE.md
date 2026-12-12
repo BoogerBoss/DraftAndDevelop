@@ -147,7 +147,9 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   Crowd (step 4, `FootballCrowd.cpp`; fans by Blender `art/stadium/crowd/make_fans.py`, then headless `Scripts/make_crowd_assets.py`):
   `-FootballOldCrowd` the box fans, `-FootballCrowdSeat=<cm>` (default 55; 43 = about 60k fans), `-FootballCrowdFill=<0..1>`,
   `-FootballCrowdStill` (no animation), `-FootballCrowdMood=H,A|cycle` (force each side's mood: -1 dismay .. 2 wild),
-  `-FootballCrowdCam=side|away|end` (close on the lower deck, for review).
+  `-FootballCrowdCam=side|away|end|press|tunnel` (close on the lower deck, the press box, the tunnel, for review).
+  Bowl (step 5, in `FootballField.cpp`): three decks, curved rake, seats, suites, ribbon boards, press box, tunnel;
+  `-FootballOldBowl` the two straight decks as before.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 

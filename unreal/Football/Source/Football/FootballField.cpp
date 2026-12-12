@@ -199,6 +199,7 @@ void FootballField::Spawn(UWorld* World, int32 MinYard, int32 MaxYard, bool bQbS
 namespace
 {
 const float kYard = 91.44f;
+const float kSuiteHeight = 650.f; // the suites' glass, two storeys (step 5)
 const float kHalfWidth = 2438.f; // 53 1/3 yards
 
 ATextRenderActor* PaintText(UWorld* World, const FString& Text, const FVector& At, const FVector& Up, float Size, const FLinearColor& Colour)
@@ -321,29 +322,145 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 	}
 
 	// The bowl's plan: a rounded rectangle, half extents Hx x Hy at the front row, corner radius R; each row steps out
-	// and up. A point on the path at offset O (cm outward), by its arc length.
+	// and up. Rows sit on paths at an offset O outward from the front row's (the corners' radius R + O).
+	//
+	// Step 5 (stadium plan, docs/design/stadium-plan.md): three decks - the lower bowl, a club deck with a ring of suites
+	// behind it, the upper deck - each row a little steeper than the one below (a curved rake: lower 20-28 degrees, club
+	// 26-30, upper 30-34, against the old 26 and 36 straight), a seat every 55 cm with an aisle every 14 m, ribbon boards
+	// on the deck fronts, a press box across from the home bench, a players' tunnel under the -X end. -FootballOldBowl:
+	// the two straight decks as before.
+	const bool bOldBowl = FParse::Param(FCommandLine::Get(), TEXT("FootballOldBowl"));
 	const float Hx = 7300.f, Hy = 3900.f, R = 2200.f;
+	const float Ax = Hx - R, Ay = Hy - R;
 	struct FDeck
 	{
-		float Offset, Base;  // the first row's offset outward and height
-		int32 Rows;
-		float Depth, Rise;   // each row
+		float Offset = 0.f, Base = 0.f; // the first row's offset outward and height
+		int32 Rows = 0;
+		float Depth = 85.f;             // each row
+		float Angle0 = 0.f, Angle1 = 0.f; // the rake at the first and last rows (degrees)
+		int32 Kind = 0;                 // 0 lower, 1 club, 2 upper
+		TArray<float> Z;                // each row's floor
+		float Edge = 0.f;               // the height a row past the last would have (the back wall's reference)
+		float Back() const { return Offset + Rows * Depth; }
+		float Top() const { return Z.Last(); }
+		void Rake()
+		{
+			Z.SetNum(Rows);
+			float H = Base;
+			for (int32 r = 0; r < Rows; ++r)
+			{
+				Z[r] = H;
+				const float T = Rows > 1 ? float(r) / float(Rows - 1) : 0.f;
+				H += Depth * FMath::Tan(FMath::DegreesToRadians(FMath::Lerp(Angle0, Angle1, T)));
+			}
+			Edge = H;
+		}
 	};
-	const FDeck Decks[2] = {{0.f, 150.f, 28, 85.f, 42.f}, {28.f * 85.f + 700.f, 28.f * 42.f + 900.f, 24, 85.f, 62.f}};
+	TArray<FDeck> Decks;
+	auto AddDeck = [&](float Offset, float Base, int32 Rows, float A0, float A1, int32 Kind) {
+		FDeck D;
+		D.Offset = Offset;
+		D.Base = Base;
+		D.Rows = Rows;
+		D.Angle0 = A0;
+		D.Angle1 = A1;
+		D.Kind = Kind;
+		D.Rake();
+		return Decks.Add_GetRef(D);
+	};
+	if (bOldBowl)
+	{
+		const float Low = FMath::RadiansToDegrees(FMath::Atan(42.f / 85.f)), Up = FMath::RadiansToDegrees(FMath::Atan(62.f / 85.f));
+		AddDeck(0.f, 150.f, 28, Low, Low, 0);
+		AddDeck(28.f * 85.f + 700.f, 28.f * 42.f + 900.f, 24, Up, Up, 2);
+	}
+	else
+	{
+		const FDeck Lower = AddDeck(0.f, 150.f, 26, 20.f, 28.f, 0);
+		const FDeck Club = AddDeck(Lower.Back() + 150.f, Lower.Edge + 320.f, 8, 26.f, 30.f, 1);
+		AddDeck(Club.Back() + 160.f, Club.Edge + kSuiteHeight + 260.f, 22, 30.f, 34.f, 2);
+	}
+	const FDeck* ClubDeck = bOldBowl ? nullptr : &Decks[1];
+
+	// A ring at offset O: a band Thick deep from ZLo to ZHi along the whole path (straights one box each, corners a box
+	// every 7.5 degrees). Skip(at, outward) leaves pieces out (the tunnel).
+	auto Ring = [&](UInstancedStaticMeshComponent* C, float O, float Thick, float ZLo, float ZHi) {
+		const float H = ZHi - ZLo, Zc = (ZHi + ZLo) * 0.5f, Rr = R + O;
+		Box(C, FVector(0.f, Ay + Rr, Zc), 0.f, FVector(2.f * Ax, Thick, H));
+		Box(C, FVector(0.f, -(Ay + Rr), Zc), 0.f, FVector(2.f * Ax, Thick, H));
+		Box(C, FVector(Ax + Rr, 0.f, Zc), 0.f, FVector(Thick, 2.f * Ay, H));
+		Box(C, FVector(-(Ax + Rr), 0.f, Zc), 0.f, FVector(Thick, 2.f * Ay, H));
+		for (int32 Cx = -1; Cx <= 1; Cx += 2)
+			for (int32 Cy = -1; Cy <= 1; Cy += 2)
+				for (int32 k = 0; k < 12; ++k)
+				{
+					const float A = FMath::DegreesToRadians(7.5f * (k + 0.5f));
+					const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
+					const FVector At = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Rr;
+					Box(C, FVector(At.X, At.Y, Zc), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(Thick, Rr * FMath::DegreesToRadians(7.5f) + 10.f, H));
+				}
+	};
+	// Points every Step along the path at offset O: Fn(at, outward yaw, along) - along: X on the long sides, Y on the ends,
+	// the corner's angle (radians) times the radius on the corners; bCorner on the corners.
+	auto Walk = [&](float O, float Step, TFunctionRef<void(const FVector&, float, float, bool)> Fn) {
+		const float Rr = R + O;
+		for (float S = -Ax; S <= Ax; S += Step)
+		{
+			Fn(FVector(S, Ay + Rr, 0.f), 90.f, S, false);
+			Fn(FVector(S, -(Ay + Rr), 0.f), -90.f, S, false);
+		}
+		for (float S = -Ay; S <= Ay; S += Step)
+		{
+			Fn(FVector(Ax + Rr, S, 0.f), 0.f, S, false);
+			Fn(FVector(-(Ax + Rr), S, 0.f), 180.f, S, false);
+		}
+		const float CornerStep = Step / Rr;
+		for (int32 Cx = -1; Cx <= 1; Cx += 2)
+			for (int32 Cy = -1; Cy <= 1; Cy += 2)
+				for (float A = CornerStep * 0.5f; A < HALF_PI; A += CornerStep)
+				{
+					const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
+					Fn(FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Rr, FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), A * Rr, true);
+				}
+	};
+
+	// The seats (new bowl): a pan and a back per seat, in a dark shade of the home colour.
+	UInstancedStaticMeshComponent* SeatPans = bOldBowl ? nullptr : MakeIsm(HomeColour * 0.32f + FLinearColor(0.02f, 0.02f, 0.02f), false);
+	UInstancedStaticMeshComponent* SeatBacks = bOldBowl ? nullptr : MakeIsm(HomeColour * 0.38f + FLinearColor(0.02f, 0.02f, 0.02f), false);
+	// The tunnel: under the -X end's middle, kTunnelHalf either side of the centre line, kTunnelHigh tall.
+	const float kTunnelHalf = 380.f, kTunnelHigh = 330.f;
+	auto InTunnel = [&](const FDeck& D, const FVector& At) {
+		return !bOldBowl && D.Kind == 0 && At.X < -Ax && FMath::Abs(At.Y) < kTunnelHalf + 40.f;
+	};
+	// The press box: across from the home bench (the -Y side), over the club deck's back rows.
+	const float kPressHalf = 1700.f;
+	auto UnderPressBox = [&](const FDeck& D, int32 Row, const FVector& At) {
+		return ClubDeck && D.Kind == 1 && Row >= D.Rows - 3 && At.Y < -Ay && FMath::Abs(At.X) < kPressHalf + 60.f;
+	};
+
 	for (const FDeck& D : Decks)
 	{
-		const bool bUpper = &D == &Decks[1];
+		const bool bUpper = D.Kind == 2;
 		for (int32 Row = 0; Row < D.Rows; ++Row)
 		{
 			const float O = D.Offset + Row * D.Depth;
-			const float Z = D.Base + Row * D.Rise;
-			const float Ax = Hx - R, Ay = Hy - R, Rr = R + O;
-			// The straight sides: one long box each.
+			const float Z = D.Z[Row];
+			const float Rr = R + O;
+			// The straight sides: one long box each (the -X end split round the tunnel's mouth).
 			const float StepH = Z + 60.f; // the step's height to its top
 			Box(Concrete, FVector(0.f, Ay + Rr + D.Depth * 0.5f, StepH * 0.5f - 60.f), 0.f, FVector(2.f * Ax, D.Depth, StepH));
 			Box(Concrete, FVector(0.f, -(Ay + Rr + D.Depth * 0.5f), StepH * 0.5f - 60.f), 0.f, FVector(2.f * Ax, D.Depth, StepH));
 			Box(Concrete, FVector(Ax + Rr + D.Depth * 0.5f, 0.f, StepH * 0.5f - 60.f), 0.f, FVector(D.Depth, 2.f * Ay, StepH));
-			Box(Concrete, FVector(-(Ax + Rr + D.Depth * 0.5f), 0.f, StepH * 0.5f - 60.f), 0.f, FVector(D.Depth, 2.f * Ay, StepH));
+			if (!bOldBowl && D.Kind == 0 && Z < 900.f)
+			{
+				const float Xc = -(Ax + Rr + D.Depth * 0.5f), Side = Ay - kTunnelHalf;
+				for (const float Sy : {-1.f, 1.f})
+					Box(Concrete, FVector(Xc, Sy * (kTunnelHalf + Side * 0.5f), StepH * 0.5f - 60.f), 0.f, FVector(D.Depth, Side, StepH));
+				if (Z > kTunnelHigh + 30.f) // over the tunnel: the step from its roof up
+					Box(Concrete, FVector(Xc, 0.f, (Z + kTunnelHigh) * 0.5f), 0.f, FVector(D.Depth, 2.f * kTunnelHalf, Z - kTunnelHigh));
+			}
+			else
+				Box(Concrete, FVector(-(Ax + Rr + D.Depth * 0.5f), 0.f, StepH * 0.5f - 60.f), 0.f, FVector(D.Depth, 2.f * Ay, StepH));
 			// The corners: a box every 7.5 degrees.
 			for (int32 Cx = -1; Cx <= 1; Cx += 2)
 				for (int32 Cy = -1; Cy <= 1; Cy += 2)
@@ -356,14 +473,24 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 						const float Arc = (Rr + D.Depth) * FMath::DegreesToRadians(7.5f) + 10.f;
 						Box(Concrete, FVector(At.X, At.Y, StepH * 0.5f - 60.f), Yaw, FVector(D.Depth, Arc, StepH));
 					}
-			// The crowd on this row: a seat every 75 cm along the path (the fans: 55), 88% full. The fans face the field; the
-			// visitors' fans fill the lower deck's +X, -Y corner, and the lower deck behind the -X end zone stands.
-			auto Fan = [&](const FVector& At, float Yaw) {
+			// The seats and the crowd on this row: a seat every SeatStep (75 cm for the boxes, 55 for the fans), 88% full,
+			// an aisle every 14 m (new bowl). The fans face the field; the visitors' fans fill the lower deck's +X, -Y corner,
+			// and the lower deck behind the -X end zone stands.
+			auto Seat = [&](const FVector& At, float Yaw, float Along, bool bCorner) {
+				if (!bOldBowl)
+				{
+					const float Aisle = bCorner ? 1400.f * (R + O) / (R + 2000.f) : 1400.f; // corners: aisles stay radial
+					if (FMath::Fmod(Along + 100000.f, Aisle) < SeatStep * 1.6f) return;
+					if ((InTunnel(D, At) && Z < kTunnelHigh + 60.f) || UnderPressBox(D, Row, At)) return;
+					const FVector Out = FRotator(0.f, Yaw, 0.f).Vector();
+					Box(SeatPans, FVector(At.X, At.Y, Z + 37.f) - Out * 2.f, Yaw, FVector(44.f, SeatStep * 0.84f, 6.f));
+					Box(SeatBacks, FVector(At.X, At.Y, Z + 62.f) + Out * 24.f, Yaw, FVector(5.f, SeatStep * 0.84f, 42.f));
+				}
 				if (Rng.FRand() > SeatFill) return;
 				if (Fans)
 				{
-					const bool bAway = !bUpper && At.X > Hx - R - 1200.f && At.Y < -(Hy - R - 1200.f);
-					const bool bStand = !bUpper && At.X < -(Hx - R) - 200.f && FMath::Abs(At.Y) < Hy - R;
+					const bool bAway = !bUpper && At.X > Ax - 1200.f && At.Y < -(Ay - 1200.f);
+					const bool bStand = D.Kind == 0 && At.X < -Ax - 200.f && FMath::Abs(At.Y) < Ay;
 					Fans->Seat(FVector(At.X, At.Y, Z), Yaw + 180.f, bUpper, bAway, bStand);
 					return;
 				}
@@ -373,67 +500,130 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 				const float Tall = Rng.FRandRange(62.f, 78.f);
 				Box(Crowd[Which], FVector(At.X, At.Y, Z + Tall * 0.5f), Yaw, FVector(34.f, 46.f, Tall));
 			};
-			const float Mid = Rr + D.Depth * 0.6f;
-			for (float S = -Ax; S <= Ax; S += SeatStep)
-			{
-				Fan(FVector(S, Ay + Mid, 0.f), 90.f);
-				Fan(FVector(S, -(Ay + Mid), 0.f), -90.f);
-			}
-			for (float S = -Ay; S <= Ay; S += SeatStep)
-			{
-				Fan(FVector(Ax + Mid, S, 0.f), 0.f);
-				Fan(FVector(-(Ax + Mid), S, 0.f), 180.f);
-			}
-			const float CornerStep = SeatStep / Mid;
-			for (int32 Cx = -1; Cx <= 1; Cx += 2)
-				for (int32 Cy = -1; Cy <= 1; Cy += 2)
-					for (float A = CornerStep * 0.5f; A < HALF_PI; A += CornerStep)
-					{
-						const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
-						Fan(FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Mid, FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)));
-					}
+			Walk(O + D.Depth * 0.6f, SeatStep, Seat);
 		}
-		// The deck's front wall (a facade under the first row) and its back wall.
-		const float Ax = Hx - R, Ay = Hy - R;
-		for (const bool bBack : {false, true})
+		// The deck's front wall (a facade under the first row) and its back wall. New bowl: the club deck has neither (the
+		// lower deck's back wall is its front; the suites its back), the upper deck's front is a band over the suites.
+		if (bOldBowl || D.Kind == 0)
 		{
-			const float O = bBack ? D.Offset + D.Rows * D.Depth + 40.f : D.Offset - 40.f;
-			const float Top = bBack ? D.Base + D.Rows * D.Rise + 350.f : D.Base + 40.f;
-			const float Bottom = bBack ? D.Base - 200.f : -60.f;
-			const float H = Top - Bottom, Zc = (Top + Bottom) * 0.5f, Rr = R + O;
-			Box(Facade, FVector(0.f, Ay + Rr, Zc), 0.f, FVector(2.f * Ax, 80.f, H));
-			Box(Facade, FVector(0.f, -(Ay + Rr), Zc), 0.f, FVector(2.f * Ax, 80.f, H));
-			Box(Facade, FVector(Ax + Rr, 0.f, Zc), 0.f, FVector(80.f, 2.f * Ay, H));
-			Box(Facade, FVector(-(Ax + Rr), 0.f, Zc), 0.f, FVector(80.f, 2.f * Ay, H));
-			for (int32 Cx = -1; Cx <= 1; Cx += 2)
-				for (int32 Cy = -1; Cy <= 1; Cy += 2)
-					for (int32 k = 0; k < 12; ++k)
-					{
-						const float A = FMath::DegreesToRadians(7.5f * (k + 0.5f));
-						const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
-						const FVector At = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Rr;
-						Box(Facade, FVector(At.X, At.Y, Zc), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(80.f, Rr * FMath::DegreesToRadians(7.5f) + 10.f, H));
-					}
+			if (bOldBowl)
+				Ring(Facade, D.Offset - 40.f, 80.f, -60.f, D.Base + 40.f);
+			else
+			{
+				// The lower deck's front, split at the tunnel's mouth (a lintel over it).
+				const float Rr = R + D.Offset - 40.f, H = D.Base + 100.f, Zc = (D.Base + 40.f - 60.f) * 0.5f;
+				Box(Facade, FVector(0.f, Ay + Rr, Zc), 0.f, FVector(2.f * Ax, 80.f, H));
+				Box(Facade, FVector(0.f, -(Ay + Rr), Zc), 0.f, FVector(2.f * Ax, 80.f, H));
+				Box(Facade, FVector(Ax + Rr, 0.f, Zc), 0.f, FVector(80.f, 2.f * Ay, H));
+				const float Side = Ay - kTunnelHalf;
+				for (const float Sy : {-1.f, 1.f})
+					Box(Facade, FVector(-(Ax + Rr), Sy * (kTunnelHalf + Side * 0.5f), Zc), 0.f, FVector(80.f, Side, H));
+				for (int32 Cx = -1; Cx <= 1; Cx += 2)
+					for (int32 Cy = -1; Cy <= 1; Cy += 2)
+						for (int32 k = 0; k < 12; ++k)
+						{
+							const float A = FMath::DegreesToRadians(7.5f * (k + 0.5f));
+							const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
+							const FVector At = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Rr;
+							Box(Facade, FVector(At.X, At.Y, Zc), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(80.f, Rr * FMath::DegreesToRadians(7.5f) + 10.f, H));
+						}
+			}
 		}
+		else if (D.Kind == 2)
+			Ring(Facade, D.Offset - 40.f, 80.f, D.Base - 260.f, D.Base + 40.f);
+		if (D.Kind != 1)
+			Ring(Facade, D.Back() + 40.f, 80.f, D.Base - 200.f, D.Edge + 350.f);
+	}
+
+	if (!bOldBowl)
+	{
+		const FDeck& Lower = Decks[0];
+		const FDeck& Club = Decks[1];
+		const FDeck& Upper = Decks[2];
+		UMaterialInterface* Warm = FootballLighting::WindowGlow(Root);
+		UInstancedStaticMeshComponent* Glass = MakeIsm(FLinearColor(0.025f, 0.035f, 0.05f), false);
+		UInstancedStaticMeshComponent* Lit = MakeIsm(FLinearColor(0.9f, 0.75f, 0.5f), false);
+		if (Warm) Lit->SetMaterial(0, Warm);
+
+		// The cross-aisle between the lower deck's back wall and the club deck's first row: solid.
+		Ring(Concrete, Lower.Back() + 80.f + (Club.Offset - Lower.Back() - 80.f) * 0.5f, Club.Offset - Lower.Back() - 80.f, -60.f, Club.Base);
+		// The suites: a ring of glass two storeys tall behind the club deck's last row, up to the upper deck's front band;
+		// a floor slab between the storeys, mullions every 4 m, a lit strip under each storey's ceiling; solid behind.
+		const float G0 = Club.Edge, G1 = Club.Edge + kSuiteHeight;
+		const float GlassO = Club.Back() + 30.f;
+		Ring(Glass, GlassO, 20.f, G0, G1);
+		Ring(Concrete, GlassO - 12.f, 30.f, G0 + kSuiteHeight * 0.5f - 18.f, G0 + kSuiteHeight * 0.5f + 18.f);
+		Ring(Concrete, (GlassO + 20.f + Upper.Offset) * 0.5f, Upper.Offset - GlassO - 20.f, -60.f, G1);
+		for (const float Storey : {0.f, 0.5f})
+			Ring(Lit, GlassO - 14.f, 6.f, G0 + kSuiteHeight * (Storey + 0.5f) - 70.f, G0 + kSuiteHeight * (Storey + 0.5f) - 45.f);
+		Walk(GlassO - 15.f, 400.f, [&](const FVector& At, float Yaw, float, bool) {
+			Box(Concrete, FVector(At.X, At.Y, (G0 + G1) * 0.5f), Yaw, FVector(30.f, 18.f, G1 - G0));
+		});
+
+		// The press box: across from the home bench, a long glass box standing out from the suites over the club deck's
+		// back rows, taller than the suites; a concrete frame, a lit strip.
+		{
+			const float Y0 = -(Ay + R + Club.Offset + (Club.Rows - 3) * Club.Depth); // its front
+			const float Y1 = -(Ay + R + GlassO);
+			const float Z0 = Club.Z[Club.Rows - 3] + 40.f, Z1 = Upper.Base + 40.f;
+			Box(Concrete, FVector(0.f, (Y0 + Y1) * 0.5f - 20.f, (Z0 + Z1) * 0.5f), 0.f, FVector(2.f * kPressHalf + 80.f, Y0 - Y1 + 40.f, Z1 - Z0));
+			Box(Glass, FVector(0.f, Y0 + 12.f, Z0 + (Z1 - Z0) * 0.55f), 0.f, FVector(2.f * kPressHalf - 60.f, 20.f, (Z1 - Z0) * 0.6f));
+			Box(Lit, FVector(0.f, Y0 + 24.f, Z0 + (Z1 - Z0) * 0.83f), 0.f, FVector(2.f * kPressHalf - 80.f, 6.f, 22.f));
+			for (int32 k = 0; k <= 12; ++k)
+				Box(Concrete, FVector(-kPressHalf + 30.f + k * (2.f * kPressHalf - 60.f) / 12.f, Y0 + 20.f, Z0 + (Z1 - Z0) * 0.55f), 0.f,
+					FVector(24.f, 20.f, (Z1 - Z0) * 0.6f));
+		}
+
+		// The tunnel: a dark passage back under the -X end, its walls and roof, a lit strip along the roof.
+		{
+			const float X0 = -(Ax + R + Lower.Offset - 80.f), Len = 900.f;
+			UInstancedStaticMeshComponent* Dark = MakeIsm(FLinearColor(0.01f, 0.01f, 0.012f), false);
+			Box(Dark, FVector(X0 - Len - 20.f, 0.f, kTunnelHigh * 0.5f - 30.f), 0.f, FVector(40.f, 2.f * kTunnelHalf, kTunnelHigh + 60.f));
+			Box(Dark, FVector(X0 - Len * 0.5f, 0.f, -6.f), 0.f, FVector(Len, 2.f * kTunnelHalf, 8.f));
+			for (const float Sy : {-1.f, 1.f})
+				Box(Concrete, FVector(X0 - Len * 0.5f, Sy * (kTunnelHalf + 20.f), kTunnelHigh * 0.5f - 30.f), 0.f, FVector(Len, 40.f, kTunnelHigh + 60.f));
+			Box(Concrete, FVector(X0 - Len * 0.5f, 0.f, kTunnelHigh + 20.f), 0.f, FVector(Len, 2.f * kTunnelHalf + 80.f, 40.f));
+			Box(Lit, FVector(X0 - Len * 0.5f, 0.f, kTunnelHigh - 4.f), 0.f, FVector(Len - 60.f, 30.f, 6.f));
+		}
+
+		// The ribbon boards: 1.1 m panels round the lower deck's back wall (over its last row) and the upper deck's front.
+		TArray<FTransform> Panels;
+		auto Ribbon = [&](float O, float Zc) {
+			const float Step = 600.f;
+			Walk(O, Step, [&](const FVector& At, float Yaw, float, bool bCorner) {
+				const FVector In = -FRotator(0.f, Yaw, 0.f).Vector();
+				const FVector Across = FVector::CrossProduct(In, FVector::UpVector);
+				const FRotator Rot = FRotationMatrix::MakeFromZX(In, Across).Rotator();
+				Panels.Add(FTransform(Rot, FVector(At.X, At.Y, Zc), FVector(Step / 100.f * (bCorner ? 1.02f : 1.f), 1.1f, 1.f)));
+			});
+		};
+		Ribbon(Lower.Back() - 2.f, Lower.Edge + 270.f);
+		Ribbon(Upper.Offset - 82.f, Upper.Base - 110.f);
+		FootballLighting::DressRibbons(Root, Panels);
+		UE_LOG(LogTemp, Log, TEXT("Football bowl: lower %d rows to %.0f cm, club %d to %.0f, upper %d to %.0f; %d seats"), Lower.Rows,
+			Lower.Edge, Club.Rows, Club.Edge, Upper.Rows, Upper.Edge, SeatPans->GetInstanceCount());
 	}
 	if (Fans) Fans->Finish();
+	for (UInstancedStaticMeshComponent* C : {SeatPans, SeatBacks})
+		if (C) C->MarkRenderStateDirty();
 	// Four light towers over the corners of the upper deck.
-	const float TowerOff = Decks[1].Offset + Decks[1].Rows * Decks[1].Depth + 300.f;
+	const FDeck& U = Decks.Last();
+	const float TowerOff = U.Back() + 300.f;
+	const float TowerTop = FMath::Max(5300.f, U.Edge + 350.f + 900.f);
 	TArray<FTransform> TowerHeads;
 	for (int32 Cx = -1; Cx <= 1; Cx += 2)
 		for (int32 Cy = -1; Cy <= 1; Cy += 2)
 		{
 			const FVector Dir = FVector(Cx, Cy, 0.f).GetSafeNormal();
-			const FVector At = FVector(Cx * (Hx - R), Cy * (Hy - R), 0.f) + Dir * (R + TowerOff);
-			Box(Facade, FVector(At.X, At.Y, 2600.f), 0.f, FVector(120.f, 120.f, 5200.f));
-			Box(Concrete, FVector(At.X, At.Y, 5300.f), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(60.f, 1100.f, 500.f));
-			TowerHeads.Add(FTransform(FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), 0.f), FVector(At.X, At.Y, 5300.f)));
+			const FVector At = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * (R + TowerOff);
+			Box(Facade, FVector(At.X, At.Y, (TowerTop - 100.f) * 0.5f), 0.f, FVector(120.f, 120.f, TowerTop - 100.f));
+			Box(Concrete, FVector(At.X, At.Y, TowerTop), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(60.f, 1100.f, 500.f));
+			TowerHeads.Add(FTransform(FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), 0.f), FVector(At.X, At.Y, TowerTop)));
 		}
 	// The lights (step 3, FootballLighting): banks on the upper deck's rims, fixtures, the video boards over the ends.
 	{
-		const FDeck& U = Decks[1];
-		const float Back = U.Offset + U.Rows * U.Depth + 40.f;
-		FootballLighting::DressStadium(Root, Hy + Back, U.Base + U.Rows * U.Rise + 350.f, Hx + Back, TowerHeads);
+		const float Back = U.Back() + 40.f;
+		FootballLighting::DressStadium(Root, Hy + Back, U.Edge + 350.f, Hx + Back, TowerHeads);
 	}
 	return Root;
 }

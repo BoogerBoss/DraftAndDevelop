@@ -64,6 +64,7 @@ constexpr float kTopCd = 5000.f;
 constexpr float kBankKelvin = 7000.f;
 const FLinearColor kFixture(0.92f, 0.96f, 1.f);
 const FName kBoardTag(TEXT("FootballBoard"));
+const FName kRibbonTag(TEXT("FootballRibbon"));
 
 // -FootballBankScale=<x>: the banks' strength times x (for trying a look without a rebuild).
 float BankScale()
@@ -269,6 +270,10 @@ void FootballLighting::DressStadium(AActor* Stadium, float BackY, float BackZ, f
 	{
 		const FVector At(S * (EndX + 200.f), 0.f, BackZ + 1100.f);
 		Box(Canopy, At + FVector(S * 90.f, 0.f, 0.f), 0.f, FVector(150.f, 5000.f, 1950.f));
+		// Its structure (step 5): two legs down to the deck's back wall, a catwalk under the screen.
+		for (const float Y : {-1800.f, 1800.f})
+			Box(Canopy, FVector(At.X + S * 120.f, Y, BackZ - 150.f + 175.f), 0.f, FVector(140.f, 140.f, 350.f + 300.f));
+		Box(Canopy, FVector(At.X + S * 40.f, 0.f, BackZ + 160.f), 0.f, FVector(220.f, 4900.f, 25.f));
 		UStaticMeshComponent* Sc = NewObject<UStaticMeshComponent>(Stadium);
 		Sc->SetStaticMesh(Plane);
 		Sc->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -280,6 +285,88 @@ void FootballLighting::DressStadium(AActor* Stadium, float BackY, float BackZ, f
 		Attach(Sc, At, Rot);
 		Sc->SetRelativeScale3D(FVector(48.f, 18.f, 1.f));
 	}
+}
+
+void FootballLighting::DressRibbons(AActor* Stadium, const TArray<FTransform>& Panels)
+{
+	const EPreset P = Preset();
+	if (!Stadium || P == EPreset::Old || Panels.IsEmpty()) return;
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	UMaterialInterface* BoardMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Board.M_Board"));
+	if (!Plane || !BoardMat) return;
+	UTextureRenderTarget2D* Screen = UKismetRenderingLibrary::CreateRenderTarget2D(Stadium->GetWorld(), 1024, 188, RTF_RGBA8_SRGB, FLinearColor(0.01f, 0.01f, 0.015f));
+	UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(BoardMat, Stadium);
+	Mid->SetTextureParameterValue(TEXT("Screen"), Screen);
+	Mid->SetScalarParameterValue(TEXT("Intensity"), LookFor(P).Board);
+	Mid->SetVectorParameterValue(TEXT("Flip"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+	UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(Stadium);
+	C->SetStaticMesh(Plane);
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetCastShadow(false);
+	C->SetMaterial(0, Mid);
+	C->ComponentTags.Add(kRibbonTag);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetupAttachment(Stadium->GetRootComponent());
+	C->RegisterComponent();
+	for (const FTransform& T : Panels) C->AddInstance(T, false);
+	C->MarkRenderStateDirty();
+}
+
+UMaterialInterface* FootballLighting::WindowGlow(UObject* Outer)
+{
+	const EPreset P = Preset();
+	UMaterialInterface* GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Glow.M_Glow"));
+	if (P == EPreset::Old || !GlowMat) return nullptr;
+	UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(GlowMat, Outer);
+	M->SetVectorParameterValue(TEXT("Colour"), FLinearColor(1.f, 0.82f, 0.58f));
+	M->SetScalarParameterValue(TEXT("Intensity"), 0.6f + 0.06f * LookFor(P).Glow);
+	return M;
+}
+
+namespace
+{
+UTextureRenderTarget2D* ScreenOf(UPrimitiveComponent* Sc)
+{
+	UMaterialInstanceDynamic* Mid = Sc ? Cast<UMaterialInstanceDynamic>(Sc->GetMaterial(0)) : nullptr;
+	UTexture* Tex = nullptr;
+	if (!Mid || !Mid->GetTextureParameterValue(FName(TEXT("Screen")), Tex)) return nullptr;
+	return Cast<UTextureRenderTarget2D>(Tex);
+}
+
+// The ribbon's panel: home's colour and score, away's, the clock - one panel, repeated round the bowl.
+void DrawRibbon(AActor* Stadium, UTextureRenderTarget2D* RT, const FFootballHudState& H)
+{
+	UCanvas* Canvas = nullptr;
+	FVector2D Size;
+	FDrawToRenderTargetContext Ctx;
+	UKismetRenderingLibrary::BeginDrawCanvasToRenderTarget(Stadium, RT, Canvas, Size, Ctx);
+	if (!Canvas || !GEngine) return;
+	UFont* Font = GEngine->GetLargeFont();
+	auto Tile = [&](float X, float Y, float W, float Hh, const FLinearColor& C) {
+		FCanvasTileItem T(FVector2D(X, Y), GWhiteTexture, FVector2D(W, Hh), C);
+		T.BlendMode = SE_BLEND_Opaque;
+		Canvas->DrawItem(T);
+	};
+	auto Text = [&](const FString& S, float X, float Y, float Scale, const FLinearColor& C) {
+		FCanvasTextItem T(FVector2D(X, Y), FText::FromString(S), Font, C);
+		T.Scale = FVector2D(Scale, Scale);
+		T.bCentreX = true;
+		T.bCentreY = true;
+		Canvas->DrawItem(T);
+	};
+	Tile(0.f, 0.f, Size.X, Size.Y, FLinearColor(0.01f, 0.01f, 0.015f));
+	for (int32 Side = 0; Side < 2; ++Side)
+	{
+		const float X0 = 8.f + Side * 344.f;
+		Tile(X0, 10.f, 336.f, Size.Y - 20.f, H.Colour[Side]);
+		const FLinearColor C = H.Colour[Side];
+		const FLinearColor Ink = C.R * 0.3f + C.G * 0.59f + C.B * 0.11f > 0.45f ? FLinearColor(0.02f, 0.02f, 0.02f) : FLinearColor::White;
+		Text(H.Abbrev[Side], X0 + 110.f, Size.Y * 0.5f, 4.f, Ink);
+		Text(FString::FromInt(H.Score[Side]), X0 + 260.f, Size.Y * 0.5f, 5.f, Ink);
+	}
+	Text(FString::Printf(TEXT("%s  %s"), *H.Period, *H.Clock), 860.f, Size.Y * 0.5f, 3.2f, FLinearColor(1.f, 0.85f, 0.1f));
+	UKismetRenderingLibrary::EndDrawCanvasToRenderTarget(Stadium, Ctx);
+}
 }
 
 void FootballLighting::UpdateBoards(AActor* Stadium, const FFootballHudState& H)
@@ -298,6 +385,9 @@ void FootballLighting::UpdateBoards(AActor* Stadium, const FFootballHudState& H)
 	static TMap<TWeakObjectPtr<UTextureRenderTarget2D>, FString> Shown;
 	if (FString* Was = Shown.Find(RT); Was && *Was == Key) return;
 	Shown.Add(RT, Key);
+	for (UActorComponent* C : Stadium->GetComponents())
+		if (C->ComponentHasTag(kRibbonTag))
+			if (UTextureRenderTarget2D* Ribbon = ScreenOf(Cast<UPrimitiveComponent>(C))) DrawRibbon(Stadium, Ribbon, H);
 
 	UCanvas* Canvas = nullptr;
 	FVector2D Size;

@@ -47,6 +47,7 @@ eal.save_loaded_asset(g)
 
 # M_Board
 b = new_material("M_Board")
+b.set_editor_property("used_with_instanced_static_meshes", True)  # the ribbon boards are one instanced component (step 5)
 tc = mel.create_material_expression(b, unreal.MaterialExpressionTextureCoordinate, -1200, 0)
 flip = param(b, unreal.MaterialExpressionVectorParameter, "Flip", unreal.LinearColor(0, 0, 0, 0), -1200, 150)
 uv = mel.create_material_expression(b, unreal.MaterialExpressionCustom, -900, 50)
