@@ -65,10 +65,9 @@ Merged (removed, their distinct lines moved to the rule that says it first):
   just said).
 
 Kept, because nothing else says what they say:
-- the six `place.*` stories: the opening names the stadium, not its surface, roof or altitude. They stay unheard while
-  they require that the stadium wasn't named (`said_stadium` 0), which the opening always sets; `place.dome` already
-  has variants that pick up after the opening, so lifting that condition would let them speak. Not changed: that is
-  more than a merge.
+- the six `place.*` stories: freed (Rob 2026-12-11, the opening fix). The opening no longer names the stadium (it
+  names the teams: host, visit, welcome, on the road, the week), so the place story is where the stadium is named.
+  The six `.said` copies (the same stories for after the opening had named it) can't happen any more and are removed.
 - `ang.lead_change`, `ang.lead_change.late`: the result line says the lead changed; these say what it means. They
   rarely meet their own cut (a lead change worth 8 or more).
 

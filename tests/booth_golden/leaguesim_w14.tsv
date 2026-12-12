@@ -1,7 +1,7 @@
 play	quarter	clock	event	speaker	slot	rule	variant	text
--1	1	15:00	GameOpen	Quinn	segment	seg.open.week	1	Hello again from Five Boroughs Stadium. I'm Quinn Marlow, here with Dale Harmon, and in week fourteen the New York Skyline are at home to the Pittsburgh Forge.
+-1	1	15:00	GameOpen	Quinn	segment	seg.open.week	4	It's week fourteen: the Pittsburgh Forge are on the road against the New York Skyline. Hello, everybody; I'm Quinn Marlow, with Dale Harmon.
 -1	1	15:00	OpenStakes	Quinn	segment	stakes.chase.sellout	0	The Forge hold a playoff spot, the Skyline are chasing one, and they have sold out every home game to see games like this.
--1	1	15:00	Story	Quinn	story	place.said.turf	0	The Skyline play on artificial turf here. That makes it a fast track. Every cut holds and the ball takes a true bounce, so the quickest players on the field look even quicker.
+-1	1	15:00	Story	Quinn	story	place.turf	0	The Skyline are home at Five Boroughs Stadium, on artificial turf. That makes it a fast track. Every cut holds and the ball takes a true bounce, so the quickest players on the field look even quicker.
 -1	1	15:00	Story	Quinn	story	preview.diff.other	0	The Forge are ten and two, and they've outscored opponents by one hundred and fifty-eight points. The Skyline come in at six, five and one.
 -1	1	15:00	StoryFollow	Harmon	follow	preview.so_what.worse	0	They have the crowd, and that can keep it closer than the records say.
 -1	1	15:00	Story	Quinn	story	missing	1	Records are one thing, the lineup another. The Skyline are without Stefan Coleell, their starting receiver, out with a chest injury.

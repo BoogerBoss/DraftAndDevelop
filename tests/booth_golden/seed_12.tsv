@@ -1,5 +1,5 @@
 play	quarter	clock	event	speaker	slot	rule	variant	text
--1	1	15:00	GameOpen	Quinn	segment	seg.open	0	Hello, and welcome to Boston. It's the Philadelphia Founders at the Boston Freedom; I'm Quinn Marlow, alongside Dale Harmon.
+-1	1	15:00	GameOpen	Quinn	segment	seg.open	4	The Philadelphia Founders visit the Boston Freedom today. Hello, everybody; I'm Quinn Marlow, alongside Dale Harmon.
 0	1	15:00	KickoffSet	Quinn	segment	koset.open	0	Philadelphia won the toss and deferred, so the Freedom get the ball first. Nate Fontaine has the kick.
 0	1	15:00	Kickoff	Quinn	kick	ko.return	7	Marchetti out to the Freedom twenty-two.
 1	1	15:00	PreSnap	Quinn	set-up	pre.first10	2	The Freedom take over at their own twenty-two.
