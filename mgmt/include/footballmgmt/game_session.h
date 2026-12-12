@@ -252,6 +252,10 @@ public:
     std::string cover_answer(int todoId, const std::string& choice); // cover_ir: "ir" | "keep"; cover_sign: an option's id | "none"
     std::string delegate_cover(bool toStaff);
     bool cover_delegated() const { return delegated_.count("roster_cover") > 0; }
+    // Free-agent bidding (Rob 2026-12-12): your staff bid for your club only while free agency is delegated to them;
+    // otherwise every offer from your club is one you made. A player you bid on or withdrew from stays yours either way.
+    std::string delegate_free_agency(bool toStaff);
+    bool fa_delegated() const { return delegated_.count("free_agency") > 0; }
 
     // --- team discipline (#107; discipline.h). The code: the head coach drafts it at the new league year; until it's
     // announced at camp you can edit any cell, refill a row's repeat columns from the ladder, set the social media line

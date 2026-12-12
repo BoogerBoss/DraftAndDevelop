@@ -287,7 +287,7 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
     w().threeTeamGate = [this](World& world, const ThreeTeamDeal& d) { return gate3(world, d); };
     w().planHook = [this](World&, int week) { apply_plan(week); };
-    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && fa_held(id); };
+    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && (fa_held(id) || !delegated_.count("free_agency")); }; // Rob 2026-12-12: your staff bid for you only when free agency is delegated
     w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
     w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
     logCursor_ = w().log.size();
@@ -1255,6 +1255,14 @@ std::string GameSession::cover_answer(int todoId, const std::string& choice)
             return cover_apply(t, choice, "you");
         }
     return "no such item";
+}
+
+std::string GameSession::delegate_free_agency(bool toStaff)
+{
+    journal({{"op", "delegate_free_agency"}, {"toStaff", toStaff}});
+    if (toStaff) delegated_.insert("free_agency");
+    else delegated_.erase("free_agency"); // their open offers stay out until you withdraw them
+    return "";
 }
 
 std::string GameSession::delegate_cover(bool toStaff)
@@ -2579,6 +2587,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "delegate_actives") s->delegate_actives(e.value("toHeadCoach", true));
             else if (op == "cover_answer") s->cover_answer(e.value("id", -1), e.value("choice", ""));
             else if (op == "delegate_cover") s->delegate_cover(e.value("toStaff", true));
+            else if (op == "delegate_free_agency") s->delegate_free_agency(e.value("toStaff", true));
             else if (op == "discipline_answer") s->discipline_answer(e.value("id", -1), e.value("choice", ""), e.value("fine", Money(0)), e.value("quarters", 0), e.value("games", 0), e.value("reason", ""));
             else if (op == "delegate_discipline") s->delegate_discipline(e.value("mode", "ask"));
             else if (op == "code_set") s->code_set(e.value("kind", ""), e.value("offence", 1), e.value("fine", Money(0)), e.value("quarters", 0), e.value("games", 0));
