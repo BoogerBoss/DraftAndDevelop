@@ -375,10 +375,16 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 		TSharedRef<SHorizontalBox> Btns = SNew(SHorizontalBox);
 		const bool bFree = Fr && !V.busy;
 		if (bDay)
-			Btns->AddSlot().AutoWidth()[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
+		{
+			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
+			// M2: watch it (the sim plays it; the replay at your speed) or the result now
+			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Watch the game  >", false, bFree, [Fr] { Fr->watch_game(); })];
+			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", false, bFree, [Fr] { Fr->sim_game(); })];
+		}
 		else
 		{
 			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Go to game day  >", true, bFree, [Fr] { Fr->go_to_game_day(); })];
+			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Watch the game  >", false, bFree, [Fr] { Fr->watch_game(); })];
 			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", false, bFree, [Fr] { Fr->sim_game(); })];
 		}
 		const std::string Note = bDay ? "You play it in 3D; back here when it's over"
