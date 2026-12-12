@@ -91,3 +91,66 @@ Not built yet. Today these act for your club without a pop-up first. Each should
 cut-down, no legal 48): Continue stays held until you fix it, take the one-time fix, or delegate. Today's depth-chart
 and actives holds already work this way; the cut-down doesn't yet (the staff cut past 53 at the deadline).
 The Game Modes, Menus and Saves Bible points to the rule and owns the pop-up's screen behavior.
+
+### Code sweep for the staff pop-up (2026-12-12)
+
+These are more places where the staff act for your club without asking first, beyond the list above. Locations are
+in mgmt/src unless a path is given. A **wall** means the game can't legally go on without the decision.
+
+1. **Game-day buttons skip every hold (the most serious).**
+   - Go to game day, Sim the game and Watch (unreal FootballHubs.cpp:390-398) call `fast_forward`
+     (game_session.cpp:572-597). It closes every open to-do and trade offer as "handled by staff (fast-forward)" and
+     never checks the depth-chart or game-day-48 gates. Wall for the 48 and depth holes; pop-up for the rest.
+   - "Head coach fills it, play" hands over the depth chart for good, with no one-time fix.
+2. **Game day and injuries.**
+   - Elevations are applied before your actives check-in (franchise.cpp:1358).
+   - Friday play-hurt calls follow the head coach's policy, and neither the calls nor the policy has a setter
+     (health.cpp:526-537).
+   - IR return windows are opened, players are activated and your weakest player is released to make room
+     (injured_list.cpp:219-229). Wall before a window runs out.
+3. **Roster, cap and signings.**
+   - **Cap compliance:** restructures, pay cuts and releases, including June-1 releases (ai_contracts.cpp:117-163,
+     franchise.cpp:1548/1625/1651/1824). Wall.
+   - **Draft:** at 90 players your weakest is released for the pick (draft.cpp:430-436). Wall.
+   - **Waiver claims:** when your claim is awarded, your weakest player at that position is released
+     (franchise.cpp:744-748).
+   - **Late free agency:** `fa_late` signs veterans for you and can cut a player (free_agency.cpp:611-679).
+   - **Stashes:** a cut who clears waivers is re-signed to your practice squad, and the worst squad player goes
+     (roster_games.cpp:336-352).
+   - **Poach keep-window:** the staff's pick applies at the deadline (roster_games.cpp:100-153).
+   - **RFA offer sheets:** the match decision is made by pricing (free_agency.cpp:552-563). Wall.
+   - **Futures deals:** the staff's picks are signed on the decide day (fa_pool.cpp:449-500).
+   - **Weekly tryouts:** the staff pick (fa_pool.cpp:344-357).
+   - **Position moves:** your aging players are moved to a new position (franchise.cpp:1075-1106).
+4. **Contracts.**
+   - Undecided expiring contracts are settled after the stop (expiring.cpp:166-177). Wall.
+   - `ai_resign` re-signs your players with no hold (negotiation.cpp:704-750).
+   - RFA and ERFA tenders (free_agency.cpp:374-415). Wall.
+   - June-1 tender rights are taken automatically (free_agency.cpp:756-768).
+   - Holdout extensions are rolled for your club too (negotiation.cpp:594-598).
+5. **Locker room and coaching.**
+   - Captains (locker.cpp:152-162).
+   - Mentors at the cut-down (mentoring.cpp:297-317).
+   - The camp-opening meeting's tone (culture.cpp:130-141).
+   - The weekly post-game meeting (culture.cpp:151).
+   - The code of conduct (discipline.cpp:431-442).
+   - Training options reset at camp (practice.cpp:1775-1785).
+   - Duties and play-calling are re-laid-out at camp, except duties you set (duties.cpp:289).
+   - Game plan and dials staff defaults.
+6. **Front office and business.**
+   - The committee vote when you don't answer (committee.cpp:579).
+   - An owner talk used at the trade deadline (franchise.cpp:1783-1788).
+   - The sponsor pick after `answerDays` (sponsors.cpp:324-329; no screen shows sponsors yet).
+   - Season tickets and the community programme (standing defaults).
+   - Staff requests at their deadline (staff_requests.cpp:177-179).
+   - A retiring staffer's seat is filled at once, skipping your hiring hold (staff_life.cpp:759-764).
+   - Combine interviews and top-30 visits (scoutjobs.cpp:707-758).
+   - Agent bundles are declined when their day passes (agency.cpp:471).
+
+Already gated correctly:
+- trade offers to you, the practice squad and its protections, cover signings and IR placement, the cut-down lists;
+- tags, extensions, front-loads, dead-weight cuts, the offseason floor, camp bodies, practice-squad restock;
+- clinics, Black Monday firings, budget room moves, three-team trades.
+
+The start-of-league text at game_session.cpp:455 still says your staff handle roster moves on the way; that is out
+of date since M3.
