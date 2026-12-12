@@ -332,8 +332,8 @@ TEST_CASE("front: save and load - the save lists, the Saves page loads it, the l
         CHECK(v.pageNote.rfind("Saved: ", 0) == 0);
         // M1: yours and the autosave Continue left at the stop
         REQUIRE(v.saves.size() == 2);
-        const ui::SaveRow& mine = v.saves[0].name == "Autosave" ? v.saves[1] : v.saves[0];
-        CHECK(mine.name != "Autosave");
+        const ui::SaveRow& mine = v.saves[0].name.rfind("Autosave", 0) == 0 ? v.saves[1] : v.saves[0];
+        CHECK(mine.name.rfind("Autosave", 0) != 0);
         CHECK(mine.ok);
         CHECK(mine.team == v.teamName);
         CHECK(!mine.teamId.empty());
@@ -346,7 +346,7 @@ TEST_CASE("front: save and load - the save lists, the Saves page loads it, the l
     FrontView v = settle(f);
     CHECK_FALSE(v.ready);
     REQUIRE(v.saves.size() == 2); // the start screen's load list: yours and the autosave
-    f.load_game(v.saves[0].name == "Autosave" ? v.saves[1].path : v.saves[0].path);
+    f.load_game(v.saves[0].name.rfind("Autosave", 0) == 0 ? v.saves[1].path : v.saves[0].path);
     v = settle(f);
     CHECK(v.error.empty());
     CHECK(v.ready);
@@ -385,7 +385,11 @@ TEST_CASE("front: closing while a save loads returns soon")
         }
         f.save("Long");
         v = settle(f);
-        REQUIRE(v.saves.size() == 2); // and the autosave
+        // and the autosaves: three slots in rotation (Rob 2026-12-12), six stops filled all three
+        int autos = 0;
+        for (const auto& r : v.saves) autos += r.name.rfind("Autosave", 0) == 0;
+        CHECK(autos == 3);
+        REQUIRE(v.saves.size() == 4);
     }
     std::string path;
     {

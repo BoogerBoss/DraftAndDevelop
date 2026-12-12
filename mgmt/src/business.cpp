@@ -1,5 +1,6 @@
 // The business (Topic 6 B-C, MG32). See business.h and data/business/business.json.
 #include "footballmgmt/business.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/brand.h"
 #include "footballmgmt/facilities.h"
 #include "footballmgmt/budget.h"
@@ -140,7 +141,8 @@ double ticket_form(const World& w, const std::string& team)
 int stars(const World& w, const std::string& team, bool internationalOnly)
 {
     int n = 0;
-    for (const Player* p : w.on_team(team, Status::Roster)) n += p->overall >= 85 && (!internationalOnly || p->international);
+    // the fans' stars: the public's read (Rob 2026-12-12: fogged), never the truth
+    for (const Player* p : w.on_team(team, Status::Roster)) n += (!internationalOnly || p->international) && seen_as_star(w, "", *p);
     return n;
 }
 

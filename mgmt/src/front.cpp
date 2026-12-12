@@ -223,12 +223,24 @@ struct Front::Impl {
         ++pageNoteId;
     }
 
-    // M1: an autosave at every stop Continue reaches (one slot, "Autosave", overwritten each time). A failure is a note,
-    // never a stop: the league goes on.
+    // M1: an autosave at every stop Continue reaches. Three slots in rotation (Rob 2026-12-12: "Autosave 1" to
+    // "Autosave 3"; each time the oldest, or an empty one, is overwritten), so one bad save can't lose a career. A
+    // failure is a note, never a stop: the league goes on.
     void autosave()
     {
         if (!s || !chosen || savesDir.empty()) return;
-        const std::string err = s->save(savesDir + "/Autosave.sav");
+        namespace fs = std::filesystem;
+        std::string slot;
+        fs::file_time_type oldest = fs::file_time_type::max();
+        for (int k = 1; k <= 3; ++k) {
+            const std::string p = savesDir + "/Autosave " + std::to_string(k) + ".sav";
+            std::error_code ec;
+            if (!fs::exists(p, ec)) { slot = p; break; }
+            const auto t = fs::last_write_time(p, ec);
+            if (!ec && t < oldest) { oldest = t; slot = p; }
+        }
+        if (slot.empty()) slot = savesDir + "/Autosave 1.sav";
+        const std::string err = s->save(slot);
         if (!err.empty()) {
             pageNote = "Autosave failed: " + err;
             ++pageNoteId;

@@ -212,7 +212,11 @@ OJson awards_of(const World& w, const std::string& id)
 OJson player_grade(const World& w, const Player& p, const std::string& viewer)
 {
     if (own_player(p, viewer) || viewer.empty() || !is_team(w, viewer)) {
-        if (own_player(p, viewer)) return {{"overall", p.overall}, {"potential", p.potential(w.pd)}, {"exact", true}};
+        if (own_player(p, viewer)) { // #25 on screen (Rob 2026-12-12): bands, one number once exact
+            const auto o = own_overall_range(w, viewer, p), q = own_potential_range(w, viewer, p);
+            const auto val = [](std::pair<int, int> r) { return r.first == r.second ? OJson(r.first) : OJson(range_text(r)); };
+            return {{"overall", val(o)}, {"potential", val(q)}, {"exact", o.first == o.second}};
+        }
         return {{"overall", OJson()}, {"words", "Public: " + p.bestRole}};
     }
     const Belief b = believed(w, viewer, p);

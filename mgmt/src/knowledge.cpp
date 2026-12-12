@@ -288,14 +288,63 @@ std::pair<double, double> director_judging(const World& w, const std::string& te
 
 int shown_overall(const World& w, const Player& p)
 {
-    if (w.userTeam.empty() || p.teamId == w.userTeam) return p.overall;
+    if (w.userTeam.empty() || w.fogOff) return p.overall;
+    if (p.teamId == w.userTeam) return static_cast<int>(std::lround(season_band(w, w.userTeam, p).first));
     return static_cast<int>(std::lround(believed(w, w.userTeam, p).overall));
 }
 
 int shown_potential(const World& w, const Player& p)
 {
-    if (w.userTeam.empty() || p.teamId == w.userTeam) return p.overallPotential;
+    if (w.userTeam.empty() || w.fogOff) return p.overallPotential;
     return static_cast<int>(std::lround(believed(w, w.userTeam, p).potential));
+}
+
+std::pair<int, int> own_overall_range(const World& w, const std::string& team, const Player& p)
+{
+    if (w.fogOff) return {p.overall, p.overall};
+    const auto [centre, half] = season_band(w, team, p);
+    return {std::clamp(static_cast<int>(std::lround(centre - half)), 0, 99), std::clamp(static_cast<int>(std::lround(centre + half)), 0, 99)};
+}
+
+std::pair<int, int> own_potential_range(const World& w, const std::string& team, const Player& p)
+{
+    if (w.fogOff) return {static_cast<int>(p.overallPotential), static_cast<int>(p.overallPotential)};
+    const double centre = believed(w, team, p).potential;
+    const double half = potential_width(w.fog, p, known_pct(w, team, p, TrFootball), true, false) / 2.0;
+    const int lo = std::max(own_overall_range(w, team, p).first, static_cast<int>(std::lround(centre - half)));
+    return {std::clamp(lo, 0, 99), std::clamp(std::max(lo, static_cast<int>(std::lround(centre + half))), 0, 99)};
+}
+
+std::string range_text(std::pair<int, int> r)
+{
+    return r.first == r.second ? std::to_string(r.first) : std::to_string(r.first) + "-" + std::to_string(r.second);
+}
+
+std::string shown_overall_text(const World& w, const Player& p)
+{
+    if (!w.userTeam.empty() && p.teamId == w.userTeam) return range_text(own_overall_range(w, w.userTeam, p));
+    return std::to_string(shown_overall(w, p));
+}
+
+std::string shown_potential_text(const World& w, const Player& p)
+{
+    if (!w.userTeam.empty() && p.teamId == w.userTeam) return range_text(own_potential_range(w, w.userTeam, p));
+    return std::to_string(shown_potential(w, p));
+}
+
+double public_overall(const World& w, const Player& p)
+{
+    if (w.fogOff) return p.overall;
+    const FogSettings& fs = w.fog;
+    const double floor = public_floor(w, p, TrFootball);
+    const KeyedNoise kn{w.seed ^ Rng::hash("belief/public/" + std::to_string(w.year.season))};
+    const double sd = others_half_width(fs, floor) * 0.5 * (fs.skillHigh - 0.5 * fs.skillSpan); // an average judge (10 of 20)
+    return std::clamp(p.overall + kn.gauss(p.id + "/o") * sd, 0.0, 99.0);
+}
+
+bool seen_as_star(const World& w, const std::string& team, const Player& p)
+{
+    return (team.empty() ? public_overall(w, p) : believed(w, team, p).overall) >= 85.0 - 1e-9;
 }
 
 Belief believed(const World& w, const std::string& team, const Player& p)
