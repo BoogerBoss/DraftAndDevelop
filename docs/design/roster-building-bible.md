@@ -41,6 +41,15 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   - **One definitive roster-minimum table** (Rob 2026-12-12, overnight Q5): two tables exist today and disagree -
     data/depth charts.json `staffMinimums` (the staff's chart: Edge 4, LB 5, no FB) and data/roster policy.json
     `minimumByGroup` (the AI's roster: Edge 3, LB 4, FB 1). Settle one table here, with its values, for both readers.
+  - **The depth chart, defined in full here** (Rob 2026-12-12: "we will fully define depth chart there"). Start with
+    this bug: on a game day the head coach is meant to cover your injured starters "from your order" (depth.h; Rob
+    2026-12-07), but the code doesn't move your #2 up. In `build_depth_chart` (mgmt/src/depth.cpp) your order becomes
+    pins at their old ranks, the hurt starter is left out, and a pin is only placed once the list reaches its rank, so
+    the #2's rank-1 pin waits while the spot is empty. The spot is then filled as an Auto pick (the staff's best grade,
+    with the incumbent margin, the young-player bonus and the rookie wait), and only then does your #2 go in behind.
+    Usually the pick is your #2, but not always. The same holds for AI clubs' pins. Home's starters panel (Q7, mgmt/m2
+    3af3b0a) shows your #2 starting, so the two can differ. Not fixed: settle the rule here first (does the next man in
+    your order start, or does the head coach pick?), then fix the code to match.
   - #114 cut-down keeps 3 special teamers in total, not one each of K, P and LS (week-1 teams short a long snapper, punter or kicker): fixed by #114 point 2, position ranges.
 
 ### Measures
@@ -138,3 +147,4 @@ None yet; this bible's code list starts with its first Locked branch.
 
 - 2026-12-09: created as a stub (00-systems #197).
 - 2026-12-10: reshaped to the bible layout (Rob).
+- 2026-12-12: the depth chart to be defined in full here, starting with the game-day cover bug (Rob).
