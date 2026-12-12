@@ -187,7 +187,8 @@ double plan_odds(const World& w, const std::string& team, const World::PlanMove&
         const DraftPick* pk = next_pick(w, team);
         if (!pk) return 0;
         const int rank = consensus_rank(w, m.playerId);
-        const int at = pk->number > 0 ? pk->number : pk->round * 32 - 16;
+        const int n = std::max(1, static_cast<int>(w.L.teams.size())); // the league's size (was 32 for every league)
+        const int at = pk->number > 0 ? pk->number : pk->round * n - n / 2;
         if (rank <= 0) return 0.9; // off the public board: he'll be there
         return std::clamp(logistic((rank - at) / num(O, "draftSpread", 8.0)), 0.02, 0.98);
     }

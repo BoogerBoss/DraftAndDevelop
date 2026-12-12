@@ -614,7 +614,7 @@ void fa_late(World& w)
     const int day = fa_day(w);
     const int active = F(w).at("activeDays").get<int>();
     if (day <= active || (day - active) % L.value("everyDays", 7) != 0) return;
-    const int until = L.value("untilWeek", 4);
+    const int until = L.value("untilWeek", 8);
     const int end = static_cast<int>(w.year.weekGames.size()) >= until ? w.year.weekGames[static_cast<std::size_t>(until - 1)] : w.year.day_of("cutdown") + 28;
     if (w.today > end) return;
     const int s = cap_season(w);

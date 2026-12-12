@@ -266,7 +266,7 @@
   // when another role in his group would grade `retrainGain`+ better at full proficiency. Quality =
   // positionCoach x his position coach's coaching ratings / 20 + coordinator x his coordinator's side rating /
   // 20, x capacity / load when his position coach has more than `coachCapacity` players assigned. Retraining
-  // adds retrainPerWeek x quality x (0.5 + learning / 100) proficiency points a week at the new role (from
+  // adds retrainPerWeek x quality x (0.5 + learning / 21; learning a 1-20 trait) proficiency points a week at the new role (from
   // field sessions, x participation).
   "individual": { "maxAge": 25, "minHeadroom": 4, "retrainGain": 2, "retrainPerWeek": 3.0, "positionCoach": 0.6, "coordinator": 0.4, "coachCapacity": 14 },
 
