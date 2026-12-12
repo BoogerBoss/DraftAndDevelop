@@ -489,16 +489,21 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 	TSharedRef<SWidget> Week = SNew(SFootballTile).Padding(13)[Days];
 
 	// --- the depth chart: who starts Sunday, and who's in for the hurt
-	static const std::set<std::string> Offence = {"QB", "RB", "FB", "WR", "TE", "OL", "OT", "OG", "C"};
+	// Rob 2026-12-12: the starters are your depth chart's spots (base packages, K and P): the lineup the game plays
 	TSharedRef<SFitBox> Side[2] = {SNew(SFitBox), SNew(SFitBox)};
 	for (const ui::Starter& S : W.starters)
 	{
 		TSharedRef<SHorizontalBox> R = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[GroupChip(S.group)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[RatingPill(S.plays.overall)]
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(S.plays.name)];
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Chip(S.slot, GroupColour(S.group), Text, 46, 11)];
+		if (S.open)
+			R->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(S.plays.name, 15, EWeight::Regular, Warn)];
+		else
+		{
+			R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[RatingPill(S.plays.overall)];
+			R->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(S.plays.name)];
+		}
 		if (!S.forHurt.empty()) R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)[Chip("for " + S.forHurt, Mix(FootballUI::Tile, Bad, 0.35f), Text, 0, 11)];
-		Side[Offence.count(S.group) ? 0 : 1]->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(27)[R]];
+		Side[S.side == "offence" ? 0 : 1]->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(27)[R]];
 	}
 	TSharedRef<SWidget> Depth = Panel("Depth chart: Sunday's starters", {"Depth chart  >", To(N, "Team", "Depth chart")},
 		SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.f).Padding(0, 0, 12, 0)[Side[0]] + SHorizontalBox::Slot().FillWidth(1.f)[Side[1]]);

@@ -106,9 +106,13 @@ struct PracticeDay {
     std::string focus;   // sample: "third down, red zone"
 };
 struct Starter {
-    std::string group;
-    PlayerLine plays;      // who starts Sunday (the best healthy one)
+    std::string group;     // the player's group ("" when the spot is open)
+    std::string package;   // the chart package the spot is read from (the side's base, or special)
+    std::string slot;      // the chart spot: QB, LT, WR1, DE1, MIKE, K
+    std::string side;      // offence | defence | special
+    PlayerLine plays;      // who starts Sunday: the first healthy player in the spot's chart order
     std::string forHurt;   // the hurt starter's last name when a backup starts for him
+    bool open = false;     // nobody in the spot's order can play: the head coach picks on game day
 };
 struct LinkRow {
     std::string icon;      // "trades", "free_agents", "waivers", "hiring", "draft"
