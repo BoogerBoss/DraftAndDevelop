@@ -7,6 +7,7 @@
 
 #include "footballmgmt/data.h"
 #include "footballmgmt/rules.h"
+#include "footballmgmt/save_fwd.h"
 
 namespace fmgmt {
 
@@ -117,6 +118,7 @@ struct League {
 
 private:
     friend League load_league_config(const DataDir& dir, const Json& cfg);
+    template <class, class> friend struct saveio::Io; // M1 saves write the indexes too
     std::map<std::string, int> teamIndex_, cityIndex_, divisionIndex_, conferenceIndex_;
 };
 

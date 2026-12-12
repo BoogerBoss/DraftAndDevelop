@@ -482,6 +482,10 @@ public:
     std::uint64_t fingerprint() const;  // every player's team, status and ratings, the day and the log length
 
 private:
+    friend struct SessionSnapshot; // M1 saves (save.cpp)
+    struct LoadTag {};
+    GameSession(const SessionOptions& opt, const DataDir& dir, LoadTag); // a load fills it (save.cpp)
+    void wire();                         // the engine and the World's hooks into this session
     void journal(Json entry);
     Stop run_days(int endDay);           // advance()'s loop; endDay >= 0: a replay, stop exactly there
     void after_day();                    // to-dos, expiring offers, the staff log
@@ -530,5 +534,8 @@ private:
     bool draft_rounds_today(int& first, int& last) const;
     std::string run_draft(const std::function<bool(const DraftPick&)>& stop);
 };
+
+// M1 saves: the saved World fields where two Worlds differ (tests: a loaded game against the one it was saved from)
+std::vector<std::string> snapshot_diff(World& a, World& b);
 
 } // namespace fmgmt

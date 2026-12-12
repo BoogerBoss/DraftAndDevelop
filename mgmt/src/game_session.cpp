@@ -103,6 +103,14 @@ bool has_event(const World& w, int day, const char* id)
 //      journalled command), so a version-1 save steps up unchanged.
 constexpr int kSaveVersion = 2;
 
+} // namespace
+// M1 whole-World saves (save.cpp)
+bool is_snapshot_save(const std::string& bytes);
+Json snapshot_header(const std::string& bytes);
+std::string snapshot_write(GameSession& s, const Json& header);
+std::unique_ptr<GameSession> snapshot_read(const std::string& bytes, std::string& error, const DataDir& dir);
+namespace {
+
 // Steps a save up to kSaveVersion; "" or why not (a save from a newer game).
 std::string migrate_save(Json& j)
 {
@@ -281,21 +289,31 @@ GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(o
     seatTeam_ = team_;
     w().teams.at(team_).depth.owned = true; // your depth chart: kept as you set it (Rob 2026-12-07)
     w().teams.at(team_).activesOwned = true; // your game-day 48 (Rob 2026-12-08)
-    engine_.fast = opt.fast;
-    engine_.threads = opt.threads;
-    if (opt.simGames) engine_.install(w());
-    w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
-    w().threeTeamGate = [this](World& world, const ThreeTeamDeal& d) { return gate3(world, d); };
-    w().planHook = [this](World&, int week) { apply_plan(week); };
-    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && fa_held(id); };
-    w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
-    w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
+    wire();
     logCursor_ = w().log.size();
     timelineCursor_ = w().timeline.size();
     floorSeason_ = w().year.season;
     for (const Player* p : w().on_team(team_, Status::Roster))
         if (w().injured(*p)) hurt_.insert(p->id);
     stop_ = {StopKind::Start, w().today, false, day_name(w().today) + ": your league begins (" + w().L.team(team_).fullName + ")"};
+}
+
+void GameSession::wire()
+{
+    engine_.fast = opt_.fast;
+    engine_.threads = opt_.threads;
+    if (opt_.simGames) engine_.install(w());
+    w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
+    w().threeTeamGate = [this](World& world, const ThreeTeamDeal& d) { return gate3(world, d); };
+    w().planHook = [this](World&, int week) { apply_plan(week); };
+    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && fa_held(id); };
+    w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
+    w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
+}
+
+GameSession::GameSession(const SessionOptions& opt, const DataDir& dir, LoadTag) : opt_(opt), dir_(dir)
+{
+    fr_ = std::make_unique<Franchise>(dir_, Franchise::Empty{});
 }
 
 GameSession::~GameSession()
@@ -2408,12 +2426,15 @@ std::string GameSession::save(const std::string& path) const
             check["summary"] = part + " · " + r.record() + ", " + std::to_string(n) + suf + " in the " +
                                w().L.division(w().L.team(team_).divisionId).name;
         }
-        Json j = {{"format", "football-proto-save"}, {"version", kSaveVersion}, {"options", opts}, {"journal", journal_}, {"check", check}};
+        // M1: the whole World (a snapshot; the header is what a load list reads). The save starts the World's caches
+        // cold, which changes nothing a game reads (the saved game and the loaded one go on the same).
+        Json j = {{"format", "football-save"}, {"version", 3}, {"options", opts}, {"check", check}, {"commands", journal_.size()}};
+        const std::string bytes = snapshot_write(const_cast<GameSession&>(*this), j);
         const std::string tmp = path + ".tmp";
         {
             std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
             if (!f) return "can't write " + path;
-            f << j.dump(1);
+            f.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
             if (!f) return "can't write " + path;
         }
         std::remove(path.c_str());
@@ -2433,7 +2454,21 @@ SaveInfo GameSession::peek(const std::string& path)
         if (!f) return out;
         std::stringstream ss;
         ss << f.rdbuf();
-        const Json j = Json::parse(ss.str());
+        const std::string bytes = ss.str();
+        if (is_snapshot_save(bytes)) {
+            const Json h = snapshot_header(bytes);
+            const Json& c = h.at("check");
+            out.ok = true;
+            out.date = c.value("date", "");
+            out.team = c.value("teamName", "");
+            out.teamId = c.value("team", "");
+            out.summary = c.value("summary", "");
+            out.config = h.at("options").value("config", "");
+            out.day = c.value("day", 0);
+            out.commands = h.value("commands", 0);
+            return out;
+        }
+        const Json j = Json::parse(bytes);
         if (j.value("format", "") != "football-proto-save") return out;
         const Json& c = j.at("check");
         out.ok = true;
@@ -2463,7 +2498,20 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
         }
         std::stringstream ss;
         ss << f.rdbuf();
-        j = Json::parse(ss.str());
+        const std::string bytes = ss.str();
+        if (is_snapshot_save(bytes)) {
+            auto s = snapshot_read(bytes, error, dir);
+            if (!s) return nullptr;
+            // the save checks itself: every player's team, status and ratings, the day and the log length
+            const Json h = snapshot_header(bytes);
+            if (std::to_string(s->fingerprint()) != h.at("check").value("fingerprint", std::string())) {
+                error = "the league came out differently from the save (the save is damaged)";
+                return nullptr;
+            }
+            if (day) day->store(s->w().today);
+            return s;
+        }
+        j = Json::parse(bytes);
     } catch (const std::exception& e) {
         error = std::string("not a save: ") + e.what();
         return nullptr;

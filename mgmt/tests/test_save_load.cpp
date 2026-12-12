@@ -2,6 +2,7 @@
 // them and checks the league came out the same.
 #include <doctest/doctest.h>
 
+#include <chrono>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -194,6 +195,7 @@ TEST_CASE("save and load: the booth's season memory from a game you played comes
         return b;
     };
     s.advance(); // game day
+    through_holds(s); // the chart's holes and the 48, as the game-day gates need (Rob 2026-12-08)
     s.advance(); // the recap
     s.engine().mine = nullptr;
     s.engine().human = nullptr;
@@ -208,10 +210,18 @@ TEST_CASE("save and load: the booth's season memory from a game you played comes
     CHECK(l->w().boothSaid == s.w().boothSaid);
     for (const std::string& k : told) CHECK(l->w().boothSaid.count(k) == 1);
     // and one more game on both: the memory still matches
+    auto same = [&](const char* when) {
+        std::string d;
+        for (const auto& f : snapshot_diff(s.w(), l->w())) d += f + " ";
+        CHECK_MESSAGE(d.empty(), when, ": ", d);
+    };
+    same("after the load");
     s.advance();
     l->advance();
+    same("one Continue on");
     s.advance();
     l->advance();
+    same("two Continues on");
     CHECK(l->w().boothSaid == s.w().boothSaid);
     CHECK(l->fingerprint() == s.fingerprint());
     std::remove(path.c_str());
@@ -224,9 +234,9 @@ TEST_CASE("save and load: a save that doesn't match this game is refused, and sa
     const std::string path = temp_file("fsim_save_bad.json");
     REQUIRE(s.save(path).empty());
     std::string text = read_all(path);
-    const auto at = text.find("\"fingerprint\": \"");
+    const auto at = text.find("\"fingerprint\":\""); // the save's header (M1: before the World's snapshot)
     REQUIRE(at != std::string::npos);
-    text[at + 16] = text[at + 16] == '1' ? '2' : '1';
+    text[at + 15] = text[at + 15] == '1' ? '2' : '1';
     write_all(path, text);
     std::string err;
     CHECK(!GameSession::load(path, err));
@@ -568,4 +578,43 @@ TEST_CASE("free agency's opening: real cap room, and the best free agents draw b
     MESSAGE("over twelve leagues: " << contested << " of " << players << " contested, " << static_cast<double>(teams) / players << " teams a player");
     CHECK(contested * 3 >= players);             // at least a third drew more than one bid
     CHECK(teams * 4 >= 7 * players);             // 1.75 teams a player on average
+}
+
+
+TEST_CASE("M1 whole-World save: two seasons on, a save loads in seconds and both games go on the same, field for field [slow]")
+{
+    GameSession s(opts(8120));
+    const int season0 = s.w().year.season;
+    // the first season to its end, the draft and into the second (the staff decide everything)
+    while (s.w().year.season < season0 + 1) s.fast_forward(s.w().today + 30);
+    s.fast_forward(first_game_day(s) + 30); // October of the second season
+    REQUIRE(s.w().year.season == season0 + 1);
+    REQUIRE(!s.w().history.empty()); // the first season is kept: standings, results, the champion
+
+    const std::string path = temp_file("fsim_save_m1.sav");
+    const auto t0 = std::chrono::steady_clock::now();
+    REQUIRE(s.save(path).empty());
+    const auto t1 = std::chrono::steady_clock::now();
+    std::string err;
+    auto l = GameSession::load(path, err);
+    const auto t2 = std::chrono::steady_clock::now();
+    REQUIRE_MESSAGE(l, err);
+    const double saveS = std::chrono::duration<double>(t1 - t0).count(), loadS = std::chrono::duration<double>(t2 - t1).count();
+    MESSAGE("save " << saveS << " s, load " << loadS << " s, " << std::filesystem::file_size(path) / 1024 << " KB");
+    CHECK(loadS < 10.0);
+    CHECK(l->w().history.size() == s.w().history.size());
+    CHECK(l->engine().seasonStats.size() == s.engine().seasonStats.size());
+    auto same = [&](const char* when) {
+        std::string d;
+        for (const auto& f : snapshot_diff(s.w(), l->w())) d += f + " ";
+        CHECK_MESSAGE(d.empty(), when, ": ", d);
+        CHECK(l->fingerprint() == s.fingerprint());
+    };
+    same("after the load");
+    // to the end of the second season and its draft: the same league on both
+    const int end = s.w().year.day_of("season_end") + 60;
+    s.fast_forward(end);
+    l->fast_forward(end);
+    same("the second season played out");
+    std::remove(path.c_str());
 }
