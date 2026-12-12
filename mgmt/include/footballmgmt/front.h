@@ -260,6 +260,9 @@ struct FrontView {
 
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
+    // Rob 2026-12-12: the game is today but your depth chart has empty starting spots: Play asks first (fill them, or
+    // hand the chart to the head coach and play: play_game(true)). "" when nothing holds it.
+    std::string playHold;
     std::string matchup;        // today's game: "Week 3: Chicago Bears at Dallas Cowboys"
     std::string matchupLine;    // #126: its line ("" with lines off), and where it opened ("opened Skyline -2.5")
     std::string matchupOpen;
@@ -356,7 +359,7 @@ public:
     void sim_game();                      // Home's "Sim the game": sims past your next game
     // Game day: Continue, but your game comes out to the engine (take_match) instead of the sim playing it. The other
     // games are simmed meanwhile; once your game is finished the day ends and the Continue goes on to the recap.
-    void play_game();
+    void play_game(bool handChartToHeadCoach = false); // true: your chart's empty spots go to the head coach first
     // M2: game day, watched: the sim plays your game (as Sim the game would), and the view's replay carries it - the
     // scoreboard, drives, play-by-play and the booth - for the game-day page to play back. Watch only.
     void watch_game();

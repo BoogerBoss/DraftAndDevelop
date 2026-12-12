@@ -491,6 +491,19 @@ TEST_CASE("M2 watch: your game through the sim, played back - the scoreboard, dr
         CHECK(d.lastPlay >= d.firstPlay);
         tds += d.result == "Touchdown";
     }
+    // the scoring summary at the final: its points add up to the final score, in order, each with its words
+    std::array<int, 2> summed{};
+    int lastPlay = -1;
+    for (const auto& sc : scoring_summary(r)) {
+        CHECK(sc.points > 0);
+        CHECK(sc.play > lastPlay - 1);
+        CHECK(!sc.text.empty());
+        lastPlay = sc.play;
+        summed[static_cast<std::size_t>(sc.team)] += sc.points;
+        CHECK(sc.score == summed);
+    }
+    CHECK(summed == r.final);
+    MESSAGE("scoring summary: " << scoring_summary(r).size() << " scores");
     // every play has words; booth lines point at real plays
     for (const auto& p : r.plays) CHECK(!p.text.empty());
     for (const auto& l : r.lines) CHECK(l.play < int(r.plays.size()));

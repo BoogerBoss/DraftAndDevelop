@@ -376,7 +376,16 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 		const bool bFree = Fr && !V.busy;
 		if (bDay)
 		{
-			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
+			if (V.canPlay && !V.playHold.empty())
+			{
+				// Rob 2026-12-12: Play asks first when your depth chart has empty starting spots - fill them, or the head
+				// coach takes the chart (he fills them) and the game starts
+				auto Go = N.Go;
+				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Fill the depth chart  >", true, bFree, [Go] { if (Go) Go("Team", "Depth chart"); })];
+				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Head coach fills it, play  >", false, bFree, [Fr] { Fr->play_game(true); })];
+			}
+			else
+				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
 			// M2: watch it (the sim plays it; the replay at your speed) or the result now
 			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Watch the game  >", false, bFree, [Fr] { Fr->watch_game(); })];
 			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", false, bFree, [Fr] { Fr->sim_game(); })];
@@ -387,7 +396,8 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Watch the game  >", false, bFree, [Fr] { Fr->watch_game(); })];
 			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", false, bFree, [Fr] { Fr->sim_game(); })];
 		}
-		const std::string Note = bDay ? "You play it in 3D; back here when it's over"
+		const std::string Note = bDay && V.canPlay && !V.playHold.empty() ? V.playHold
+							   : bDay ? "You play it in 3D; back here when it's over"
 									  : "Practice runs as planned; your staff handle anything that comes up on the way";
 		Hero = SNew(SBorder).BorderImage(Rounded(FootballUI::Tile, 6, Edge, 1)).Padding(0)
 			[

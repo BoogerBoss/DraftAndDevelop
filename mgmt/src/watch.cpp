@@ -284,4 +284,19 @@ GameReplay build_replay(const World& w, const SimMatch& m, const fsim::Game& gam
     return rp;
 }
 
+std::vector<ReplayScore> scoring_summary(const GameReplay& r)
+{
+    std::vector<ReplayScore> out;
+    std::array<int, 2> before{};
+    for (std::size_t i = 0; i < r.plays.size(); ++i) {
+        const ReplayPlay& p = r.plays[i];
+        for (int side = 0; side < 2; ++side) {
+            const int pts = p.score[static_cast<std::size_t>(side)] - before[static_cast<std::size_t>(side)];
+            if (pts > 0) out.push_back({static_cast<int>(i), p.quarter, p.clock, side, pts, p.text, p.score});
+        }
+        before = p.score;
+    }
+    return out;
+}
+
 } // namespace fmgmt

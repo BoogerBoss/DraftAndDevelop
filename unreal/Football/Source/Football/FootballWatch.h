@@ -37,6 +37,7 @@ private:
 	double PlaySeconds(int Play) const; // how long a play stays up at 1x
 	TSharedRef<SWidget> BuildScoreboard();
 	TSharedRef<SWidget> BuildPlays();
+	TSharedRef<SWidget> BuildScoring(); // at the final: every score in order
 	TSharedRef<SWidget> BuildBooth();
 	TSharedRef<SWidget> BuildDrives();
 	TSharedRef<SWidget> BuildButtons();

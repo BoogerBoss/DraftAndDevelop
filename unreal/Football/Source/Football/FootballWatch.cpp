@@ -189,6 +189,35 @@ TSharedRef<SWidget> SFootballWatch::BuildPlays()
 	return B;
 }
 
+TSharedRef<SWidget> SFootballWatch::BuildScoring()
+{
+	TSharedRef<SVerticalBox> B = SNew(SVerticalBox);
+	const auto Scores = fmgmt::scoring_summary(*R);
+	if (Scores.empty()) B->AddSlot().AutoHeight()[Label("No scoring", 15, EWeight::Regular, Muted)];
+	int Quarter = 0;
+	for (const auto& S : Scores)
+	{
+		if (S.quarter != Quarter)
+		{
+			Quarter = S.quarter;
+			B->AddSlot().AutoHeight().Padding(0, Quarter == Scores.front().quarter ? 0 : 6, 0, 4)[Caps(Quarter >= 5 ? std::string("Overtime") : "Quarter " + std::to_string(Quarter), Muted, 11)];
+		}
+		const std::string Tally = R->abbr[1] + " " + std::to_string(S.score[1]) + "  -  " + R->abbr[0] + " " + std::to_string(S.score[0]);
+		B->AddSlot().AutoHeight().Padding(0, 0, 0, 8)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 10, 0)[SNew(SBox).WidthOverride(44)[Label(R->abbr[size_t(S.team)], 14, EWeight::Bold, S.team == R->you ? Accent : Text)]]
+				+ SHorizontalBox::Slot().FillWidth(1.f)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()[Label(ClockText(S.quarter, S.clock) + "   " + Tally, 12, EWeight::Regular, Muted)]
+						+ SVerticalBox::Slot().AutoHeight()[Label(S.text, 14, EWeight::Regular, Text, true)]
+					]
+			];
+	}
+	return B;
+}
+
 TSharedRef<SWidget> SFootballWatch::BuildBooth()
 {
 	TSharedRef<SVerticalBox> B = SNew(SVerticalBox);
@@ -258,7 +287,7 @@ void SFootballWatch::Rebuild()
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(0, 12)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0, 0, 12, 0)[Panel("Play-by-play", BuildPlays())]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0, 0, 12, 0)[IsOver() ? Panel("Scoring summary", BuildScoring()) : Panel("Play-by-play", BuildPlays())]
 				+ SHorizontalBox::Slot().FillWidth(1.f)
 					[
 						SNew(SVerticalBox)

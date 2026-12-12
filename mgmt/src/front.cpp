@@ -617,10 +617,11 @@ struct Front::Impl {
             v.pageNoteId = pageNoteId;
         }
 
-        if (chosen && (s->stop().kind == StopKind::GameDay || s->stop().kind == StopKind::CheckIn)) { // the check-in is on game day too
+        if (chosen && (s->stop().kind == StopKind::GameDay || s->stop().kind == StopKind::CheckIn || s->stop().kind == StopKind::DepthChart)) { // the check-in is on game day too
             const GameSession::NextGame ng = s->next_game();
             if (ng.week > 0 && ng.day == w.today) {
                 v.canPlay = true;
+                if (s->stop().kind == StopKind::DepthChart) v.playHold = s->stop().label; // Play asks first (Rob 2026-12-12)
                 v.matchup = matchup(ng);
                 v.matchupLine = ng.line; // #126
                 v.matchupOpen = ng.lineOpen;
@@ -736,11 +737,16 @@ void Front::sim_game()
     });
 }
 
-void Front::play_game()
+void Front::play_game(bool handChartToHeadCoach)
 {
-    p_->push("Game day: getting your game ready", [this] {
+    p_->push("Game day: getting your game ready", [this, handChartToHeadCoach] {
         if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
         GameSession& s = *p_->s;
+        // your chart's empty starting spots: Play asked first; "hand it to the head coach" fills them (he keeps the chart)
+        if (s.stop().kind == StopKind::DepthChart) {
+            if (!handChartToHeadCoach) throw std::runtime_error(s.stop().label);
+            s.delegate_depth(true);
+        }
         const GameSession::NextGame ng = s.next_game();
         if (s.stop().kind != StopKind::GameDay || ng.week == 0 || ng.day != s.w().today) throw std::runtime_error("no game of yours today");
         const std::string me = s.team(), title = p_->matchup(ng);

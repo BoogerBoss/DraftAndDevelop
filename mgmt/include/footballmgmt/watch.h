@@ -65,6 +65,19 @@ struct GameReplay {
 GameReplay build_replay(const World& w, const SimMatch& m, const fsim::Game& game, const SimBoxScore& box,
                         const fcall::RuleSet* rules, fcall::BoothInfo info);
 
+// The scoring summary shown at the final (Rob 2026-12-12): every score in order, who scored it (the side whose points
+// went up, so a defensive score or a safety goes to the defence), what it was and the score after it.
+struct ReplayScore {
+    int play = 0;              // index into plays
+    int quarter = 1;
+    double clock = 0;
+    int team = 0;              // 0 home, 1 away: the side that scored
+    int points = 0;
+    std::string text;          // the play's line
+    std::array<int, 2> score{}; // [home, away] after it
+};
+std::vector<ReplayScore> scoring_summary(const GameReplay& r);
+
 // A drive's result in words, and one play's line (exposed for the tests)
 std::string replay_play_text(const World& w, const SimBoxScore& box, const fsim::PlayRecord& r);
 
