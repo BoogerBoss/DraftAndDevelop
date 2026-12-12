@@ -1017,3 +1017,29 @@ TEST_CASE("punts read the punter's punt ratings, field goals and kickoffs the ki
     CHECK(strong > weak + 1);
     CHECK(std::abs(strong_kicker - strong) < 1.5); // the kicker's ratings aren't the punter's
 }
+
+TEST_CASE("M2 the game plan's pass rate calls the offence: the same games, a pass-first plan throws clearly more than a run-first one [slow]")
+{
+    Lab L;
+    const std::string a = L.w.L.teams[0].id, b = L.w.L.teams[1].id;
+    auto share = [&](double rate) {
+        GamePlan gp;
+        gp.season = L.w.year.season;
+        gp.passRate = rate;
+        auto& plans = L.w.teams.at(a).plans;
+        plans.clear();
+        plans.push_back(gp);
+        int pass = 0, run = 0;
+        for (std::uint64_t seed = 1; seed <= 16; ++seed) {
+            const SimBoxScore g = play_sim_game(L.w, req(L.w, a, b, seed), true);
+            pass += g.stats[0].pass_att + g.stats[0].sacks;
+            run += g.stats[0].rush_att;
+        }
+        return double(pass) / double(pass + run);
+    };
+    const double hi = share(0.70), mid = share(kPlanNeutralPassRate), lo = share(0.40);
+    MESSAGE("pass share over 16 games: plan 0.70 -> " << hi << ", plan 0.55 -> " << mid << ", plan 0.40 -> " << lo);
+    CHECK(hi > mid);
+    CHECK(mid > lo);
+    CHECK(hi - lo > 0.06);
+}
