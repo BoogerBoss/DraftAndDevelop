@@ -20,7 +20,7 @@ for TAG in [b.strip().upper() for b in os.environ.get("MESHY_BODIES", "WR,RB,LB"
     ui.skeletal_mesh_import_data.set_editor_property("convert_scene", True)
     ui.skeletal_mesh_import_data.set_editor_property("import_morph_targets", False)
     t = unreal.AssetImportTask()
-    t.filename = f"E:/football/art/player_meshy/fbx/SKM_Meshy{TAG}.fbx"
+    t.filename = f"D:/football/art/player_meshy/fbx/SKM_Meshy{TAG}.fbx"
     t.destination_path, t.destination_name = "/Game/Art/MeshyPlayer", f"SKM_Meshy{TAG}"
     t.automated, t.replace_existing, t.save, t.options = True, True, False, ui
     at.import_asset_tasks([t])

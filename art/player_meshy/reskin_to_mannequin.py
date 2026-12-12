@@ -1,7 +1,7 @@
 """Re-skins the Meshy player onto the UE5 mannequin skeleton (SK_Mannequin, 88 bones), so it plays every clip the
 game has: the mannequin's locomotion, the contact set, the QB drops and throw.
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/reskin_to_mannequin.py -- <abs art/player_meshy> [body]
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/reskin_to_mannequin.py -- <abs art/player_meshy> [body]
 
 body: player (default; source/meshy_player.fbx -> fbx/SKM_MeshyPlayer.fbx), or wr / rb / ... (source/meshy_<body>_rigged.fbx
 -> fbx/SKM_Meshy<BODY>.fbx). Two rigs are read: the first player's 24-bone rig (mitten hands), and Meshy's Auto-Rig

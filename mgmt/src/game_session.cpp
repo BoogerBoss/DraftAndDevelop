@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cctype>
 #include <cstring>
 #include <fstream>
 #include <set>
@@ -446,6 +447,7 @@ Stop GameSession::run_days(int endDay)
     for (int guard = 0; guard < 800; ++guard) {
         prepare_game_day(); // your game day's morning (the doctor's report) before anything holds or plays (replays too)
         if (endDay >= 0 && w().today >= endDay) break; // a replay of a Continue that was stopped there
+        if (cancelled()) break;                         // a load called off
         if (endDay < 0) {
             if (const Stop g = depth_gate(w().today); g.kind != StopKind::None) { s = g; break; } // held until the holes are filled or delegated
             if (const Stop a = actives_gate(w().today); a.kind != StopKind::None) { s = a; break; } // held until your 48 are set
@@ -485,7 +487,7 @@ Stop GameSession::fast_forward(int day)
     stop_request = false;
     const int target = day;
     if (replaying_ && replayEnd_ >= 0) day = std::min(day, replayEnd_); // a replay of one that was stopped early
-    while (w().today < day && (replaying_ || !stop_request.exchange(false))) {
+    while (w().today < day && !cancelled() && (replaying_ || !stop_request.exchange(false))) {
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -1910,6 +1912,16 @@ std::string GameSession::save(const std::string& path) const
                      {"fast", opt_.fast}, {"offerDays", opt_.offerDays}, {"build", opt_.build}};
         Json check = {{"day", w().today}, {"date", date_label(w().today)}, {"team", team_}, {"teamName", w().L.team(team_).fullName},
                       {"log", w().log.size()}, {"fingerprint", std::to_string(fingerprint())}};
+        if (!team_.empty()) {
+            // where the season stands, for the save lists: "Regular · 4-4, 1st in the Capital" (read back by peek only)
+            const TeamRecord& r = standings_now().of(team_);
+            const int n = r.divRank, m100 = n % 100, m10 = n % 10;
+            const char* suf = (m100 >= 11 && m100 <= 13) ? "th" : m10 == 1 ? "st" : m10 == 2 ? "nd" : m10 == 3 ? "rd" : "th";
+            std::string part = w().part();
+            if (!part.empty()) part[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(part[0])));
+            check["summary"] = part + " · " + r.record() + ", " + std::to_string(n) + suf + " in the " +
+                               w().L.division(w().L.team(team_).divisionId).name;
+        }
         Json j = {{"format", "football-proto-save"}, {"version", kSaveVersion}, {"options", opts}, {"journal", journal_}, {"check", check}};
         const std::string tmp = path + ".tmp";
         {
@@ -1941,6 +1953,8 @@ SaveInfo GameSession::peek(const std::string& path)
         out.ok = true;
         out.date = c.value("date", "");
         out.team = c.value("teamName", "");
+        out.teamId = c.value("team", "");
+        out.summary = c.value("summary", "");
         out.config = j.at("options").value("config", "");
         out.day = c.value("day", 0);
         out.commands = static_cast<int>(j.at("journal").size());
@@ -1950,7 +1964,8 @@ SaveInfo GameSession::peek(const std::string& path)
     return out;
 }
 
-std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::string& error, const DataDir& dir, std::atomic<int>* day)
+std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::string& error, const DataDir& dir, std::atomic<int>* day,
+                                               const std::atomic<bool>* cancel)
 {
     error.clear();
     Json j;
@@ -2004,7 +2019,12 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             s->engine_.human = [self](const SimMatch& m) { return self->played_.at(m.request.id); };
         }
         s->replaying_ = true;
+        s->cancel_ = cancel;
         for (const auto& e : journal) {
+            if (s->cancelled()) {
+                error = "load cancelled";
+                return nullptr;
+            }
             const std::string op = e.value("op", "");
             if (op != "played" && op != "advance" && op != "fast_forward" && s->w().today != e.value("day", s->w().today)) {
                 error = "the save went differently by " + date_label(e.value("day", 0)) + " (the game has changed since it was saved)";
@@ -2077,12 +2097,13 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
                 error = "unknown command in the save: " + op;
                 return nullptr;
             }
-            if (s->stop_request.load()) {
-                error = "load stopped";
+            if (s->stop_request.load() || s->cancelled()) {
+                error = s->cancelled() ? "load cancelled" : "load stopped";
                 return nullptr;
             }
         }
         s->replaying_ = false;
+        s->cancel_ = nullptr;
         s->engine_.mine = nullptr;
         s->engine_.human = nullptr;
         s->played_.clear();

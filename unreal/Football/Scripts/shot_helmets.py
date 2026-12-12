@@ -4,7 +4,7 @@ the mesh's component space, made relative to the head bone's reference pose and 
 
   UnrealEditor.exe Football.uproject "-ExecCmds=py <this file>" -windowed -ResX=1280 -ResY=720
     -ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False
-Writes E:/football/art/player_meshy/shots/unreal_helmets_front.png and _side.png (env SHOT_NAME, SHOT_DZ, SHOT_DIST:
+Writes D:/football/art/player_meshy/shots/unreal_helmets_front.png and _side.png (env SHOT_NAME, SHOT_DZ, SHOT_DIST:
 other names and framings) and quits. Throwaway level; saves nothing.
 """
 import json
@@ -12,11 +12,11 @@ import os
 import time
 import unreal
 
-SHOTS = "E:/football/art/player_meshy/shots/"
+SHOTS = "D:/football/art/player_meshy/shots/"
 NAME = os.environ.get("SHOT_NAME", "unreal_helmets")     # shots <NAME>_front.png / _side.png
 DZ = float(os.environ.get("SHOT_DZ", "2"))                # camera height from the WR's head bone, cm (-45: the chest)
 DIST = float(os.environ.get("SHOT_DIST", "520"))          # camera distance, cm
-FIT = json.load(open("E:/football/art/player_meshy/fbx/helmet_fit.json"))
+FIT = json.load(open("D:/football/art/player_meshy/fbx/helmet_fit.json"))
 BODIES = ["WR", "RB", "LB"]
 IDLE = "/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle"
 HELMET = "/Game/Art/Equipment/Helmet/SM_FootballHelmet"

@@ -2,7 +2,7 @@
 bar, and the maker's logos (the swoosh, the league shield), so the game's own numbers can go on and nothing branded
 shows.
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/clean_decals.py -- <abs art/player_meshy> [preview]
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/clean_decals.py -- <abs art/player_meshy> [preview]
 
 Reads textures/raw/T_Player_Mask.png and T_Player_Shade.png (make_team_masks.py's output; copied there on the first
 run) and writes textures/T_Player_Mask.png and T_Player_Shade.png. How it finds them, on a 1024 px copy of the mask:

@@ -301,3 +301,51 @@ its branch lands.
     one "Stand-ins (no backup on the roster)" row so the players add up to the team; it's kept out of season stats
     and leaders. Over a test season: 53 stand-in games, one with carries (14 yards).
 
+67. **Merging mgmt/group9-10 for the data hub (2026-12-02, Rob's word)**: group9-10 brings #14 Part B (analytics) and
+    groups 9-10, on an older main. Two things fixed in the merge: (a) the rulebook - main numbers its new sections
+    39-43 (movement, player intelligence, coverage actions, injuries, momentum) and group 10 had used 39-42 for the
+    league's rules, the cap, the league office and changes between seasons; group 10's are now 44-47, with their
+    cross-references (`data/league/committee.json`, the group 10 review and inferences) renumbered; (b) group9-10's
+    test list had dropped main's `test_movement_league.cpp`; both it and `test_analytics14.cpp` build. Management will
+    meet the same two conflicts merging main.
+68. **The data hub's reads are a new management file** (`mgmt/include/footballmgmt/hub.h`, `mgmt/src/hub.cpp`,
+    tests `test_hub.cpp`) so they're tested; the ImGui screens only draw. One small hook in management's own file:
+    `analytics_percentiles_of` (analytics.cpp) ranks any stored season without touching the weekly ranking;
+    `analytics_percentiles` now calls it (same numbers, tested).
+69. **When the hub switches to this season (C4)**: once the median team has played 2 games (`kHubOpenGames`), i.e.
+    from week 2's games. Before that (week 1 and the offseason after the league year turns) it opens on last season's,
+    when there is one. A season you pick yourself sticks until you press "Back to the default".
+70. **Records**: season bests over every stored season, playoffs included (the store's season counts include them; the
+    splits don't). Single-game bests come only from the games whose logs are kept (this season and last; management
+    drops older game logs at the new league year), and the screen says so. A permanent record book would need
+    management to keep one.
+71. **Card blocks**: the hub mirrors management's card (`analytics_player_card`): a player's metric below its sample
+    goes to Small sample; a team's stays in its block, greyed. The band tag shows Skill / Production / Luck only; a
+    style metric is shown by its bar's neutral colour (D2b), not a word.
+72. **Tidbits you see**: your own director's (opponent and practice reports) and the writer's public ones, never
+    another club's. The card adds this week's Scouting / Contract read on the player (`player_tidbits`) when it shows
+    this season, then your reports' tidbits on him from the season shown.
+73. **Leaderboards order** qualified players by value across position groups (the percentile column is within his
+    group); small samples follow by sample size. The list stops at 200 rows.
+74. **Saved views** live beside the saves (`saves/hub-views.cfg`, JSON; not a save, so the save list ignores it):
+    the tab, season (or the default), career, team, player, metric, group and filters.
+75. **C5-C7's reads are management files too**: `hub_report` (a report's newest week of tidbits), `hub_stats`,
+    `hub_stat_value`, `hub_passes` (the search) in `hub.h`; the game's win probability, swings and 4th-down review in
+    a new play-layer file (`hub_play.h`, footballmgmt_play: it reads the sim's play records). Tests in `test_hub.cpp`.
+76. **Where the reports live**: the ImGui window had no opponent or practice report screen, so Team → Reports holds
+    both. The opponent report is on the next game's opponent (the director writes it after each week's games, for
+    the next week); the practice report on your own team, with #25's practice notes under it.
+77. **The win-probability line**: the public model's WP at each snap (and each pre-snap flag), carried across
+    kickoffs and tries, ending on the result (1, 0 or 0.5). A swing is the change across one play record; kickoffs
+    count (a fumbled kickoff is a swing). Eight shown.
+78. **The 4th-down review** counts the same calls as management's decision review (a play a flag wiped out isn't a
+    call); both teams' calls are listed, yours in gold; the director's line only on yours, only with a director and
+    the setting on. "WP lost" is the best option's WP minus the call's.
+79. **The advice setting** is the game's `adviceOn` (GameSession::set_advice_on); it isn't a journaled command, so a
+    loaded save starts with management's default (on). With no director the box is greyed and shown off.
+80. **Search values**: a metric's value and percentile come from that season's ranking (the hub's default season:
+    last season's in the offseason and week 1); a box count is his season line. "Percentile at least" drops a metric
+    below its sample. The trade finder lists rostered players on every other club, best percentile first, then value.
+81. **Shot flags** (screenshot checks only): `--view filter:<key>:<pct>`, `--view tidbits:<tab>`, `--no-director`
+    (marks your director as leaving for that run; nothing saved). `--view player:<tab>` now wins over the stop's
+    screen (it had been read as the recap's view when the stop opened the recap).

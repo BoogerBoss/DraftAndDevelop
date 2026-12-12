@@ -17,7 +17,7 @@ M_FootballHelmet: one number low on the back of the shell (the helmet's own spac
 """
 import unreal
 
-ART = "E:/football/art/player_meshy"
+ART = "D:/football/art/player_meshy"
 TEX_DST = "/Game/Art/MeshyPlayer/Textures"
 at = unreal.AssetToolsHelpers.get_asset_tools()
 eal = unreal.EditorAssetLibrary

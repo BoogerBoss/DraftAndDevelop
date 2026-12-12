@@ -1,6 +1,6 @@
 """Prepare Rob's Meshy jersey-over-pads model for fitting (metahuman-plan.md step 3).
 
-  E:/Blender/blender.exe -b --factory-startup --python art/pads/prep_jersey_pads.py -- <abs art/pads>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/pads/prep_jersey_pads.py -- <abs art/pads>
 
 Reads jersey_pads_source.fbx (Meshy, 2026-12-07: ~2.9 million faces, no UVs, in a unit box, front = -y, up = +z) and
 writes jersey_pads.blend: one mesh, cut down to about TARGET faces (a game-sized model), named "JerseyPads". Run once

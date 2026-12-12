@@ -6,7 +6,7 @@ Safe to re-run.
 """
 import unreal
 
-SRC = r"E:/football/football-helmet/ue_ready"
+SRC = r"D:/football/football-helmet/ue_ready"
 DST = "/Game/Art/Equipment/Helmet"
 MAT_DST = DST + "/Materials"
 at = unreal.AssetToolsHelpers.get_asset_tools()

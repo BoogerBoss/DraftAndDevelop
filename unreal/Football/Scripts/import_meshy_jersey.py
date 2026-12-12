@@ -6,7 +6,7 @@ Needs import_meshy_player.py run first (the team material instances). Writes /Ga
 """
 import unreal
 
-ART = "E:/football/art/player_meshy"
+ART = "D:/football/art/player_meshy"
 DST = "/Game/Art/MeshyPlayer"
 eal = unreal.EditorAssetLibrary
 

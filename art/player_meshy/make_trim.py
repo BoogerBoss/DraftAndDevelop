@@ -1,7 +1,7 @@
 """Uniform trim for a Meshy body (Rob 2026-12-07, uniform-plan.md step 2): where the sleeve stripes and the pants stripe go,
 and where the shoulder numbers sit.
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/make_trim.py -- <abs art/player_meshy> <body>...
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/make_trim.py -- <abs art/player_meshy> <body>...
 
 Reads fbx/SKM_Meshy<BODY>.blend (the body in the mannequin's A-pose, metres) and textures/T_<BODY>_Mask.png (R jersey and
 socks, G pants). Writes:

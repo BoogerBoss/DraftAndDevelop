@@ -1,7 +1,7 @@
 # Makes variants of the four paired tackle clips (the Game Animation Sample's: the tackler's half _A and the tackled
 # man's half _V, recorded together in one space), for more variety in the game's tackles (Rob 2026-11-30).
 #
-#   E:\Blender\blender.exe -b --factory-startup -P art/tackle/make_tackle_variants.py -- [--preview DIR] [--only F] [--noexport]
+#   D:\Blender-5.3.1\blender.exe -b --factory-startup -P art/tackle/make_tackle_variants.py -- [--preview DIR] [--only F] [--noexport]
 #
 # In:  art/tackle/source/M_relaxed_ragdoll_tackle_run_<D>_Lfoot_<A|V>.fbx (unreal/Football/Scripts/export_tackles.py),
 #      D = F (head on), B (from behind), L, R (from his left, right).

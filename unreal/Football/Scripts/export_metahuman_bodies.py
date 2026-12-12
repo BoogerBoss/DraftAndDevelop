@@ -9,7 +9,7 @@ Env MH_BODIES=MH_Pos_WR,... (default the four position bodies). Writes art/metah
 import os
 import unreal
 
-OUT = "E:/football/art/metahuman_kit/source"
+OUT = "D:/football/art/metahuman_kit/source"
 NAMES = [n.strip() for n in os.environ.get("MH_BODIES", "MH_Pos_WR,MH_Pos_RB,MH_Pos_QB,MH_Pos_OL").split(",") if n.strip()]
 
 

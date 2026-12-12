@@ -4,14 +4,14 @@ home colours or road whites, stripes, numbers, the team's helmet with its logo).
   UnrealEditor.exe Football.uproject "-ExecCmds=py <this file>" -windowed -ResX=1280 -ResY=720
     -ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False
 Env UNIFORM_HOME / UNIFORM_AWAY: team ids from data/league/teams.json (default DC at home, TOR on the road).
-Writes E:/football/art/player_meshy/shots/uniforms_[SHOT_TAG]front.png, back, side, masks, close and quits. Throwaway level.
+Writes D:/football/art/player_meshy/shots/uniforms_[SHOT_TAG]front.png, back, side, masks, close and quits. Throwaway level.
 """
 import json
 import os
 import time
 import unreal
 
-REPO = "E:/football"
+REPO = "D:/football"
 SHOTS = REPO + "/art/player_meshy/shots/"
 
 

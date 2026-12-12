@@ -6,14 +6,17 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
+#include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
-#include "Widgets/SWeakWidget.h"
+#include "Widgets/CommonActivatableWidgetContainer.h"
 
-#include "FootballFrontWidget.h"
+#include "Football.h"
 #include "FootballGameDirector.h"
+#include "FootballMgmtScreens.h"
+#include "FootballMgmtShell.h"
 
 AFootballFrontDirector::AFootballFrontDirector()
 {
@@ -24,14 +27,9 @@ void AFootballFrontDirector::BeginPlay()
 {
 	Super::BeginPlay();
 	Front = std::make_unique<fmgmt::Front>();
-
-	Screen = SNew(SFootballFront).Front(Front.get());
-	if (GEngine && GEngine->GameViewport)
-	{
-		ScreenHost = SNew(SWeakWidget).PossiblyNullContent(Screen);
-		GEngine->GameViewport->AddViewportWidgetContent(ScreenHost.ToSharedRef(), 10);
-	}
-	ShowScreen(true);
+	Front->set_saves_dir(SavesDir(), DataDir()); // the start screen's load list, the Saves page
+	// the UI comes on the first tick: Common UI's input routing for the local player isn't ready during start-up, and a
+	// screen activated before it can't register its Back action
 
 	const TCHAR* Cmd = FCommandLine::Get();
 	FParse::Value(Cmd, TEXT("FootballFrontAuto="), AutoStops);
@@ -40,7 +38,21 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballTeam="), AutoTeam);
 	FParse::Value(Cmd, TEXT("FootballMatchTime="), MatchTime);
 	bAutoPlay = FParse::Param(Cmd, TEXT("FootballFrontPlay"));
-	if (AutoStops >= 0 || !ShotPath.IsEmpty())
+	FParse::Value(Cmd, TEXT("FootballFrontGo="), GoTo);
+	FParse::Value(Cmd, TEXT("FootballFrontArgs="), GoArgs, false); // a built screen's own settings: "view=Scores;box=..."
+	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
+	FParse::Value(Cmd, TEXT("FootballFrontSave="), SaveAs);
+	FParse::Value(Cmd, TEXT("FootballFrontPress="), Press, false);
+	bStartShot = FParse::Param(Cmd, TEXT("FootballFrontStart"));
+	if (bStartShot) AutoStops = FMath::Max(AutoStops, 0); // the check ticks, nothing to sim
+	if (FParse::Value(Cmd, TEXT("FootballFrontLoad="), LoadSave))
+	{
+		// a save by name (in the saves folder) or by path: loaded instead of a new league (on the first tick, once the
+		// engine is up, as a player's load would be)
+		if (!LoadSave.EndsWith(TEXT(".json"))) LoadSave = FPaths::Combine(UTF8_TO_TCHAR(SavesDir().c_str()), LoadSave + TEXT(".json"));
+		AutoStops = FMath::Max(AutoStops, 0);
+	}
+	else if (!bStartShot && (AutoStops >= 0 || !ShotPath.IsEmpty()))
 	{
 		fmgmt::FrontOptions O;
 		O.config = "stage4-8";
@@ -63,11 +75,22 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		if (IsValid(Match)) Match->Destroy();
 		Match = nullptr;
 	}
-	if (ScreenHost.IsValid() && GEngine && GEngine->GameViewport) GEngine->GameViewport->RemoveViewportWidgetContent(ScreenHost.ToSharedRef());
-	ScreenHost.Reset();
-	Screen.Reset();
+	if (Root) Root->RemoveFromParent();
+	Root = nullptr;
+	ShellScreen = nullptr;
+	UE_LOG(LogTemp, Display, TEXT("Front: closing (%hs)"), Front ? Front->snapshot().busyText.c_str() : "");
+	const double Closing = FPlatformTime::Seconds();
 	Front.reset(); // stops the worker; a running Continue ends at the end of its day
+	UE_LOG(LogTemp, Display, TEXT("Front: closed in %.1f s"), FPlatformTime::Seconds() - Closing);
 	Super::EndPlay(EndPlayReason);
+}
+
+std::string AFootballFrontDirector::SavesDir()
+{
+	// -FootballSaves=<dir>, else <project>/Saved/FootballSaves
+	FString Dir;
+	if (!FParse::Value(FCommandLine::Get(), TEXT("FootballSaves="), Dir)) Dir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("FootballSaves"));
+	return std::string(TCHAR_TO_UTF8(*FPaths::ConvertRelativePathToFull(Dir)));
 }
 
 std::string AFootballFrontDirector::DataDir()
@@ -85,16 +108,43 @@ std::string AFootballFrontDirector::DataDir()
 	return Dir.IsEmpty() ? std::string() : std::string(TCHAR_TO_UTF8(*Dir));
 }
 
+void AFootballFrontDirector::CreateUI()
+{
+	if (Root) return;
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (!PC) return; // Tick tries again
+	Root = CreateWidget<UFootballMgmtRoot>(PC, UFootballMgmtRoot::StaticClass());
+	if (!Root) return;
+	Root->AddToViewport(10); // builds the root's stack
+	fmgmt::Front* F = Front.get();
+	if (UCommonActivatableWidgetStack* Stack = Root->GetStack())
+		ShellScreen = Stack->AddWidget<UFootballShellScreen>(UFootballShellScreen::StaticClass());
+	if (ShellScreen) ShellScreen->SetFront(F);
+	UE_LOG(LogFootball, Log, TEXT("Front UI: root %d, stack %d, shell screen %d (active %d)"), Root != nullptr, Root->GetStack() != nullptr, ShellScreen != nullptr,
+		ShellScreen ? ShellScreen->IsActivated() : 0);
+	ShowScreen(true);
+}
+
 void AFootballFrontDirector::ShowScreen(bool bShow)
 {
-	if (Screen.IsValid()) Screen->SetVisibility(bShow ? EVisibility::Visible : EVisibility::Collapsed);
+	// Common UI: for the match an empty screen goes on top of the shell (the stack shows only the top one, and it asks
+	// for the game's input); after it, closing that screen brings the shell back, active, as it was
+	if (Root && Root->GetStack())
+	{
+		if (!bShow && !MatchScreen) MatchScreen = Root->GetStack()->AddWidget<UFootballMatchScreen>(UFootballMatchScreen::StaticClass());
+		else if (bShow && MatchScreen)
+		{
+			MatchScreen->DeactivateWidget();
+			MatchScreen = nullptr;
+		}
+	}
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		PC->bShowMouseCursor = bShow;
 		if (bShow)
 		{
 			FInputModeUIOnly Mode;
-			Mode.SetWidgetToFocus(Screen);
+			if (ShellScreen) Mode.SetWidgetToFocus(ShellScreen->TakeWidget());
 			PC->SetInputMode(Mode);
 		}
 		else
@@ -152,6 +202,7 @@ void AFootballFrontDirector::EndMatch(bool bFinished)
 void AFootballFrontDirector::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (!Root) CreateUI();
 	if (!Match)
 	{
 		if (std::shared_ptr<const fmgmt::FrontMatch> M = Front->take_match()) StartMatch(M);
@@ -177,6 +228,13 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		}
 		return;
 	}
+	if (!LoadSave.IsEmpty())
+	{
+		Front->load_game(TCHAR_TO_UTF8(*LoadSave));
+		UE_LOG(LogTemp, Display, TEXT("Front: loading %s"), *LoadSave);
+		LoadSave.Empty();
+		return;
+	}
 	const fmgmt::FrontView V = Front->snapshot();
 	if (V.busy) { SettledFor = 0.f; return; }
 	if (V.ready && !V.chosen && V.error.empty())
@@ -195,6 +253,71 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 			if (T.decision) Front->todo_accept(T.id);
 		if (bAutoPlay && V.canPlay) Front->play_game();
 		else Front->advance();
+		return;
+	}
+	// the check's own Continue, a day at a time (the shell's), then the place to shoot
+	TSharedPtr<SFootballShell> Shell = ShellScreen ? ShellScreen->GetShell() : nullptr;
+	if (bAutoContinue && V.chosen && Shell.IsValid() && AutoContinueState < 2)
+	{
+		if (AutoContinueState == 0)
+		{
+			Shell->Continue(); // ignored while the shell's view is still busy: pressed again next tick until it steps
+			if (Shell->IsStepping()) AutoContinueState = 1;
+		}
+		else if (!Shell->IsStepping())
+			AutoContinueState = 2;
+		SettledFor = 0.f;
+		return;
+	}
+	if (!SaveAs.IsEmpty() && V.chosen)
+	{
+		Front->save(TCHAR_TO_UTF8(*SaveAs)); // -FootballFrontSave=<name>
+		SaveAs.Empty();
+		SettledFor = 0.f;
+		return;
+	}
+	if (!GoTo.IsEmpty() && Shell.IsValid() && V.chosen && Shell->SeenLoads() == V.loads)
+	{
+		FString Sec, Scr;
+		if (!GoTo.Split(TEXT("/"), &Sec, &Scr)) { Sec = GoTo; Scr = TEXT("Hub"); }
+		Shell->Go(TCHAR_TO_UTF8(*Sec), TCHAR_TO_UTF8(*Scr));
+		PressOn = Scr;
+		if (!GoArgs.IsEmpty()) Shell->PageAct("arg:" + std::string(TCHAR_TO_UTF8(*GoArgs)));
+		GoTo.Empty();
+		SettledFor = 0.f;
+	}
+	if (!Press.IsEmpty() && GoTo.IsEmpty() && Shell.IsValid() && V.chosen && V.page.screen == TCHAR_TO_UTF8(*PressOn) && (PressWait += DeltaSeconds) >= 1.f)
+	{
+		// a second on the page first: the shell runs a command only once its own view of the page is settled
+		// the check's click: the first button on the page (a buttons row or a table cell) with that label
+		const std::string Want = TCHAR_TO_UTF8(*Press);
+		std::string Action;
+		for (const fmgmt::ui::Block& B : V.page.blocks)
+		{
+			for (const fmgmt::ui::Button& Bt : B.buttons)
+				if (Action.empty() && Bt.label == Want && Bt.enabled) Action = Bt.action;
+			for (const auto& Row : B.rows)
+				for (const fmgmt::ui::Cell& C : Row)
+				{
+					for (const fmgmt::ui::Button& Bt : C.buttons)
+						if (Action.empty() && Bt.label == Want && Bt.enabled) Action = Bt.action;
+					// "go:..." : the first clickable cell whose action starts so (a name opening his page)
+					if (Action.empty() && Want.rfind("go:", 0) == 0 && C.action.rfind(Want, 0) == 0) Action = C.action;
+				}
+		}
+		UE_LOG(LogTemp, Display, TEXT("FootballFrontPress %s on %hs/%hs: %hs"), *Press, V.page.section.c_str(), V.page.screen.c_str(),
+			Action.empty() ? "no such button" : Action.c_str());
+		if (!Action.empty()) Shell->PageAct(Action);
+		Press.Empty();
+		SettledFor = 0.f;
+		return;
+	}
+	if (bStartShot && !ShotPath.IsEmpty() && !V.ready)
+	{
+		// the start screen (no league): its load list comes from the saves folder
+		SettledFor += DeltaSeconds;
+		if (!bShotTaken && SettledFor >= ShotTime) { FScreenshotRequest::RequestScreenshot(ShotPath, true, false); bShotTaken = true; }
+		else if (bShotTaken && SettledFor >= ShotTime + 1.f) FPlatformMisc::RequestExit(false, TEXT("FootballShot"));
 		return;
 	}
 	if (ShotPath.IsEmpty() || !(V.chosen || !V.error.empty())) return;

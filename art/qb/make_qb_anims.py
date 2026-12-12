@@ -1,7 +1,7 @@
 # Keys the quarterback's clips by hand (well, by numbers) on the UE5 mannequin skeleton, for the game's QB
 # (docs/handoffs/animation-review.md "QB drops and the throw").
 #
-#   E:\Blender\blender.exe -b --factory-startup -P art/qb/make_qb_anims.py -- [--preview DIR] [--only NAME]
+#   D:\Blender-5.3.1\blender.exe -b --factory-startup -P art/qb/make_qb_anims.py -- [--preview DIR] [--only NAME]
 #
 # In:  art/qb/source/MM_Idle.fbx (the mannequin's idle, exported by unreal/Football/Scripts/export_mannequin.py; its
 #      first frame is the base pose every clip starts from: fingers, twist bones and so on stay as the idle has them).

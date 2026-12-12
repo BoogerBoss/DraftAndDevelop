@@ -7,7 +7,7 @@ Safe to re-run: existing assets are replaced. Logs the mesh's size in inches (11
 """
 import unreal
 
-SRC = r"E:/football/art/ball"
+SRC = r"D:/football/art/ball"
 DST = "/Game/Art/Ball"
 at = unreal.AssetToolsHelpers.get_asset_tools()
 eal = unreal.EditorAssetLibrary

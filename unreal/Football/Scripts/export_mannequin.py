@@ -3,7 +3,7 @@
 # (art/qb/make_qb_anims.py). Headless: UnrealEditor-Cmd <uproject> -run=pythonscript -script=<this>
 import unreal
 
-OUT = "E:/football/art/qb/source"
+OUT = "D:/football/art/qb/source"
 
 def export(asset_path, filename):
     asset = unreal.load_asset(asset_path)

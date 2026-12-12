@@ -6,7 +6,7 @@
 import json
 import unreal
 
-TIMES = "E:/football/art/tackle/contact_times.json"
+TIMES = "D:/football/art/tackle/contact_times.json"
 TABLE = "/Game/Animation/Contact/DT_ContactPairs"
 
 times = json.load(open(TIMES))

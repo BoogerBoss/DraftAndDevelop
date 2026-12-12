@@ -2,6 +2,8 @@
 #include <doctest/doctest.h>
 
 #include <chrono>
+#include <filesystem>
+#include <optional>
 #include <thread>
 
 #include "footballmgmt/front.h"
@@ -231,4 +233,213 @@ TEST_CASE("front: the data folder can be named (a packaged game's copy); a wrong
     const FrontView v = settle(f);
     CHECK_FALSE(v.ready);
     CHECK(v.error.find("no league data") != std::string::npos);
+}
+
+TEST_CASE("front: the screens' views, Continue a day at a time, game day and Sim the game [slow]")
+{
+    Front f;
+    FrontOptions o;
+    o.config = "stage4-8";
+    o.seed = 7305;
+    f.new_league(o);
+    FrontView v = settle(f);
+    REQUIRE(v.ready);
+    CHECK_FALSE(v.screens); // nothing to show before the pick
+    f.choose_team(v.teams[0].id);
+    v = settle(f);
+    REQUIRE(v.chosen);
+    REQUIRE(v.screens);
+    CHECK(v.shell.teamId == v.teams[0].id);
+    CHECK(v.home.practice.size() == 7);
+    CHECK(v.team.top.section == "Team");
+    CHECK(v.league.top.section == "League");
+    CHECK(v.business.sample);
+
+    // a day at a time to Continue's stop: each step moves the calendar one day, the last lands on the stop
+    std::string day = v.shell.dateLine;
+    int steps = 0;
+    v.stepAtStop = false;
+    while (!v.stepAtStop && steps < 400) {
+        f.step_day();
+        v = settle(f);
+        REQUIRE(v.error.empty());
+        ++steps;
+        CHECK(v.shell.dateLine != day); // a step always moves a day (the start stop is behind us)
+        day = v.shell.dateLine;
+        REQUIRE_FALSE(v.lastSim.empty());
+        CHECK(v.lastSim.front().rfind(std::to_string(steps) + (steps == 1 ? " day: " : " days: "), 0) == 0);
+    }
+    CHECK(v.stepAtStop);
+    CHECK(steps < 400);
+    CHECK(v.shell.stopKind != "None");
+    CHECK(!v.shell.stopScreen.screen.empty());
+
+    // Go to game day, then Sim the game: the week's game is played
+    int guard = 0;
+    while (v.home.game.hasGame && !v.home.game.gameDay && guard++ < 3) {
+        f.go_to_game_day();
+        v = settle(f);
+        REQUIRE(v.error.empty());
+    }
+    REQUIRE(v.home.game.hasGame);
+    CHECK(v.home.game.gameDay);
+    CHECK(v.canPlay);
+    const int week = v.home.game.week;
+    f.sim_game();
+    v = settle(f);
+    CHECK(v.error.empty());
+    CHECK(v.lastGame.rfind("Week " + std::to_string(week) + ":", 0) == 0);
+    CHECK(v.home.game.week != week);
+}
+
+TEST_CASE("front: save and load - the save lists, the Saves page loads it, the league comes back where it was")
+{
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "fmgmt_front_saves_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    std::string date, team;
+    {
+        Front f;
+        f.set_saves_dir(dir.generic_string());
+        FrontOptions o;
+        o.config = "stage4-8";
+        o.seed = 7311;
+        f.new_league(o);
+        FrontView v = settle(f);
+        REQUIRE(v.ready);
+        CHECK(v.saves.empty());
+        f.save("too soon"); // no team yet: refused
+        v = settle(f);
+        CHECK_FALSE(v.error.empty());
+        f.choose_team(v.teams[1].id);
+        settle(f);
+        f.advance();
+        v = settle(f);
+        REQUIRE(v.error.empty());
+        // the Saves page: Save as <team date>
+        f.open_page("Home", "Saves");
+        v = settle(f);
+        REQUIRE(v.page.screen == "Saves");
+        std::string saveAct;
+        for (const auto& b : v.page.blocks)
+            for (const auto& x : b.buttons)
+                if (x.action.rfind("save\t", 0) == 0) saveAct = x.action;
+        REQUIRE(!saveAct.empty());
+        f.page_act(saveAct);
+        v = settle(f);
+        CHECK(v.error.empty());
+        CHECK(v.pageNote.rfind("Saved: ", 0) == 0);
+        REQUIRE(v.saves.size() == 1);
+        CHECK(v.saves[0].ok);
+        CHECK(v.saves[0].team == v.teamName);
+        CHECK(!v.saves[0].teamId.empty());
+        CHECK(v.saves[0].summary.find(" in the ") != std::string::npos); // "Preseason · 0-0, 1st in the Capital"
+        date = v.date;
+        team = v.teamName;
+    }
+    Front f;
+    f.set_saves_dir(dir.generic_string());
+    FrontView v = settle(f);
+    CHECK_FALSE(v.ready);
+    REQUIRE(v.saves.size() == 1); // the start screen's load list
+    f.load_game(v.saves[0].path);
+    v = settle(f);
+    CHECK(v.error.empty());
+    CHECK(v.ready);
+    CHECK(v.chosen);
+    CHECK(v.screens);
+    CHECK(v.loads == 1);
+    CHECK(v.date == date);
+    CHECK(v.teamName == team);
+    f.load_game((dir / "missing.json").generic_string());
+    v = settle(f);
+    CHECK(v.error.find("Load failed") != std::string::npos);
+    CHECK(v.teamName == team); // the league on screen stays
+    fs::remove_all(dir, ec);
+}
+
+TEST_CASE("front: closing while a save loads returns soon (the replay stops)")
+{
+    namespace fs = std::filesystem;
+    const fs::path dir = fs::temp_directory_path() / "fmgmt_front_quitload_test";
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    {
+        Front f;
+        f.set_saves_dir(dir.generic_string());
+        FrontOptions o;
+        o.config = "stage4-8";
+        o.seed = 7317;
+        f.new_league(o);
+        FrontView v = settle(f);
+        REQUIRE(v.ready);
+        f.choose_team(v.teams[0].id);
+        settle(f);
+        for (int i = 0; i < 6; ++i) {
+            f.advance();
+            settle(f);
+        }
+        f.save("Long");
+        v = settle(f);
+        REQUIRE(v.saves.size() == 1);
+    }
+    std::string path;
+    {
+        Front f;
+        f.set_saves_dir(dir.generic_string());
+        path = settle(f).saves.at(0).path;
+    }
+    const auto t0 = std::chrono::steady_clock::now();
+    double closed = 0;
+    {
+        std::optional<Front> f;
+        f.emplace();
+        f->load_game(path);
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        CHECK(f->snapshot().busy);
+        const auto c0 = std::chrono::steady_clock::now();
+        f.reset(); // the game closing
+        closed = std::chrono::duration<double>(std::chrono::steady_clock::now() - c0).count();
+    }
+    MESSAGE("closing mid-load took " << closed << " s; a full load " << std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+    CHECK(closed < 2.0);
+    fs::remove_all(dir, ec);
+}
+
+TEST_CASE("front: the leagues to start, every team's detail, read without building a league")
+{
+    std::string err;
+    const auto ls = league_choices("", err);
+    CHECK(err.empty());
+    REQUIRE(ls.size() >= 2);
+    CHECK(ls[0].id == "default-32");  // biggest first
+    CHECK(ls[0].teams.size() == 32);
+    CHECK(ls[0].divisions == 8);
+    CHECK(ls[0].divisionNames.size() == 8);
+    CHECK(ls[0].games == 16);
+    CHECK(ls[0].playoffTeams == 12);
+    CHECK(ls[0].deadlineWeek == 8);
+    CHECK(ls[0].reach == "North America and Europe");
+    const FrontLeagueChoice* small = nullptr;
+    for (const auto& l : ls)
+        if (l.id == "stage4-8") small = &l;
+    REQUIRE(small);
+    CHECK(small->teams.size() == 8);
+    CHECK(small->games == 14);
+    CHECK(small->playoffTeams == 4);
+    CHECK(small->deadlineWeek == 7);
+    for (const auto& t : ls[0].teams) {
+        CAPTURE(t.id);
+        CHECK(!t.name.empty());
+        CHECK(t.primary.size() == 7);
+        CHECK(!t.stadium.empty());
+        CHECK(t.capacity > 0);
+        CHECK(t.founded > 1800);
+        CHECK(!t.rival.empty());
+        CHECK(!t.division.empty());
+    }
+    std::string bad;
+    CHECK(league_choices("Z:/no/such/folder", bad).empty());
+    CHECK(!bad.empty());
 }

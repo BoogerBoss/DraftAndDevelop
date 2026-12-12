@@ -1,6 +1,6 @@
 """Direction B - the clean read: a rounder Meshy body (docs/handoffs/uniform-research.md).
 
-  E:/Blender/blender.exe -b art/player_meshy/fbx/SKM_Meshy<BODY>.blend --python art/player_meshy/subdivide_body.py -- <abs out.fbx>
+  D:/Blender-5.3.1/blender.exe -b art/player_meshy/fbx/SKM_Meshy<BODY>.blend --python art/player_meshy/subdivide_body.py -- <abs out.fbx>
 
 Meshy's bodies are about 10,000 triangles; under a low sun the flat triangles show through as facets on the arms and the
 jersey (smooth vertex normals do not hide a lumpy low-poly surface). Each triangle is split once (simple subdivision: 4x

@@ -310,12 +310,155 @@ lines) reach the window:
 - A save keeps every player's line in the box scores of games you played.
 - No 3D work: the stats come from the results-only games, as everywhere else in the prototype.
 
-Not built from D2 yet: splits, records, the shared table's saved views, and the advanced area (metrics, percentile
-bars, tidbits).
+Leaders and Team stats now live under Data hub → Stats (next section).
 
-How to try it: Continue through a few weeks, then Data hub → Leaders; click a name for his page, then Stats and Game
-log; Recap → Our game opens the box score.
+How to try it: Continue through a few weeks, then Data hub → Stats → Leaders; click a name for his page, then Stats
+and Game log; Recap → Our game opens the box score.
 Shots: `ui-proto-shots/stats-leaders.png` (after week 8), `team-stats.png`, `box-score.png` (New York 34, Los
 Angeles 17), `player-stats.png` and `game-log.png` (New York's QB Sawyer Wynwood).
-Shot command: `proto.exe --to-week 8 --screen "Data hub/Leaders" --shot <png>`.
+Shot command: `proto.exe --to-week 8 --screen "Data hub/Stats" --view Leaders --shot <png>`.
 
+## The data hub (#14 Part C, C1-C4)
+
+proto/ui now has management's analytics (#14 Part B, merged from mgmt/group9-10): every sim play is counted, the
+models give each play its expected points, and each week ranks every player in his position group and every team
+against the league. The hub shows it in one menu, **Data hub**, with two tabs.
+
+**Stats** (the traditional numbers), each a button row under the tab:
+- **Leaders** and **Team stats** as before, now with a **Career** choice in Leaders' season list (every season added
+  up).
+- **Splits**: a team's offence by situation (home / away, each quarter, each down, 3rd and short / medium / long, red
+  zone, in wins / losses, against each opponent): plays, yards a play, EPA a play (expected points added: how much a
+  play changed the expected score), its rank against the league's same split, success rate, first downs, touchdowns.
+- **Game logs**: a team's games, a row each (result, plays, pass share, EPA a play on offence and allowed, success,
+  3rd downs, giveaways, takeaways); click one for the box score. A player's game log stays on his page.
+- **Records**: the best season (every season played in the sim, playoffs included) and the best single game (the games
+  the league keeps logs for: this season and last) in twelve categories; "Your team only" for the club's own.
+- **Box scores**: a week's games (or the playoffs); click one to open it.
+
+**Advanced** (the catalogue's ~70 metrics):
+- **Player card**: pick a team, then a player (grouped QB first). Four blocks: Style, Efficiency, Value (wins above
+  replacement), Small sample. Each metric has its number, a **percentile bar** (red low, grey the middle, blue high;
+  already flipped where lower is better; a style metric's bar is a neutral purple), its rank in his position group
+  ("2nd of 8") and its band tag (Skill / Production / Luck, from your 2026-12-02 bands). Hover a name for what it
+  measures and its sample. Under the card: your director's tidbits on him. The same card is on every player page
+  (**Card**, next to Game log).
+- **Team dashboard**: the same layout for a team against all 8 (32): Efficiency, Tendencies, Luck, Coaching (the head
+  coach's 4th-down calls against the model).
+- **Leaderboards**: any metric (picked by group), any position group, "Small samples" to show who's short of the
+  minimum, "Your team only".
+- **Tidbits**: everything your director of analytics wrote in your opponent and practice reports, and the analytics
+  writer's public ones; filter by the team it's about, the tag (Game plan, Self-scout, Scouting, Contract,
+  Regression) and a player's name. Never another club's reports. No director: the writer's only, and a line saying so.
+
+**Filling in (C4)**: in week 1 (and through the offseason) the hub opens on **last season's** numbers, with a line
+saying why and a **Show 2028** button; from week 2 this season leads. A metric below its sample is greyed and unranked
+(the card puts a player's in Small sample; the dashboard greys them in place).
+
+**Saved views**: every hub tab has a Saved views list and a name box: Save view keeps the tab, season, team, metric,
+group and filters under that name (beside the saves, `hub-views.cfg`); picking it puts them all back.
+
+How to try it: Continue to week 8 (or load a mid-season save), open Data hub → Advanced → Player card and click through
+your players; then Leaderboards, pick "EPA per dropback" or "Separation allowed"; Tidbits; then Stats → Splits and Game
+logs. For filling in, play into the next season and open the hub in week 1.
+
+Shots (`ui-proto-shots/`, Cleveland, seed 2027): `hub-player-card.png` (week 8, QB Casey Birchwick),
+`hub-team-dashboard.png`, `hub-leaderboard.png` (average depth of target), `hub-tidbits.png`, `hub-splits.png`,
+`hub-game-log.png`, `hub-records.png`, `hub-box-scores.png`, `hub-week1.png` (2028 week 1: last season's card, the
+filling-in line), `hub-player-page-card.png`.
+Shot command: `proto.exe --team CLE --to-week 8 --screen "Data hub/Advanced" --view "Player card" --shot <png>`
+(`--view` is the tab: Leaders, Team stats, Splits, Game logs, Records, Box scores; Player card, Team dashboard,
+Leaderboards, Tidbits). Week 1: `--stops 45` instead of `--to-week 8`.
+
+Saved views were checked by build only (clicking can't be scripted in the screenshot check). C5-C7 (reports, game
+day, search) are the next section.
+
+What I noticed in the numbers (for management, not changed): **Win probability lost by decisions** reads 0 % for
+Cleveland in both seasons I looked at (2027 week 8, 2028 week 3), while its 4th-down calls agree with the model only
+72-87 % of the time; a disagreement that costs nothing may be worth a look.
+
+## The data hub in the rest of the game (#14 Part C, C5-C7)
+
+Your **director of analytics** writes tidbits after each week's games; his quality (his fit x the film and analytics
+facility) sets how many (about 2-5 a report), how well they're picked, how often he reads luck as skill and how much
+context he adds. Every screen below says who he is and his quality, or, with no director, that there are no tidbits and
+no advice (every number stays public).
+
+**Reports (C5)**, a new screen under **Team → Reports**, two buttons:
+- **Opponent**: the next opponent's eight most striking team numbers (public: every club sees them; percentile bar
+  and band), then the **Tidbits** your director wrote on them after the last games (tag, who, the line; Regression =
+  a luck number he expects to fall back).
+- **Practice**: the **Tendencies** he wrote on your own team (Self-scout and Regression), then the latest practice
+  notes on your players (#25: participation and the reader's note, notable ones in gold).
+- **Player pages** show his Scouting and Contract tidbits under the header (up to three), and free agency's offer
+  panel shows them for the player you're bidding on.
+
+**Game day (C6)**, a new **Win probability** button on Home → Recap:
+- A **graph** of your win probability before every play of your last game (the public model: blue above 50 %, red
+  below; the quarters marked), the **eight plays that swung it most** numbered on it and listed (when, who had the
+  ball, the play, your WP before and after).
+- **4th downs: the call against the model**: every 4th-down call in the game, both teams, with each option's win
+  probability and conversion / make chance (* the model's pick) and the WP the call cost.
+- **The advice setting** ("Game-day advice from your director, in games you run"). With it on, your calls get the
+  director's line in gold ("Director: Go for it: 58 % to convert, WP 47 % -> 46 %"): what he'd have said, since your
+  head coach ran this game. Off, or with no director (the box greyed out), no lines; the numbers stay.
+
+**Search (C7)**: a **"Filter by any stat or metric"** box: 16 box-score season counts (passing yards ... snaps) and
+every player metric in the catalogue, grouped. Pick one, then "at least" / "at most" a number, or (a metric)
+"percentile at least" (75 to start). A player with no numbers that season (a rookie, no snaps) is left out.
+- **Free agency**: on the filter line under Position; a Filter column shows each player's value and percentile bar.
+  The season is the hub's default (last season's in the offseason).
+- **Trades**: a new **Trade finder** section (fold it open) searches every other club's roster, with a position
+  choice; the best percentile first, a row each with his value, bar and your director's first tidbit on him (hover
+  for all). Click his team button to open the proposal with that club, him ticked on the get side.
+
+How to try it: Continue to week 8 (or load a mid-season save). Team → Reports (Opponent, then Practice); click a player
+in a tidbit for his page. Home → Recap → Win probability; untick the advice box and watch the gold lines go. Then
+Transactions → Trades, open the Trade finder, pick "Wins above replacement" and slide the percentile; click a team
+button. For free agency, play to the next March and filter the list the same way.
+
+Shots (`ui-proto-shots/`, Cleveland, seed 2027, week 8 unless said): `hub-c5-opponent.png` (vs Chicago, week 9),
+`hub-c5-practice.png`, `hub-c5-player-page.png` (Boston TE Clifford Granfield: two Contract tidbits),
+`hub-c6-recap-wp.png` (the 7-28 loss at Boston), `hub-c6-no-director.png` (the same with no director),
+`hub-c7-trade-finder.png` (WAR, 80th percentile and up: 27 players), `hub-c7-free-agency.png` (2028 free agency, day 1,
+WAR 60th and up: 8 players).
+Shot commands: `--screen "Team/Reports" --view Opponent|Practice`; `--screen "Home/Recap" --view "Win probability"`;
+`--view filter:<key>:<percentile>` on Trades or Free agency (e.g. `filter:m:war:80`; `--to-fa` for the market);
+`--view tidbits:Card` opens the best player your director has tidbits on; `--no-director` removes your director for the
+shot only.
+
+Not built: the advice line inside a game you run. The ImGui window has no live game (your head coach plays them), and
+the 3D game doesn't read `GameSession::advice` yet (management exposes it; Unreal's game day is the next step for
+whoever wires it). The recap shows what the line would have said instead. Two-point tries and timeouts have advice
+in management but no review here (the recap reviews 4th downs only, as management's decision review does).
+
+What I noticed in the numbers (for management, not changed): the director's line puts the snap's WP before the arrow
+and the chosen option's after, so his best call can read as a loss ("Go for it ... WP 47 % -> 46 %": going is still
+the best option, the punt is 46 % too). Comparing against the next-best option might read better.
+
+## The look (style mock-up, 2026-12-02)
+
+Chosen with Rob over a few rounds (FM26's sleek tiles as the starting point, not its purple). The prototype opens in it;
+**F2** switches to the first mock-up (the sidebar layout with the same colours), `--classic` starts there.
+
+- **Layout**: the sections across a top bar (club badge, record and place on the left; the date, the next stop, save,
+  the to-do bell and Continue on the right), each section's screens as pills under it, a trail when a player or box
+  score is open over a screen, the staff's ticker along the bottom. No sidebar, no right-hand panel: the screen gets
+  the whole width.
+- **Tiles**: one dark ground, tiles a step lighter with a thin bevel (a light top edge, a dark bottom edge), small-caps
+  titles with an icon, a link to the screen behind each tile. Segoe UI in three weights with Font Awesome icons.
+- **Colour = one meaning each.** Ratings and every status use a stoplight: red below 60, yellow 60-69, green 70-84
+  (bad, average, good: health, contracts ending, morale, results). Elite (85+) is the **diamond** pill: icy white to
+  pale blue with a thin cyan edge. The accent, **cobalt**, marks "you / act here" (Continue, the current section and
+  screen, links, tile titles) and stays out of all five. Position chips are neutral slates.
+- **Built in the look so far**: Home → Overview (the next game as a matchup, what needs you, the club in four numbers,
+  the week, last game, division, your director, the league), the **player page** (who he is down a left column with
+  overall and potential rings; health, morale, season and practice tiles, your director's lines, then the tabs) and
+  **Team → Roster** (search, position-group pills with counts, five numbers, the players grouped by position; each
+  row's ... menu opens his page or releases him). Every other screen keeps its layout inside the new frame.
+- **Trying colours**: `--accent cobalt|indigo|fuchsia|steel|ice|platinum|magenta|violet|teal|blue|cyan|gold|softgold|champagne|brass|coral`,
+  `--elite violet|cyan|blue` (a flat elite pill instead of the diamond). `--screen "Home/Pill sheet"` shows the rating
+  pills against nine elite styles.
+
+Shots (`ui-proto-shots/`, Cleveland, seed 2027, week 8): `style-home.png`, `style-roster.png`, `style-player.png`,
+`style-pills.png`. Checked by screenshot only (clicking can't be scripted in the screenshot check).

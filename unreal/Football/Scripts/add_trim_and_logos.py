@@ -19,7 +19,7 @@ M_FootballHelmet (only where ShellDecals = 1: MI_Helmet_Shell): in the helmet's 
 import json
 import unreal
 
-ART = "E:/football/art/player_meshy"
+ART = "D:/football/art/player_meshy"
 TEX_DST = "/Game/Art/MeshyPlayer/Textures"
 at = unreal.AssetToolsHelpers.get_asset_tools()
 eal = unreal.EditorAssetLibrary

@@ -4,7 +4,7 @@
 # chests still 1.5-3.8 ft apart: the game lined the pair up there and they never met (Rob: "they don't make chest to
 # chest contact").
 #
-#   E:\Blender\blender.exe -b --factory-startup -P art/tackle/measure_contact.py
+#   D:\Blender-5.3.1\blender.exe -b --factory-startup -P art/tackle/measure_contact.py
 #
 # In:  art/tackle/source/M_relaxed_ragdoll_tackle_run_<D>_Lfoot_<A|V>.fbx (the originals), art/tackle/fbx/M_tackle_*.fbx
 #      (the variants, art/tackle/make_tackle_variants.py).

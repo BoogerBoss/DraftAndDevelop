@@ -5,7 +5,7 @@ import glob
 import os
 import unreal
 
-SRC = "E:/football/art/qb/fbx"
+SRC = "D:/football/art/qb/fbx"
 DEST = "/Game/Animation/QB"
 SKELETON = "/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin"
 

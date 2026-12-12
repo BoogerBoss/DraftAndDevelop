@@ -162,7 +162,7 @@ rule debates: the two-point spot (2 -> 1; the engine's line is a whole yard), de
 the punt touchback spot (25 is a real proposal; kickoffs aren't read), regular-season overtime length. Plus the
 schedule items management reads: games, the playoff field, international games (a new rules key,
 `leagueAndCap.internationalGames`, 0 in both presets). Not in: kickoff style and touchback, onside rules, overtime
-format, PAT distance, roughing, safety rules, replay, roster sizes, play clock: the engine doesn't read them (rule 39).
+format, PAT distance, roughing, safety rules, replay, roster sizes, play clock: the engine doesn't read them (rule 44).
 So **no safety items exist yet**: the commissioner's safety lean has nothing to act on; the injury, kick-return,
 replay and "dominant tactic" triggers wait for those rules. Timeouts and quarter length are read but have no trigger
 and no real debate: left out.

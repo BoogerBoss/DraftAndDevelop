@@ -4,7 +4,7 @@ the Meshy player, then time 22 on the field for Manny, Meshy and the MetaHuman.
   UnrealEditor.exe Football.uproject "-ExecCmds=py <this file>" -windowed -ResX=1280 -ResY=720
     "-ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False"
 Needs create_metahuman.py (the built MetaHuman under /Game/MetaHumans) and import_meshy_jersey.py. Writes
-E:/football/art/player_meshy/mh_*.png; the timings go to the log as "MH_TEST:" lines (each phase also runs ProfileGPU).
+D:/football/art/player_meshy/mh_*.png; the timings go to the log as "MH_TEST:" lines (each phase also runs ProfileGPU).
 Env MH_NAME picks the built character (e.g. MH_TestPlayerM; shots then get its name as a prefix: mh_<name>_look.png),
 MH_SKIP_TIMING=1 stops after the shots. MH_LINEUP=MH_Pos_WR,MH_Pos_RB,... instead shoots those built characters
 in a row beside the Meshy player (mh_lineup*.png), logs each one's height and shoulder width from its bones
@@ -15,7 +15,7 @@ import os
 import time
 import unreal
 
-OUT = "E:/football/art/player_meshy"
+OUT = "D:/football/art/player_meshy"
 MH_DIR = "/Game/MetaHumans"
 MEESHY = "/Game/Art/MeshyPlayer"
 MI = f"{MEESHY}/Materials/MI_Player_CrimsonGold"

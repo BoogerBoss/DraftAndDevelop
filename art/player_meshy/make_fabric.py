@@ -1,7 +1,7 @@
 """The jersey's fabric: a tiling knit normal map for M_PlayerTeam's cloth (Rob 2026-12-07: the team colours "are
 currently very shiny"; add texture).
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/make_fabric.py -- <abs art/player_meshy>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/make_fabric.py -- <abs art/player_meshy>
 
 Writes textures/T_FabricKnit_N.png (512 px, OpenGL normal: green = up the texture; Unreal's import flips it) and
 textures/T_FabricKnit_H.png (the height, for the colour's slight darkening between stitches).

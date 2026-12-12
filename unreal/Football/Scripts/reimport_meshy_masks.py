@@ -5,7 +5,7 @@ with import_meshy_player.py's settings. M_PlayerTeam and the team MIs pick them 
 """
 import unreal
 
-ART = "E:/football/art/player_meshy/textures"
+ART = "D:/football/art/player_meshy/textures"
 DST = "/Game/Art/MeshyPlayer/Textures"
 TC = unreal.TextureCompressionSettings
 for name, comp in (("T_Player_Mask", TC.TC_BC7), ("T_Player_Shade", TC.TC_GRAYSCALE)):

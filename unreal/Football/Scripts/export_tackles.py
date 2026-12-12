@@ -4,7 +4,7 @@
 import os
 import unreal
 
-OUT = "E:/football/art/tackle/source"
+OUT = "D:/football/art/tackle/source"
 os.makedirs(OUT, exist_ok=True)
 
 for d in "FBLR":

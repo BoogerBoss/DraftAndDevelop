@@ -9,8 +9,8 @@ import json
 import os
 import unreal
 
-SRC = "E:/football/art/tackle/fbx"
-TABLE_JSON = "E:/football/art/tackle/variants.json"
+SRC = "D:/football/art/tackle/fbx"
+TABLE_JSON = "D:/football/art/tackle/variants.json"
 DEST = "/Game/Animation/Contact/Variants"
 TABLE = "/Game/Animation/Contact/DT_ContactPairs"
 SKELETON = "/Game/Characters/Mannequins/Meshes/SK_Mannequin.SK_Mannequin"

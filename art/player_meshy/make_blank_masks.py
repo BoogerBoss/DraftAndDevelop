@@ -1,6 +1,6 @@
 """Team-colour masks for a Meshy body in a blank (all-white) uniform (2026-12-07: the WR and RB, Meshy's per-size bodies).
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/make_blank_masks.py -- <abs art/player_meshy> <body> [hem_in]
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/make_blank_masks.py -- <abs art/player_meshy> <body> [hem_in]
 
 Reads fbx/SKM_Meshy<BODY>.blend (reskin_to_mannequin.py; the body standing in the mannequin's A-pose, metres) and
 source/meshy_<body>_rigged_basecolor.png. Writes textures/T_<BODY>_Mask.png, T_<BODY>_Shade.png and T_<BODY>_MaskPreview.png,

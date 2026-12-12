@@ -1,6 +1,6 @@
 """Fit the Fab helmet (football-helmet/ue_ready/SM_FootballHelmet.fbx) to a re-skinned Meshy body's head, by measurement.
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/fit_helmet.py -- <abs art/player_meshy> <body> [<body>...]
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/fit_helmet.py -- <abs art/player_meshy> <body> [<body>...]
 
 Rob 2026-12-07: "try doing the helmet" (after two by-eye fits came out too big, 2026-12-04/05). No eyeballing here:
   - the skull: the head bone's vertices from the skull base up, minus the face (in front of the head's centre and below

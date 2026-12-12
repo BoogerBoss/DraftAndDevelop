@@ -13,7 +13,7 @@ Runs once: a material that already has KnitTiling is left alone.
 """
 import unreal
 
-ART = "E:/football/art/player_meshy"
+ART = "D:/football/art/player_meshy"
 DST = "/Game/Art/MeshyPlayer"
 TEX_DST = DST + "/Textures"
 at = unreal.AssetToolsHelpers.get_asset_tools()

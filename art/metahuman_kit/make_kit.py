@@ -1,7 +1,7 @@
 """Fit a football kit (jersey with shoulder pads, pants, socks and cleats) to one MetaHuman body (metahuman-plan.md
 step 3, first pass).
 
-  E:/Blender/blender.exe -b --factory-startup --python art/metahuman_kit/make_kit.py -- <abs body.fbx> <abs out kit.fbx>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/metahuman_kit/make_kit.py -- <abs body.fbx> <abs out kit.fbx>
 
 The body comes from unreal/Football/Scripts/export_metahuman_bodies.py. Every kit piece is built from the body's own
 surface: its faces are copied and pushed out along the normals (more over the shoulder pads), so the kit fits that

@@ -11,7 +11,7 @@ with this body's textures, crimson and gold until the game sets the team) and Te
 import os
 import unreal
 
-ART = "E:/football/art/player_meshy"
+ART = "D:/football/art/player_meshy"
 DST = "/Game/Art/MeshyPlayer"
 TEX_DST = DST + "/Textures"
 MAT_DST = DST + "/Materials"

@@ -72,6 +72,8 @@ std::string an_group_of(const World& w, const std::string& playerId);
 
 // --- B5 percentiles (weekly, and on demand)
 void analytics_percentiles(World& w, int season, int week);
+// The same ranking for any stored season, without touching World::analytics.now (the data hub's past seasons).
+AnPercentiles analytics_percentiles_of(const World& w, int season, int week);
 // The latest percentile of a player ("team:XXX" for a team) on a metric; -1 unranked.
 double an_pct(const World& w, const std::string& id, const std::string& metric);
 double an_value(const World& w, const std::string& id, const std::string& metric, bool* has = nullptr);

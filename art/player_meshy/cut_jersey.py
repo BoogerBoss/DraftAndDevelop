@@ -1,7 +1,7 @@
 """Cuts the jersey and shoulder-pad shell out of the re-skinned Meshy player, for dressing a MetaHuman (the MetaHuman
 test: a rough stand-in for a real jersey, to judge the silhouette).
 
-  E:/Blender/blender.exe -b --factory-startup --python art/player_meshy/cut_jersey.py -- <abs art/player_meshy>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/player_meshy/cut_jersey.py -- <abs art/player_meshy>
 
 Reads fbx/SKM_MeshyPlayer.blend (reskin_to_mannequin.py) and textures/T_Player_Mask.png. Keeps the faces of the
 torso, pads and sleeves: drops any face with skin in it (the mask's skin channel), the head and helmet (the head bone), the forearms and

@@ -1,7 +1,7 @@
 """Fit the Meshy player's uniform (jersey over pads, pants, socks, cleats) to one MetaHuman body (metahuman-plan.md
 step 3, second approach: real uniform shapes instead of the pushed-out skin of make_kit.py).
 
-  E:/Blender/blender.exe -b --factory-startup --python art/metahuman_kit/fit_meshy_kit.py -- <abs body.fbx> <abs out.fbx>
+  D:/Blender-5.3.1/blender.exe -b --factory-startup --python art/metahuman_kit/fit_meshy_kit.py -- <abs body.fbx> <abs out.fbx>
 
 Reads art/player_meshy/fbx/SKM_MeshyPlayer.blend (the Meshy player on mannequin bone names) and its mask texture, and
 the MetaHuman body from export_metahuman_bodies.py. Writes <out> (SKM_MeshyKit_<name>.fbx) and beside it
