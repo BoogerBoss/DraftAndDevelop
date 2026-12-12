@@ -235,7 +235,7 @@ private:
 	float GifStart = 0.f;
 	float GifEvery = 0.f, NextGifAt = 0.f; // -FootballGifEvery
 	float HalftimeAt = -1.f;               // when halftime came up (unattended runs go on after 8 s)
-	FString CrowdCam;         // -FootballCrowdCam=side|away|end|press|tunnel: (crowd and bowl review) close on the lower deck's fans
+	FString CrowdCam;         // -FootballCrowdCam=side|away|end|press|tunnel|sky|skyend: (crowd and bowl review) close on the lower deck's fans
 	bool bStadiumCam = false; // -FootballStadiumCam: (lighting review) a wide fixed view of the stands, rim lights and far board
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
 	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)

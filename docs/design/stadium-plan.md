@@ -51,8 +51,16 @@ Nothing in the repo was changed.
 > **Bowl extras (2026-12-12):** vomitories - a portal in the middle of every other section on the straights, six rows
 > deep in the lower deck's middle and four in the upper deck's front, a dark mouth to the field and a rail round the top
 > (24 in the plain ground); a handrail up the middle of every aisle with a post every fourth row. Fixed: the corner
-> aisles drifted from row to row (the spacing's phase); they now run straight up the slope as step 5 meant. Not built:
-> lit windows in the skyline, the press box strip in daylight.
+> aisles drifted from row to row (the spacing's phase); they now run straight up the slope as step 5 meant.
+> **Leftovers (2026-12-12):** the press box's strip reads by day (a brighter strip under its eave and a lit ceiling behind
+> the glass); a city or waterfront ground's towers have lit windows at dusk and night (a third of each floor's quarters);
+> the end-zone and midfield names are paint on the turf from one atlas of every team name and city
+> (`art/stadium/make_field_names.py` -> `T_FieldNames`, index `data/stadiums/field-names.json`; `M_FieldName` by
+> `Scripts/make_field_logo.py`; a name not in it stays text); and a game played from the franchise fills the stands from
+> management's gate for it (`home_game_quote`, the business model's price and demand before the game): a sellout looks as
+> before (88% of seats with a fan in them), fewer sold leaves the upper deck emptiest (each deck's share of the shortfall:
+> lower and club 0.4, upper 1.6). Not built: the upper-deck impostors (not needed: New York's 73,000 fans run at 7.9 ms),
+> a crowned field.
 
 ## The answer
 

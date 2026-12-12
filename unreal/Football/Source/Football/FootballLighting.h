@@ -64,8 +64,8 @@ void DressStadium(AActor* Stadium, const FStadiumRig& Rig);
 void DressRibbons(AActor* Stadium, const TArray<FTransform>& Panels);
 
 // A warm glow for lit windows (the suites, the press box, the tunnel's lights), as bright as the preset's night needs;
-// nullptr with the old lighting.
-UMaterialInterface* WindowGlow(UObject* Outer);
+// nullptr with the old lighting. Floor: the least emission, for a light that must still read by day (the press box).
+UMaterialInterface* WindowGlow(UObject* Outer, float Floor = 0.f);
 
 // The boards show the score bug: the two teams in their colours with their scores, the period and clock, the down. Redrawn
 // only when what they show changes.

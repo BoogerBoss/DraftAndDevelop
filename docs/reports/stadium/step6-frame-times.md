@@ -17,3 +17,17 @@ each, nothing else running. Frame time (ms), with the GPU's share.
 - Size is what costs: New York's 30,000 more seats and 26,000 more fans add about 0.5 ms from the game camera and 1.4 ms
   in the wide view. CPU (game thread) unchanged.
 - A dome is cheaper than an open ground of the same size: no sun shadows, the sky hidden.
+
+## Leftovers (2026-12-12, later): press box, skyline windows, painted names, crowd from the gate
+
+Same settings, two passes, nothing else running.
+
+| Ground | Pass 1 | Pass 2 | Before (above) |
+|---|---|---|---|
+| Plain ground, day | 7.59 | 7.69 | 7.31 / 7.48 |
+| New York, day | 8.13 | 8.15 | 7.88 / 7.95 |
+| Boston at night (lit city windows) | 8.12 | 8.17 | (not measured) |
+| Boston at night, wide view | 11.12 | 11.15 | (not measured) |
+
+- About 0.2 ms more by day, where there are no lit windows: the painted names and the press box's lights, or the
+  machine since the morning (not separated).

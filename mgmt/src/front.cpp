@@ -14,6 +14,7 @@
 #include <thread>
 
 #include "footballmgmt/dates.h"
+#include "footballmgmt/business.h"
 #include "footballmgmt/game_session.h"
 
 namespace fmgmt {
@@ -49,9 +50,10 @@ struct Front::Impl {
 
     // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
     SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {},
-                          std::shared_ptr<std::vector<std::string>> said = nullptr)
+                          std::shared_ptr<std::vector<std::string>> said = nullptr, double fill = -1)
     {
         auto fm = std::make_shared<FrontMatch>();
+        fm->fill = fill;
         fm->booth = std::move(booth);
         fm->setup = sm.setup;
         fm->you = sm.request.home == me ? 0 : 1;
@@ -271,7 +273,10 @@ void Front::play_game()
             // The booth's snapshot (#110), taken here on the worker that owns the World; what it says comes back after.
             auto said = std::make_shared<std::vector<std::string>>();
             fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
-            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), said);
+            // The stands (stadium plan): the business model's gate for this game, on a ground that has one.
+            double fill = -1;
+            if (business_layer(s.w()) != "off" && (!m.request.neutral)) fill = home_game_quote(s.w(), m.request.home, m.request.away, m.request.playoff).fill;
+            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), said, fill);
             apply_booth_said(s.w(), *said);
             return box;
         };

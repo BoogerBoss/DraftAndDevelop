@@ -15,6 +15,8 @@
 #include "FootballCrowd.h"
 #include "FootballLighting.h"
 #include "FootballStadiums.h"
+#include "FootballTeams.h"
+#include "Dom/JsonObject.h"
 
 namespace
 {
@@ -236,6 +238,71 @@ ATextRenderActor* PaintText(UWorld* World, const FString& Text, const FVector& A
 	return A;
 }
 
+// The turf names (bowl extras): the atlas art/stadium/make_field_names.py bakes (T_FieldNames, M_FieldName) and its index
+// data/stadiums/field-names.json, read once.
+struct FNameAtlas
+{
+	TMap<FString, int32> Cell;
+	TArray<float> Used;
+	float Cols = 4.f, CellV = 0.f, Aspect = 8.f, Caps = 86.f / 120.f; // cells a row; a cell's share of the height; width / height; capitals / cell
+};
+const FNameAtlas& NameAtlas()
+{
+	static const FNameAtlas A = [] {
+		FNameAtlas R;
+		const TSharedPtr<FJsonObject> J = FootballTeams::ReadData(TEXT("stadiums/field-names.json"));
+		const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Used = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Size = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* CellPx = nullptr;
+		if (!J || !J->TryGetArrayField(TEXT("names"), Names) || !J->TryGetArrayField(TEXT("used"), Used) || !J->TryGetArrayField(TEXT("size"), Size) ||
+			!J->TryGetArrayField(TEXT("cell"), CellPx) || Names->Num() != Used->Num() || Size->Num() < 2 || CellPx->Num() < 2)
+			return R;
+		R.Cols = float(J->GetNumberField(TEXT("cols")));
+		const float W = float((*CellPx)[0]->AsNumber()), H = float((*CellPx)[1]->AsNumber());
+		R.CellV = H / float((*Size)[1]->AsNumber());
+		R.Aspect = W / H;
+		R.Caps = 86.f / H;
+		for (int32 i = 0; i < Names->Num(); ++i)
+		{
+			R.Cell.Add((*Names)[i]->AsString(), i);
+			R.Used.Add(float((*Used)[i]->AsNumber()));
+		}
+		return R;
+	}();
+	return A;
+}
+
+// A name painted flat on the turf from the atlas: its capitals CapHeight tall, its top toward Up, at most MaxWidth long
+// (shrunk to fit); nullptr when it isn't in the atlas (then it is text, as before).
+AStaticMeshActor* PaintName(UWorld* World, const FString& Text, const FVector& At, const FVector& Up, float CapHeight, float MaxWidth, const FLinearColor& Colour)
+{
+	const FNameAtlas& A = NameAtlas();
+	const int32* Index = A.Cell.Find(Text.ToUpper());
+	UMaterialInterface* Mat = Index ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_FieldName.M_FieldName")) : nullptr;
+	UStaticMesh* Plane = Mat ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")) : nullptr;
+	if (!Plane) return nullptr;
+	float H = CapHeight / A.Caps;
+	float W = H * A.Aspect * A.Used[*Index];
+	if (W > MaxWidth) H *= MaxWidth / W, W = MaxWidth;
+	AStaticMeshActor* Actor = World->SpawnActor<AStaticMeshActor>(At, FRotationMatrix::MakeFromXZ(Up, FVector::UpVector).Rotator());
+	if (!Actor) return nullptr;
+	Actor->SetMobility(EComponentMobility::Movable);
+	UStaticMeshComponent* C = Actor->GetStaticMeshComponent();
+	C->SetStaticMesh(Plane);
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetCastShadow(false);
+	UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Mat, Actor);
+	M->SetScalarParameterValue(TEXT("NameIndex"), float(*Index));
+	M->SetScalarParameterValue(TEXT("Cols"), A.Cols);
+	M->SetScalarParameterValue(TEXT("CellV"), A.CellV);
+	M->SetScalarParameterValue(TEXT("Used"), A.Used[*Index]);
+	M->SetVectorParameterValue(TEXT("Colour"), Colour);
+	C->SetMaterial(0, M);
+	Actor->SetActorScale3D(FVector(H / 100.f, W / 100.f, 1.f));
+	return Actor;
+}
+
 // What's round a ground (step 6, the stadium file's "around"): the land under and beyond the bowl and, past it, a city, woods,
 // hills, mountains, water or desert. The stadium turns 180 degrees with the ball (PlaceStadium), so everything is placed in
 // pairs mirrored through midfield: the view out stays the same whichever way the play goes. Seen only from high, wide views
@@ -292,13 +359,44 @@ void BuildSurroundings(AActor* Root, USceneComponent* Scene, const FFootballStad
 		}
 		TArray<UInstancedStaticMeshComponent*> Shades = {Shapes(Cube, FLinearColor(0.09f, 0.10f, 0.12f)), Shapes(Cube, FLinearColor(0.16f, 0.17f, 0.19f)),
 														 Shapes(Cube, FLinearColor(0.05f, 0.06f, 0.08f)), Shapes(Cube, FLinearColor(0.22f, 0.20f, 0.18f))};
+		// (bowl extras) At dusk and night the towers' windows are lit: a band of lit panes on a third of their floors' quarters,
+		// on every face, dimmer than the stadium's own glass. Their own random stream, so the skyline stays the same by day.
+		const FootballLighting::EPreset Pre = FootballLighting::Preset();
+		UInstancedStaticMeshComponent* Windows = nullptr;
+		UMaterialInterface* GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Glow.M_Glow"));
+		if (GlowMat && (Pre == FootballLighting::EPreset::Night || Pre == FootballLighting::EPreset::Dusk))
+		{
+			Windows = Shapes(Cube, FLinearColor::White);
+			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(GlowMat, Root);
+			M->SetVectorParameterValue(TEXT("Colour"), FLinearColor(1.f, 0.8f, 0.55f));
+			M->SetScalarParameterValue(TEXT("Intensity"), Pre == FootballLighting::EPreset::Night ? 1.6f : 0.7f);
+			Windows->SetMaterial(0, M);
+		}
+		FRandomStream Lights(int32(GetTypeHash(G.Slot)) + 17);
 		for (int32 i = 0; i < (bWater ? 50 : 90); ++i)
 		{
 			const FVector2D P = bWater ? Spot(Outer + 8000.f, Outer + 120000.f, 40.f, 140.f) : Spot(Outer + 8000.f, Outer + 160000.f);
 			const float Far = (P.Size() - Outer) / 160000.f;
 			const float H = Rng.FRandRange(1500.f, 5000.f) + (bWater ? 8000.f : 24000.f) * Far * Rng.FRand();
 			const float W = Rng.FRandRange(1800.f, 5000.f);
-			Pair(Shades[Rng.RandHelper(Shades.Num())], P.X, P.Y, H * 0.5f - 70.f, Rng.FRandRange(0.f, 90.f), FVector(W, W * Rng.FRandRange(0.6f, 1.4f), H));
+			const float Yaw = Rng.FRandRange(0.f, 90.f), D = W * Rng.FRandRange(0.6f, 1.4f);
+			Pair(Shades[Rng.RandHelper(Shades.Num())], P.X, P.Y, H * 0.5f - 70.f, Yaw, FVector(W, D, H));
+			if (!Windows) continue;
+			const FRotator Rot(0.f, Yaw, 0.f);
+			for (int32 Face = 0; Face < 4; ++Face)
+			{
+				const FVector Normal = Rot.RotateVector(Face == 0 ? FVector::ForwardVector : Face == 1 ? -FVector::ForwardVector : Face == 2 ? FVector::RightVector : -FVector::RightVector);
+				const FVector Along = FVector::CrossProduct(FVector::UpVector, Normal);
+				const float Half = Face < 2 ? W * 0.5f : D * 0.5f, Width = Face < 2 ? D : W; // out from the middle; the face's width
+				const float Seg = Width / 4.f;
+				for (float Z = 500.f; Z < H - 300.f; Z += 400.f)
+					for (int32 k = 0; k < 4; ++k)
+					{
+						if (Lights.FRand() > 0.33f) continue;
+						const FVector C = FVector(P.X, P.Y, Z) + Normal * (Half + 6.f) + Along * (-Width * 0.5f + Seg * (k + 0.5f));
+						Pair(Windows, C.X, C.Y, C.Z, Yaw + (Face < 2 ? 0.f : 90.f), FVector(10.f, Seg * 0.85f, 170.f));
+					}
+			}
 		}
 		break;
 	}
@@ -393,14 +491,22 @@ void FootballField::PaintGame(UWorld* World, int32 Yardline, const FFieldPaint& 
 				Out.Add(A);
 		}
 	}
-	// The end zones: each name across its end zone, reading from the field of play.
+	// The end zones: each name across its end zone, reading from the field of play. On the painted turf it is paint (bowl
+	// extras: the names atlas), its capitals 4 yards tall, at most 44 yards long; else text.
 	const float NameSize = 4.f * kYard;
-	if (!Paint.OwnEndZone.IsEmpty())
-		if (ATextRenderActor* A = PaintText(World, Paint.OwnEndZone.ToUpper(), FVector(X(-5.f), 0.f, 3.2f), FVector(1.f, 0.f, 0.f), NameSize, White))
-			Out.Add(A);
-	if (!Paint.TheirEndZone.IsEmpty())
-		if (ATextRenderActor* A = PaintText(World, Paint.TheirEndZone.ToUpper(), FVector(X(105.f), 0.f, 3.2f), FVector(-1.f, 0.f, 0.f), NameSize, White))
-			Out.Add(A);
+	auto EndName = [&](const FString& Name, float FieldYard, const FVector& Up) {
+		if (Name.IsEmpty()) return;
+		const FVector At(X(FieldYard), 0.f, 3.2f);
+		if (bPaintedTurf)
+			if (AActor* A = PaintName(World, Name, At, Up, NameSize, 44.f * kYard, White))
+			{
+				Out.Add(A);
+				return;
+			}
+		if (ATextRenderActor* A = PaintText(World, Name.ToUpper(), At, Up, NameSize, White)) Out.Add(A);
+	};
+	EndName(Paint.OwnEndZone, -5.f, FVector(1.f, 0.f, 0.f));
+	EndName(Paint.TheirEndZone, 105.f, FVector(-1.f, 0.f, 0.f));
 	// Midfield: the home logo (step 6, M_FieldLogo: 10 yards across, reading from the press box side), or its name.
 	UMaterialInterface* LogoMat = Paint.MidfieldLogo >= 0 ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_FieldLogo.M_FieldLogo")) : nullptr;
 	UStaticMesh* Plane = LogoMat ? LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")) : nullptr;
@@ -425,8 +531,11 @@ void FootballField::PaintGame(UWorld* World, int32 Yardline, const FFieldPaint& 
 		}
 	}
 	else if (!Paint.Midfield.IsEmpty())
-		if (ATextRenderActor* A = PaintText(World, Paint.Midfield.ToUpper(), FVector(X(50.f), 0.f, 3.1f), FVector(0.f, -1.f, 0.f), 3.f * kYard, Paint.MidfieldColour))
-			Out.Add(A);
+	{
+		AActor* A = bPaintedTurf ? PaintName(World, Paint.Midfield, FVector(X(50.f), 0.f, 3.1f), FVector(0.f, -1.f, 0.f), 3.f * kYard, 16.f * kYard, Paint.MidfieldColour) : nullptr;
+		if (!A) A = PaintText(World, Paint.Midfield.ToUpper(), FVector(X(50.f), 0.f, 3.1f), FVector(0.f, -1.f, 0.f), 3.f * kYard, Paint.MidfieldColour);
+		if (A) Out.Add(A);
+	}
 }
 
 AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColour, const FLinearColor& AwayColour, const FFootballStadium* Ground)
@@ -763,7 +872,10 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 					Box(SeatPans[Which], FVector(At.X, At.Y, Z + 37.f) - Out * 2.f, Yaw, FVector(44.f, SeatStep * 0.84f, 6.f));
 					Box(SeatBacks[Which], FVector(At.X, At.Y, Z + 62.f) + Out * 24.f, Yaw, FVector(5.f, SeatStep * 0.84f, 42.f));
 				}
-				if (Rng.FRand() > SeatFill) return;
+				// A crowd short of full (bowl extras: attendance) leaves the upper deck emptiest: each deck's share of the
+				// shortfall, lower and club 0.4, upper 1.6 (about the same fans in all).
+				const float Short = FMath::Max(0.f, 0.88f - SeatFill);
+				if (Rng.FRand() > (Short > 0.f && !bOldBowl ? FMath::Max(0.03f, 0.88f - Short * (bUpper ? 1.6f : 0.4f)) : SeatFill)) return;
 				if (Fans)
 				{
 					Fans->Seat(FVector(At.X, At.Y, Z), Yaw + 180.f, bUpper, IsAway(D, At), IsStanding(D, At));
@@ -954,7 +1066,12 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 			const float Z0 = P.Z[P.Rows - 3] + 40.f, Z1 = U.Base + 40.f;
 			Box(Concrete, FVector(0.f, (Y0 + Y1) * 0.5f - 20.f, (Z0 + Z1) * 0.5f), 0.f, FVector(2.f * kPressHalf + 80.f, Y0 - Y1 + 40.f, Z1 - Z0));
 			Box(Glass, FVector(0.f, Y0 + 12.f, Z0 + (Z1 - Z0) * 0.55f), 0.f, FVector(2.f * kPressHalf - 60.f, 20.f, (Z1 - Z0) * 0.6f));
-			Box(Lit, FVector(0.f, Y0 + 24.f, Z0 + (Z1 - Z0) * 0.83f), 0.f, FVector(2.f * kPressHalf - 80.f, 6.f, 22.f));
+			// (bowl extras) its lights read by day too: a strip under the eave as bright as dusk's, and the room's lit ceiling
+			// seen through the glass.
+			UInstancedStaticMeshComponent* PressLit = MakeIsm(FLinearColor(0.9f, 0.75f, 0.5f), false);
+			if (UMaterialInterface* Bright = FootballLighting::WindowGlow(Root, 2.5f)) PressLit->SetMaterial(0, Bright);
+			Box(PressLit, FVector(0.f, Y0 + 24.f, Z0 + (Z1 - Z0) * 0.87f), 0.f, FVector(2.f * kPressHalf - 80.f, 6.f, 40.f));
+			Box(Lit, FVector(0.f, Y0 - 150.f, Z0 + (Z1 - Z0) * 0.84f), 0.f, FVector(2.f * kPressHalf - 120.f, 260.f, 8.f));
 			for (int32 k = 0; k <= 12; ++k)
 				Box(Concrete, FVector(-kPressHalf + 30.f + k * (2.f * kPressHalf - 60.f) / 12.f, Y0 + 20.f, Z0 + (Z1 - Z0) * 0.55f), 0.f,
 					FVector(24.f, 20.f, (Z1 - Z0) * 0.6f));

@@ -402,14 +402,14 @@ void FootballLighting::DressRibbons(AActor* Stadium, const TArray<FTransform>& P
 	C->MarkRenderStateDirty();
 }
 
-UMaterialInterface* FootballLighting::WindowGlow(UObject* Outer)
+UMaterialInterface* FootballLighting::WindowGlow(UObject* Outer, float Floor)
 {
 	const EPreset P = Preset();
 	UMaterialInterface* GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Glow.M_Glow"));
 	if (P == EPreset::Old || !GlowMat) return nullptr;
 	UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(GlowMat, Outer);
 	M->SetVectorParameterValue(TEXT("Colour"), FLinearColor(1.f, 0.82f, 0.58f));
-	M->SetScalarParameterValue(TEXT("Intensity"), 0.6f + 0.06f * LookFor(P).Glow);
+	M->SetScalarParameterValue(TEXT("Intensity"), FMath::Max(Floor, 0.6f + 0.06f * LookFor(P).Glow));
 	return M;
 }
 

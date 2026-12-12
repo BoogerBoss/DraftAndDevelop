@@ -20,6 +20,9 @@ namespace FootballCrowd
 	bool Enabled();
 	float SeatSpacing();
 	float Fill();
+	// The game's share of seats sold (management's gate for this game, 0..1; -1 none: a full house), for the next stadium
+	// built. -FootballCrowdFill wins over it.
+	void SetSold(float Share);
 
 	// The crowd's ISMs on the stadium (made once, by FootballField::SpawnStadium).
 	struct FBuilder

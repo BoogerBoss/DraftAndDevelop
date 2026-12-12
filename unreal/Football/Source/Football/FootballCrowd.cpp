@@ -54,9 +54,21 @@ float FootballCrowd::SeatSpacing()
 	return FMath::Clamp(V, 20.f, 200.f);
 }
 
+namespace
+{
+float GSold = -1.f; // SetSold: the game's share of seats sold, -1 none
+}
+
+void FootballCrowd::SetSold(float Share)
+{
+	GSold = Share;
+}
+
 float FootballCrowd::Fill()
 {
-	float V = 0.88f;
+	// A sellout looks as before (88% of seats with someone in them: no-shows, people in the concourse); fewer tickets sold,
+	// fewer fans in the same proportion.
+	float V = GSold >= 0.f ? 0.88f * FMath::Clamp(GSold, 0.f, 1.f) : 0.88f;
 	FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdFill="), V);
 	return FMath::Clamp(V, 0.f, 1.f);
 }

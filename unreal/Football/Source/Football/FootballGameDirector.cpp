@@ -1408,6 +1408,9 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 		if (CrowdCam == TEXT("end")) { From = FVector(-5200.f, 600.f, 450.f); To = FVector(-7800.f, -500.f, 700.f); }
 		if (CrowdCam == TEXT("press")) { From = FVector(-1500.f, 2000.f, 500.f); To = FVector(0.f, -6400.f, 2000.f); }
 		if (CrowdCam == TEXT("tunnel")) { From = FVector(-4300.f, 900.f, 250.f); To = FVector(-7400.f, 0.f, 250.f); }
+		// sky / skyend: high over one rim, looking out across the far stands at what's beyond (the skyline, the water).
+		if (CrowdCam == TEXT("sky")) { From = FVector(0.f, -7000.f, 9000.f); To = FVector(0.f, 60000.f, 1500.f); }
+		if (CrowdCam == TEXT("skyend")) { From = FVector(-11000.f, 0.f, 9000.f); To = FVector(70000.f, 0.f, 1500.f); }
 		const FVector Loc = T.TransformPosition(From);
 		Camera->SetActorLocationAndRotation(Loc, (T.TransformPosition(To) - Loc).Rotation());
 		return;

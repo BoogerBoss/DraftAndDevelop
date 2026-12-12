@@ -406,10 +406,9 @@ void business_new_league_year(World& w, int season)
     budget_ai_moves(w); // #49 B9: AI clubs move money by their plan before free agency
 }
 
-void business_home_game(World& w, const std::string& home, const std::string& away, bool playoff)
+GateQuote home_game_quote(const World& w, const std::string& home, const std::string& away, bool playoff)
 {
-    if (business_layer(w) == "off") return;
-    BusinessState& b = w.teams.at(home).business;
+    const BusinessState& b = w.teams.at(home).business;
     const Json& T = B(w).at("tickets");
     // Most seats are sold before the season at the season price; single-game pricing moves within a band of
     // it toward the priority's fill rate for this opponent and today's form. It cannot go below the floor, so a
@@ -421,13 +420,22 @@ void business_home_game(World& w, const std::string& home, const std::string& aw
     double price = std::clamp(want, b.seasonPrice * (1.0 - band), b.seasonPrice * (1.0 + band));
     if (playoff) price = b.seasonPrice * std::pow(T.value("playoffMultiplier", 1.6), 1.0 / T.at("elasticity").get<double>());
     price = std::clamp(price, T.at("priceMin").get<double>(), T.at("priceMax").get<double>());
-    b.ticketPrice = playoff ? b.ticketPrice : price;
     GateQuote q = ticket_quote(w, home, away, price);
     if (playoff) { // playoff demand: every seat
         q.fill = 1.0;
         q.attendance = capacity_of(w, home) * (1.0 - b.suiteShare);
         q.revenueM = q.attendance * T.at("refPrice")[std::clamp(w.L.city_of(home).marketIndex, 1, 5)].get<double>() * price * inflation(w) / 1e6;
     }
+    return q;
+}
+
+void business_home_game(World& w, const std::string& home, const std::string& away, bool playoff)
+{
+    if (business_layer(w) == "off") return;
+    BusinessState& b = w.teams.at(home).business;
+    const GateQuote q = home_game_quote(w, home, away, playoff);
+    const double price = q.price;
+    b.ticketPrice = playoff ? b.ticketPrice : price;
     const Json& S = B(w).at("suites");
     const double seats = capacity_of(w, home) * b.suiteShare;
     const double corporate = b.mix.count("corporate") ? b.mix.at("corporate") : 0.08;
