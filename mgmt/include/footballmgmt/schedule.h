@@ -89,7 +89,7 @@ struct TripLeg {
 TripLeg trip_leg(const League& L, const Schedule& s, const Game& g, const std::string& team);
 
 // ---------------------------------------------------------------- #132 slots and rest
-bool is_primetime(const std::string& slot);              // thursday, sunday_night, monday
+bool is_primetime(const std::string& slot);              // thursday, holiday, sunday_night, monday
 bool is_thursday(const std::string& slot);               // thursday, holiday
 int slot_day_offset(const League& L, const std::string& slot); // days from the week's Sunday
 // Days of rest before this game (since the team's last game), -1 for its first game.

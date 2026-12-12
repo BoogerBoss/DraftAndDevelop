@@ -1240,7 +1240,7 @@ TripLeg trip_leg(const League& L, const Schedule& s, const Game& g, const std::s
 }
 
 // ------------------------------------------------------------------ #132 slots and rest
-bool is_primetime(const std::string& slot) { return slot == "thursday" || slot == "sunday_night" || slot == "monday"; }
+bool is_primetime(const std::string& slot) { return slot == "thursday" || slot == "holiday" || slot == "sunday_night" || slot == "monday"; } // Rob 2026-12-11: holiday games count
 bool is_thursday(const std::string& slot) { return slot == "thursday" || slot == "holiday"; }
 
 int slot_day_offset(const League& L, const std::string& slot)

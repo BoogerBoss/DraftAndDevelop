@@ -5773,7 +5773,8 @@ sets rest days and the short-week preset.
   club off a bye isn't paired with one on a short week where avoidable.
 - Sunday night: one game; Monday night: one (two in week 1); late-season Saturdays: 2 games in each of the last 3 weeks.
 - **Primetime** (Thursday, Sunday night, Monday night) by draw: market (1-5) + last season's finish (4 - place) +
-  2 for rivals + 1 for a division game + a 0-3 random draw; at most **5 a club** (the design: about 5-6). Games in
+  2 for rivals + 1 for a division game + a 0-3 random draw; at most **6 a club** (Rob 2026-12-12: 6 for now, to be
+  decided in the Calendar and Weekly Flow Bible; was 5). The holiday game counts as primetime (Rob 2026-12-11). Games in
   Europe are Sunday early, never primetime.
 - The rest: Sunday early, or late when the home club sits 2+ hours west of the visitor; otherwise 35 % late.
 - Rest days: Thursday -3, Saturday -1, Sunday 0, Monday +1 from the week's Sunday.
@@ -5799,7 +5800,7 @@ aren't (the UI shows the opponents only).
 `scheduleFairness`, the release news): per club the strength of schedule (opponents' win share last season), the rest
 differential (days of rest vs the opponent, summed), short weeks (5 days' rest or fewer), primetime and Thursday games,
 miles (every flight, out and home), trips abroad, the toughest 4-game stretch. Flags (placeholder): rest differential
-6+ days, 3+ short weeks, more than 5 primetime games, strength of schedule or miles 2 sd out of line.
+6+ days, 3+ short weeks, more than 6 primetime games, strength of schedule or miles 2 sd out of line.
 
 ## 65. Stadiums, relocation, season tickets and business news (#103-#106, built 2026-12-11)
 

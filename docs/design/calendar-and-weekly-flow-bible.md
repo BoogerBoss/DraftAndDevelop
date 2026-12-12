@@ -34,7 +34,8 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 - Audit Q10 (open): the automatic weekly post-game meeting and auto-picked decision cards for the user's team.
 - **To review (Rob 2026-12-11, open questions to settle in this bible):**
   - #150 / #22 practice types and the weekly schedule (as revised 2026-11-19): approve? Keep Light / Normal / High with a "Hard" warning at 20%+ past the default field time?
-  - #132 schedule: one team's most primetime games a season, 5 or 6? (Holiday games count as primetime: yes, Rob 2026-12-11.)
+  - #132 schedule: one team's most primetime games a season. Set to 6 for now (Rob 2026-12-12; was 5), to be decided
+    here. Holiday games count as primetime (Rob 2026-12-11, built).
 
 ### Measures
 
