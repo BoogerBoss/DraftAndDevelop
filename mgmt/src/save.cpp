@@ -147,6 +147,19 @@ std::unique_ptr<GameSession> snapshot_read(const std::string& bytes, std::string
     }
 }
 
+std::vector<std::pair<std::string, std::size_t>> snapshot_sizes(World& w)
+{
+    std::vector<std::pair<std::string, std::size_t>> out;
+    auto size = [&](const char* name, auto& v) {
+        saveio::SaveWriter wr;
+        saveio::io(wr, v);
+        out.emplace_back(name, wr.out.size());
+    };
+    saveio::each_world_field(w, size);
+    std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+    return out;
+}
+
 std::vector<std::string> snapshot_diff(World& a, World& b)
 {
     std::map<std::string, std::string> bytesA;

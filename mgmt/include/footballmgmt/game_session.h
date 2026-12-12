@@ -537,6 +537,8 @@ private:
 
 // M1 saves: the saved World fields where two Worlds differ (tests: a loaded game against the one it was saved from)
 std::vector<std::string> snapshot_diff(World& a, World& b);
+// Each World field's bytes in a save, largest first (what a save is made of)
+std::vector<std::pair<std::string, std::size_t>> snapshot_sizes(World& w);
 // The save schema this build writes and reads (a hash of every saved struct's fields)
 const char* save_schema();
 

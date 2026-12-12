@@ -618,3 +618,17 @@ TEST_CASE("M1 whole-World save: two seasons on, a save loads in seconds and both
     same("the second season played out");
     std::remove(path.c_str());
 }
+
+TEST_CASE("DIAG save sizes [diag]")
+{
+    const char* path = std::getenv("FMGMT_DIAG_SAVE");
+    if (!path) return;
+    std::string err;
+    const auto t0 = std::chrono::steady_clock::now();
+    auto l = GameSession::load(path, err);
+    REQUIRE_MESSAGE(l, err);
+    MESSAGE("load " << std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() << " s, season " << l->w().year.season);
+    int n = 0;
+    for (const auto& [name, bytes] : snapshot_sizes(l->w()))
+        if (n++ < 25) MESSAGE("SIZE " << name << " " << bytes / 1024 << " KB");
+}
