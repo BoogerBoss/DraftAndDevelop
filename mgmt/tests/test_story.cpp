@@ -55,3 +55,25 @@ TEST_CASE("story: boiling point builds from bad mood and thin skin")
     for (int i = 0; i < 3; ++i) add_mood_reason(w, p->id, "promise_broken", "test");
     CHECK(boiling_point(w, *p) > calm + 5);
 }
+
+TEST_CASE("story: the hot seat names the head coach (audit F9)")
+{
+    Franchise f{DataDir(), {"stage4-8", 3232}};
+    World& w = f.w();
+    w.storyData["events"]["hot_seat"]["chance"] = 1.0;
+    w.storyData["settings"]["personality"] = "steady";
+    const std::string team = w.L.teams[0].id, other = w.L.teams[1].id;
+    for (int g = 0; g < 3; ++g) w.season.results.push_back({"F9-" + std::to_string(g), g + 1, team, other, 3, 30});
+    std::string hc;
+    for (const auto& s : w.st.staff)
+        if (s.teamId == team && s.role == "Head coach") hc = s.id;
+    REQUIRE_FALSE(hc.empty());
+    bool named = false;
+    for (int week = 4; week < 12 && !named; ++week) {
+        story_week(w, week);
+        for (const auto& e : w.stories)
+            if (e.kind == "hot_seat" && e.team == team)
+                for (const std::string& id : e.people) named = named || id == hc;
+    }
+    CHECK(named);
+}

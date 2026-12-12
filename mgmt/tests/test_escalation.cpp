@@ -35,7 +35,8 @@ TEST_CASE("#6 the threshold shifts with ego; a break vents the grievances behind
     CHECK(break_tier(L.w, *p, 8.0).empty());
     CHECK(break_tier(L.w, *p, 9.5) == "minor");
     CHECK(break_tier(L.w, *p, 14.0) == "major");
-    CHECK(break_tier(L.w, *p, 23.0) == "extreme");
+    CHECK(break_tier(L.w, *p, 19.5) == "major");
+    CHECK(break_tier(L.w, *p, 20.0) == "extreme"); // audit F3: person-bible extreme 20+ (was 22)
     p->personality[static_cast<std::size_t>(ego)] = 18; // a big ego breaks sooner
     CHECK(break_tier(L.w, *p, 8.0) == "minor");
     // pile on grievances until he breaks; the pressure behind it is vented afterwards

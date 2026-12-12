@@ -86,9 +86,10 @@ TEST_CASE("every pass play has a designated first read; runs and the classic QB 
         ++mesh_side[m.read_side() > 0 ? 0 : 1];
     }
     MESSAGE("even receivers: Dagger left / right " << dagger_side[0] << " / " << dagger_side[1] << "; Mesh " << mesh_side[0] << " / " << mesh_side[1]);
-    CHECK(dagger_side[0] > dagger_side[1]); // they lean to the side they're drawn for
-    CHECK(mesh_side[1] > mesh_side[0]);
-    // A star on the other side: he flips them to him (the matchup outweighs the lean).
+    // even receivers: no flip at the line unless the play draws it (audit F6), so they stay on the drawn side
+    CHECK(dagger_side[1] == 0);
+    CHECK(mesh_side[0] == 0);
+    // A star on the other side: they're run to him (the star's side, set before the snap, section 14).
     int dflip = 0, mflip = 0;
     for (int i = 0; i < 40; ++i) {
         PassSetup ds = eleven(dagger, Coverage::Cover3, 300 + std::uint64_t(i));
@@ -136,7 +137,9 @@ TEST_CASE("the checkdown waits its turn")
     const Scalar from = playbook()[std::size_t(dagger)].checkdown_from;
     int checkdowns = 0;
     for (int i = 0; i < 300; ++i) {
-        const PassReport r = PassPlay(eleven(dagger, Coverage::Cover3, 5000 + std::uint64_t(i))).run();
+        // (against Man 2: since Dagger stays on its drawn side, audit F6, Cover 3 never gets to the checkdown - the
+        // seam or dig is there first; Man 2 gets there about one snap in three)
+        const PassReport r = PassPlay(eleven(dagger, Coverage::Man2, 5000 + std::uint64_t(i))).run();
         if (r.throw_reason != ThrowReason::Checkdown || r.time_to_throw < 0) continue; // (sacked in the windup)
         ++checkdowns;
         CHECK(r.time_to_throw >= from);

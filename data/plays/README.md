@@ -35,7 +35,7 @@ and the read order use the same names, counted from the side the read starts on.
 | `formation` | A formation id from `formations.json` |
 | `personnel` | The personnel it's called from (`[]` = any; 10, 11, 12, 13, 21, 22) |
 | `align` | `left` or `te` (above) |
-| `assignments` | Each eligible's job: `{"route": ...}`, an option route's `"option": [branches]` (#129), or a `"block": {"type", "landmark"}`. The line (`LT`, `LG`, `C`, `RG`, `RT`) may carry blocks too |
+| `assignments` | Each eligible's job: `{"route": ...}`, an option route's `"option": [branches]` (#129) - on other routes the drawn options built so far: `"sit"` on a drag, dig or deep dig (sit in the zone window / vs two-high zone) and `"recheck"` on any route (the man / zone recheck against a match call); a decision a play doesn't draw isn't made (audit F6), or a `"block": {"type", "landmark"}`. The line (`LT`, `LG`, `C`, `RG`, `RT`) may carry blocks too |
 | `inline_te` | `{"route": ...}`: the route an in-line tight end runs in place of his slot's (11 personnel and up) |
 | `drop` | `quick`, `rhythm`, `deep` |
 | `read_at` | When the classic QB starts reading (s) |

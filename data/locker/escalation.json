@@ -24,7 +24,7 @@
   "breaks": { "egoShift": 0.03,
               "tiers": [ { "id": "minor", "label": "Minor", "pressure": 9, "odds": 0.35, "coolWeeks": 3, "vent": 0.5 },
                          { "id": "major", "label": "Major", "pressure": 13, "odds": 0.4, "coolWeeks": 6, "vent": 0.75 },
-                         { "id": "extreme", "label": "Extreme", "pressure": 22, "odds": 0.2, "coolWeeks": 10, "vent": 1.0 } ],
+                         { "id": "extreme", "label": "Extreme", "pressure": 20, "odds": 0.2, "coolWeeks": 10, "vent": 1.0 } ],
               "criticise": -25, "sulkGrade": -8, "walkoutFine": 50000 },
   "causes": { "fyiClout": 0.15, "ultimatumClout": 0.35, "ultimatumPer": 0.3, "coolWeeks": 8, "joinStake": 0.4,
               "stake": { "tiePer": 0.01, "sameGroup": 0.3, "matching": 0.3, "traits": 0.025 },

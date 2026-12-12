@@ -201,3 +201,22 @@ TEST_CASE("#5 a season: ties form, the store holds #42's agent relations, fights
     for (const auto& [k, t] : w.ties) agentPair = agentPair || !t.reasons.empty(); // #42's events in the same store
     CHECK(agentPair);
 }
+
+TEST_CASE("#5 a close friend traded away: the friends he leaves behind lose a friend, as with a cut (audit F12)")
+{
+    Lab L;
+    auto ros = L.ros();
+    REQUIRE(ros.size() > 2);
+    Player* traded = ros[0];
+    Player* friendOf = ros[1];
+    tie_reason(L.w, traded->id, friendOf->id, "test", 90, "test");
+    REQUIRE(tie_score(L.w, traded->id, friendOf->id) >= 50);
+    relations_scan_log(L.w); // (anything earlier)
+    const std::string other = L.w.L.teams[1].id;
+    traded->teamId = other; // as execute_trade moves him, with its line
+    L.w.log_tx(other, "trade_acquire", traded->id, "", L.team);
+    relations_scan_log(L.w);
+    bool lost = false;
+    for (const auto& m : L.w.files.at(friendOf->id).mood) lost = lost || (m.kind == "lost_friend" && m.day == L.w.today);
+    CHECK(lost);
+}

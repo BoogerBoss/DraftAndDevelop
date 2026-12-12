@@ -2,8 +2,9 @@
   // #13 staff loop (docs/design/proposals/13-staff-loop.md; group 8 M2). Every number is a placeholder to tune.
 
   // Group sliders (00 section 7; 02 P9; 04 A4): 9, 1-20, one per position group. They pull a coach's teaching down for
-  // a group he knows less: effective = teaching x (10 + slider) / (10 + neutral), at most x1 (the design's
-  // 1 - (20 - slider) / 30, measured from `neutral` so a typical position coach teaches as before). Never on game day.
+  // a group he knows less: effective = teaching x (1 - (20 - slider) / 30): x1 at 20, x0.83 at 15, x0.37 at 1
+  // (person-bible, Group sliders, Locked 2026-11-18; audit F4 - it was (10 + slider) / (10 + neutral), flat from 15
+  // up). Never on game day (practice and installs only). `neutral` is no longer read.
   // Rolled on their own stream (keyed by his id), so the rest of the league generates as before.
   "groupSliders": {
     "groups": ["QB", "RB", "WR", "TE", "OL", "DL", "Edge", "LB", "DB"],

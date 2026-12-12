@@ -77,7 +77,7 @@ TEST_CASE("#13 league start: QC coaches, sliders, reputation, pay and a contract
     CHECK(reputation_word(L.w, 18) == "Elite");
 }
 
-TEST_CASE("#13 group sliders: a coach teaches a group he knows less at less; at or above the neutral, as before")
+TEST_CASE("#13 group sliders: a coach teaches a group he knows less at less (person-bible: x (1 - (20 - group) / 30))")
 {
     Lab L;
     Staff* pc = L.holder(L.A, "Position coach");
@@ -85,7 +85,11 @@ TEST_CASE("#13 group sliders: a coach teaches a group he knows less at less; at 
     pc->groups["QB"] = 20;
     pc->groups["WR"] = 5;
     CHECK(group_teaching_factor(L.w, pc, "QB") == doctest::Approx(1.0)); // never above x1
-    CHECK(group_teaching_factor(L.w, pc, "WR") == doctest::Approx(15.0 / 25.0));
+    CHECK(group_teaching_factor(L.w, pc, "WR") == doctest::Approx(1.0 - 15.0 / 30.0)); // audit F4
+    pc->groups["WR"] = 15;
+    CHECK(group_teaching_factor(L.w, pc, "WR") == doctest::Approx(0.8333).epsilon(0.001));
+    pc->groups["WR"] = 1;
+    CHECK(group_teaching_factor(L.w, pc, "WR") == doctest::Approx(0.3667).epsilon(0.001));
     CHECK(slider_group("CB") == "DB");
     CHECK(slider_group("FB") == "RB");
     CHECK(group_teaching_factor(L.w, pc, "K") == doctest::Approx(1.0)); // specialists have no slider

@@ -91,7 +91,6 @@ Staff& generate_pool_person(World& w, const std::string& role, double quality, i
 {
     Staff s = generate_staff(w.sd, w.pd, w.gen, w.fog, role, quality, "", w.st.nextStaffId, r);
     s.age = std::clamp(r.range(ageLo, ageHi), 24, 72);
-    s.ages.peak = std::max(s.ages.peak, s.age > 40 ? s.ages.peak : s.ages.peak);
     refresh_staff(w.sd, s);
     w.st.staff.push_back(s);
     Staff& n = w.st.staff.back();

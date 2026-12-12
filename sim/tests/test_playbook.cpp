@@ -413,7 +413,16 @@ TEST_CASE("the playbook checker catches plays that can't be run")
     CHECK(any_has(errors(with(l, "\"outside\": { \"route\": \"go\" }", "\"outside\": { \"route\": \"go\", \"depth\": 10 }")), "which has none to set"));
     CHECK(any_has(errors(with(l, "\"back\": { \"route\": \"hitch\" }", "\"back\": { \"route\": \"hitch\", \"depth\": 4 }")), "the back's depth"));
     CHECK(any_has(errors(with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"variant\": \"deep\" }")), "isn't built yet"));
-    CHECK(any_has(errors(with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"option\": [\"sit\"] }")), "isn't built yet"));
+    CHECK(any_has(errors(with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"option\": [\"stop\"] }")), "isn't built yet"));
+    // Built drawn options (audit F6): "sit" on a drag / dig, "recheck" on any route; a sit on a go isn't
+    CHECK(errors(with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"option\": [\"sit\", \"recheck\"] }")).empty());
+    CHECK(any_has(errors(with(l, "\"outside\": { \"route\": \"go\" }", "\"outside\": { \"route\": \"go\", \"option\": [\"sit\"] }")), "isn't built yet"));
+    {
+        const auto lib = parse_play_library(f, with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"option\": [\"sit\"] }"));
+        bool drawn = false;
+        for (const PassConcept& c : lib->pass) drawn = drawn || (c.drawn[2] & kDrawnSit);
+        CHECK(drawn);
+    }
     const PlayCheck deep = check_play_library(*parse_play_library(f, with(l, drag5, "\"slot_away\": { \"route\": \"drag\", \"depth\": 9 }")));
     CHECK(deep.errors.empty());
     CHECK(any_has(deep.notes, "typically 1-6"));

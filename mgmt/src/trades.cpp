@@ -66,7 +66,7 @@ double role_scale(const World& w, const std::string& team, const Player& p)
         if (q->id != p.id && q->group == p.group && !w.injured(*q) && q->overall > p.overall) ++better;
     double s;
     if (better < starters) {
-        const int gap = need_gap(w, team, p.group) + (p.teamId == team ? 0 : 0);
+        const int gap = need_gap(w, team, p.group);
         s = gap >= 2 ? R.at("starterBigNeed").get<double>() : gap >= 1 ? R.at("starterNeed").get<double>() : R.at("starter").get<double>();
     } else
         s = better < starters * 2 ? R.at("firstBackup").get<double>() : R.at("backup").get<double>();

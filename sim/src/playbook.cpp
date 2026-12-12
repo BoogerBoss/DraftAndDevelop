@@ -347,6 +347,10 @@ void read_pass(const pj::Value& v, std::size_t index, PlayLibrary& lib, std::vec
         for (int s = 0; s < kPlaySlots; ++s) {
             c.routes[s] = static_cast<Route>(std::max(0, info.assignments[std::size_t(s)].route));
             c.depth[std::size_t(s)] = static_cast<Scalar>(info.assignments[std::size_t(s)].depth);
+            for (const std::string& opt : info.assignments[std::size_t(s)].option_branches) { // drawn options (F6)
+                if (opt == "sit") c.drawn[std::size_t(s)] |= kDrawnSit;
+                if (opt == "recheck") c.drawn[std::size_t(s)] |= kDrawnRecheck;
+            }
         }
         const int align = o.pick("align", kAligns, 0);
         c.te_concept = align == 1;
@@ -651,14 +655,18 @@ PlayCheck check_play_library(const PlayLibrary& lib)
                                   std::to_string(int(g.hi)) + ")");
             }
         }
-        // Named variants and drawn options (Routes Bible): the play data takes them; none is built yet (B steps 2-4).
+        // Named variants and drawn options (Routes Bible): the play data takes them. Built: "sit" on a drag, dig or deep
+        // dig and "recheck" on any route (audit F6: the decisions gated behind a drawn option); the rest not yet.
         for (int s = 0; s < kPlaySlots; ++s) {
             const PlayAssignment& pa = info.assignments[std::size_t(s)];
             if (!pa.variant.empty())
                 err(who, std::string(kSlotNames[s]) + "'s variant \"" + pa.variant + "\" isn't built yet");
             if (c.routes[s] != Route::Option)
-                for (const std::string& o : pa.option_branches)
+                for (const std::string& o : pa.option_branches) {
+                    const bool sits = c.routes[s] == Route::Drag || c.routes[s] == Route::Dig || c.routes[s] == Route::DeepDig;
+                    if ((o == "sit" && sits) || o == "recheck") continue;
                     err(who, std::string(kSlotNames[s]) + "'s drawn option \"" + o + "\" isn't built yet");
+                }
         }
         for (int s = 0; s < 4; ++s)
             if (c.routes[s] == Route::Screen || c.routes[s] == Route::Swing)

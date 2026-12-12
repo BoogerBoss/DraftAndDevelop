@@ -58,7 +58,8 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (Match)
 	{
-		Front->cancel_match(); // the sim plays it; the worker isn't left waiting
+		// Left early (the window closing): the sim finishes it from where you left, never from the kickoff (F8)
+		HandBack(Match);
 		if (IsValid(Match)) Match->Destroy();
 		Match = nullptr;
 	}
@@ -125,12 +126,23 @@ void AFootballFrontDirector::StartMatch(std::shared_ptr<const fmgmt::FrontMatch>
 	ShowScreen(false);
 }
 
+void AFootballFrontDirector::HandBack(AFootballGameDirector* D)
+{
+	// A game left early (audit F8, Rob 2026-12-09: "absolutely not" a replay from the kickoff): the AI finishes the
+	// play in progress and the sim plays on from that state - score, clock, possession, spot, down and distance,
+	// timeouts, energy, injuries, momentum - and the box score keeps every play you played. Only a game that never got
+	// going (no game yet) goes back to management to be played from the kickoff.
+	const fsim::Game* G = IsValid(D) ? D->GetGame() : nullptr;
+	if (G && D->GetTracker() && !G->over()) D->FinishByAI();
+	if (G && G->over() && D->GetTracker()) Front->finish_match(*G, *D->GetTracker());
+	else Front->cancel_match();
+}
+
 void AFootballFrontDirector::EndMatch(bool bFinished)
 {
 	if (!Match) return;
-	const fsim::Game* G = Match->GetGame();
-	if (bFinished && G && G->over() && Match->GetTracker()) Front->finish_match(*G, *Match->GetTracker());
-	else Front->cancel_match();
+	(void)bFinished; // finished or left early, the game goes back as played (F8)
+	HandBack(Match);
 	Match->Destroy();
 	Match = nullptr;
 	SettledFor = 0.f;

@@ -116,7 +116,8 @@ public:
     std::shared_ptr<const FrontMatch> take_match(); // the match waiting for the engine (once), else null
     // The engine's finished game (any thread; the game must be over). The box score is built here and the day goes on.
     void finish_match(const fsim::Game& game, const SimGameTracker& tracker);
-    void cancel_match();                  // the engine gives up: the sim plays the game from the kickoff
+    void cancel_match();                  // the engine never got it going: the sim plays it from the kickoff (a game
+                                          // left partway is finished from there by the engine and handed back, F8)
     void todo_accept(int id);
     void todo_delegate(int id);
     void stop();                          // a running Continue returns at the end of the current day

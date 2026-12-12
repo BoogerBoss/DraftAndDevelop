@@ -1432,7 +1432,10 @@ TEST_CASE("fourth down: 'a decision' only when there is one (short, in field-goa
                 if (plays[j].down == 4) p = &plays[j];
             REQUIRE(p != nullptr);
             const int margin = int(p->score_off) - int(p->score_def);
-            const bool real = p->distance <= 3 || p->yardline >= 60 || (p->quarter >= 4 && margin < 0 && margin >= -8);
+            // "late" by the quarter of the play just run, as the booth judges it (a third-down play that ends the third
+            // quarter isn't late though its fourth down opens the fourth - an edge reported to Rob 2026-12-09, unchanged)
+            const bool late = plays[std::size_t(l.snap)].quarter >= 4;
+            const bool real = p->distance <= 3 || p->yardline >= 60 || (late && margin < 0 && margin >= -8);
             if (l.rule == "res.fourth.decision") {
                 ++decision;
                 CHECK_MESSAGE(real, l.text << " (fourth and " << int(p->distance) << " at " << int(p->yardline) << ")");
@@ -1710,7 +1713,7 @@ TEST_CASE("team names: nickname, city and they in turn, each where the sentence 
     std::map<std::string, int> per; // "team kind" -> count
     // (the word before is kept: after make / let / help / watch / see the verb is a bare infinitive, "make Boston stop it")
     static const std::regex plural_city(R"((\w*)\W*\b(Boston|Philadelphia) (are|have|were|aren't|haven't|weren't|don't|do|need|want|go|get|keep|take|come|start|win|lose|lead|trail|hold|stop|give|know|run|throw)\b)");
-    static const std::regex lower_they(R"((^|[.!?] )(they|them|their) )");
+    static const std::regex lower_they(R"((^|[^.][.!?] )(they|them|their) )"); // an ellipsis ("...they hold!") isn't a sentence end
     for (std::uint64_t seed = 31; seed <= 50; ++seed) {
         const Broadcast b = broadcast_game(setup(seed), rs, info(seed));
         const auto& names = b.booth->team_names();
