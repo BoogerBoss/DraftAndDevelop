@@ -163,7 +163,7 @@ const std::vector<TokenNeed> kKickNeeds = {{"returner", "returned", 1, 1},     {
                                            {"fouler", "has_fouler", 1, 1}, {"fouler_pos", "has_fouler_pos", 1, 1}, {"fouler_nth", "fouler_nth", 1, kAny}, {"fouler_number", "has_fouler_number", 1, 1}};
 
 const std::vector<std::string> kSegmentFacts = {"quarter", "clock", "tied_now", "margin_abs", "playoff", "overtime", "has_pass_leader",
-                                                "has_rush_leader", "has_rec_leader", "late_close", "blowout", "points_total",
+                                                "has_rush_leader", "has_rec_leader", "pass_leader_out", "rush_leader_out", "rec_leader_out", "late_close", "blowout", "points_total",
                                                 // the teams' numbers (SegmentStats): home_ and away_ each
                                                 "home_yards", "away_yards", "yards_diff", "home_third_att", "home_third_conv",
                                                 "away_third_att", "away_third_conv", "home_giveaways", "away_giveaways",
@@ -542,7 +542,7 @@ void Booth::declare(RuleSet& rules)
     // (A5) what that team did last since the last note: 1 scored, 2 took the ball away, 3 got a stop, 4 a big play, 0
     // none; mom_cause_ago the records since (a touchdown's kickoff is 2).
     for (const char* e : {"Momentum", "MomentumFollow"})
-        rules.declare({e, {"mom_kind", "mom_level", "mom_swung", "mom_home", "mom_margin", "mom_cause", "mom_cause_ago", "quarter", "clock", "blowout", "late", "playoff"},
+        rules.declare({e, {"mom_kind", "mom_level", "mom_swung", "mom_home", "mom_margin", "mom_cause", "mom_cause_ago", "mom_decided", "quarter", "clock", "blowout", "late", "playoff"},
                        {"mom_team", "mom_other", "home_city", "pbp", "analyst"}, {}});
     rules.declare({"KickoffSet", {"kick_set", "kick_home", "playoff", "quarter", "margin", "tied_now"},
                    {"kicking", "receiving", "kicker", "pbp", "analyst", "home", "away"}, {}});
@@ -710,8 +710,16 @@ std::string Booth::team_form(std::string base, char form)
         const bool subject = form == 's' || form == 'v';
         // "they" / "them" / "their": the line before (or this one) had this team as its subject, and no other team
         // has been named since
-        const bool pronoun_ok = (subject || form == 'o' || form == 'p') && last_team_ == t && subject_team_ == t &&
-                                subject_line_ != never && subject_line_ + 1 >= cur;
+        bool pronoun_ok = (subject || form == 'o' || form == 'p') && last_team_ == t && subject_team_ == t &&
+                          subject_line_ != never && subject_line_ + 1 >= cur;
+        // Week 10 review (Rob 2026-12-12): not across a play ("They lead seven to three" on the kick after a line about
+        // the other team's catch), and not back to a line that named both teams ("Miami made them pay." then "a lineman
+        // for them").
+        if (pronoun_ok && subject_line_ < cur && subject_line_ < lines_.size() && lines_[subject_line_].snap != index_)
+            pronoun_ok = false;
+        if (pronoun_ok && subject_line_ < cur)
+            for (const TeamName& n : team_names_)
+                if (n.line == subject_line_ && n.team != t) pronoun_ok = false;
         // the city: never as the subject of a verb that agrees with a plural ("Pittsburgh have")
         const bool city_ok = form != 's' && !info_.city[std::size_t(t)].empty();
         if (form == 'd')
@@ -1746,6 +1754,11 @@ void Booth::segments_before(const PlayRecord& rec)
                 tok_person_[who] = {bt, bp};
                 tok_[line] = describe(tally_[std::size_t(bt)][bp]);
             }
+            // ruled out (week 10 review: "watch where Coleell lines up in the fourth" after he was carted off)
+            bool out = false;
+            for (std::size_t i = 0; i < injuries_.size() && i < injury_told_.size(); ++i)
+                out = out || (bt >= 0 && injuries_[i].team == bt && injuries_[i].person == bp && injury_told_[i] >= 2);
+            f[std::string(who) + "_out"] = out;
         };
         best([](const Tally& t) { return t.pass_yds; }, "pass_leader", "pass_line", "has_pass_leader",
              [](const Tally& t) { return number_words(t.comp) + " of " + number_words(t.att) + " for " + yards_exact(t.pass_yds); });
@@ -2137,6 +2150,9 @@ void Booth::momentum_note(int level, const PlayRecord& rec, const std::array<int
     f["clock"] = rec.clock / 10.0;
     f["blowout"] = std::abs(margin) >= 21;
     f["late"] = rec.quarter >= info_.quarters;
+    // two scores down with two minutes or less to play: no "everything is going their way" (week 10 review: said
+    // after the other side recovered the onside kick, down eleven with 18 seconds left)
+    f["mom_decided"] = rec.quarter >= info_.quarters && rec.clock / 10.0 <= 120 && margin <= -9;
     f["playoff"] = info_.playoff;
     tok_["mom_team"] = info_.team[std::size_t(who)];
     tok_["mom_other"] = info_.team[std::size_t(1 - who)];

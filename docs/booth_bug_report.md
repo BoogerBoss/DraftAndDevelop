@@ -464,3 +464,27 @@ small; see the last point for the numbers after the full-name coin fix. The gold
   follow-up depth, the man and his place among the names drawn on the line. On its own it changed 108 golden lines,
   each a full name for a surname or back. With it, B2's diff is 50 lines: 44 the new rules' own and 6 the next line's
   team name form. The golden set is updated with both (152 lines in 21 games).
+
+## Fixed since (week 10 review, Sol at Skyline, 2026-12-12)
+Rob's review of `docs/booth-scripts/latest-game-w10.txt` (from another session), fixed on his word:
+- **Downs at the goal line (the sim, a bug fix):** a 6-yard run on second and goal at the 6 stopped at the 1 and was
+  given a first down. The game counted the yards past the 1 toward the line to gain; now only a touchdown makes it in
+  goal to go (rulebook 19). This changes how games go from the first time it happens, so the golden games and the
+  week 10 game play out differently after it (week 10 is now Skyline 19, Sol 17).
+- **"They" across a play or after both teams:** a pronoun now needs the line it points back to on the same play and
+  naming only that team ("They lead seven to three" on the kick after a line about the other side; "a lineman for
+  them" after "Miami made them pay"). "{qb} and {off.s}" is now "{qb} and the {off}" (no "Lockton and they"); the
+  kickoff set-up names the team ("The Sol deferred at the toss").
+- **A man who's out:** the quarter-end follow-ups skip a leader who's been ruled out (`pass/rush/rec_leader_out`).
+- **Wrong or misleading lines:** "no timeouts, so they can run it and still stop the clock" (that line now needs a
+  timeout: `clock.off_timeouts.run`); "Punt it" on fourth and goal in field-goal range (`dec.long.late.punt`, not in
+  range); "no time to take a sack" after a catch for a loss (reworded); "First and goal at their own fourteen" (the
+  goal-line set-up's defense clause is its own sentence, so the own-side rewrite no longer reads the defense as the
+  owner); short catches that read as runs ("lunges", "fights forward", "stretches": now "makes the catch and ...");
+  "Down at the Sol forty" twice in a row (the catch-and-run calls give the gain, the result gives the spot).
+- **Tone:** "still moving" only after a first down, once a game (`tally.drive.moving`); no "everything is going their
+  way" when two scores down in the last two minutes (`mom_decided`); a season high in the first half says the second
+  half is still to come, not "a quarter or more" (`ang.season_high.an.half`).
+- **Not the booth, not fixed:** the Sol ran a play with 18 seconds left, up 11 with the Skyline out of timeouts,
+  instead of kneeling (the sim's clock management); the Skyline head coach Ted Dalward shares a surname with their
+  receiver Keante Dalward (management's name generator).

@@ -2519,6 +2519,10 @@ linemen in every front; *strength* is the tight end's side (the left with none).
 ## 19. Game management
 
 Data in `Rules` (game.h); decisions in game.cpp. T.
+- **Downs at the goal line** (bug fix 2026-12-12, the week 10 booth review): a carry or catch that reaches the goal line
+  without a touchdown is spotted at the 1, and only the yards to the 1 count for the down. In goal to go the line to
+  gain is the goal line, so such a play is the next down at the 1, never a first down (it was: a 6-yard run on second
+  and goal at the 6 made first and goal at the 1). Measured at batch end.
 - **Head coach** (`Team::hc`, 0-100, 50 = league average; R: 08 12.6): *aggression* shifts
   preferences (4th downs, 2-point tries; the pass rate moved to the play-caller's run <-> pass tendency,
   section 28); *game management* shifts accuracy. The league
