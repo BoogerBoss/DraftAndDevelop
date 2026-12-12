@@ -736,6 +736,21 @@ void camp_bodies(World& w, const std::string& team)
 }
 
 // ------------------------------------------------------------------ Franchise
+static void install_make_room(World& W)
+{
+    W.makeRoom = [](World& w, const std::string& team, const Player& incoming) {
+        Player* c = cut_candidate(w, team, incoming.group);
+        if (!c || w.value(*c, team) >= w.value(incoming, team)) return false;
+        return release_player(w, team, c->id, "made room for a claim").empty();
+    };
+}
+
+Franchise::Franchise(const DataDir& d, Empty) : dir(d), pd(load_player_defs(d)), gen(load_generator_data(d, pd))
+{
+    world = std::make_unique<World>(dir, LeagueState{}, pd, gen);
+    install_make_room(*world);
+}
+
 Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd(load_player_defs(d)), gen(load_generator_data(d, pd))
 {
     LeagueState st = generate_league(d, opt, pd, gen);
@@ -746,11 +761,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     const int season = st.season;
     world = std::make_unique<World>(dir, std::move(st), pd, gen); // the member, not the argument: World keeps a reference
     World& W = *world;
-    W.makeRoom = [](World& w, const std::string& team, const Player& incoming) {
-        Player* c = cut_candidate(w, team, incoming.group);
-        if (!c || w.value(*c, team) >= w.value(incoming, team)) return false;
-        return release_player(w, team, c->id, "made room for a claim").empty();
-    };
+    install_make_room(W);
     // the first draft order: weakest generated teams first
     std::vector<std::string> order;
     for (const auto& t : W.L.teams) order.push_back(t.id);

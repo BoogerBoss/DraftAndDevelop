@@ -57,6 +57,25 @@ struct Belief {
     double overallSd = 0, potentialSd = 0; // how unsure the team is (0 = exact; its own players are read undiscounted)
 };
 Belief believed(const World& w, const std::string& team, const Player& p);
+// M1 (fog on every screen): the overall and potential a screen shows the user (World::userTeam): his own club's
+// players by their #25 season band (Rob 2026-12-12: the band's centre where one number is needed), the club's read of
+// anyone else (believed, rounded); the truth with no user club.
+int shown_overall(const World& w, const Player& p);
+int shown_potential(const World& w, const Player& p);
+// #25 "on screen": your own players' overall and overall potential as bands ("72-78"; one number once exact). The
+// overall from his season band; the potential's width from #25's own-player widths around your read of it.
+std::pair<int, int> own_overall_range(const World& w, const std::string& team, const Player& p);
+std::pair<int, int> own_potential_range(const World& w, const std::string& team, const Player& p);
+std::string range_text(std::pair<int, int> r);
+// The text a screen shows the user: the band for his own players, shown_overall / shown_potential for others.
+std::string shown_overall_text(const World& w, const Player& p);
+std::string shown_potential_text(const World& w, const Player& p);
+// The public's read of a player's overall (fans, the press: Rob 2026-12-12, fans and owners react to a read, never the
+// truth): the truth plus an error at the public floor's football % read by an average judge, fixed for the league year.
+// A club's owner reads through his own staff instead: believed(w, team, p).
+double public_overall(const World& w, const Player& p);
+// A star as the reader sees him (85+): the public's read (team empty) or that club's read.
+bool seen_as_star(const World& w, const std::string& team, const Player& p);
 
 // Answers (#9 section 3, Rob 2026-11-20): the quantile of its band a team reads a player at, set by its GM's
 // aggressive <-> cautious scale (policy.json value.riskQuantile; cautious 1 .. balanced 10 .. aggressive 20). This is

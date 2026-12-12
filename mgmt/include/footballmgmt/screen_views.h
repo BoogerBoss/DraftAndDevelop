@@ -14,6 +14,7 @@
 namespace fmgmt {
 
 class GameSession;
+class World;
 struct Player;
 
 namespace ui {
@@ -28,7 +29,8 @@ struct PlayerLine {
     std::string right; // the note on the right ("out", "age 31", "$11.58M · age 30")
     Tone tone = Tone::Muted;
 };
-PlayerLine player_line(const Player& p, std::string right = "", Tone tone = Tone::Muted);
+// M1: overall and potential as the user's club reads them (knowledge.h shown_overall)
+PlayerLine player_line(const World& w, const Player& p, std::string right = "", Tone tone = Tone::Muted);
 
 struct Kpi {
     std::string label, value, note;

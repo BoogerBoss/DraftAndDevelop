@@ -49,7 +49,13 @@ void AFootballFrontDirector::BeginPlay()
 	{
 		// a save by name (in the saves folder) or by path: loaded instead of a new league (on the first tick, once the
 		// engine is up, as a player's load would be)
-		if (!LoadSave.EndsWith(TEXT(".json"))) LoadSave = FPaths::Combine(UTF8_TO_TCHAR(SavesDir().c_str()), LoadSave + TEXT(".json"));
+		// (M1: whole-World saves are .sav; an older replay save keeps its .json)
+		if (!LoadSave.EndsWith(TEXT(".sav")) && !LoadSave.EndsWith(TEXT(".json")))
+		{
+			const FString Dir = UTF8_TO_TCHAR(SavesDir().c_str());
+			const FString Sav = FPaths::Combine(Dir, LoadSave + TEXT(".sav"));
+			LoadSave = FPaths::FileExists(Sav) ? Sav : FPaths::Combine(Dir, LoadSave + TEXT(".json"));
+		}
 		AutoStops = FMath::Max(AutoStops, 0);
 	}
 	else if (!bStartShot && (AutoStops >= 0 || !ShotPath.IsEmpty()))
@@ -85,11 +91,30 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+bool AFootballFrontDirector::Match3D()
+{
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballNo3D"))) return false;
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballMatch3D"))) return true;
+#if WITH_EDITOR
+	return true;
+#else
+	return false;
+#endif
+}
+
 std::string AFootballFrontDirector::SavesDir()
 {
-	// -FootballSaves=<dir>, else <project>/Saved/FootballSaves
+	// -FootballSaves=<dir>; else, in the editor, <project>/Saved/FootballSaves, and in a packaged game the player's
+	// documents folder (M1: Documents/Football/Saves, kept when the game is reinstalled)
 	FString Dir;
-	if (!FParse::Value(FCommandLine::Get(), TEXT("FootballSaves="), Dir)) Dir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("FootballSaves"));
+	if (!FParse::Value(FCommandLine::Get(), TEXT("FootballSaves="), Dir))
+	{
+#if WITH_EDITOR
+		Dir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("FootballSaves")); // the editor and its -game runs
+#else
+		Dir = FPaths::Combine(FPlatformProcess::UserDir(), TEXT("Football"), TEXT("Saves"));
+#endif
+	}
 	return std::string(TCHAR_TO_UTF8(*FPaths::ConvertRelativePathToFull(Dir)));
 }
 
@@ -251,7 +276,7 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		// depth chart - is cleared by its to-do, which hands the chart to the head coach).
 		for (const fmgmt::FrontTodo& T : V.todos)
 			if (T.decision) Front->todo_accept(T.id);
-		if (bAutoPlay && V.canPlay) Front->play_game();
+		if (bAutoPlay && V.canPlay && Match3D()) Front->play_game();
 		else Front->advance();
 		return;
 	}

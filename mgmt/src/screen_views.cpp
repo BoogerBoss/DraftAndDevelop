@@ -2,6 +2,7 @@
 // Moved here from the UI prototype's landing pages (tools/proto, 2026-12-03) so the prototype and Unreal show the
 // same numbers; the wording is the prototype's.
 
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/screen_views.h"
 
 #include <algorithm>
@@ -71,7 +72,7 @@ const char* const kSections[] = {"Team", "Staff", "Scouting", "Transactions", "L
 
 } // namespace
 
-PlayerLine player_line(const Player& p, std::string right, Tone tone)
+PlayerLine player_line(const World& w, const Player& p, std::string right, Tone tone)
 {
     PlayerLine l;
     l.id = p.id;
@@ -79,8 +80,8 @@ PlayerLine player_line(const Player& p, std::string right, Tone tone)
     l.last = p.last;
     l.group = p.group;
     l.position = p.position;
-    l.overall = p.overall;
-    l.potential = p.overallPotential;
+    l.overall = shown_overall(w, p);
+    l.potential = shown_potential(w, p);
     l.age = p.age;
     l.right = std::move(right);
     l.tone = tone;
@@ -201,7 +202,7 @@ HomeWeek home_week(const GameSession& s)
         if (!best) continue;
         Starter st;
         st.group = g;
-        st.plays = player_line(plays ? *plays : *best);
+        st.plays = player_line(w, plays ? *plays : *best);
         if (plays && plays != best) {
             st.forHurt = best->last;
             ++startersOut;
@@ -290,7 +291,7 @@ HomeWeek home_week(const GameSession& s)
         const PlayerFile& f = w.files.at(p->id);
         if (f.injuryGames <= 0 && !f.playingThrough) continue;
         const bool mild = f.playingThrough || f.injuryHi <= 1;
-        v.injuries.push_back(player_line(*p, f.playingThrough ? "playing through it" : f.injuryHi <= 1 ? "questionable" : "out", mild ? Tone::Warn : Tone::Bad));
+        v.injuries.push_back(player_line(w, *p, f.playingThrough ? "playing through it" : f.injuryHi <= 1 ? "questionable" : "out", mild ? Tone::Warn : Tone::Bad));
     }
 
     // add players or staff
@@ -356,22 +357,22 @@ TeamOverview team_overview(const GameSession& s)
                 ++n;
                 sum += p->overall;
             }
-        if (b) v.starters.push_back(player_line(*b));
+        if (b) v.starters.push_back(player_line(w, *b));
         if (n) v.groups.push_back({g, static_cast<int>(sum / n + 0.5), n});
     }
     for (const Player* p : ros) {
         const PlayerFile& f = w.files.at(p->id);
         if (f.injuryGames <= 0 && !f.playingThrough) continue;
-        v.injuries.push_back(player_line(*p, f.playingThrough ? "playing through it" : fmt("%s  ·  %.0f-%.0f wks", f.injuryPart.c_str(), f.injuryLo, f.injuryHi), f.injuryHi >= 4 ? Tone::Bad : Tone::Warn));
+        v.injuries.push_back(player_line(w, *p, f.playingThrough ? "playing through it" : fmt("%s  ·  %.0f-%.0f wks", f.injuryPart.c_str(), f.injuryLo, f.injuryHi), f.injuryHi >= 4 ? Tone::Bad : Tone::Warn));
     }
     std::stable_sort(moods.begin(), moods.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     for (std::size_t i = 0; i < moods.size() && i < 3; ++i)
-        v.mostUnsettled.push_back(player_line(*moods[i].second, moods[i].first < -3 ? "unsettled" : "settled", moods[i].first < -3 ? Tone::Warn : Tone::Muted));
+        v.mostUnsettled.push_back(player_line(w, *moods[i].second, moods[i].first < -3 ? "unsettled" : "settled", moods[i].first < -3 ? Tone::Warn : Tone::Muted));
     std::vector<const Player*> young;
     for (const Player* p : ros)
         if (p->age <= 25 && p->overallPotential > p->overall) young.push_back(p);
     std::stable_sort(young.begin(), young.end(), [](const Player* a, const Player* b) { return a->overallPotential - a->overall > b->overallPotential - b->overall; });
-    for (std::size_t i = 0; i < young.size() && i < 6; ++i) v.development.push_back(player_line(*young[i]));
+    for (std::size_t i = 0; i < young.size() && i < 6; ++i) v.development.push_back(player_line(w, *young[i]));
     v.scheme = {{"Offence", "West Coast, 11 personnel", 74}, {"Defence", "4-3 Over, Cover 3", 66}, {"Kicking", "Directional punts", 71}};
     v.selfScout = "Self-scout: you run on 1st down 62% of the time; the league average is 48%.";
     return v;
@@ -454,14 +455,15 @@ ScoutingOverview scouting_overview(const GameSession& s)
     std::vector<const Player*> prospects;
     for (const auto& p : w.st.players)
         if (p.status == Status::DraftProspect && (p.classYear == 0 || p.classYear == year)) prospects.push_back(&p);
-    std::stable_sort(prospects.begin(), prospects.end(), [](const Player* a, const Player* b) { return a->overallPotential > b->overallPotential; });
+    // M1: in the order your scouts read them (their potential read), not the truth's
+    std::stable_sort(prospects.begin(), prospects.end(), [&](const Player* a, const Player* b) { return shown_potential(w, *a) > shown_potential(w, *b); });
     v.top = top(s, "Scouting", "the draft, the pros and your lists",
                 {{"Draft", fmt("%d", year), fmt("%zu prospects", prospects.size()), Tone::Plain},
                  {"Your picks", fmt("%zu", picks.size()), picks.empty() ? "none" : fmt("first: round %d", picks.front()->round), Tone::Plain},
                  {"Scouts", fmt("%d", scouts), "8 of 12 regions covered", Tone::Plain},
                  {"Shortlisted", fmt("%zu", listed), fmt("on %zu list%s", lists, lists == 1 ? "" : "s"), Tone::Plain},
                  {"Class strength", "Deep", "at WR and edge", Tone::Plain}});
-    for (std::size_t i = 0; i < prospects.size() && i < 30; ++i) v.board.push_back(player_line(*prospects[i], prospects[i]->college));
+    for (std::size_t i = 0; i < prospects.size() && i < 30; ++i) v.board.push_back(player_line(w, *prospects[i], prospects[i]->college));
     for (const DraftPick* p : picks) {
         PickLine l;
         l.round = fmt("Round %d", p->round);
@@ -478,7 +480,7 @@ ScoutingOverview scouting_overview(const GameSession& s)
         if (c != w.contracts.end() && c->second.last_real_season() <= w.year.season) ufa.push_back(&p);
     }
     std::stable_sort(ufa.begin(), ufa.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
-    for (std::size_t i = 0; i < ufa.size() && i < 30; ++i) v.upcomingFreeAgents.push_back(player_line(*ufa[i], ufa[i]->teamId + fmt("  ·  %d", ufa[i]->age)));
+    for (std::size_t i = 0; i < ufa.size() && i < 30; ++i) v.upcomingFreeAgents.push_back(player_line(w, *ufa[i], ufa[i]->teamId + fmt("  ·  %d", ufa[i]->age)));
     return v;
 }
 
@@ -522,7 +524,7 @@ TransactionsOverview transactions_overview(const GameSession& s)
         if (p->age >= 30 && c != w.contracts.end()) block.push_back({cap_hit(w, c->second, cs), p});
     }
     std::stable_sort(block.begin(), block.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-    for (std::size_t i = 0; i < block.size() && i < 2; ++i) v.block.push_back(player_line(*block[i].second, money(block[i].first) + fmt("  ·  age %d", block[i].second->age)));
+    for (std::size_t i = 0; i < block.size() && i < 2; ++i) v.block.push_back(player_line(w, *block[i].second, money(block[i].first) + fmt("  ·  age %d", block[i].second->age)));
     std::vector<std::pair<int, std::string>> weak;
     for (const auto& g : w.pd.groupOrder) {
         std::vector<const Player*> at;
@@ -530,7 +532,7 @@ TransactionsOverview transactions_overview(const GameSession& s)
             if (p->group == g) at.push_back(p);
         std::stable_sort(at.begin(), at.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
         if (!at.empty()) weak.push_back({at[0]->overall, g});
-        if (at.size() >= 2 && at[1]->overall >= 72 && v.ideas.size() < 4) v.ideas.push_back(player_line(*at[1], fmt("depth at %s: %s starts", g.c_str(), at[0]->last.c_str())));
+        if (at.size() >= 2 && at[1]->overall >= 72 && v.ideas.size() < 4) v.ideas.push_back(player_line(w, *at[1], fmt("depth at %s: %s starts", g.c_str(), at[0]->last.c_str())));
     }
     std::stable_sort(weak.begin(), weak.end());
     if (weak.size() > 3) weak.resize(3);
@@ -544,9 +546,9 @@ TransactionsOverview transactions_overview(const GameSession& s)
         if (!f) continue;
         const Ask k = s.ask(f->id);
         const bool up = f->overall > rating;
-        v.weakSpots.push_back(player_line(*f, (up ? fmt("an upgrade on your %d", rating) : fmt("no upgrade on your %d", rating)) + "  ·  asks " + money(k.apy), up ? Tone::Good : Tone::Muted));
+        v.weakSpots.push_back(player_line(w, *f, (up ? fmt("an upgrade on your %d", rating) : fmt("no upgrade on your %d", rating)) + "  ·  asks " + money(k.apy), up ? Tone::Good : Tone::Muted));
     }
-    for (std::size_t i = 0; i < fas.size() && i < 20; ++i) v.bestUnsigned.push_back(player_line(*fas[i], fmt("age %d", fas[i]->age)));
+    for (std::size_t i = 0; i < fas.size() && i < 20; ++i) v.bestUnsigned.push_back(player_line(w, *fas[i], fmt("age %d", fas[i]->age)));
     const double used = cap > 0 ? 1.0 - static_cast<double>(room) / static_cast<double>(cap) : 0;
     v.cap.used = used;
     v.cap.usedText = fmt("%.0f%% used", used * 100);

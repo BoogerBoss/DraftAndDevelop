@@ -5,6 +5,8 @@
 
 #include "pages_common.h"
 
+#include "footballmgmt/knowledge.h"
+
 namespace fmgmt::ui::pg {
 
 namespace {
@@ -53,8 +55,8 @@ void draft_room(const GameSession& s, Page& p)
         const Player* pl = w.player(b.playerId);
         if (!pl) continue;
         if (++shown > 80) break;
-        std::vector<Cell> row{cell(std::to_string(b.rank), Tone::Muted), player_cell(w, pl->id), cell(pl->position), cell(std::to_string(pl->age)), cell(std::to_string(pl->overall)),
-                              cell(std::to_string(pl->potential(w.pd)))};
+        std::vector<Cell> row{cell(std::to_string(b.rank), Tone::Muted), player_cell(w, pl->id), cell(pl->position), cell(std::to_string(pl->age)), cell(std::to_string(shown_overall(w, *pl))),
+                              cell(std::to_string(shown_potential(w, *pl)))}; // M1: your scouts' read, not the truth
         if (c.yours) {
             Cell pick;
             pick.buttons = {{"Draft", act({"draft", "pick", pl->id}), false, true, true}};

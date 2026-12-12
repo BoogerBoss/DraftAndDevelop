@@ -183,7 +183,8 @@ struct Front::Impl {
         std::vector<std::pair<std::filesystem::file_time_type, std::filesystem::path>> files;
         std::error_code ec;
         for (const auto& e : std::filesystem::directory_iterator(savesDir, ec))
-            if (e.is_regular_file(ec) && e.path().extension() == ".json") files.push_back({e.last_write_time(ec), e.path()});
+            if (e.is_regular_file(ec) && (e.path().extension() == ".sav" || e.path().extension() == ".json")) // M1 .sav; older replay saves .json
+                files.push_back({e.last_write_time(ec), e.path()});
         std::sort(files.begin(), files.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
         for (const auto& [t, f] : files) {
             const std::string path = f.generic_string();
@@ -216,10 +217,34 @@ struct Front::Impl {
         if (!s || !chosen) throw std::runtime_error("pick your team first");
         if (savesDir.empty()) throw std::runtime_error("no saves folder");
         const std::string clean = clean_name(name);
-        const std::string err = s->save(savesDir + "/" + clean + ".json");
+        const std::string err = s->save(savesDir + "/" + clean + ".sav");
         if (!err.empty()) throw std::runtime_error("Save failed: " + err);
         pageNote = "Saved: " + clean + " (" + date_label(s->w().today) + ")";
         ++pageNoteId;
+    }
+
+    // M1: an autosave at every stop Continue reaches. Three slots in rotation (Rob 2026-12-12: "Autosave 1" to
+    // "Autosave 3"; each time the oldest, or an empty one, is overwritten), so one bad save can't lose a career. A
+    // failure is a note, never a stop: the league goes on.
+    void autosave()
+    {
+        if (!s || !chosen || savesDir.empty()) return;
+        namespace fs = std::filesystem;
+        std::string slot;
+        fs::file_time_type oldest = fs::file_time_type::max();
+        for (int k = 1; k <= 3; ++k) {
+            const std::string p = savesDir + "/Autosave " + std::to_string(k) + ".sav";
+            std::error_code ec;
+            if (!fs::exists(p, ec)) { slot = p; break; }
+            const auto t = fs::last_write_time(p, ec);
+            if (!ec && t < oldest) { oldest = t; slot = p; }
+        }
+        if (slot.empty()) slot = savesDir + "/Autosave 1.sav";
+        const std::string err = s->save(slot);
+        if (!err.empty()) {
+            pageNote = "Autosave failed: " + err;
+            ++pageNoteId;
+        }
     }
 
     void load_from(const std::string& path)
@@ -672,6 +697,7 @@ void Front::advance()
         if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
         p_->s->stop_request = false;
         p_->s->advance();
+        p_->autosave();
     });
 }
 
@@ -701,7 +727,10 @@ void Front::step_day()
         const std::string line = std::to_string(n) + (n == 1 ? " day: " : " days: ") + date_label(p_->stepFrom) + " to " + date_label(w.today);
         if (s.last_sim.empty()) s.last_sim.push_back(line);
         else s.last_sim.front() = line;
-        if (p_->stepAtStop) p_->stepFrom = -1;
+        if (p_->stepAtStop) {
+            p_->stepFrom = -1;
+            p_->autosave();
+        }
     });
 }
 
@@ -713,6 +742,7 @@ void Front::go_to_game_day()
         if (ng.week == 0) throw std::runtime_error("no game on the schedule");
         p_->s->stop_request = false;
         p_->s->fast_forward(ng.day);
+        p_->autosave();
     });
 }
 
@@ -724,6 +754,7 @@ void Front::sim_game()
         if (ng.week == 0) throw std::runtime_error("no game on the schedule");
         p_->s->stop_request = false;
         p_->s->fast_forward(ng.day + 1);
+        p_->autosave();
     });
 }
 

@@ -1,4 +1,5 @@
 #include "FootballHubs.h"
+#include "FootballFrontDirector.h"
 
 #include <set>
 
@@ -374,14 +375,16 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 
 		TSharedRef<SHorizontalBox> Btns = SNew(SHorizontalBox);
 		const bool bFree = Fr && !V.busy;
-		if (bDay)
+		if (bDay && AFootballFrontDirector::Match3D())
 			Btns->AddSlot().AutoWidth()[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
+		else if (bDay) // M1: the 3D match off (a packaged game): your game is simmed like the rest
+			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", true, bFree, [Fr] { Fr->sim_game(); })];
 		else
 		{
 			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Go to game day  >", true, bFree, [Fr] { Fr->go_to_game_day(); })];
 			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", false, bFree, [Fr] { Fr->sim_game(); })];
 		}
-		const std::string Note = bDay ? "You play it in 3D; back here when it's over"
+		const std::string Note = bDay ? (AFootballFrontDirector::Match3D() ? "You play it in 3D; back here when it's over" : "Your staff coach it; the result and the box score come back here")
 									  : "Practice runs as planned; your staff handle anything that comes up on the way";
 		Hero = SNew(SBorder).BorderImage(Rounded(FootballUI::Tile, 6, Edge, 1)).Padding(0)
 			[

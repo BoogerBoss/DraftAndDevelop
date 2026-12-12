@@ -1,4 +1,5 @@
 #include "footballmgmt/budget.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/facilities.h"
 
@@ -106,7 +107,7 @@ double ask_chance(const World& w, const std::string& team, const std::string& ar
                A.value("share", 0.45) * std::clamp(nextShare, 0.0, 1.0);
     if (area == "players" && scale_of(w, team, "motive") <= 8) p += A.value("pride", 0.08);
     const Player* pl = playerId.empty() ? nullptr : w.player(playerId);
-    if (pl && pl->overall >= 85) p += A.value("star", 0.08);
+    if (pl && seen_as_star(w, team, *pl)) p += A.value("star", 0.08); // the owner's star: his club's read (Rob 2026-12-12)
     const BusinessState& b = w.teams.at(team).business;
     if (auto it = b.lastNo.find(playerId.empty() ? area : playerId); it != b.lastNo.end() && w.today - it->second <= A.value("recentDays", 180)) p += A.value("recentNo", -0.2);
     const Json& C = A.at("clamp");
@@ -389,7 +390,7 @@ std::string owner_deal_ok(World& w, const std::string& team, const std::string& 
     const OwnerState& o = w.teams.at(team).owner;
     double p = K.value("base", 0.35) + K.value("spending", 0.02) * (scale_of(w, team, "spending") - 10.5) + K.value("standing", 0.3) * (o.standing - 50) / 100.0;
     if (scale_of(w, team, "motive") <= 8) p += K.value("pride", 0.1);
-    if (const Player* pl = w.player(playerId); pl && pl->overall >= 85) p += K.value("star", 0.15);
+    if (const Player* pl = w.player(playerId); pl && seen_as_star(w, team, *pl)) p += K.value("star", 0.15); // his club's read
     if (auto it = b.lastNo.find(playerId); it != b.lastNo.end() && w.today - it->second <= B(w).at("ask").value("recentDays", 180)) p += B(w).at("ask").value("recentNo", -0.2);
     const Json& C = K.at("clamp");
     Rng r(w.seed ^ Rng::hash("owner-deal/" + key), 83);
