@@ -1,6 +1,9 @@
 // The front (front.h): a worker thread owns the GameSession; callers queue commands and read snapshots.
 #include "footballmgmt/front.h"
 #include "footballmgmt/booth_feed.h"
+#include "footballmgmt/watch.h"
+
+#include <footballcall/broadcast.h>
 
 #include <algorithm>
 #include <atomic>
@@ -60,6 +63,10 @@ struct Front::Impl {
     const SimMatch* matchSim = nullptr;  // the engine's match while one is out
     bool matchTaken = false, matchDone = false, matchCancel = false;
     SimBoxScore matchBox;
+    // M2: the booth's line files (loaded on the first watched game) and the last replay
+    std::unique_ptr<fcall::RuleSet> boothRules;
+    std::shared_ptr<const GameReplay> replay;
+    int replayId = 0;
     // views asked for (worker thread only): #118 search, #102 compare, #86 the log's filters
     std::string searchQuery, compareA, compareB, txTeam, txType, txOther;
 
@@ -171,6 +178,8 @@ struct Front::Impl {
             next.busy = !jobs.empty();
             next.busyText = jobs.empty() ? std::string() : jobs.front().first;
             if (!s) next.teams = view.teams;  // nothing built: keep what we had
+            next.replay = replay; // M2
+            next.replayId = replayId;
             view = std::move(next);
         }
     }
@@ -756,6 +765,61 @@ void Front::play_game()
         } unhook{e};
         s.stop_request = false;
         s.advance();
+    });
+}
+
+void Front::watch_game()
+{
+    p_->push("Game day: your game", [this] {
+        if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
+        GameSession& s = *p_->s;
+        const GameSession::NextGame ng = s.next_game();
+        if (ng.week == 0) throw std::runtime_error("no game on the schedule");
+        if (ng.day != s.w().today || (s.stop().kind != StopKind::GameDay && s.stop().kind != StopKind::CheckIn)) {
+            s.stop_request = false;
+            s.fast_forward(ng.day); // to game day first (its holds still hold)
+        }
+        if (!p_->boothRules) {
+            try {
+                p_->boothRules = std::make_unique<fcall::RuleSet>(p_->dataDir.empty() ? fcall::load_rules() : fcall::load_rules(p_->dataDir + "/commentary"));
+            } catch (...) {
+                p_->boothRules.reset(); // no booth: the replay has no lines
+            }
+        }
+        const std::string me = s.team(), title = p_->matchup(ng);
+        SimEngine& e = s.engine();
+        e.mine = [me](const GameRequest& r) { return r.home == me || r.away == me; };
+        e.human = [this, me, title, &s](const SimMatch& m) {
+            auto said = std::make_shared<std::vector<std::string>>();
+            fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
+            const GameLine* gl = game_line(s.w(), m.request.id);
+            fsim::Game game(m.setup);
+            SimGameTracker t(game);
+            sim_rest_of_game(game, t);
+            SimBoxScore box = finish_sim_match(m, game, t);
+            auto rp = std::make_shared<GameReplay>(build_replay(s.w(), m, game, box, p_->boothRules.get(), std::move(booth)));
+            rp->title = title;
+            rp->you = m.request.home == me ? 0 : 1;
+            rp->line = gl ? line_text(s.w(), *gl) : std::string();
+            s.record_played(box, *said);
+            apply_booth_said(s.w(), *said);
+            {
+                std::lock_guard<std::mutex> g(p_->m);
+                p_->replay = std::move(rp);
+                ++p_->replayId;
+            }
+            return box;
+        };
+        struct Unhook {
+            SimEngine& e;
+            ~Unhook()
+            {
+                e.mine = nullptr;
+                e.human = nullptr;
+            }
+        } unhook{e};
+        s.stop_request = false;
+        s.fast_forward(ng.day + 1);
     });
 }
 

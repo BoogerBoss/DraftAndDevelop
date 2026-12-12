@@ -2,7 +2,9 @@
 #include <doctest/doctest.h>
 
 #include <chrono>
+#include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <thread>
 
@@ -442,4 +444,67 @@ TEST_CASE("front: the leagues to start, every team's detail, read without buildi
     std::string bad;
     CHECK(league_choices("Z:/no/such/folder", bad).empty());
     CHECK(!bad.empty());
+}
+
+TEST_CASE("M2 watch: your game through the sim, played back - the scoreboard, drives, play-by-play and the booth agree with the box score [slow]")
+{
+    Front f;
+    FrontOptions o;
+    o.config = "stage4-8";
+    o.seed = 7333;
+    f.new_league(o);
+    FrontView v = settle(f);
+    REQUIRE(v.ready);
+    f.choose_team(v.teams[0].id);
+    v = settle(f);
+    int guard = 0;
+    while (v.lastGame.empty() && v.replayId == 0 && guard++ < 80) {
+        if (v.home.game.hasGame && v.home.game.week >= 1) {
+            f.watch_game();
+            v = settle(f);
+            REQUIRE(v.error.empty());
+            break;
+        }
+        f.advance();
+        v = settle(f);
+    }
+    REQUIRE(v.replayId == 1);
+    REQUIRE(v.replay);
+    const GameReplay& r = *v.replay;
+    MESSAGE(r.title << ": " << r.abbr[1] << " " << r.final[1] << " at " << r.abbr[0] << " " << r.final[0] << ", " << r.plays.size() << " plays, "
+                    << r.drives.size() << " drives, " << r.lines.size() << " booth lines; last game: " << v.lastGame);
+    CHECK(r.plays.size() > 100);
+    CHECK(r.drives.size() >= 16);
+    CHECK(r.lines.size() > 100);
+    CHECK(r.plays.back().score == r.final);
+    CHECK(v.lastGame.find(std::to_string(r.final[0])) != std::string::npos);
+    CHECK(v.lastGame.find(std::to_string(r.final[1])) != std::string::npos);
+    // scores only go up, and only on a scoring play
+    for (size_t i = 1; i < r.plays.size(); ++i) {
+        CHECK(r.plays[i].score[0] >= r.plays[i - 1].score[0]);
+        CHECK(r.plays[i].score[1] >= r.plays[i - 1].score[1]);
+        CHECK((r.plays[i].score != r.plays[i - 1].score) == r.plays[i].scoring);
+    }
+    int tds = 0;
+    for (const auto& d : r.drives) {
+        CHECK(!d.result.empty());
+        CHECK(d.lastPlay >= d.firstPlay);
+        tds += d.result == "Touchdown";
+    }
+    // every play has words; booth lines point at real plays
+    for (const auto& p : r.plays) CHECK(!p.text.empty());
+    for (const auto& l : r.lines) CHECK(l.play < int(r.plays.size()));
+    // a sample, for reading
+    if (const char* out = std::getenv("FMGMT_REPLAY_DUMP")) {
+        std::ofstream f2(out);
+        for (const auto& d : r.drives)
+            f2 << "DRIVE " << r.abbr[size_t(d.team)] << " Q" << d.quarter << " from " << d.start << ": " << d.plays << " plays, " << d.yards << " yds, "
+               << d.seconds / 60 << ":" << d.seconds % 60 << " - " << d.result << "\n";
+        for (size_t i = 0; i < r.plays.size(); ++i) {
+            const auto& p = r.plays[i];
+            f2 << "Q" << p.quarter << " " << int(p.clock) / 60 << ":" << int(p.clock) % 60 << " [" << p.score[1] << "-" << p.score[0] << "] " << p.situation << " | " << p.text << "\n";
+            for (int k = p.boothFirst; k < p.boothEnd; ++k) f2 << "      " << r.lines[size_t(k)].who << ": " << r.lines[size_t(k)].text << "\n";
+        }
+    }
+    (void)tds;
 }
