@@ -136,3 +136,37 @@ what I chose, and why. Nothing here is a ruling; every choice can be reversed.
     true overalls); the shipped front end is Unreal, which draws the mgmt pages. Left as a dev tool.
 - **Q7. ProtoUI check:** "Depth chart: 27 open starting spots" on Home at week 1 while the starters panel is full
   (8-team league, seed 7, NY). To look at in M1 (a page reading the user's own chart while the head coach's is used?).
+
+## M2 (branch mgmt/m2, off main dc3f776; not merged)
+
+- **Q15. The watched game is the sim's game, played whole, then shown.** `Front::watch_game` plays your game through
+  the sim (full mode, the same game Sim the game would play) and hands the page a replay: every play's situation, a
+  named play-by-play line and the score after it, the drives (start, plays, yards, time, result), and the booth fed
+  every record as the 3D game feeds it. **Chose:** play first, then show, over running the sim live alongside the
+  page. It's watch only, so nothing is lost, and the page can skip or change speed freely. Q: is a "leave the game"
+  that keeps the result fine? (The game is already final when the page opens; leaving early just stops the show.)
+- **Q16. The game-day page's pace:** 1x shows each play for 1.5 s per booth line (2.5-10 s); a game is about 15 min at
+  1x, about 1 min at 16x. A play's result and the score land half way through its time, so the booth isn't
+  spoiled. Speeds 1x/2x/4x/16x; Skip to the final. The play-by-play text is written from the play records with
+  names (the sim's own log names receivers by slot letter). Q: the 1x pace, and should drive results show a
+  scoring summary panel at the final?
+- **Q17. The plan's pass rate now calls the offense** for every club (yours and the AI's): it replaces the
+  play-caller's run/pass tendency for the game, converted on the sim's own scale (0.55 = neutral; ±0.08 of neutral
+  pass share per 10 points). The plan already contains his lean, so the two aren't added. Measured over the same 16
+  games: plan 0.70 → 67.0 % passes, 0.55 → 63.6 %, 0.40 → 59.8 %. **This changes AI clubs' play calling too**
+  (their plans add scheme, tilt and noise to the coach's lean), so league pass rates may move; not soaked yet. The
+  sim's ±8-point range on neutral downs is the rulebook's; a wider effect would be a sim rule change. Q: keep the
+  plan as the caller's tendency, or add it on top of the coach's?
+- **Q18. Featured players are not read by the sim yet.** The sim has no target or carry share: a QB's first read
+  comes from the play's design and the coverage, and carries from the depth chart. Honoring "featured" means a new
+  on-field rule in the sim's read engine (a lean toward the featured receiver as the first read, more touches for
+  a featured back). A new on-field behavior belongs in a bible first (only bibles settle rules), so I left it. Q:
+  write it up as a Passing Scheme Bible proposal?
+- **Q19. Betting odds against real lines** (#126; a 32-team season, 256 games). No real line data can ship (FLA is
+  commercial), so the test scores the book on published figures for real closing lines. **The book is honest:**
+  bias −0.5 points, and in every band favourites win about as often as the line says (line 55 % → won 58 %, 65 →
+  72, 74 → 70, 90 → 92). **The results are much wider than real games:** average miss 15.9 points (published
+  10-11), sd 20.6 (13.86, Stern 1991), favourites win 73.9 % (about 66), totals sd 18.0. That is the sim's
+  game-to-game spread (about 30 points a team, many mismatches: 72 of 256 games had a favourite at 80 %+), the same
+  item as the soak's league scoring 30 vs 20-26. Not tuned (tuning rule). The test fails only on the book's honesty
+  and warns on the spread. Q: a calibration proposal for the sim's scoring and competitive balance?
