@@ -93,7 +93,8 @@ TEST_CASE("screen pages: the Game week screens build, and their tables are whole
             CHECK((verb == "plan" || verb == "depth" || verb == "advice"));
         });
     }
-    CHECK_FALSE(ui::page(s, "Business", "Owner", {}).built);
+    CHECK(ui::page(s, "Business", "Owner", {}).built); // M5 (2026-12-12): built
+    CHECK_FALSE(ui::page(s, "Business", "Nowhere", {}).built);
 }
 
 TEST_CASE("screen pages: the calendar's month shows our games with their results [slow]")

@@ -41,6 +41,7 @@ void player_options(World& w);
 // A team decides its veteran team options at the option deadline by the cap planner's price; an exercised option's
 // bonus prorates from that season.
 void team_options(World& w);
+std::string decide_team_option(World& w, const std::string& playerId, bool exercise); // M3: one decision ("" or why not)
 // A released player with offsets who signs elsewhere: his old team's dead money this season is reduced by his new pay.
 void apply_offset(World& w, const std::string& playerId, const std::string& newTeam);
 

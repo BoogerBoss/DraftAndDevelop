@@ -28,6 +28,7 @@
 #include "footballmgmt/fa_engine.h"
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/scoutjobs.h"
+#include "footballmgmt/fa_pool.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/fan_voice.h"
 #include "footballmgmt/posts.h"
@@ -35,10 +36,17 @@
 #include "footballmgmt/season_review.h"
 #include "footballmgmt/legacy.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/contract_bets.h"
+#include "footballmgmt/trade3.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/preseason.h"
+#include "footballmgmt/duties.h"
+#include "footballmgmt/talks.h"
+#include "footballmgmt/promises.h"
+#include "footballmgmt/mentoring.h"
+#include "footballmgmt/staff_career.h"
 #include "footballmgmt/rng.h"
 #include "footballmgmt/seat.h"
 
@@ -308,6 +316,8 @@ void GameSession::wire()
     w().planHook = [this](World&, int week) { apply_plan(week); };
     w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && (fa_held(id) || !delegated_.count("free_agency")); }; // Rob 2026-12-12: your staff bid for you only when free agency is delegated
     w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
+    // M3 (Rob 2026-12-12): every roster move yours unless you hand the area to your staff
+    w().rosterHold = [this](const World&, const std::string& team, const std::string& area) { return team == team_ && in_seat() && !delegated_.count("roster_" + area); }; // "cover": roster_cover (delegate_cover)
     w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
 }
 
@@ -324,6 +334,7 @@ GameSession::~GameSession()
         w().threeTeamGate = nullptr;
         w().planHook = nullptr;
         w().faOfferHold = nullptr;
+        w().rosterHold = nullptr;
         w().coverGate = nullptr;
         w().disciplineGate = nullptr;
     }
@@ -481,6 +492,7 @@ std::string GameSession::start_just_hired(const std::string& name)
     if (bm < 0) return "no season to start from";
     const int from = W.today;
     while (W.today <= bm) {
+        staff_runs();
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -532,6 +544,7 @@ Stop GameSession::run_days(int endDay)
             if (const Stop g = depth_gate(w().today); g.kind != StopKind::None) { s = g; break; } // held until the holes are filled or delegated
             if (const Stop a = actives_gate(w().today); a.kind != StopKind::None) { s = a; break; } // held until your 48 are set
         }
+        staff_runs();
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -568,6 +581,7 @@ Stop GameSession::fast_forward(int day)
     const int target = day;
     if (replaying_ && replayEnd_ >= 0) day = std::min(day, replayEnd_); // a replay of one that was stopped early
     while (w().today < day && !cancelled() && (replaying_ || !stop_request.exchange(false))) {
+        staff_runs();
         fr_->advance_day();
         after_day();
         new_year_if_due();
@@ -667,12 +681,62 @@ void GameSession::after_day()
             for (auto& o : todos_)
                 if (o.open && o.kind == "camp_theme") { o.open = false; o.outcome = t.line.empty() ? t.detail : t.line; }
         if (t.teamId != team_ || !(decisions.count(t.kind) || starts("reserve_") || starts("sign") || starts("release") || starts("draft"))) continue;
+        if (yours(logCursor_) || t.decider == "you") continue; // M3: your own move, not the staff's
         std::string line = t.line;
         if (line.empty()) {
             const Player* p = t.playerId.empty() ? nullptr : W.player(t.playerId);
             line = t.kind + (p ? " " + p->position + " " + p->name() : "") + (t.detail.empty() ? "" : " (" + t.detail + ")");
         }
         staffLog_.push_back({t.day, line});
+    }
+    // M3: your own roster moves - reminders where the staff no longer act for you
+    if (!team_.empty() && in_seat()) {
+        if (today == W.year.day_of("udfa") && !delegated_.count("roster_udfa")) { // the scramble runs today
+            TodoItem t;
+            t.kind = "udfa_bids";
+            t.decision = true;
+            t.text = "Undrafted scramble today: " + std::to_string(W.userUdfaBids.size()) + " bid" + (W.userUdfaBids.size() == 1 ? "" : "s") + " in (Transactions: Undrafted)";
+            t.recommendation = "bid on the prospects you want, or hand undrafted signings to your staff";
+            add_todo(t);
+        }
+        if (today == W.year.day_of("waivers_ps") + 1 && !delegated_.count("roster_practice_squad")) { // the squads have formed
+            const int size = W.rules.roster.practiceSquadSize + W.rules.roster.practiceSquadInternationalSlot;
+            const int have = static_cast<int>(W.on_team(team_, Status::PracticeSquad).size());
+            if (have < size) {
+                TodoItem t;
+                t.kind = "practice_squad";
+                t.text = "Practice squad: " + std::to_string(size - have) + " of " + std::to_string(size) + " spots open (Transactions: Practice squad)";
+                t.recommendation = "sign players cut from the 53, or hand the practice squad to your staff";
+                add_todo(t);
+            }
+        }
+    }
+    // M4: your practice and your staff seats
+    if (!team_.empty() && in_seat()) {
+        if (today == W.year.day_of("camp") && W.teams.at(team_).practicePlan.empty()) {
+            TodoItem t;
+            t.kind = "practice_plan";
+            t.text = "Your staff are planning each week's practice: set your standing week (Home: Practice)";
+            t.recommendation = "leave practice to your staff";
+            add_todo(t);
+        }
+        const auto seats = open_seats();
+        bool listed = false;
+        for (const auto& t : todos_) listed = listed || (t.open && t.kind == "staff_seat");
+        if (!seats.empty() && !listed && !delegated_.count("roster_hiring")) {
+            TodoItem t;
+            t.kind = "staff_seat";
+            t.decision = true;
+            t.text = std::to_string(seats.size()) + " open seat" + (seats.size() == 1 ? "" : "s") + " on your staff (" + seats.front() + (seats.size() > 1 ? ", ..." : "") + "): hire (Staff: Hiring)";
+            t.recommendation = "hand hiring to your staff";
+            add_todo(t);
+        }
+        if (seats.empty())
+            for (auto& t : todos_)
+                if (t.open && t.kind == "staff_seat") {
+                    t.open = false;
+                    t.outcome = "filled";
+                }
     }
     // Rob 2026-12-07: holes in your chart (a player who left): a to-do when they grow; closed once filled; delegated,
     // the head coach takes the chart
@@ -1281,6 +1345,323 @@ std::string GameSession::delegate_free_agency(bool toStaff)
     if (toStaff) delegated_.insert("free_agency");
     else delegated_.erase("free_agency"); // their open offers stay out until you withdraw them
     return "";
+}
+
+// ---------------------------------------------------------------- M3: your roster moves
+
+std::string GameSession::delegate_roster(const std::string& area, bool toStaff)
+{
+    static const std::set<std::string> areas = {"contracts", "tags", "waivers", "practice_squad", "udfa", "cutdown", "hiring"};
+    if (!areas.count(area)) return "no such area: " + area;
+    journal({{"op", "delegate_roster"}, {"area", area}, {"toStaff", toStaff}});
+    if (toStaff) delegated_.insert("roster_" + area);
+    else delegated_.erase("roster_" + area);
+    return "";
+}
+
+std::string GameSession::claim_waiver(const std::string& playerId, bool claim)
+{
+    journal({{"op", "claim_waiver"}, {"player", playerId}, {"claim", claim}});
+    const Player* p = w().player(playerId);
+    if (!p || p->status != Status::Waivers) return "he isn't on waivers";
+    if (w().files.at(playerId).waivedBy == team_) return "you waived him";
+    if (claim) w().waiverInterest[playerId].insert(team_);
+    else if (auto it = w().waiverInterest.find(playerId); it != w().waiverInterest.end()) it->second.erase(team_);
+    return "";
+}
+
+// ---- M4: practice, the camp programme, hiring and duties
+
+std::string GameSession::set_practice(const std::string& preset)
+{
+    journal({{"op", "set_practice"}, {"preset", preset}});
+    const Json& PR = w().practiceData.at("presets");
+    if (!preset.empty() && (!PR.contains(preset) || preset.rfind("camp_", 0) == 0)) return "unknown week " + preset;
+    w().teams.at(team_).practicePlan = preset;
+    return "";
+}
+
+std::string GameSession::set_practice_week(int week, const std::string& preset)
+{
+    journal({{"op", "set_practice_week"}, {"week", week}, {"preset", preset}});
+    TeamFile& tf = w().teams.at(team_);
+    if (preset.empty()) {
+        tf.practiceWeeks.erase(week);
+        return "";
+    }
+    const Json& PR = w().practiceData.at("presets");
+    if (!PR.contains(preset) || preset.rfind("camp_", 0) == 0) return "unknown week " + preset;
+    PracticeWeek p = practice_preset(w(), preset);
+    if (!tf.practiceRepPlan.empty() && preset != "bye") p.repPlan = tf.practiceRepPlan;
+    const std::string err = check_practice_plan(w(), team_, p, week);
+    if (!err.empty()) return err;
+    tf.practiceWeeks[week] = preset;
+    return "";
+}
+
+std::string GameSession::set_rep_plan(const std::string& repPlan)
+{
+    journal({{"op", "set_rep_plan"}, {"plan", repPlan}});
+    if (!repPlan.empty() && !w().practiceData.at("repPlans").contains(repPlan)) return "unknown rep plan " + repPlan;
+    w().teams.at(team_).practiceRepPlan = repPlan;
+    return "";
+}
+
+std::string GameSession::set_camp_programme(const std::string& programme)
+{
+    journal({{"op", "set_camp_programme"}, {"programme", programme}});
+    if (!w().practiceData.at("camp").at("programmes").contains(programme)) return "unknown programme " + programme;
+    TeamFile& tf = w().teams.at(team_);
+    tf.campProgramme = programme;
+    tf.campProgrammeSet = true;
+    return "";
+}
+
+std::vector<std::string> GameSession::open_seats() const
+{
+    std::vector<std::string> out; // a seat a man is leaving (the carousel's open seats): one entry a seat
+    for (const auto& s : w().st.staff)
+        if (s.teamId == team_ && s.leaving) out.push_back(s.role);
+    return out;
+}
+
+std::vector<const Staff*> GameSession::hire_candidates(const std::string& role) const
+{
+    const World& W = w();
+    std::vector<const Staff*> out;
+    const bool offseason = regular_season_over(W);
+    for (const auto& s : W.st.staff) {
+        if (s.retiring || !s.pendingTeam.empty() || s.teamId == team_) continue;
+        if (!s.roleFit.count(role) && s.role != role) continue;
+        if (s.teamId.empty() || (offseason && is_promotion(W, s.role, role))) out.push_back(&s);
+    }
+    std::stable_sort(out.begin(), out.end(), [&](const Staff* a, const Staff* b) { return market_rating(W, *a, role) > market_rating(W, *b, role); });
+    if (out.size() > 30) out.resize(30);
+    return out;
+}
+
+std::string GameSession::hire(const std::string& staffId, const std::string& role)
+{
+    journal({{"op", "hire"}, {"staff", staffId}, {"role", role}});
+    const Staff* c = find_staff(w(), staffId);
+    if (!c) return "unknown staff " + staffId;
+    if (c->teamId == team_) return "he's already on your staff";
+    const auto [lo, hi] = contract_years(w(), role);
+    (void)hi;
+    const long long ask = market_value(w(), *c, role);
+    if (const std::string b = budget_check_staff(w(), team_, static_cast<double>(ask) / 1e6); !b.empty()) return b; // M5: the Staff budget
+    const std::string err = hire_staff(w(), team_, staffId, role, ask, lo);
+    if (err.empty()) duties_ai_layout(w(), team_); // the duties you haven't set follow the new staff
+    return err;
+}
+
+std::string GameSession::fire(const std::string& staffId)
+{
+    journal({{"op", "fire"}, {"staff", staffId}});
+    const Staff* s = find_staff(w(), staffId);
+    if (!s || s->teamId != team_) return "not on your staff";
+    if (s->role == "General manager") return "the owner decides the general manager's seat";
+    return fire_staff(w(), team_, staffId, "fired by you");
+}
+
+std::string GameSession::set_duty(const std::string& duty, const std::vector<std::string>& staffIds)
+{
+    journal({{"op", "set_duty"}, {"duty", duty}, {"staff", staffIds}});
+    if (staffIds.empty()) {
+        clear_user_duty(w(), team_, duty);
+        duties_ai_layout(w(), team_);
+        return "";
+    }
+    return user_set_duty(w(), team_, duty, staffIds);
+}
+
+// ---- M5: the room and the owner
+
+std::string GameSession::talk_to(const std::string& playerId, const std::string& approach, std::string* reply)
+{
+    journal({{"op", "talk_to"}, {"player", playerId}, {"approach", approach}});
+    const Player* p = w().player(playerId);
+    if (!p || p->teamId != team_) return "not your player";
+    const std::string out = talk(w(), team_, playerId, approach, "you", reply);
+    return out.empty() ? "no such approach" : out;
+}
+
+std::string GameSession::meeting(const std::string& tone, const std::string& why)
+{
+    journal({{"op", "meeting"}, {"tone", tone}, {"why", why}});
+    const auto [well, badly] = team_meeting(w(), team_, tone, why.empty() ? "you called it" : why);
+    if (well == 0 && badly == 0) return "no such tone";
+    return std::to_string(well) + " took it well, " + std::to_string(badly) + " badly";
+}
+
+std::string GameSession::promise(const std::string& playerId, const PromiseSpec& spec)
+{
+    journal({{"op", "promise"}, {"player", playerId}, {"commitment", spec.commitment}, {"param", spec.param}, {"share", spec.share}, {"measure", spec.measure},
+             {"target", spec.target}, {"window", spec.windowGames}, {"due", spec.dueSeason}});
+    return make_promise(w(), team_, playerId, spec);
+}
+
+std::string GameSession::mentor(const std::string& menteeId, const std::string& mentorId)
+{
+    journal({{"op", "mentor"}, {"mentee", menteeId}, {"mentor", mentorId}});
+    return set_mentor(w(), team_, menteeId, mentorId);
+}
+
+std::string GameSession::owner_ok(const std::string& playerId, double guaranteedM, int years)
+{
+    journal({{"op", "owner_ok"}, {"player", playerId}, {"guaranteed", guaranteedM}, {"years", years}});
+    return owner_deal_ok(w(), team_, playerId, guaranteedM, years);
+}
+
+std::string GameSession::reserve(const std::string& playerId, const std::string& list, bool designate)
+{
+    journal({{"op", "reserve"}, {"player", playerId}, {"list", list}, {"designate", designate}});
+    const Player* p = w().player(playerId);
+    if (!p || p->teamId != team_) return "not your player";
+    const Reserve r = list == "pup" ? Reserve::PUP : list == "nfi" ? Reserve::NFI : Reserve::IR;
+    const std::string err = place_on_reserve(w(), team_, playerId, r, designate);
+    if (err.empty()) build_depth_chart(w(), team_);
+    return err;
+}
+
+std::string GameSession::ps_sign(const std::string& playerId)
+{
+    journal({{"op", "ps_sign"}, {"player", playerId}});
+    return sign_to_practice_squad(w(), team_, playerId);
+}
+
+std::string GameSession::ps_promote(const std::string& playerId)
+{
+    journal({{"op", "ps_promote"}, {"player", playerId}});
+    const std::string err = promote_from_practice_squad(w(), team_, playerId);
+    if (err.empty()) build_depth_chart(w(), team_);
+    return err;
+}
+
+std::string GameSession::ps_protect(const std::string& playerId, int weeks)
+{
+    journal({{"op", "ps_protect"}, {"player", playerId}, {"weeks", weeks}});
+    return weeks <= 0 ? unprotect_player(w(), team_, playerId) : protect_player(w(), team_, playerId, weeks);
+}
+
+std::string GameSession::udfa_bid(const std::string& playerId, Money bonus)
+{
+    journal({{"op", "udfa_bid"}, {"player", playerId}, {"bonus", bonus}});
+    const Player* p = w().player(playerId);
+    if (!p || p->status != Status::DraftProspect || p->classYear > w().year.season) return "he isn't an undrafted prospect of this class";
+    if (bonus <= 0) { w().userUdfaBids.erase(playerId); return ""; }
+    w().userUdfaBids[playerId] = bonus;
+    return "";
+}
+
+std::string GameSession::udfa_sign(const std::string& playerId)
+{
+    journal({{"op", "udfa_sign"}, {"player", playerId}});
+    const Player* p = w().player(playerId);
+    if (!p || p->status != Status::FreeAgent || p->yearsPro > 0 || p->classYear != w().year.season) return "he isn't an undrafted free agent of this class";
+    w().pendingContract = udfa_contract(w(), *p, team_, cap_season(w()));
+    return sign_player(w(), team_, playerId, Status::Roster, "udfa");
+}
+
+std::string GameSession::fifth_year_option(const std::string& playerId, bool exercise)
+{
+    journal({{"op", "fifth_year_option"}, {"player", playerId}, {"exercise", exercise}});
+    auto it = w().contracts.find(playerId);
+    if (it == w().contracts.end() || it->second.teamId != team_) return "not your player";
+    if (!it->second.fifthYearOption || it->second.optionDecided) return "no fifth-year option to decide";
+    return exercise_fifth_year_option(w(), team_, playerId, exercise);
+}
+
+std::string GameSession::team_option(const std::string& playerId, bool exercise)
+{
+    journal({{"op", "team_option"}, {"player", playerId}, {"exercise", exercise}});
+    auto it = w().contracts.find(playerId);
+    if (it == w().contracts.end() || it->second.teamId != team_) return "not your player";
+    return decide_team_option(w(), playerId, exercise);
+}
+
+std::string GameSession::set_player_tag(const std::string& playerId, const std::string& tag)
+{
+    journal({{"op", "set_player_tag"}, {"player", playerId}, {"tag", tag}});
+    return set_tag(w(), team_, playerId, tag);
+}
+
+bool GameSession::counter_proposal(TradeProposal& proposal) const
+{
+    proposal.from = team_;
+    return counter_offer(w(), proposal);
+}
+
+std::string GameSession::propose_three(ThreeTeamDeal d)
+{
+    Json legs = Json::array();
+    for (const auto& l : d.legs) legs.push_back({{"asset", l.asset}, {"pick", l.pick}, {"from", l.from}, {"to", l.to}});
+    journal({{"op", "propose_three"}, {"teams", d.teams}, {"legs", legs}});
+    d.why = "yours";
+    userTrade_ = true;
+    const std::string r = propose_three_team(w(), d, team_);
+    userTrade_ = false;
+    if (r.empty()) note("You made a three-team trade");
+    return r;
+}
+
+std::vector<ThreeTeamDeal> GameSession::third_team_ideas(TradeProposal proposal) const
+{
+    proposal.from = team_;
+    return find_third_team(w(), proposal, 3);
+}
+
+std::string GameSession::three_team_answer(int offerId, bool accept)
+{
+    journal({{"op", "three_team_answer"}, {"id", offerId}, {"accept", accept}});
+    userTrade_ = true;
+    const std::string r = respond_to_three_team(w(), offerId, accept ? "accept" : "decline");
+    userTrade_ = false;
+    return r;
+}
+
+std::string GameSession::scout_job(ScoutJob job)
+{
+    journal({{"op", "scout_job"}, {"type", job.type}, {"focus", job.focus}, {"scout", job.scoutId}, {"label", job.label}, {"players", job.players}, {"team", job.team},
+             {"region", job.region}, {"rankFrom", job.rankFrom}, {"rankTo", job.rankTo}, {"filters", job.filters}, {"prospects", job.prospects}});
+    job.automatic = false;
+    std::string err;
+    return create_scout_job(w(), team_, job, &err) > 0 ? "" : (err.empty() ? "the job couldn't be made" : err);
+}
+
+std::string GameSession::scout_auto(bool on)
+{
+    journal({{"op", "scout_auto"}, {"on", on}});
+    ScoutPlan plan = scout_plan(w(), team_);
+    plan.on = on;
+    return set_scout_plan(w(), team_, plan);
+}
+
+std::string GameSession::shortlist_new(const std::string& name)
+{
+    journal({{"op", "shortlist_new"}, {"name", name}});
+    if (name.empty()) return "a list needs a name";
+    new_shortlist(w(), team_, name);
+    return "";
+}
+
+std::string GameSession::shortlist_edit(const std::string& action, int listId, const std::string& playerId)
+{
+    journal({{"op", "shortlist_edit"}, {"action", action}, {"list", listId}, {"player", playerId}});
+    const Shortlist* l = shortlist_by_id(w(), listId);
+    if (!l || l->team != team_) return "not your list";
+    if (action == "add") return shortlist_add(w(), listId, playerId);
+    if (action == "remove") return shortlist_remove(w(), listId, playerId);
+    if (action == "pin" || action == "unpin") return shortlist_pin(w(), listId, playerId, action == "pin");
+    return "unknown list action " + action;
+}
+
+std::string GameSession::shortlist_managed(int listId, const std::string& who)
+{
+    journal({{"op", "shortlist_managed"}, {"list", listId}, {"who", who}});
+    const Shortlist* l = shortlist_by_id(w(), listId);
+    if (!l || l->team != team_) return "not your list";
+    return set_managed_by(w(), listId, who);
 }
 
 std::string GameSession::delegate_cover(bool toStaff)
@@ -2195,6 +2576,7 @@ std::string GameSession::run_draft(const std::function<bool(const DraftPick&)>& 
     int first = 0, last = 0;
     if (!draft_rounds_today(first, last)) return "no draft today";
     if (!draft_clock().live) return "today's picks are all made";
+    staff_runs(); // the picks it makes are the clubs' (yours by your staff when you let it run through yours)
     w().draftStop = [&stop](World&, const DraftPick& p) { return stop(p); };
     try {
         run_draft_rounds(w(), first, last);
@@ -2383,9 +2765,29 @@ std::vector<BoardEntry> GameSession::draft_board() const
 
 void GameSession::journal(Json entry)
 {
+    // M3: the log lines a command of yours writes are yours, until the staff next act (staff_runs)
+    if (!userOpen_) {
+        userLog_.push_back({w().log.size(), static_cast<std::size_t>(-1)});
+        userOpen_ = true;
+    }
     if (replaying_) return;
     entry["day"] = w().today;
     journal_.push_back(std::move(entry));
+}
+
+void GameSession::staff_runs()
+{
+    if (!userOpen_) return;
+    userLog_.back().second = w().log.size();
+    userOpen_ = false;
+}
+
+bool GameSession::yours(std::size_t logIndex)
+{
+    while (!userLog_.empty() && userLog_.front().second <= logIndex && !(userOpen_ && userLog_.size() == 1)) userLog_.erase(userLog_.begin()); // passed
+    for (const auto& [a, b] : userLog_)
+        if (logIndex >= a && logIndex < b) return true;
+    return false;
 }
 
 void GameSession::record_played(const SimBoxScore& box, const std::vector<std::string>& boothSaid)
@@ -2492,6 +2894,72 @@ SaveInfo GameSession::peek(const std::string& path)
         out.ok = false;
     }
     return out;
+}
+
+// M3-M5 commands' replay (split out of the load loop: MSVC's nesting limit)
+static bool replay_m3_m5(GameSession& g, const std::string& op, const Json& e)
+{
+    if (op == "delegate_roster") g.delegate_roster(e.value("area", ""), e.value("toStaff", true));
+    else if (op == "claim_waiver") g.claim_waiver(e.value("player", ""), e.value("claim", true));
+    else if (op == "ps_sign") g.ps_sign(e.value("player", ""));
+    else if (op == "reserve") g.reserve(e.value("player", ""), e.value("list", "ir"), e.value("designate", false));
+    else if (op == "set_practice") g.set_practice(e.value("preset", ""));
+    else if (op == "talk_to") g.talk_to(e.value("player", ""), e.value("approach", ""));
+    else if (op == "meeting") g.meeting(e.value("tone", ""), e.value("why", ""));
+    else if (op == "promise") {
+        PromiseSpec sp;
+        sp.commitment = e.value("commitment", "");
+        sp.param = e.value("param", "");
+        sp.share = e.value("share", 0.0);
+        sp.measure = e.value("measure", "");
+        sp.target = e.value("target", 0.0);
+        sp.windowGames = e.value("window", 0);
+        sp.dueSeason = e.value("due", 0);
+        g.promise(e.value("player", ""), sp);
+    }
+    else if (op == "mentor") g.mentor(e.value("mentee", ""), e.value("mentor", ""));
+    else if (op == "owner_ok") g.owner_ok(e.value("player", ""), e.value("guaranteed", 0.0), e.value("years", 0));
+    else if (op == "set_practice_week") g.set_practice_week(e.value("week", 0), e.value("preset", ""));
+    else if (op == "set_rep_plan") g.set_rep_plan(e.value("plan", ""));
+    else if (op == "set_camp_programme") g.set_camp_programme(e.value("programme", ""));
+    else if (op == "hire") g.hire(e.value("staff", ""), e.value("role", ""));
+    else if (op == "fire") g.fire(e.value("staff", ""));
+    else if (op == "set_duty") g.set_duty(e.value("duty", ""), e.value("staff", std::vector<std::string>{}));
+    else if (op == "ps_promote") g.ps_promote(e.value("player", ""));
+    else if (op == "ps_protect") g.ps_protect(e.value("player", ""), e.value("weeks", 0));
+    else if (op == "udfa_bid") g.udfa_bid(e.value("player", ""), e.value("bonus", Money{0}));
+    else if (op == "udfa_sign") g.udfa_sign(e.value("player", ""));
+    else if (op == "fifth_year_option") g.fifth_year_option(e.value("player", ""), e.value("exercise", false));
+    else if (op == "team_option") g.team_option(e.value("player", ""), e.value("exercise", false));
+    else if (op == "set_player_tag") g.set_player_tag(e.value("player", ""), e.value("tag", ""));
+    else if (op == "three_team_answer") g.three_team_answer(e.value("id", -1), e.value("accept", false));
+    else if (op == "propose_three") {
+        ThreeTeamDeal d;
+        d.teams = e.value("teams", std::vector<std::string>{});
+        for (const auto& l : e.value("legs", Json::array())) d.legs.push_back({l.value("asset", ""), l.value("pick", false), l.value("from", ""), l.value("to", "")});
+        g.propose_three(d);
+    }
+    else if (op == "scout_job") {
+        ScoutJob j;
+        j.type = e.value("type", "");
+        j.focus = e.value("focus", "full");
+        j.scoutId = e.value("scout", "");
+        j.label = e.value("label", "");
+        j.players = e.value("players", std::vector<std::string>{});
+        j.team = e.value("team", "");
+        j.region = e.value("region", "");
+        j.rankFrom = e.value("rankFrom", 0);
+        j.rankTo = e.value("rankTo", 0);
+        j.filters = e.value("filters", Json::object());
+        j.prospects = e.value("prospects", true);
+        g.scout_job(j);
+    }
+    else if (op == "scout_auto") g.scout_auto(e.value("on", true));
+    else if (op == "shortlist_new") g.shortlist_new(e.value("name", ""));
+    else if (op == "shortlist_edit") g.shortlist_edit(e.value("action", ""), e.value("list", 0), e.value("player", ""));
+    else if (op == "shortlist_managed") g.shortlist_managed(e.value("list", 0), e.value("who", "me"));
+    else return false;
+    return true;
 }
 
 std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::string& error, const DataDir& dir, std::atomic<int>* day,
@@ -2635,6 +3103,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "delegate_actives") s->delegate_actives(e.value("toHeadCoach", true));
             else if (op == "cover_answer") s->cover_answer(e.value("id", -1), e.value("choice", ""));
             else if (op == "delegate_cover") s->delegate_cover(e.value("toStaff", true));
+            else if (replay_m3_m5(*s, op, e)) {}
             else if (op == "delegate_free_agency") s->delegate_free_agency(e.value("toStaff", true));
             else if (op == "discipline_answer") s->discipline_answer(e.value("id", -1), e.value("choice", ""), e.value("fine", Money(0)), e.value("quarters", 0), e.value("games", 0), e.value("reason", ""));
             else if (op == "delegate_discipline") s->delegate_discipline(e.value("mode", "ask"));

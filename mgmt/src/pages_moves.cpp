@@ -16,6 +16,7 @@
 #include "footballmgmt/hub.h"
 #include "footballmgmt/negotiation.h"
 #include "footballmgmt/trades.h"
+#include "footballmgmt/trade3.h"
 #include "pages_common.h"
 
 namespace fmgmt::ui::pg {
@@ -410,6 +411,52 @@ void trades(const GameSession& s, Page& p, const PageArgs& a)
                                "Propose a trade");
     p.blocks.push_back(prop);
     p.blocks.push_back(text_block("", {span("You give " + list_of(w, {give.begin(), give.end()}, {}) + ";  you get " + list_of(w, {get.begin(), get.end()}, {}), Tone::Muted)}));
+    // M3: "What would make this work?" (the other GM's counter) and a third team for a blocked deal
+    {
+        const bool some = !give.empty() || !get.empty();
+        const bool third = arg(a, "third") == "1";
+        p.blocks.push_back(buttons_block({{"What would make this work?", act({"trade", "counter", them, join({give.begin(), give.end()}), join({get.begin(), get.end()})}), false, some},
+                                          {third ? "Third team: hide" : "Find a third team", third ? "arg:third=0" : "arg:third=1", third, some}}));
+        if (third && some) {
+            TradeProposal t;
+            t.to = them;
+            t.fromPlayers = {give.begin(), give.end()};
+            t.toPlayers = {get.begin(), get.end()};
+            const auto ideas = s.third_team_ideas(t);
+            Block it = table_block("Three-team ideas (each club likes its part)", {col("With", 200), col("The deal"), col("", 120)});
+            for (const auto& d : ideas) {
+                std::string legs, teams, text;
+                for (const auto& x : d.teams) teams += (teams.empty() ? "" : ",") + x;
+                for (const auto& l : d.legs) {
+                    legs += (legs.empty() ? "" : ";") + l.asset + ":" + l.from + ":" + l.to + ":" + (l.pick ? "1" : "0");
+                    const Player* pl = l.pick ? nullptr : w.player(l.asset);
+                    text += (text.empty() ? "" : ";  ") + (pl ? pl->name() : l.asset) + " " + l.from + " -> " + l.to;
+                }
+                std::string with;
+                for (const auto& x : d.teams)
+                    if (x != me && x != them) with = team_name(w, x);
+                Cell b;
+                b.buttons = {{"Propose", act({"trade", "three", teams, legs})}};
+                it.rows.push_back({cell(with), cell(text), b});
+            }
+            it.empty = "No third team would make it work.";
+            p.blocks.push_back(it);
+        }
+        Block th = table_block("Three-team offers to you", {col("The deal"), col("Answer by", 110), col("", 160)});
+        for (const auto& o : w.threeTeamOffers) {
+            if (std::find(o.deal.teams.begin(), o.deal.teams.end(), me) == o.deal.teams.end()) continue;
+            std::string text;
+            for (const auto& l : o.deal.legs) {
+                const Player* pl = l.pick ? nullptr : w.player(l.asset);
+                text += (text.empty() ? "" : ";  ") + (pl ? pl->name() : l.asset) + " " + l.from + " -> " + l.to;
+            }
+            Cell b;
+            b.buttons = {{"Accept", act({"trade", "three_answer", std::to_string(o.id), "1"})}, {"Decline", act({"trade", "three_answer", std::to_string(o.id), "0"})}};
+            th.rows.push_back({cell(text), cell(date_label(o.deadline), Tone::Muted), b});
+        }
+        th.empty = "None.";
+        p.blocks.push_back(th);
+    }
     p.face = {{"Propose", act({"trade", "propose", them, join({give.begin(), give.end()}), join({get.begin(), get.end()})}), false, !give.empty() || !get.empty()},
               {"Next club", fmt("arg:team=%d;get=", ti + 1)}};
     auto side = [&](const std::string& team, const std::set<std::string>& sel, const char* key, int lane) {
@@ -624,6 +671,25 @@ bool moves_act(GameSession& s, const std::string& screen, const std::vector<std:
             std::string res;
             const TradeValuation v = s.propose_trade(t, res);
             msg = res.empty() ? "Accepted: trade done." : res + fmt("  (they value it: give %.1f, get %.1f)", v.give, v.get);
+        } else if (f[1] == "counter") {
+            TradeProposal t;
+            t.to = f[2];
+            if (f.size() > 3) t.fromPlayers = split(f[3]);
+            if (f.size() > 4) t.toPlayers = split(f[4]);
+            if (!s.counter_proposal(t)) msg = "Nothing he'd take for that.";
+            else msg = "He'd do it as: you give " + list_of(w, t.fromPlayers, t.fromPicks) + ";  you get " + list_of(w, t.toPlayers, t.toPicks);
+        } else if (f[1] == "three" && f.size() >= 4) {
+            ThreeTeamDeal d;
+            d.teams = split(f[2]);
+            for (const auto& leg : split(f[3], ';')) {
+                const auto x = split(leg, ':');
+                if (x.size() >= 4) d.legs.push_back({x[0], x[3] == "1", x[1], x[2]});
+            }
+            msg = s.propose_three(d);
+            if (msg.empty()) msg = "Three-team trade done.";
+        } else if (f[1] == "three_answer" && f.size() >= 4) {
+            msg = s.three_team_answer(std::stoi(f[2]), f[3] == "1");
+            if (msg.empty()) msg = f[3] == "1" ? "Accepted." : "Declined.";
         }
         return true;
     }

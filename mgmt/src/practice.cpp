@@ -741,9 +741,35 @@ std::string practice_limits_line(const World& w, const std::string& team)
 
 // ------------------------------------------------------------------ running it
 
+// M4: the week a team set itself (its standing week or this week's own); false = none, or it breaks the rules (the
+// staff plan runs; *why says why).
+bool own_practice_week(const World& w, const std::string& team, int week, PracticeWeek& out, std::string* why)
+{
+    const TeamFile& tf = w.teams.at(team);
+    const auto it = tf.practiceWeeks.find(week);
+    std::string name = it != tf.practiceWeeks.end() ? it->second : tf.practicePlan;
+    if (name.empty()) return false;
+    if (it == tf.practiceWeeks.end() && !game_of(w, team, week)) name = "bye";
+    PracticeWeek p = practice_preset(w, name);
+    if (!tf.practiceRepPlan.empty() && name != "bye") p.repPlan = tf.practiceRepPlan;
+    const std::string err = check_practice_plan(w, team, p, week);
+    if (!err.empty()) {
+        if (why) *why = err;
+        return false;
+    }
+    out = p;
+    return true;
+}
+
 void practice_week(World& w, const std::string& team, int week)
 {
-    PracticeWeek plan = plan_practice_week(w, team, week);
+    PracticeWeek plan;
+    std::string why;
+    const bool own = own_practice_week(w, team, week, plan, &why);
+    if (!own) {
+        plan = plan_practice_week(w, team, week);
+        if (!why.empty()) w.log_tx(team, "practice_plan", "", "the staff ran week " + std::to_string(week) + "'s practice: yours " + why);
+    }
     const Game* g = game_of(w, team, week);
     const bool bye = !g;
     TeamFile& tf = w.teams.at(team);

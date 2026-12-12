@@ -591,6 +591,7 @@ void staff_carousel_daily(World& w)
                 open.push_back({pri, s.role});
             }
         if (open.empty()) continue;
+        if (!campPassed && staff_hold(w, team, "hiring")) continue; // M3/M4: your seats are yours to fill until camp opens
         std::stable_sort(open.begin(), open.end());
         int offers = 0;
         for (const auto& [pri, role] : open) {

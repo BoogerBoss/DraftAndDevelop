@@ -114,7 +114,11 @@ bool moves_page(const GameSession& s, Page& p, const PageArgs& a);
 bool league_page(const GameSession& s, Page& p, const PageArgs& a);
 bool draft_page(const GameSession& s, Page& p, const PageArgs& a);
 bool home_page(const GameSession& s, Page& p, const PageArgs& a); // pages_home.cpp: the to-do list
-bool you_page(const GameSession& s, Page& p, const PageArgs& a);  // pages_you.cpp: the game-day 48, your career, the person page, contract options
+bool you_page(const GameSession& s, Page& p, const PageArgs& a);
+// pages_you.cpp: the game-day 48, your career, the person page, contract options
+bool roster_page(const GameSession& s, Page& p, const PageArgs& a); // pages_roster.cpp: M3, every roster move yours
+bool running_page(const GameSession& s, Page& p, const PageArgs& a); // pages_running.cpp: M4, practice, training, staff
+bool people_page(const GameSession& s, Page& p, const PageArgs& a); // pages_people.cpp: M5, the room and the business
 // Their commands: true when it was theirs (msg says what happened).
 bool week_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 bool team_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
@@ -123,6 +127,9 @@ bool league_act(GameSession& s, const std::string& screen, const std::vector<std
 bool draft_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 bool home_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 bool you_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
+bool roster_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
+bool running_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
+bool people_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 
 // The box score as blocks (Recap's Our game, the schedule's box scores).
 void box_score_blocks(const GameSession& s, const std::string& gameId, Page& p);

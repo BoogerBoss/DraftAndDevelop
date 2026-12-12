@@ -33,3 +33,25 @@ lives. Strike an item through, with its date and commit, when it's done.
     Records Bible).
 - **The 0.594 strength test.** "Placeholder results follow strength" measures 0.594 against > 0.6. This is a
   tuning number, so it needs a proposal and Rob's yes first.
+
+## M3 to M5 leftovers (2026-12-12, branch mgmt/m3)
+
+Each milestone's done check passes as a headless test (test_m3_roster, test_m4_running, test_m5_people). Still open:
+
+- **Not seen in Unreal.** The editor builds with the new nav pills; nobody has opened the screens there yet.
+- **Reporters (M5).** There's no bible rule for reporters (#55 is marked not built), so none were built. The News
+  page now has the #118 filters and rumours. It has no search box yet, because pages have no text input.
+- **Roster minimums.** M3 makes in-season fills of your 53 and of short groups yours (or your staff's, if you hand
+  over roster cover). This leans on the open roster-minimum table in the Roster Building Bible.
+- **The room's loose ends:**
+  - a trade request makes no to-do;
+  - benching a promised starter doesn't warn you (`promise_warning` has no caller);
+  - offered one-on-ones still go to the head coach after `openDays`.
+- **The owner and the money:**
+  - a plain "yes" from the owner talk grants nothing;
+  - the direction (`set_direction`), the per-game ticket, concession and merch levers, and the business priority
+    have no commands.
+- **Legality fallbacks kept (M3):** these still happen for you, and the log says so:
+  - your staff cut past 53 at the cut-down deadline;
+  - they decide options still open at their deadline;
+  - they fill a staff seat still open when camp opens.

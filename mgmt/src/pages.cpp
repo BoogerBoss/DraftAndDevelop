@@ -139,7 +139,7 @@ Page page(const GameSession& s, const std::string& section, const std::string& s
     p.section = section;
     p.screen = screen;
     const bool done = pg::week_page(s, p, args) || pg::team_page(s, p, args) || pg::moves_page(s, p, args) || pg::league_page(s, p, args) ||
-                      pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args);
+                      pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args) || pg::roster_page(s, p, args) || pg::running_page(s, p, args) || pg::people_page(s, p, args);
     if (!done) p.built = false;
     return p;
 }
@@ -151,7 +151,7 @@ std::string page_act(GameSession& s, const std::string& section, const std::stri
     std::string msg;
     try {
         if (pg::week_act(s, screen, f, msg) || pg::team_act(s, screen, f, msg) || pg::moves_act(s, screen, f, msg) || pg::league_act(s, screen, f, msg) ||
-            pg::draft_act(s, screen, f, msg) || pg::home_act(s, screen, f, msg) || pg::you_act(s, screen, f, msg))
+            pg::draft_act(s, screen, f, msg) || pg::home_act(s, screen, f, msg) || pg::you_act(s, screen, f, msg) || pg::roster_act(s, screen, f, msg) || pg::running_act(s, screen, f, msg) || pg::people_act(s, screen, f, msg))
             return msg;
     } catch (const std::exception& e) {
         return e.what();
@@ -167,6 +167,10 @@ bool page_built(const std::string& section, const std::string& screen)
         "Transactions/Free agency", "Transactions/Trades", "Transactions/Expiring contracts", "Transactions/Negotiation", "Transactions/Transaction log",
         "League/Standings", "League/Schedule and results", "League/Stats", "League/Advanced", "League/News",
         "Scouting/Draft room", "Scouting/Draft results",
+        "Transactions/Cap", "Transactions/Waivers", "Transactions/Practice squad", "Transactions/Undrafted", // M3
+        "Scouting/Board", "Scouting/Combine", "Scouting/College", "Scouting/Pro", "Scouting/Shortlists",
+        "Home/Practice", "Home/Training", "Home/Camp", "Home/Offseason plans", "Team/Development", "Staff/Hiring", "Staff/Duties", // M4
+        "Team/Locker room", "Business/Owner", "Business/Finances", "Business/Fans", // M5
         "Home/To-do", "Home/Saves", "Home/Preseason plan", "Team/Game-day 48", "Home/Career", "Transactions/Contract", "People/Person",
     };
     return built.count(section + "/" + screen) > 0;

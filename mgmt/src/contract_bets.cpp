@@ -214,6 +214,41 @@ void player_options(World& w)
     }
 }
 
+// M3: one team option decided (yes keeps the option year and prorates its bonus; no drops the years after this one)
+std::string decide_team_option(World& w, const std::string& id, bool yes)
+{
+    auto it = w.contracts.find(id);
+    if (it == w.contracts.end()) return "no contract";
+    Contract& c = it->second;
+    const int s = cap_season(w);
+    if (c.teamOptionSeason != s + 1 || c.fifthYearOption) return "no team option to decide this year";
+    ContractYear* y = c.year(s + 1);
+    if (!y) return "no option year";
+    if (yes) {
+        y->option = false;
+        if (c.optionBonus > 0) {
+            int n = 0;
+            for (const auto& yy : c.years) n += yy.season >= s + 1;
+            n = std::max(1, std::min(n, w.figures.maxProration));
+            c.bonuses.push_back({"option", c.optionBonus, s + 1, n});
+            Money left = c.optionBonus;
+            int k = 0;
+            for (auto& yy : c.years)
+                if (yy.season >= s + 1 && k < n) {
+                    const Money part = ++k == n ? left : c.optionBonus / n;
+                    yy.proration += part;
+                    left -= part;
+                }
+        }
+        w.log_tx(c.teamId, "team_option", id, "exercised the option");
+    } else {
+        c.years.erase(std::remove_if(c.years.begin(), c.years.end(), [&](const ContractYear& yy) { return yy.season >= s + 1 && !yy.isVoid; }), c.years.end());
+        w.log_tx(c.teamId, "team_option", id, "declined the option");
+    }
+    c.teamOptionSeason = 0;
+    return "";
+}
+
 void team_options(World& w)
 {
     const int s = cap_season(w);
@@ -223,29 +258,8 @@ void team_options(World& w)
         const Player* p = w.player(id);
         ContractYear* y = c.year(s + 1);
         if (!p || !y) continue;
-        const bool yes = price_deal(w, c.teamId, *p, y->base + c.optionBonus, 1, s + 1) >= -margin;
-        if (yes) {
-            y->option = false;
-            if (c.optionBonus > 0) {
-                int n = 0;
-                for (const auto& yy : c.years) n += yy.season >= s + 1;
-                n = std::max(1, std::min(n, w.figures.maxProration));
-                c.bonuses.push_back({"option", c.optionBonus, s + 1, n});
-                Money left = c.optionBonus;
-                int k = 0;
-                for (auto& yy : c.years)
-                    if (yy.season >= s + 1 && k < n) {
-                        const Money part = ++k == n ? left : c.optionBonus / n;
-                        yy.proration += part;
-                        left -= part;
-                    }
-            }
-            w.log_tx(c.teamId, "team_option", id, "exercised the option");
-        } else {
-            c.years.erase(std::remove_if(c.years.begin(), c.years.end(), [&](const ContractYear& yy) { return yy.season >= s + 1 && !yy.isVoid; }), c.years.end());
-            w.log_tx(c.teamId, "team_option", id, "declined the option");
-        }
-        c.teamOptionSeason = 0;
+        if (staff_hold(w, c.teamId, "contracts")) w.log_tx(c.teamId, "staff_decided", id, "team option: no answer by the deadline, your staff decided");
+        decide_team_option(w, id, price_deal(w, c.teamId, *p, y->base + c.optionBonus, 1, s + 1) >= -margin);
     }
 }
 

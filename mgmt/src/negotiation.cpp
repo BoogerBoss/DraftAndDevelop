@@ -757,6 +757,7 @@ void ai_core_extensions(World& w)
         const Json& E = w.negotiationData.at("coreExtension");
         Rng r = w.rng("core-extensions");
         for (const auto& t : w.L.teams) {
+            if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
             const Philosophy& ph = w.teams.at(t.id).philosophy;
             double cm = 10;
             for (const auto& st : w.st.staff)
@@ -784,6 +785,7 @@ void ai_core_extensions(World& w)
         }
     }
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         const Philosophy& ph = w.teams.at(t.id).philosophy;
         // next season's commitments: an extension must fit under next year's cap (MG24P)
         Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
@@ -824,6 +826,7 @@ void ai_tag_extensions(World& w)
     const Json& P = w.negotiationData.at("starRetention").at("premium");
     Rng r = w.rng("tag-extensions");
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
         for (const auto& [cid, cc] : w.contracts)
             if (cc.teamId == t.id) committed += cap_hit(w, cc, s + 1);
@@ -856,6 +859,7 @@ int ai_room_extensions(World& w)
     const Money cap = league_cap(w, s);
     int done = 0;
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         const Money nextCap = next_cap_budget(w, t.id);
         const Money room = cap_room(w, t.id, s);
         const double share = static_cast<double>(room) / static_cast<double>(std::max<Money>(1, cap));

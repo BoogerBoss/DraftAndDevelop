@@ -866,6 +866,12 @@ struct TeamFile {
     int doubleWeeksUsed = 0;                     // weeks with two padded practices
     double padCredit = 0;                        // the AI's even spread of padded practices
     std::string campProgramme = "balanced";
+    // M4 (roadmap 2026-12-12): your practice. A standing week (a preset; "" = the staff plan every week), a week's own
+    // preset (week -> preset), and a rep plan ("" = the preset's). A bye week runs the bye unless that week has its own.
+    // A week that breaks the practice rules runs the staff plan (logged).
+    std::string practicePlan, practiceRepPlan;
+    std::map<int, std::string> practiceWeeks;
+    bool campProgrammeSet = false;               // M4: you picked the camp programme (else the staff's default)
     std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
     std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)
     int outOfShapeCamp = 0;                      // #32 5b: players who reported to this camp out of shape
@@ -1630,6 +1636,13 @@ public:
     // #107 team discipline: a case on the human's team - "hold" = a decision card waits for him, "code" = apply the code
     // without asking, "" = the head coach decides (as for an AI club)
     std::function<std::string(World&, const DisciplineCase&)> disciplineGate;
+    // M3 (Rob 2026-12-12, "every roster move yours"): true = `team`'s staff leave this area's roster moves to the human.
+    // Areas: "contracts" (tags, extensions, front-loads, dead-weight cuts, options), "tags" (the public player tags),
+    // "waivers", "practice_squad", "udfa", "cutdown" (the reserve lists at the cut-down; the cuts only past the limit),
+    // "cover" (in-season fills of the 53 and short groups; the session's roster-cover delegation). Read through staff_hold().
+    std::function<bool(const World&, const std::string& team, const std::string& area)> rosterHold;
+    // M3: the human's undrafted bids (prospect id -> signing bonus), entered into the scramble for his club
+    std::map<std::string, Money> userUdfaBids;
 
     // --- lookups (the index is rebuilt whenever players are added or removed)
     Player* player(const std::string& id);
@@ -1674,5 +1687,8 @@ struct RosterHold {
     RosterHold& operator=(const RosterHold&) = delete;
     bool owner;
 };
+
+// M3: true when the human runs this area of `team`'s roster moves (his staff leave it alone)
+inline bool staff_hold(const World& w, const std::string& team, const char* area) { return w.rosterHold && w.rosterHold(w, team, area); }
 
 } // namespace fmgmt

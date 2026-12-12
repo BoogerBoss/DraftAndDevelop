@@ -200,6 +200,7 @@ int ai_front_load(World& w)
     const double minPrice = w.valuationData.at("capPlanner").value("frontLoadMinPrice", 0.0);
     int moved = 0;
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         const Money room = cap_room(w, t.id, s);
         // #17: a flat year ahead (the staff's read): bank more room now (rollover carries it into the tight year)
         const bool flatAhead = cap_outlook(w, t.id, s + 1) == "flat";
@@ -237,6 +238,7 @@ int ai_dead_weight_cuts(World& w)
     const double minPrice = w.valuationData.at("capPlanner").value("deadWeightMinPrice", 0.0);
     int cuts = 0;
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         const std::vector<std::string> dead = roster_audit(w, t.id).deadWeight;
         for (const auto& id : dead) {
             const CapMove* best = nullptr;
@@ -271,6 +273,7 @@ void ai_tags(World& w)
 {
     const int s = cap_season(w);
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         // tuning (Rob, 2026-11-21): a premium star first (his tag may run to premium.tagMultiplier x his market
         // value), then the best other young star (fair value only)
         const Json& P = w.negotiationData.at("starRetention").at("premium");
@@ -323,6 +326,7 @@ void ai_fifth_year_options(World& w)
     const int s = cap_season(w);
     for (auto& [id, c] : w.contracts) {
         if (!c.fifthYearOption || c.optionDecided || s - c.first_season() != 3) continue;
+        if (staff_hold(w, c.teamId, "contracts")) w.log_tx(c.teamId, "staff_decided", id, "fifth-year option: no answer by the deadline, your staff decided");
         const Player* p = w.player(id);
         if (!p) continue;
         const Money amt = fifth_year_option_amount(w, id);

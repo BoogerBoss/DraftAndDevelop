@@ -26,6 +26,7 @@
 #include "footballmgmt/draft_ai.h"
 #include "footballmgmt/draft_grades.h"
 #include "footballmgmt/discipline.h"
+#include "footballmgmt/promises.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/scout_review.h"
 #include "footballmgmt/fog.h"
@@ -255,6 +256,59 @@ public:
     // Free-agent bidding (Rob 2026-12-12): your staff bid for your club only while free agency is delegated to them;
     // otherwise every offer from your club is one you made. A player you bid on or withdrew from stays yours either way.
     std::string delegate_free_agency(bool toStaff);
+    // M3 (Rob 2026-12-12, "every roster move yours"): your staff leave each area to you unless you hand it to them.
+    // Areas (World::rosterHold): contracts (tags, extensions, front-loads, dead-weight cuts, options), tags (the public
+    // player tags), waivers, practice_squad, udfa.
+    std::string delegate_roster(const std::string& area, bool toStaff);
+    bool roster_delegated(const std::string& area) const { return delegated_.count("roster_" + area) > 0; }
+    std::string claim_waiver(const std::string& playerId, bool claim = true); // a claim, decided by the waiver order
+    std::string ps_sign(const std::string& playerId);              // a free agent to your practice squad
+    std::string reserve(const std::string& playerId, const std::string& list, bool designate); // ir | pup | nfi (designate: to return)
+    // --- M4 (roadmap 2026-12-12): run the team week to week, each journalled
+    // Practice: your standing week (a preset; "" hands every week back to the staff), one week's own preset ("" clears
+    // it), the rep plan ("" = the preset's), the camp programme (development | balanced | safe).
+    std::string set_practice(const std::string& preset);
+    std::string set_practice_week(int week, const std::string& preset);
+    std::string set_rep_plan(const std::string& repPlan);
+    std::string set_camp_programme(const std::string& programme);
+    // Staff: hire into an open seat of yours (or an added seat) at his asking price and the role's shortest deal; fire;
+    // a coaching duty's holders (empty = back to the staff's layout). Your open seats stay open until you hire, unless
+    // you hand hiring to your staff (delegate_roster("hiring")) or camp opens with a seat still open (the staff fill it).
+    std::string hire(const std::string& staffId, const std::string& role);
+    std::string fire(const std::string& staffId);
+    std::string set_duty(const std::string& duty, const std::vector<std::string>& staffIds);
+    std::vector<std::string> open_seats() const;                     // your seats whose holder is leaving (one entry a seat)
+    std::vector<const Staff*> hire_candidates(const std::string& role) const;
+    // --- M5 (roadmap 2026-12-12): the room and the owner, each journalled
+    // A one-on-one (approach as talks.h: the open talk he's waiting on, else one you start): land | nothing | backfire
+    // (*reply: his answer); a team meeting (tone rally | demand | calm | explain | praise): "N took it well, M badly";
+    // a promise (promises.h; "" or why not); a mentor for a young player ("" or why not; mentorId "" ends it); the
+    // owner's OK for a deal over his comfort line (yes | no; a yes lets that player's deal through).
+    std::string talk_to(const std::string& playerId, const std::string& approach, std::string* reply = nullptr);
+    std::string meeting(const std::string& tone, const std::string& why);
+    std::string promise(const std::string& playerId, const PromiseSpec& spec);
+    std::string mentor(const std::string& menteeId, const std::string& mentorId);
+    std::string owner_ok(const std::string& playerId, double guaranteedM, int years); // the pool (and other clubs' staff after the regular season, for a promotion)
+    std::string ps_promote(const std::string& playerId);           // practice squad -> your 53
+    std::string ps_protect(const std::string& playerId, int weeks); // weeks 0 = take the protection off
+    std::string udfa_bid(const std::string& playerId, Money bonus); // your bid in the undrafted scramble (0 withdraws)
+    std::string udfa_sign(const std::string& playerId);            // after the scramble: an undrafted free agent of this class
+    std::string fifth_year_option(const std::string& playerId, bool exercise);
+    std::string team_option(const std::string& playerId, bool exercise);
+    std::string set_player_tag(const std::string& playerId, const std::string& tag); // the public tags ("" removes)
+    // "What would make this work?": the other GM's counter to your proposal (false: nothing he'd take)
+    bool counter_proposal(TradeProposal& proposal) const;
+    // Three-team trades: your deal (the other two answer now; "" when made), and third-team ideas for a blocked deal
+    std::string propose_three(ThreeTeamDeal d);
+    std::vector<ThreeTeamDeal> third_team_ideas(TradeProposal proposal) const;
+    std::string three_team_answer(int offerId, bool accept);
+    // M3 scouting: a job for your scouts (the scout picked, or Auto-assign when job.scoutId is empty), the director's
+    // Auto-assign of the standing plan on or off, and your shortlists
+    std::string scout_job(ScoutJob job);
+    std::string scout_auto(bool on);
+    std::string shortlist_new(const std::string& name);
+    std::string shortlist_edit(const std::string& action, int listId, const std::string& playerId); // add | remove | pin | unpin
+    std::string shortlist_managed(int listId, const std::string& who);                              // me | staff
     bool fa_delegated() const { return delegated_.count("free_agency") > 0; }
 
     // --- team discipline (#107; discipline.h). The code: the head coach drafts it at the new league year; until it's
@@ -509,6 +563,11 @@ private:
     std::vector<TodoItem> todos_;
     std::vector<TradeOffer> offers_;
     std::vector<StaffNote> staffLog_;
+    // M3: the world log's ranges your commands wrote (not the staff log); the open one runs until the staff next act
+    std::vector<std::pair<std::size_t, std::size_t>> userLog_;
+    bool userOpen_ = false;
+    void staff_runs();
+    bool yours(std::size_t logIndex);
     std::set<std::string> delegated_;
     std::set<std::string> coverKept_;
     std::string seatTeam_;               // the club whose seat you held when last checked ("" out of work)

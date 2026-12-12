@@ -249,6 +249,7 @@ void register_waiver_interest(World& w)
         if (p.status != Status::Waivers || w.files.at(p.id).waiverDay != w.today) continue;
         for (const auto& t : w.L.teams) {
             if (t.id == w.files.at(p.id).waivedBy) continue;
+            if (staff_hold(w, t.id, "waivers")) continue; // M3: your claims are yours (claim_waiver)
             auto ks = keepers(w, t.id, p.group);
             const int minN = w.policy.minimumByGroup.count(p.group) ? w.policy.minimumByGroup.at(p.group) : 1;
             const double worst = ks.size() > static_cast<std::size_t>(std::max(0, minN - 1)) && !ks.empty() ? w.value(*ks.back(), t.id) : 0;
@@ -364,6 +365,7 @@ std::string neediest_group(World& w, const std::string& team)
 
 void fill_active_roster(World& w, const std::string& team)
 {
+    if (staff_hold(w, team, "cover")) return; // M3: yours (roster cover to-dos)
     for (int guard = 0; guard < 10 && w.count(team, Status::Roster) < w.rules.roster.rosterSize; ++guard) {
         const std::string g = neediest_group(w, team);
         // promote the best practice-squad player at that group, else sign the best free agent
@@ -438,6 +440,7 @@ Player* cut_candidate(World& w, const std::string& team, const std::string& grou
 // above its own minimum when the roster is full. Game-day elevations cover injuries; this covers the roster itself.
 static void fill_group_minimums(World& w, const std::string& team)
 {
+    if (staff_hold(w, team, "cover")) return; // M3: yours (roster cover to-dos)
     for (const auto& [g, n] : w.policy.minimumByGroup)
         for (int guard = 0; guard < n && group_count(w, team, g, false) < n; ++guard) {
             Player* ps = nullptr;
@@ -1147,6 +1150,7 @@ void ai_offseason_fill(World& w)
         bool any = false;
         for (const auto& team : w.lastDraftOrder) {
             if (w.count(team, Status::Roster) >= target) continue;
+            if (staff_hold(w, team, "udfa")) continue; // M3: yours (your bids went into the scramble)
             Player* best = nullptr;
             for (auto& p : w.st.players)
                 if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value_impl(w, p, team) > ps_value_impl(w, *best, team))) best = &p;
@@ -1197,7 +1201,8 @@ void ai_cutdown(World& w)
 {
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
-        ai_cutdown_reserve(w, team); // #82: camp lists (PUP / NFI), then IR, by the doctor's read
+        // M3: your cut-down is yours; still over the limit at the deadline, your staff cut the rest (the log says so)
+        if (!staff_hold(w, team, "cutdown")) ai_cutdown_reserve(w, team); // #82: camp lists (PUP / NFI), then IR, by the doctor's read
         std::vector<std::pair<double, std::string>> stashable; // #58 A2: cuts it hopes clear (the best few are stashed)
         for (int guard = 0; guard < 200 && w.count(team, Status::Roster) > w.rules.roster.rosterSize; ++guard) {
             Player* c = cut_candidate(w, team);
@@ -1246,6 +1251,7 @@ void ai_form_practice_squads(World& w)
     const int size = w.rules.roster.practiceSquadSize + w.rules.roster.practiceSquadInternationalSlot;
     for (int round = 0; round < size; ++round)
         for (const auto& team : waiver_order(w)) {
+            if (staff_hold(w, team, "practice_squad")) continue; // M3: yours
             Player* best = nullptr;
             double bestV = -1e9;
             for (Player* p : pool) {
@@ -1267,6 +1273,7 @@ void ai_form_practice_squads(World& w)
         }
     build_all_depth_charts(w);
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "practice_squad")) continue; // M3: yours
         auto ps = w.on_team(t.id, Status::PracticeSquad);
         std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return w.value(*a, t.id) > w.value(*b, t.id); });
         std::vector<std::string> prot;
@@ -1301,6 +1308,7 @@ void weekly_protections(World& w, int wk)
     const double others = static_cast<double>(std::max<std::size_t>(1, w.L.teams.size() - 1));
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
+        if (staff_hold(w, team, "practice_squad")) continue; // M3: your protections are yours
         auto ps = w.on_team(team, Status::PracticeSquad);
         int free = w.rules.roster.practiceSquadProtected;
         for (const Player* p : ps) free -= w.files.at(p->id).psProtected;

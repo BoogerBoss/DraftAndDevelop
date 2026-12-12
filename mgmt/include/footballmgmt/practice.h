@@ -26,6 +26,9 @@ PracticeWeek practice_preset(const World& w, const std::string& name);
 // The AI's (or delegation's) plan for this week: bye, recovery, development or standard / no pads, padded
 // practices spread evenly, travel on an away Saturday. Always legal.
 PracticeWeek plan_practice_week(const World& w, const std::string& team, int week);
+// M4: the week a team set itself (TeamFile::practicePlan / practiceWeeks / practiceRepPlan); false = none set, or it
+// breaks the rules (then *why says why and the staff plan runs).
+bool own_practice_week(const World& w, const std::string& team, int week, PracticeWeek& out, std::string* why = nullptr);
 // Checks a week against the practice rules ("" = legal; otherwise one line saying why).
 std::string check_practice_plan(const World& w, const std::string& team, const PracticeWeek& plan, int week);
 // The limits bar: padded used / season, early weeks used, double weeks left, the latest week's longest day.
