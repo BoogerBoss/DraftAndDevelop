@@ -1,0 +1,19 @@
+{
+  // Gateway Field, St. Louis (St. Louis Archers). Its roof (open), surface (grass) and capacity
+  // (66,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  "slot": "STL",
+  "climate": "cold",
+  "decks": 3,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#33363F",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 44},
+  "lights": "rim",
+  "skyline": {"tallest": 180, "density": 0.8, "downtown": 30, "distance": 750},
+  "around": "city",
+  "banners": [1950, 1967, 1989, 2020],
+  "ringOfHonour": [{"name": "Kowal", "number": 94}, {"name": "Lowry", "number": 26}, {"name": "Delacroix", "number": 94}, {"name": "Cordova", "number": 83}, {"name": "Thibodeaux", "number": 77}, {"name": "Orr", "number": 23}],
+  "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"}
+}

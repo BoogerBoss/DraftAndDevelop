@@ -1,0 +1,19 @@
+{
+  // The Motherlode, Denver (Denver Prospectors). Its roof (open), surface (grass) and capacity
+  // (76,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Gold seats; the Rockies to the west.
+  "slot": "DEN",
+  "climate": "cold",
+  "decks": 3,
+  "suites": true,
+  "seats": ["primary", "secondary", "black"],
+  "facade": "#3A332C",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 48},
+  "lights": "rim",
+  "around": "mountains",
+  "seatPattern": "decks",
+  "ringOfHonour": [{"name": "Embry", "number": 36}, {"name": "Mott", "number": 90}, {"name": "Ibarra", "number": 60}, {"name": "Easley", "number": 56}, {"name": "Lusk", "number": 71}, {"name": "Oakes", "number": 75}, {"name": "Yost", "number": 92}],
+  "crowd": {"away": 0.06, "loud": 1.15, "standing": "home-end"}
+}

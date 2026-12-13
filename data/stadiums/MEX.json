@@ -1,0 +1,18 @@
+{
+  // Estadio Tenochtitlan, Mexico City (Mexico City Quetzales). Its roof (open), surface (hybrid) and capacity
+  // (80,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // A huge open bowl in the valley; both ends stand.
+  "slot": "MEX",
+  "climate": "dry",
+  "decks": 3,
+  "suites": true,
+  "seats": "mixed",
+  "facade": "#9A958C",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 44},
+  "lights": "towers",
+  "around": "mountains",
+  "ringOfHonour": [{"name": "Orr", "number": 83}, {"name": "Nwosu", "number": 49}, {"name": "Kincheloe", "number": 28}, {"name": "Lowry", "number": 61}, {"name": "Keel", "number": 9}],
+  "crowd": {"away": 0.05, "loud": 1.25, "standing": "both-ends"}
+}

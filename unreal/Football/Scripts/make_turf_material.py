@@ -17,6 +17,7 @@ How it shades, by world position (the turf box moves each snap; FootballField se
   end zones  OwnZone behind the offense's goal line (-X), TheirZone beyond the far one
   paint      white (red channel), the coaches' yellow (green); paint is flatter and smoother than grass
   wet        Wet darkens and makes it shinier
+  snow       Snow (v2 step 7) covers it white, trampled through where it wears and swept off the lines
 """
 import unreal
 
@@ -160,14 +161,19 @@ col = lerp(col, 0.80 * paint, pw);
 col = lerp(col, float3(0.85, 0.62, 0.04) * paint, py);
 col *= lerp(1.0, 0.6, Wet);
 float paintAll = saturate(pw + py);
+// snow (v2 step 7): a white cover, trampled through where the field wears (the mask's blue x Wear, which grows over the game)
+// and swept off the lines by the crew; a touch of the grass's own detail so it isn't flat
+float sn = saturate(Snow * saturate(1.0 - w * 1.6));
+float3 snowc = float3(0.80, 0.82, 0.86) * lerp(1.0, det, 0.10);
+col = lerp(col, snowc, sn * (1.0 - paintAll * 0.9));
 float r = lerp(R, 0.72, Art) * lerp(1.06, 0.92, band);
 r = lerp(r, 0.6, paintAll);
-Rough = r * lerp(1.0, 0.35, Wet);
-float flat = saturate(paintAll + zone * 0.6 + Art * 0.4);
+Rough = lerp(r * lerp(1.0, 0.35, Wet), 0.75, sn);
+float flat = saturate(paintAll + zone * 0.6 + Art * 0.4 + sn * 0.8);
 Nrm = normalize(lerp(N, float3(0, 0, 1), flat * 0.75));
 return col;
 """
-shade = custom(SHADE, ["WP", "C", "M", "D1", "D2", "Avg", "N", "R", "Tint", "Own", "Their", "Wear", "Wet", "Art", "Stripe"],
+shade = custom(SHADE, ["WP", "C", "M", "D1", "D2", "Avg", "N", "R", "Tint", "Own", "Their", "Wear", "Wet", "Art", "Stripe", "Snow"],
                CM.CMOT_FLOAT3, -700, 0, extra=[("Rough", CM.CMOT_FLOAT1), ("Nrm", CM.CMOT_FLOAT3)])
 mel.connect_material_expressions(wp, "", shade, "WP")
 mel.connect_material_expressions(centre, "", shade, "C")
@@ -183,7 +189,7 @@ for name, val in (("GrassTint", unreal.LinearColor(0.040, 0.125, 0.032, 1)), ("O
     p = vparam(name, val, -1000, y)
     mel.connect_material_expressions(p, "", shade, {"GrassTint": "Tint", "OwnZone": "Own", "TheirZone": "Their"}[name])
     y += 150
-for name, val, pin in (("Wear", 0.45, "Wear"), ("Wet", 0.0, "Wet"), ("Artificial", 0.0, "Art"), ("Stripes", 0.14, "Stripe")):
+for name, val, pin in (("Wear", 0.45, "Wear"), ("Wet", 0.0, "Wet"), ("Artificial", 0.0, "Art"), ("Stripes", 0.14, "Stripe"), ("Snow", 0.0, "Snow")):
     p = sparam(name, val, -1000, y)
     mel.connect_material_expressions(p, "", shade, pin)
     y += 100

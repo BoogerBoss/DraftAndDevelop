@@ -1,0 +1,20 @@
+{
+  // Quantix Field, Bay Area (Bay Area Fog). Its roof (open), surface (grass) and capacity
+  // (68,500) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Orange seats, the hills behind.
+  "slot": "BAY",
+  "climate": "cold",
+  "decks": 2,
+  "suites": true,
+  "seats": ["primary", "black"],
+  "facade": "#6E767C",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 48},
+  "lights": "rim",
+  "around": "hills",
+  "seatPattern": "sections",
+  "banners": [1983, 2003, 2007],
+  "ringOfHonour": [{"name": "Cordova", "number": 43}, {"name": "Pruitt", "number": 19}, {"name": "Okafor", "number": 92}, {"name": "Holcomb", "number": 8}, {"name": "Odom", "number": 49}, {"name": "Nunley", "number": 88}, {"name": "Lowry", "number": 4}, {"name": "Harlan", "number": 36}],
+  "crowd": {"away": 0.08, "loud": 0.9, "standing": "home-end"}
+}

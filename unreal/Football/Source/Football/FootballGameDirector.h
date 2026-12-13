@@ -6,6 +6,7 @@
 #include "FootballLookAhead.h"
 #include "FootballQbAnim.h"
 #include "FootballPlayerVisual.h"
+#include "FootballStadiums.h"
 #include "FootballTeams.h"
 #include "footballcall/booth.h"
 #include "footballsim/game.h"
@@ -246,7 +247,7 @@ private:
 	float GifEvery = 0.f, NextGifAt = 0.f; // -FootballGifEvery
 	float HalftimeAt = -1.f;               // when halftime came up (unattended runs go on after 8 s)
 	bool bCloseCam = false;   // -FootballCloseCam: (animation review) a low close camera on the ball
-	FString CrowdCam;         // -FootballCrowdCam=side|away|end|press|tunnel: (crowd and bowl review) close on the lower deck's fans
+	FString CrowdCam;         // -FootballCrowdCam=side|away|end|press|tunnel|sky|skyend|outside: (crowd and bowl review) close on the lower deck's fans
 	bool bStadiumCam = false; // -FootballStadiumCam: (lighting review) a wide fixed view of the stands, rim lights and far board
 	bool bGifCarries = false; // -FootballGifCarries: frames only while someone carries the ball, and a second after the whistle
 	TArray<uint64> GifAround; // -FootballGifAround=f1,f2,...: frames only from 0.75 s before to 1.75 s after each engine frame (fixed timestep)
@@ -271,6 +272,8 @@ private:
 	UPROPERTY() TObjectPtr<ACameraActor> Camera;
 	UPROPERTY() TObjectPtr<AActor> Stadium; // the bowl (spawned once, moved with the field each snap)
 	bool bNoStadium = false;                // -FootballNoStadium
+	FFootballStadium Ground;                // (step 6) the home team's ground: its stadium file (read at the first snap)
+	bool bGroundSet = false;
 
 	// Step 3, the pace between plays (rulebook 45). The break: the offense leaves the huddle and the defence its spots and
 	// both jog to the formation (BreakDur s), then the play clock (real seconds, 25 at the break; -1 off) runs and the
@@ -312,6 +315,8 @@ private:
 	void FanMoment(int32 CheeringSide, float Seconds);
 	int32 FanCheering = -1;
 	float FanHold = 0.f;
+	int32 FanIntoSide = -1;          // (stadium v2 step 6) a side's fans into it after a play (a first down, a stop), for FanIntoHold s
+	float FanIntoHold = 0.f;
 	bool bPlayTurnover = false; // this play's ball changed hands (an interception, the defence's fumble recovery)
 	// Step 6, presentation: each body's uniform (the disc, the jersey and trim, the number), and the instant replay - the
 	// last live play's snapshots, played again after a big play (BigPlay) or from the pause menu; A skips.

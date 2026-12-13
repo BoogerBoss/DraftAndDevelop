@@ -201,6 +201,13 @@ struct FFootballHudState
 	// #90 momentum: -5..5 (+ home), 0 even
 	int32 Momentum = 0;
 	FString MomentumWord;
+	// The stadium's video boards (stadium v2 step 3): a big moment's card ("TOUCHDOWN", "FIELD GOAL", "INTERCEPTION", "SACK",
+	// "FIRST DOWN"; empty: the scoreboard), the side it's for (0 home: the boards celebrate; 1 away: a plain card, and only a
+	// score), and the replay card (with the line it shows: the moment or the gain).
+	FString BoardMoment;
+	int32 BoardTeam = -1;
+	bool bBoardReplay = false;
+	FString BoardLine;
 };
 
 UCLASS()

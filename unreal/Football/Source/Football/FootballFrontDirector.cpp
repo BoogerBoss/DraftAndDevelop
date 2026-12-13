@@ -1,4 +1,5 @@
 #include "FootballFrontDirector.h"
+#include "FootballCrowd.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -183,6 +184,9 @@ void AFootballFrontDirector::ShowScreen(bool bShow)
 void AFootballFrontDirector::StartMatch(std::shared_ptr<const fmgmt::FrontMatch> M)
 {
 	const FTransform At = FTransform::Identity;
+	// The stands (bowl extras): this game's gate from management's business model.
+	FootballCrowd::SetSold(float(M->fill));
+	UE_LOG(LogTemp, Log, TEXT("Football match: %s - seats sold %.0f%%"), UTF8_TO_TCHAR(M->title.c_str()), M->fill >= 0 ? 100.0 * M->fill : 100.0);
 	AFootballGameDirector* D = GetWorld()->SpawnActorDeferred<AFootballGameDirector>(AFootballGameDirector::StaticClass(), At, this);
 	if (!D)
 	{
@@ -217,6 +221,7 @@ void AFootballFrontDirector::HandBack(AFootballGameDirector* D)
 void AFootballFrontDirector::EndMatch(bool bFinished)
 {
 	if (!Match) return;
+	FootballCrowd::SetSold(-1.f); // (the stands back to the ground's own crowd)
 	(void)bFinished; // finished or left early, the game goes back as played (F8)
 	HandBack(Match);
 	Match->Destroy();

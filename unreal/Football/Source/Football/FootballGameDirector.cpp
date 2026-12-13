@@ -1,6 +1,7 @@
 #include "FootballGameDirector.h"
 #include "FootballCrowd.h"
 #include "FootballLighting.h"
+#include "FootballWeather.h"
 
 #include "Camera/CameraActor.h"
 #include "FootballAnimInstance.h"
@@ -170,6 +171,22 @@ void AFootballGameDirector::BeginPlay()
 	else
 	{
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballWatch"))) bWatchAI = true;
+		// -FootballHome=<slot> -FootballAway=<slot>: the league's teams (their look and ground) for a watch or drill game.
+		FString HomeId, AwayId;
+		const bool bHomeId = FParse::Value(FCommandLine::Get(), TEXT("FootballHome="), HomeId);
+		const bool bAwayId = FParse::Value(FCommandLine::Get(), TEXT("FootballAway="), AwayId);
+		if (!bPlayNow && (bHomeId || bAwayId))
+		{
+			FFootballTeamInfo T[2] = {TeamInfo[0], TeamInfo[1]};
+			for (const FFootballTeamInfo& L : FootballTeams::All())
+			{
+				if (bHomeId && L.Id.Equals(HomeId, ESearchCase::IgnoreCase)) T[0] = L;
+				if (bAwayId && L.Id.Equals(AwayId, ESearchCase::IgnoreCase)) T[1] = L;
+			}
+			SetTeams(T[0], T[1]);
+			Names[0] = T[0].FullName;
+			Names[1] = T[1].FullName;
+		}
 		// (-FootballHomeOnly was the old way to play only Home: that's now the default, both ways.)
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballOffenseOnly"))) bOffenseOnly = true;
 		if (FParse::Param(FCommandLine::Get(), TEXT("FootballDefenceBot"))) bDefenceBot = true;
@@ -576,22 +593,55 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 	}
 	FieldActors.Reset();
 	const bool bHome = Offense == 0;
-	for (AActor* A : FootballField::SpawnGame(GetWorld(), Yardline, ToGo, TeamColour[bHome ? 0 : 1], TeamColour[bHome ? 1 : 0],
-											   bScrimmageLines))
+	if (!bGroundSet)
+	{
+		// The home team's ground (stadium plan step 6): its stadium file and teams.json's roof, surface and capacity.
+		Ground = FootballStadiums::For(TeamInfo[0]);
+		bGroundSet = true;
+		if (Ground.bSurfaceSet) FootballField::SetSurface(Ground.bArtificial);
+		FootballWeather::Choose(Ground, Seed); // (stadium v2 step 5) the game's weather from the ground's climate
+		FootballLighting::ApplyToWorld(GetWorld());
+	}
+	using FS = FFootballStadium;
+	// The end zones: each in its defending team's colour (the plain ground), or both in the ground's.
+	const FLinearColor OwnZone = Ground.bEndZonesTeams ? TeamColour[bHome ? 0 : 1] : Ground.EndZoneColour;
+	const FLinearColor TheirZone = Ground.bEndZonesTeams ? TeamColour[bHome ? 1 : 0] : Ground.EndZoneColour;
+	for (AActor* A : FootballField::SpawnGame(GetWorld(), Yardline, ToGo, OwnZone, TheirZone, bScrimmageLines))
 	{
 		FieldActors.Add(A);
 	}
-	// The painting (yard numbers, the names in the end zones) and the stadium round it (3D roadmap step 1).
+	// The painting (yard numbers, the words in the end zones, midfield) and the stadium round it (3D roadmap step 1).
 	FootballField::FFieldPaint Paint;
-	Paint.OwnEndZone = TeamInfo[bHome ? 0 : 1].Name;
-	Paint.TheirEndZone = TeamInfo[bHome ? 1 : 0].Name;
-	Paint.Midfield = TeamInfo[0].Name; // the home team's name at midfield (step 6; a logo when there's a logo library)
+	const FString HomeEnd = Ground.EndZoneText == FS::EEndZoneText::CityName ? Ground.City : TeamInfo[0].Name; // the end home defends
+	switch (Ground.EndZoneText)
+	{
+	case FS::EEndZoneText::Teams:
+		Paint.OwnEndZone = TeamInfo[bHome ? 0 : 1].Name;
+		Paint.TheirEndZone = TeamInfo[bHome ? 1 : 0].Name;
+		break;
+	case FS::EEndZoneText::None: break;
+	default:
+		Paint.OwnEndZone = bHome ? HomeEnd : TeamInfo[0].Name;
+		Paint.TheirEndZone = bHome ? TeamInfo[0].Name : HomeEnd;
+		break;
+	}
+	if (Ground.Midfield != FS::EMidfield::None) Paint.Midfield = TeamInfo[0].Name;
 	Paint.MidfieldColour = FMath::Lerp(TeamInfo[0].Primary, FLinearColor::White, 0.35f);
+	if (Ground.Midfield == FS::EMidfield::Logo && TeamInfo[0].Logo >= 0)
+	{
+		Paint.MidfieldLogo = TeamInfo[0].Logo;
+		Paint.LogoPrimary = TeamInfo[0].Primary;
+		Paint.LogoSecondary = TeamInfo[0].Secondary;
+	}
+	Paint.bHomeOffense = bHome;
 	TArray<AActor*> Painted;
 	FootballField::PaintGame(GetWorld(), Yardline, Paint, Painted);
 	FieldActors.Append(Painted);
-	if (!bNoStadium && !IsValid(Stadium)) Stadium = FootballField::SpawnStadium(GetWorld(), TeamColour[0], TeamColour[1]);
+	if (!bNoStadium && !IsValid(Stadium)) Stadium = FootballField::SpawnStadium(GetWorld(), TeamColour[0], TeamColour[1], &Ground);
 	FootballField::PlaceStadium(Stadium, Yardline, bHome);
+	// The chain crew and sideline cameras (stadium v2 step 4).
+	if (bScrimmageLines && !bNoStadium)
+		if (AActor* Chains = FootballField::SpawnChains(GetWorld(), Yardline, ToGo, SnapState.down, bHome)) FieldActors.Add(Chains);
 }
 
 // #184 Unreal items 1-5 (player capsules Part 6): each visual drawn to the man the sim has in its body this play - his
@@ -1483,6 +1533,15 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 		if (CrowdCam == TEXT("end")) { From = FVector(-5200.f, 600.f, 450.f); To = FVector(-7800.f, -500.f, 700.f); }
 		if (CrowdCam == TEXT("press")) { From = FVector(-1500.f, 2000.f, 500.f); To = FVector(0.f, -6400.f, 2000.f); }
 		if (CrowdCam == TEXT("tunnel")) { From = FVector(-4300.f, 900.f, 250.f); To = FVector(-7400.f, 0.f, 250.f); }
+		// sky / skyend: high over one rim, looking out across the far stands at what's beyond (the skyline, the water).
+		if (CrowdCam == TEXT("sky")) { From = FVector(0.f, -7000.f, 9000.f); To = FVector(0.f, 60000.f, 1500.f); }
+		if (CrowdCam == TEXT("skyend")) { From = FVector(-11000.f, 0.f, 9000.f); To = FVector(70000.f, 0.f, 1500.f); }
+		// outside: 300 m off the +Y side and 60 m up, looking back at the bowl (its outside wall, ramps, rim; v2 step 2).
+		if (CrowdCam == TEXT("outside")) { From = FVector(-9000.f, 30000.f, 6000.f); To = FVector(0.f, 0.f, 2200.f); }
+		// endzone: over the goal line, looking down into one end zone (its painted name; v2 step 7).
+		if (CrowdCam == TEXT("endzone")) { From = FVector(-2900.f, 0.f, 1700.f); To = FVector(-5000.f, 0.f, 0.f); }
+		// ring: from the -Y sideline across at the +Y side's upper deck front (the ring of honour; v2 step 8).
+		if (CrowdCam == TEXT("ring")) { From = FVector(-1200.f, -2600.f, 700.f); To = FVector(600.f, 6000.f, 1900.f); }
 		const FVector Loc = T.TransformPosition(From);
 		Camera->SetActorLocationAndRotation(Loc, (T.TransformPosition(To) - Loc).Rotation());
 		return;
@@ -1579,6 +1638,14 @@ void AFootballGameDirector::ShowHud()
 	FFootballHudState H;
 	FillHud(H);
 	FootballLighting::UpdateBoards(Stadium, H); // the video boards show the score bug (redrawn when it changes)
+	{
+		// (stadium v2 step 5) the rain or snow round the camera; the sunset preset's light follows the game.
+		FootballWeather::Follow(GetWorld());
+		const fsim::GameState& Gs = Game->state();
+		const float Qs = FMath::Max(1.f, float(Game->rules().quarter_seconds));
+		FootballLighting::SetGameProgress(GetWorld(), (float(FMath::Min(Gs.quarter, 4) - 1) + 1.f - float(Gs.clock) / Qs) / 4.f);
+		FootballField::SetGameProgress((float(FMath::Min(Gs.quarter, 4) - 1) + 1.f - float(Gs.clock) / Qs) / 4.f); // (v2 step 7: the turf wears)
+	}
 	R->Hud()->SetVisibility(ESlateVisibility::HitTestInvisible);
 	R->Hud()->Show(H);
 }
@@ -1834,6 +1901,21 @@ void AFootballGameDirector::HandleCapture()
 // ---------------------------------------------------------------------------------------------
 // The HUD, the pause menu, halftime and the final (3D roadmap step 2; FootballUI).
 
+// The video boards' moment for a play (stadium v2 step 3): its word and the side it's for; empty for an ordinary play.
+static FString BoardMomentOf(const fsim::PassReport& R, const fsim::GameState& S, int32& Team)
+{
+	const int32 Off = S.offense, Def = 1 - S.offense;
+	const bool bTurnover = (R.fumbled && R.defense_recovered) || R.outcome == fsim::PassOutcome::Interception;
+	const bool bCarried = R.outcome == fsim::PassOutcome::Complete || R.outcome == fsim::PassOutcome::Run;
+	if (R.touchdown) { Team = bTurnover ? Def : Off; return TEXT("TOUCHDOWN"); }
+	if (R.outcome == fsim::PassOutcome::Interception) { Team = Def; return TEXT("INTERCEPTION"); }
+	if (R.fumbled && R.defense_recovered) { Team = Def; return TEXT("FUMBLE"); }
+	if (R.outcome == fsim::PassOutcome::Sack) { Team = Def; return TEXT("SACK"); }
+	if (bCarried && FMath::RoundToInt(float(R.yards)) >= S.distance) { Team = Off; return TEXT("FIRST DOWN"); }
+	Team = -1;
+	return FString();
+}
+
 void AFootballGameDirector::FillHud(FFootballHudState& H)
 {
 	const fsim::GameState& G = Game->state();
@@ -1936,10 +2018,20 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		FString Def = FString::Printf(TEXT("Defence in %s"), ANSI_TO_TCHAR(fsim::to_string(Call.coverage)));
 		if (Call.blitz) Def += TEXT(", robber blitz");
 		H.BannerSub = Def;
+		H.BoardMoment = BoardMomentOf(R, S, H.BoardTeam);
 		break;
 	}
 	case EStage::Replay:
 		H.Banner = TEXT("REPLAY");
+		H.bBoardReplay = true;
+		if (SnapReport)
+		{
+			int32 Team = -1;
+			H.BoardLine = BoardMomentOf(*SnapReport, S, Team);
+			const int32 Yds = FMath::RoundToInt(float(SnapReport->yards));
+			if (H.BoardLine.IsEmpty() || H.BoardLine == TEXT("FIRST DOWN")) H.BoardLine = FString::Printf(TEXT("%s  %+d YARDS"), *Abbrev[S.offense], Yds);
+			H.BoardTeam = Team >= 0 ? Team : S.offense;
+		}
 		H.BannerColour = FLinearColor::White;
 		H.Prompts = TEXT("A: skip");
 		break;
@@ -1959,7 +2051,12 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 			const FString Line = K.log_begin < Log.size() ? FString(UTF8_TO_TCHAR(Log[K.log_begin].text.c_str())) : FString();
 			const FKickOutcome O = KickOutcome(K); // the result from the kick's record (F17), the line only shown
 			if (!O.Banner.IsEmpty()) H.Banner = O.Banner;
-			if (K.field_goal || K.extra_point) H.BannerColour = FLinearColor::White;
+			if (K.field_goal || K.extra_point)
+			{
+				H.BannerColour = FLinearColor::White;
+				if (O.bScore) { H.BoardMoment = K.field_goal ? TEXT("FIELD GOAL") : TEXT("EXTRA POINT"); H.BoardTeam = K.kicking; } // (stadium v2 step 3: the boards)
+			}
+			else if (K.result == fsim::KickResult::ReturnTD) { H.BoardMoment = TEXT("TOUCHDOWN"); H.BoardTeam = 1 - K.kicking; }
 			H.BannerSub = Line;
 		}
 		break;
@@ -2385,6 +2482,18 @@ void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Even
 				CrowdSwell = FMath::Max(CrowdSwell, 1.5f);
 				FanMoment(OffenseTeam ^ (bPlayTurnover ? 1 : 0), 3.5f);
 			}
+			else if (Play)
+			{
+				// (stadium v2 step 6) Every play gets its reaction: a turnover or a sack sets the defence's fans off (the other
+				// side's in dismay); a first down, or a stop on third or fourth down, gets its side's fans up and clapping.
+				const fsim::PassReport& R = Play->report();
+				const int32 Def = 1 - OffenseTeam;
+				const bool bCarried = R.outcome == fsim::PassOutcome::Complete || R.outcome == fsim::PassOutcome::Run;
+				if (bPlayTurnover) FanMoment(Def, 4.f);
+				else if (R.outcome == fsim::PassOutcome::Sack) FanMoment(Def, 3.f);
+				else if (bCarried && FMath::RoundToInt(float(R.yards)) >= SnapState.distance) { FanIntoSide = OffenseTeam; FanIntoHold = 2.5f; }
+				else if (SnapState.down >= 3) { FanIntoSide = Def; FanIntoHold = 2.5f; }
+			}
 			break;
 		default: break;
 		}
@@ -2396,13 +2505,16 @@ void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Even
 void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 {
 	UFootballAudio* A = UFootballAudio::Get(this);
-	if (!A || !Game) return;
+	if (!Game) return; // (no audio, -nosound: the fans still react - v2 step 6 fix)
 	CrowdSwell = FMath::Max(0.f, CrowdSwell - DeltaSeconds * 0.35f);
 	float Level = 1.f + 0.06f * float(Game->momentum_level());
 	const fsim::GameState& S = Game->state();
 	if (Stage == EStage::PreSnap && S.down == 3) Level = S.offense == 1 ? 1.6f : 0.55f;
-	A->SetCrowd(FMath::Max(Level, CrowdSwell));
-	A->Tick(DeltaSeconds);
+	if (A)
+	{
+		A->SetCrowd(FMath::Max(Level, CrowdSwell) * Ground.Loud); // (step 6: how loud the ground is)
+		A->Tick(DeltaSeconds);
+	}
 
 	// The fans (step 4): each side's mood. A big moment holds for a few seconds (the cheering side wild, the other in
 	// dismay); otherwise on third down before the snap the defence's fans are into it (up and clapping), and a side with
@@ -2413,6 +2525,8 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 	if (Mo >= 3) Mood[0] = EMood::Into;
 	if (Mo <= -3) Mood[1] = EMood::Into;
 	if (Stage == EStage::PreSnap && S.down == 3) Mood[1 - S.offense] = EMood::Into;
+	FanIntoHold = FMath::Max(0.f, FanIntoHold - DeltaSeconds);
+	if (FanIntoHold > 0.f && FanIntoSide >= 0 && int32(Mood[FanIntoSide]) < int32(EMood::Into)) Mood[FanIntoSide] = EMood::Into;
 	FanHold = FMath::Max(0.f, FanHold - DeltaSeconds);
 	if (FanHold > 0.f && FanCheering >= 0)
 	{
@@ -2421,7 +2535,7 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 	}
 	// Review: -FootballCrowdMood=H,A forces both sides' moods (-1 dismay, 0 calm, 1 into it, 2 wild); cycling through all
 	// four every 4 s with -FootballCrowdMood=cycle.
-	static const FString Forced = [] { FString V; FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdMood="), V); return V; }();
+	static const FString Forced = [] { FString V; FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdMood="), V, false); return V; }(); // (false: past the comma - v2 step 6 fix)
 	if (Forced == TEXT("cycle"))
 	{
 		const int32 K = int32(GetWorld()->GetTimeSeconds() / 4.f) % 4;
@@ -2438,6 +2552,28 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 		}
 	}
 	FootballCrowd::SetMood(GetWorld(), Mood[0], Mood[1]);
+
+	// (stadium v2 step 6) A blowout empties the losing side's seats: from 17 points down, more the bigger the margin (half of
+	// them gone at 31) and the later it is (a fifth through the third quarter, then from a third to all of that by the end);
+	// visiting fans, who travelled, leave at 0.6 of the rate. -FootballCrowdLeave=H,A forces the shares.
+	{
+		const float Qs = FMath::Max(1.f, float(Game->rules().quarter_seconds));
+		const float Through = 1.f - FMath::Clamp(float(S.clock) / Qs, 0.f, 1.f);
+		const float When = S.quarter >= 4 ? 0.35f + 0.65f * Through : S.quarter == 3 ? 0.2f * Through : 0.f;
+		const int32 Margin = S.score[0] - S.score[1];
+		const float Share = 0.5f * FMath::Clamp((FMath::Abs(Margin) - 17.f) / 14.f, 0.f, 1.f) * When;
+		float Leave[2] = {Margin < 0 ? Share : 0.f, Margin > 0 ? Share * 0.6f : 0.f};
+		static const FString ForcedLeave = [] { FString V; FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdLeave="), V, false); return V; }(); // (false: past the comma)
+		FString Lh, La;
+		if (ForcedLeave.Split(TEXT(","), &Lh, &La)) { Leave[0] = FCString::Atof(*Lh); Leave[1] = FCString::Atof(*La); }
+		FootballCrowd::SetLeave(GetWorld(), Leave[0], Leave[1]);
+	}
+	// The phones' flashes at night: a trickle, a burst on a big moment.
+	{
+		const FootballLighting::EPreset Pre = FootballLighting::Preset();
+		const bool bDark = Pre == FootballLighting::EPreset::Night || Pre == FootballLighting::EPreset::Dusk || Pre == FootballLighting::EPreset::Indoor;
+		FootballCrowd::SetFlash(GetWorld(), bDark ? (FanHold > 0.f ? 1.f : 0.15f) : 0.f);
+	}
 }
 
 void AFootballGameDirector::FanMoment(int32 CheeringSide, float Seconds)

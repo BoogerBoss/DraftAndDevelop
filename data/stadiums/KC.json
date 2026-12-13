@@ -1,0 +1,18 @@
+{
+  // Heartland Grain Stadium, Kansas City (Kansas City Twisters). Its roof (open), surface (grass) and capacity
+  // (76,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // The loudest ground in the league, out on the prairie.
+  "slot": "KC",
+  "climate": "cold",
+  "decks": 2,
+  "suites": true,
+  "seats": "mixed",
+  "facade": "#3E444A",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "logo",
+  "board": {"place": "ends", "width": 44},
+  "lights": "rim",
+  "around": "plain",
+  "ringOfHonour": [{"name": "Embry", "number": 64}, {"name": "Jessup", "number": 15}, {"name": "Odom", "number": 97}, {"name": "Nwosu", "number": 9}, {"name": "Castillo", "number": 11}],
+  "crowd": {"away": 0.04, "loud": 1.3, "standing": "home-end"}
+}
