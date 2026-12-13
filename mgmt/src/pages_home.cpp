@@ -267,7 +267,7 @@ bool home_act(GameSession& s, const std::string& screen, const std::vector<std::
 
 } // namespace pg
 
-Page saves_page(const std::vector<SaveRow>& saves, bool canSave, const std::string& defaultName, const std::string& dir)
+Page saves_page(const std::vector<SaveRow>& saves, bool canSave, const std::string& defaultName, const std::string& dir, const PageArgs& a)
 {
     using namespace pg;
     Page p;
@@ -281,6 +281,30 @@ Page saves_page(const std::vector<SaveRow>& saves, bool canSave, const std::stri
         b.primary = true;
         p.blocks.push_back(buttons_block({b}));
         p.face.push_back({"Save", b.action});
+        Block named; // M7: or under a name of your own
+        named.kind = Block::Kind::Input;
+        named.input = defaultName;
+        named.buttons.push_back({"Save with this name", "save\t"});
+        p.blocks.push_back(named);
+    }
+    // M7 (7c): "are you sure?" before a delete; a rename box for the save picked
+    const std::string confirm = arg(a, "confirm"), renaming = arg(a, "rename");
+    for (const SaveRow& r : saves) {
+        if (r.path == confirm) {
+            p.blocks.push_back(text_block("Delete " + r.name + "?", {span("Are you sure? The save file is deleted for good: it can't be undone.", Tone::Bad)}));
+            Button del{"Delete " + r.name, act({"delete", r.path})};
+            del.primary = true;
+            p.blocks.push_back(buttons_block({del, {"Keep it", "arg:confirm="}}));
+        }
+        if (r.path == renaming) {
+            Block rn;
+            rn.kind = Block::Kind::Input;
+            rn.title = "Rename " + r.name;
+            rn.input = r.name;
+            rn.buttons.push_back({"Rename", "rename\t" + r.path + "\t"});
+            rn.buttons.push_back({"Cancel", "arg:rename="});
+            p.blocks.push_back(rn);
+        }
     }
     Block t = table_block("Load", {col("Save", 380), col("Team", 260), col("Date", 150), col("League", 140), col("")});
     for (const SaveRow& r : saves) {
@@ -291,6 +315,8 @@ Page saves_page(const std::vector<SaveRow>& saves, bool canSave, const std::stri
         Cell acts;
         acts.buttons.push_back({"Load", act({"load", r.path})});
         if (canSave) acts.buttons.push_back({"Overwrite", act({"save", r.name})});
+        acts.buttons.push_back({"Rename", "arg:rename=" + r.path + ";confirm="});
+        acts.buttons.push_back({"Delete", "arg:confirm=" + r.path + ";rename="});
         t.rows.push_back({cell(r.name, Tone::Plain, true), cell(r.team), cell(r.date, Tone::Muted), cell(r.config, Tone::Muted), acts});
     }
     t.empty = "No saves yet (they go in " + dir + ").";
