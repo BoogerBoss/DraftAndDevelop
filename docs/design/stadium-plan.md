@@ -231,7 +231,15 @@ the same 14 stills and frame times again at the end as the after). Shader Model 
    night) or the weather's in, so the banks glow through it. `-FootballLight=sunset`: late-afternoon sun at kickoff, dusk a
    quarter in, night by the third quarter, the city and bowl windows and the fixtures brightening as it falls. Presentation
    only: the sim plays the same in any weather.
-6. Crowd v3 (no student section: this is the pros).
+6. **Crowd v3 (done; no student section: this is the pros).** Every play gets a reaction: a turnover or a sack sets the
+   defence's fans off (the others in dismay), a first down or a third- or fourth-down stop gets its side up and clapping, on
+   top of the touchdowns and big gains. About one fan in 70 holds up a sign (mostly white with a line of writing; some in the
+   side's colour), flags wave on poles in the standing sections and here and there (`M_Flag`), and at night phones flash in
+   the stands, a burst on a big moment (`M_Flash`). A thin house empties as a real one does: the upper deck first, the ends
+   before the sidelines, whole sections emptier than their neighbours, so a losing team's empty seats come in patches. A
+   blowout sends the losing side's fans home: from 17 points down, half of them gone at 31, a fifth of that through the third
+   quarter, the rest across the fourth; visiting fans leave at 0.6 the rate; the sideline people stay. (Fixes: the fans now
+   react with `-nosound`, and `-FootballCrowdMood=H,A` reads past its comma.)
 7. Turf v2.
 8. Team identity.
 
