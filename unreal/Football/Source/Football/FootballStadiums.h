@@ -41,6 +41,12 @@ struct FFootballStadium
 	float BoardWidth = 4800.f;       // cm
 	ELights Lights = ELights::Both;
 	EAround Around = EAround::None;
+	// The city's shape (stadium v2 step 1, the file's "skyline"; city and water grounds): the tallest tower, how built-up the blocks
+	// are, and where downtown lies (its bearing from midfield: 0 beyond the +X end, 90 off the +Y sideline; its mirror too).
+	float SkyTallest = 22000.f;      // cm
+	float SkyDensity = 1.f;          // 0.3 (spread out) .. 1.5 (packed)
+	float SkyBearing = 90.f;         // degrees
+	float SkyDistance = 120000.f;    // cm, midfield to downtown's middle
 	float AwayShare = 0.06f;         // the visitors' share of the lower seats
 	float Loud = 1.f;                // the crowd's sound, times
 	EStanding Standing = EStanding::HomeEnd;

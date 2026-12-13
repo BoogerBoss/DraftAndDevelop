@@ -153,6 +153,9 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   (README there) with roof, surface and capacity from `league/teams.json`; `-FootballHome=<slot> -FootballAway=<slot>` in watch
   games, `-FootballStadium=<slot>|plain`, `-FootballRoof=open|closed`; the midfield logo's and the turf names' materials by headless `Scripts/make_field_logo.py` (names atlas:
   `py art/stadium/make_field_names.py`); a franchise game's crowd is its gate (`FrontMatch::fill`), `-FootballCrowdFill=` overrides.
+- Stadium v2 (`docs/design/stadium-plan.md`, its v2 section): the city's materials (`M_Building`, `M_Traffic`) by headless
+  `Scripts/make_city_materials.py`; review set `py unreal/Football/Scripts/stadium_set.py <out dir> [--shots] [--stats] [--only a,b]`
+  (the same 14 stills and frame times before and after a change; the before is in `docs/reports/stadium/v2/before/`).
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 

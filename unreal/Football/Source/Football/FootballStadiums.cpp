@@ -147,6 +147,15 @@ FFootballStadium FootballStadiums::For(const FFootballTeamInfo& Home)
 									  {TEXT("hills"), FS::EAround::Hills}, {TEXT("mountains"), FS::EAround::Mountains}, {TEXT("water"), FS::EAround::Water},
 									  {TEXT("desert"), FS::EAround::Desert}, {TEXT("plain"), FS::EAround::Plain}},
 									 FS::EAround::None);
+		const TSharedPtr<FJsonObject>* Sky = nullptr;
+		if (F->TryGetObjectField(TEXT("skyline"), Sky))
+		{
+			double V = 0.0;
+			if ((*Sky)->TryGetNumberField(TEXT("tallest"), V)) G.SkyTallest = FMath::Clamp(float(V), 40.f, 500.f) * 100.f;
+			if ((*Sky)->TryGetNumberField(TEXT("density"), V)) G.SkyDensity = FMath::Clamp(float(V), 0.3f, 1.5f);
+			if ((*Sky)->TryGetNumberField(TEXT("downtown"), V)) G.SkyBearing = float(V);
+			if ((*Sky)->TryGetNumberField(TEXT("distance"), V)) G.SkyDistance = FMath::Clamp(float(V), 500.f, 3000.f) * 100.f;
+		}
 		const TSharedPtr<FJsonObject>* C = nullptr;
 		if (F->TryGetObjectField(TEXT("crowd"), C))
 		{

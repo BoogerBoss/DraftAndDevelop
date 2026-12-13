@@ -11,6 +11,7 @@
   "midfield": "logo",
   "board": {"place": "ends", "width": 48},
   "lights": "rim",
+  "skyline": {"tallest": 300, "density": 0.8, "downtown": 20, "distance": 1000},
   "around": "city",
   "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"},
   "roofClosed": true

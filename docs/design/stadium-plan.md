@@ -189,6 +189,29 @@ Things to check before building:
 - The stadium is moved to follow each snap (`PlaceStadium`), so baked lighting is out; everything above is dynamic.
 - Fab assets cost money and need a licence check: nothing should be bought without Rob's yes.
 
+## Stadium v2 (2026-12-12)
+
+Rob asked for a v2 that upgrades what's there rather than polishing it: eight steps in order, a commit after each, the
+current stadium filmed first as the before (`docs/reports/stadium/v2/before/`, by `unreal/Football/Scripts/stadium_set.py`:
+the same 14 stills and frame times again at the end as the after). Shader Model 5, no ray tracing, nothing bought.
+
+1. **Real skyline (done).** One building material (`M_Building`, `Scripts/make_city_materials.py`): walls in a colour with a
+   window grid on every face, glass by day, a share of windows lit at dusk and night (brighter with distance so a far
+   skyline still reads), worked out in each building's own space so they stay put as the stadium slides and turns. A street
+   grid out past downtown (140 m blocks, 18 m streets) with street lights and moving traffic at dusk and night
+   (`M_Traffic`), a parking plaza with parked cars round the bowl, blocks built up by distance from a downtown (setbacks,
+   roof boxes, masts with red lights), parks, lower towers out to the haze. Each city's shape is data (`skyline` in
+   `data/stadiums/<slot>.json`: tallest tower, density, downtown's bearing and distance), downtowns near enough (700-1,100 m)
+   to show over the rim. Two old bugs fixed on the way: the land under a city was 8 km and a single box (made 8 km plus a
+   frame of tiles to 30 km: one 60 km box ruins the depth near the camera), and a waterfront's water lay under the land.
+2. Stadium structure: an outside wall, rim and trusses for the light banks.
+3. Live video boards.
+4. Sideline life.
+5. Weather and sky.
+6. Crowd v3 (no student section: this is the pros).
+7. Turf v2.
+8. Team identity.
+
 ## Sources
 
 - NFL Rulebook, Rule 1: https://operations.nfl.com/the-rules/nfl-rulebook/

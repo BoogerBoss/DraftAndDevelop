@@ -21,6 +21,10 @@ plays in the plain ground (the step 5 bowl). `//` comments are allowed.
 | `board.width` | metres, 20-70 | the end boards' width (a centre board's long faces are 0.6 of it) |
 | `lights` | `rim`, `towers`, `both` | the field lights on the stand rims (or under the roof's front edge), on four corner towers, or both (the plain ground) |
 | `around` | `city`, `trees`, `hills`, `mountains`, `water`, `desert`, `plain`, `none` | what's beyond the stadium (seen only from high, wide views) |
+| `skyline.tallest` | metres, 40-500 | (city and water grounds) the tallest tower downtown (default 220) |
+| `skyline.density` | 0.3-1.5 | how built-up the blocks are: more and taller low-rise buildings, fewer parks (default 1) |
+| `skyline.downtown` | degrees | downtown's bearing from midfield: 0 beyond the +X end, 90 off the +Y sideline (its mirror through midfield too: the stadium turns with the ball) (default 90) |
+| `skyline.distance` | metres, 500-3000 | midfield to downtown's middle (default 1200) |
 | `crowd.away` | 0-0.4 | the visitors' share of the lower seats (one block in the far corner) |
 | `crowd.loud` | 0.5-1.5 | the crowd's sound, times |
 | `crowd.standing` | `home-end`, `both-ends`, `none` | which lower-deck ends stand all game |

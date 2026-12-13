@@ -303,11 +303,245 @@ AStaticMeshActor* PaintName(UWorld* World, const FString& Text, const FVector& A
 	return Actor;
 }
 
+// The city round a city or waterfront ground (stadium v2 step 1). Out to about 1.2 km past the rim: a street grid (140 m blocks,
+// 18 m streets) with street lights and moving traffic at dusk and night, a parking plaza round the bowl, and on every block
+// buildings whose height follows the stadium file's skyline (a downtown at its bearing and distance, the tallest tower,
+// how packed); setbacks, roof boxes and masts on the tall ones. Beyond, lower towers to the haze. Water: the city only off
+// the sidelines, the ends open onto the water. Every building is a cube in M_Building (walls, a window grid, a share lit at
+// night; make_city_materials.py), placed in mirrored pairs like the rest; the traffic is M_Traffic on long thin boxes.
+template <typename FShapes>
+void BuildCity(AActor* Root, USceneComponent* Scene, const FFootballStadium& G, float Outer, float OuterX, FShapes& Shapes, FRandomStream& Rng)
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	UMaterialInterface* BuildingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Building.M_Building"));
+	UMaterialInterface* TrafficMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Traffic.M_Traffic"));
+	UMaterialInterface* GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Glow.M_Glow"));
+	if (!Cube || !Cylinder) return;
+	const bool bWater = G.Around == FFootballStadium::EAround::Water;
+	const FootballLighting::EPreset Pre = FootballLighting::Preset();
+	const bool bNight = Pre == FootballLighting::EPreset::Night, bDusk = Pre == FootballLighting::EPreset::Dusk;
+	const bool bLit = bNight || bDusk;
+
+	if (bWater)
+	{
+		UInstancedStaticMeshComponent* Sea = Shapes(Cube, FLinearColor(0.012f, 0.03f, 0.045f));
+		// (v2) over the land, not under it (it was hidden but for the horizon): from 250 m past the bowl to the land's 4 km edge,
+		// where the frame's water tiles take over.
+		const float X0 = Outer + 25000.f, X1 = 400000.f;
+		for (const float S : {-1.f, 1.f})
+			Sea->AddInstance(FTransform(FRotator::ZeroRotator, FVector(S * (X0 + X1) * 0.5f, 0.f, -15.f), FVector((X1 - X0) / 100.f, 8000.f, 0.2f)), false);
+	}
+
+	// The buildings: one instanced cube, nine custom floats each (M_Building's header).
+	UInstancedStaticMeshComponent* Blocks = Shapes(Cube, FLinearColor(0.2f, 0.2f, 0.2f));
+	Blocks->SetNumCustomDataFloats(9);
+	if (BuildingMat)
+	{
+		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(BuildingMat, Root);
+		M->SetScalarParameterValue(TEXT("Glow"), bNight ? 2.2f : bDusk ? 0.9f : 0.f);
+		Blocks->SetMaterial(0, M);
+	}
+	const FLinearColor Walls[] = {{0.30f, 0.30f, 0.31f}, {0.42f, 0.38f, 0.32f}, {0.12f, 0.14f, 0.17f}, {0.22f, 0.12f, 0.09f},
+								  {0.50f, 0.49f, 0.46f}, {0.08f, 0.09f, 0.11f}, {0.35f, 0.33f, 0.30f}};
+	// A box standing on the ground at (X, Y) (bottom at Z0), W x D x H cm, and its mirror. Lit < 0: no windows.
+	auto Building = [&](float X, float Y, float Z0, float Yaw, float W, float D, float H, const FLinearColor& C, float Lit) {
+		const float Seed = Rng.FRand();
+		const FVector S(W / 100.f, D / 100.f, H / 100.f);
+		for (int32 m = 0; m < 2; ++m)
+		{
+			const float F = m == 0 ? 1.f : -1.f;
+			const int32 I = Blocks->AddInstance(FTransform(FRotator(0.f, Yaw + (m ? 180.f : 0.f), 0.f), FVector(X * F, Y * F, Z0 + H * 0.5f), S), false);
+			Blocks->SetCustomData(I, {C.R, C.G, C.B, Seed, F, W, D, H, Lit}, false);
+		}
+	};
+	UInstancedStaticMeshComponent* Masts = nullptr;
+	if (bLit && GlowMat)
+	{
+		Masts = Shapes(Cube, FLinearColor::White);
+		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(GlowMat, Root);
+		M->SetVectorParameterValue(TEXT("Colour"), FLinearColor(1.f, 0.05f, 0.03f));
+		M->SetScalarParameterValue(TEXT("Intensity"), 12.f);
+		Masts->SetMaterial(0, M);
+	}
+	// A building with its roofline: a setback on the taller ones, a roof box, a mast (a red light on top at night) on towers.
+	auto Tower = [&](float X, float Y, float Yaw, float W, float D, float H) {
+		const FLinearColor C = Walls[Rng.RandHelper(UE_ARRAY_COUNT(Walls))];
+		const float Lit = Rng.FRandRange(0.18f, 0.45f);
+		float Top = H;
+		if (H > 6000.f && Rng.FRand() < 0.5f)
+		{
+			const float Low = H * Rng.FRandRange(0.55f, 0.8f), S = Rng.FRandRange(0.55f, 0.8f);
+			Building(X, Y, -70.f, Yaw, W, D, Low + 70.f, C, Lit);
+			Building(X, Y, Low, Yaw, W * S, D * S, H - Low, C, Lit);
+			W *= S, D *= S;
+		}
+		else
+			Building(X, Y, -70.f, Yaw, W, D, H + 70.f, C, Lit);
+		const FLinearColor Roof(0.18f, 0.18f, 0.19f);
+		if (H > 2500.f) Building(X, Y, Top, Yaw, W * Rng.FRandRange(0.25f, 0.45f), D * Rng.FRandRange(0.25f, 0.45f), Rng.FRandRange(350.f, 800.f), Roof, -1.f);
+		if (H > 16000.f && Rng.FRand() < 0.45f)
+		{
+			const float M = H * Rng.FRandRange(0.08f, 0.16f);
+			Building(X, Y, Top, Yaw, 90.f, 90.f, M, Roof, -1.f);
+			if (Masts)
+				for (int32 m = 0; m < 2; ++m)
+					Masts->AddInstance(FTransform(FRotator::ZeroRotator, FVector(m ? -X : X, m ? -Y : Y, Top + M + 60.f), FVector(1.6f)), false);
+		}
+	};
+
+	// Where the grid goes: past the plaza, inside the city's edge, and (water) off the sidelines.
+	const float Pitch = 14000.f, Street = 1800.f;
+	const float Plaza = OuterX + 9000.f, Edge = FMath::Max(OuterX + 110000.f, G.SkyDistance + 70000.f); // (the grid reaches past downtown)
+	auto InCity = [&](float X, float Y) {
+		const float R = FMath::Sqrt(X * X + Y * Y);
+		if (R < Plaza || R > Edge) return false;
+		return !bWater || FMath::Abs(Y) > FMath::Abs(X) * 0.84f; // (water: within 50 degrees of the sideline's normal)
+	};
+
+	// The plaza: an asphalt disc under the bowl, parked cars round it.
+	Shapes(Cylinder, FLinearColor(0.035f, 0.036f, 0.04f))->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0.f, 0.f, -22.f), FVector(Plaza / 50.f, Plaza / 50.f, 0.06f)), false);
+	{
+		const FLinearColor Paint[] = {{0.5f, 0.5f, 0.52f}, {0.04f, 0.04f, 0.045f}, {0.35f, 0.04f, 0.03f}, {0.08f, 0.12f, 0.3f}, {0.6f, 0.6f, 0.6f}, {0.2f, 0.2f, 0.22f}};
+		TArray<UInstancedStaticMeshComponent*> Cars;
+		for (const FLinearColor& P : Paint) Cars.Add(Shapes(Cube, P));
+		for (float Y = 0.f; Y < Plaza; Y += 1700.f)
+			for (int32 Row = 0; Row < 2; ++Row)
+				for (float X = -Plaza; X < Plaza; X += 270.f)
+				{
+					const float Yr = Y + Row * 520.f;
+					const float R = FMath::Sqrt(X * X + Yr * Yr);
+					if ((FMath::Abs(X) < OuterX + 1500.f && Yr < Outer + 1500.f) || R > Plaza - 600.f || Rng.FRand() > 0.7f) continue;
+					if (Yr == 0.f && X < 0.f) continue;
+					UInstancedStaticMeshComponent* C = Cars[Rng.RandHelper(Cars.Num())];
+					for (int32 m = 0; m < 2; ++m)
+						C->AddInstance(FTransform(FRotator(0.f, 90.f, 0.f), FVector(m ? -X : X, m ? -Yr : Yr, 55.f), FVector(4.5f, 1.9f, 1.5f)), false);
+				}
+	}
+
+	// The streets: every grid line, cut into the runs that lie in the city; each with lights along both kerbs and two lanes of
+	// traffic. (The grid is symmetric through midfield, so every line is placed once; it is its own mirror's partner.)
+	UInstancedStaticMeshComponent* Roads = Shapes(Cube, FLinearColor(0.022f, 0.023f, 0.026f));
+	UInstancedStaticMeshComponent* Lamps = nullptr;
+	UInstancedStaticMeshComponent* Lanes[2] = {nullptr, nullptr};
+	if (bLit && GlowMat)
+	{
+		Lamps = Shapes(Cube, FLinearColor::White);
+		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(GlowMat, Root);
+		M->SetVectorParameterValue(TEXT("Colour"), FLinearColor(1.f, 0.62f, 0.3f));
+		M->SetScalarParameterValue(TEXT("Intensity"), bNight ? 9.f : 4.f);
+		Lamps->SetMaterial(0, M);
+	}
+	if (bLit && TrafficMat)
+		for (int32 k = 0; k < 2; ++k)
+		{
+			Lanes[k] = Shapes(Cube, FLinearColor::White);
+			Lanes[k]->SetNumCustomDataFloats(5);
+			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(TrafficMat, Root);
+			M->SetVectorParameterValue(TEXT("Colour"), k == 0 ? FLinearColor(1.f, 0.92f, 0.75f) : FLinearColor(1.f, 0.06f, 0.03f));
+			M->SetScalarParameterValue(TEXT("Intensity"), k == 0 ? 25.f : 14.f);
+			Lanes[k]->SetMaterial(0, M);
+		}
+	const int32 N = FMath::CeilToInt(Edge / Pitch);
+	for (int32 Axis = 0; Axis < 2; ++Axis)
+		for (int32 k = -N; k < N; ++k)
+		{
+			const float C = (k + 0.5f) * Pitch;
+			// Walk the line in 10 m steps and keep the runs inside the city.
+			float RunStart = 0.f;
+			bool bIn = false;
+			for (float T = -Edge; T <= Edge + 1000.f; T += 1000.f)
+			{
+				const bool bHere = T <= Edge && (Axis == 0 ? InCity(C, T) : InCity(T, C));
+				if (bHere && !bIn) RunStart = T;
+				if (!bHere && bIn && T - RunStart > 3000.f)
+				{
+					const float Len = T - RunStart, Mid = RunStart + Len * 0.5f;
+					const FVector At = Axis == 0 ? FVector(C, Mid, -20.f) : FVector(Mid, C, -20.f);
+					const float Yaw = Axis == 0 ? 90.f : 0.f;
+					Roads->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), At, FVector(Len / 100.f, Street / 100.f, 0.1f)), false);
+					const FVector Side = Axis == 0 ? FVector(1.f, 0.f, 0.f) : FVector(0.f, 1.f, 0.f);
+					const FVector Along = Axis == 0 ? FVector(0.f, 1.f, 0.f) : FVector(1.f, 0.f, 0.f);
+					if (Lamps)
+						for (float S = 400.f; S < Len - 400.f; S += 3200.f)
+							for (int32 Kerb = -1; Kerb <= 1; Kerb += 2)
+								Lamps->AddInstance(FTransform(FRotator::ZeroRotator, At + Along * (S - Len * 0.5f) + Side * (Kerb * (Street * 0.5f + 150.f)) + FVector(0.f, 0.f, 820.f), FVector(0.7f)), false);
+					for (int32 L = 0; L < 2; ++L)
+						if (Lanes[L])
+						{
+							// Lane 0 (headlights) one way on one side, lane 1 (tail lights) the other way on the other.
+							const int32 I = Lanes[L]->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), At + Side * (L ? -420.f : 420.f) + FVector(0.f, 0.f, 70.f), FVector(Len / 100.f, 1.6f, 1.1f)), false);
+							Lanes[L]->SetCustomData(I, {Len, float(Rng.FRandRange(2200.f, 4200.f)), (L ? -1.f : 1.f) * float(Rng.FRandRange(1100.f, 1600.f)), Rng.FRand() * 10.f, float(Rng.FRandRange(0.35f, 0.7f))}, false);
+						}
+				}
+				bIn = bHere;
+			}
+		}
+
+	// The blocks: half the grid (the other half is the mirror), each built up by how near downtown it lies.
+	const FVector2D Down = FVector2D(FMath::Cos(FMath::DegreesToRadians(G.SkyBearing)), FMath::Sin(FMath::DegreesToRadians(G.SkyBearing))) * G.SkyDistance;
+	const float Sigma = 32000.f, Use = Pitch - Street - 600.f;
+	UInstancedStaticMeshComponent* Parks = Shapes(Cube, FLinearColor(0.03f, 0.065f, 0.025f));
+	for (int32 j = 0; j <= N; ++j)
+		for (int32 i = -N; i <= N; ++i)
+		{
+			if (j == 0 && i <= 0) continue;
+			const float X = i * Pitch, Y = j * Pitch, Hf = Use * 0.5f;
+			if (!InCity(X, Y) || !InCity(X - Hf, Y - Hf) || !InCity(X + Hf, Y - Hf) || !InCity(X - Hf, Y + Hf) || !InCity(X + Hf, Y + Hf)) continue;
+			const FVector2D P(X, Y);
+			const float W = FMath::Max(FMath::Exp(-FVector2D::DistSquared(P, Down) / (2.f * Sigma * Sigma)), FMath::Exp(-FVector2D::DistSquared(P, -Down) / (2.f * Sigma * Sigma)));
+			if (Rng.FRand() < 0.08f / G.SkyDensity)
+			{
+				Parks->AddInstance(FTransform(FRotator::ZeroRotator, FVector(X, Y, -18.f), FVector(Use / 100.f, Use / 100.f, 0.1f)), false);
+				Parks->AddInstance(FTransform(FRotator::ZeroRotator, FVector(-X, -Y, -18.f), FVector(Use / 100.f, Use / 100.f, 0.1f)), false);
+				continue;
+			}
+			const float TowerH = G.SkyTallest * FMath::Pow(W, 1.3f) * Rng.FRandRange(0.5f, 1.f);
+			if (TowerH > 7000.f)
+			{
+				// Downtown: a tower (or two) on a podium.
+				const int32 Count = TowerH < G.SkyTallest * 0.6f && Rng.FRand() < 0.4f ? 2 : 1;
+				Building(X, Y, -70.f, 0.f, Use, Use, Rng.FRandRange(1200.f, 2200.f), Walls[Rng.RandHelper(UE_ARRAY_COUNT(Walls))], 0.3f);
+				for (int32 t = 0; t < Count; ++t)
+				{
+					const float S = Count == 1 ? Rng.FRandRange(0.45f, 0.7f) : Rng.FRandRange(0.32f, 0.45f);
+					const float Ox = Count == 1 ? 0.f : (t ? 1.f : -1.f) * Use * 0.24f;
+					Tower(X + Ox, Y, 0.f, Use * S, Use * S * Rng.FRandRange(0.7f, 1.f), TowerH * (t ? Rng.FRandRange(0.6f, 0.9f) : 1.f));
+				}
+				continue;
+			}
+			// Elsewhere: up to four buildings, one a quarter, lower further out.
+			const float Far = (P.Size() - Plaza) / (Edge - Plaza);
+			for (int32 q = 0; q < 4; ++q)
+			{
+				if (Rng.FRand() > 0.55f + 0.35f * G.SkyDensity - 0.3f * Far) continue;
+				const float Qx = X + ((q & 1) ? 0.25f : -0.25f) * Use, Qy = Y + ((q & 2) ? 0.25f : -0.25f) * Use;
+				const float Bw = Use * 0.5f * Rng.FRandRange(0.6f, 0.92f), Bd = Use * 0.5f * Rng.FRandRange(0.6f, 0.92f);
+				const float H = FMath::Max(TowerH, Rng.FRandRange(900.f, 3200.f) * (0.6f + 0.5f * G.SkyDensity) * (1.f - 0.5f * Far));
+				Tower(Qx, Qy, 0.f, Bw, Bd, H);
+			}
+		}
+
+	// Beyond the grid: lower towers out to the haze (water: off the sidelines only).
+	for (int32 i = 0; i < (bWater ? 30 : 60); ++i)
+	{
+		const float A = FMath::DegreesToRadians(bWater ? Rng.FRandRange(50.f, 130.f) : Rng.FRandRange(0.f, 180.f));
+		const float D = Rng.FRandRange(Edge + 8000.f, Edge + 90000.f);
+		const float W = Rng.FRandRange(2500.f, 6000.f);
+		Tower(FMath::Cos(A) * D, FMath::Sin(A) * D, Rng.FRandRange(0.f, 90.f), W, W * Rng.FRandRange(0.6f, 1.2f), Rng.FRandRange(1500.f, 7000.f) * (0.5f + 0.5f * G.SkyDensity));
+	}
+	Blocks->MarkRenderStateDirty();
+	for (UInstancedStaticMeshComponent* L : Lanes)
+		if (L) L->MarkRenderStateDirty();
+	UE_LOG(LogTemp, Display, TEXT("Football city: %d building boxes, %d street runs, %d lamps, tallest %.0f m, downtown %.0f deg at %.0f m"),
+		   Blocks->GetInstanceCount(), Roads->GetInstanceCount(), Lamps ? Lamps->GetInstanceCount() : 0, G.SkyTallest / 100.f, G.SkyBearing, G.SkyDistance / 100.f);
+}
+
 // What's round a ground (step 6, the stadium file's "around"): the land under and beyond the bowl and, past it, a city, woods,
 // hills, mountains, water or desert. The stadium turns 180 degrees with the ball (PlaceStadium), so everything is placed in
 // pairs mirrored through midfield: the view out stays the same whichever way the play goes. Seen only from high, wide views
 // (and over a low rim); no shadows.
-void BuildSurroundings(AActor* Root, USceneComponent* Scene, const FFootballStadium& G, float Outer)
+void BuildSurroundings(AActor* Root, USceneComponent* Scene, const FFootballStadium& G, float Outer, float OuterX)
 {
 	using EA = FFootballStadium::EAround;
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -338,68 +572,31 @@ void BuildSurroundings(AActor* Root, USceneComponent* Scene, const FFootballStad
 		return FVector2D(FMath::Cos(A) * D, FMath::Sin(A) * D);
 	};
 
-	// The land: asphalt round a city ground, sand in the desert, grass elsewhere; 8 km across, just under the apron.
-	const FLinearColor Land = G.Around == EA::City || G.Around == EA::Water ? FLinearColor(0.045f, 0.047f, 0.05f)
+	// The land: pavement round a city ground (its streets on it, v2), sand in the desert, grass elsewhere; 8 km across, its top
+	// 25 cm under the apron.
+	const FLinearColor Land = G.Around == EA::City || G.Around == EA::Water ? FLinearColor(0.07f, 0.07f, 0.072f)
 							  : G.Around == EA::Desert ? FLinearColor(0.30f, 0.22f, 0.13f)
 													   : FLinearColor(0.035f, 0.07f, 0.03f);
 	Shapes(Cube, Land)->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0.f, 0.f, -75.f), FVector(8000.f, 8000.f, 1.f)), false);
+	// (v2) a frame of four tiles from 4 km out to 30 km, a little lower; never one huge box, whose far corners would ruin the depth
+	// of everything near the camera (the field went grey). Water grounds: the end tiles are the water.
+	{
+		const FLinearColor Sea(0.012f, 0.03f, 0.045f);
+		UInstancedStaticMeshComponent* Far = Shapes(Cube, Land);
+		UInstancedStaticMeshComponent* Ends = G.Around == EA::Water ? Shapes(Cube, Sea) : Far;
+		for (const float S : {-1.f, 1.f})
+		{
+			Ends->AddInstance(FTransform(FRotator::ZeroRotator, FVector(S * 1700000.f, 0.f, -90.f), FVector(26000.f, 60000.f, 1.f)), false);
+			Far->AddInstance(FTransform(FRotator::ZeroRotator, FVector(0.f, S * 1700000.f, -90.f), FVector(8000.f, 26000.f, 1.f)), false);
+		}
+	}
 
 	switch (G.Around)
 	{
 	case EA::City:
 	case EA::Water:
-	{
-		// Water: the ends open onto it (a harbour, a lake), a lower skyline along the sides. City: towers all round, taller
-		// further out.
-		const bool bWater = G.Around == EA::Water;
-		if (bWater)
-		{
-			UInstancedStaticMeshComponent* Sea = Shapes(Cube, FLinearColor(0.012f, 0.03f, 0.045f));
-			Pair(Sea, Outer + 25000.f + 200000.f, 0.f, -60.f, 0.f, FVector(400000.f, 800000.f, 20.f));
-		}
-		TArray<UInstancedStaticMeshComponent*> Shades = {Shapes(Cube, FLinearColor(0.09f, 0.10f, 0.12f)), Shapes(Cube, FLinearColor(0.16f, 0.17f, 0.19f)),
-														 Shapes(Cube, FLinearColor(0.05f, 0.06f, 0.08f)), Shapes(Cube, FLinearColor(0.22f, 0.20f, 0.18f))};
-		// (bowl extras) At dusk and night the towers' windows are lit: a band of lit panes on a third of their floors' quarters,
-		// on every face, dimmer than the stadium's own glass. Their own random stream, so the skyline stays the same by day.
-		const FootballLighting::EPreset Pre = FootballLighting::Preset();
-		UInstancedStaticMeshComponent* Windows = nullptr;
-		UMaterialInterface* GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Glow.M_Glow"));
-		if (GlowMat && (Pre == FootballLighting::EPreset::Night || Pre == FootballLighting::EPreset::Dusk))
-		{
-			Windows = Shapes(Cube, FLinearColor::White);
-			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(GlowMat, Root);
-			M->SetVectorParameterValue(TEXT("Colour"), FLinearColor(1.f, 0.8f, 0.55f));
-			M->SetScalarParameterValue(TEXT("Intensity"), Pre == FootballLighting::EPreset::Night ? 1.6f : 0.7f);
-			Windows->SetMaterial(0, M);
-		}
-		FRandomStream Lights(int32(GetTypeHash(G.Slot)) + 17);
-		for (int32 i = 0; i < (bWater ? 50 : 90); ++i)
-		{
-			const FVector2D P = bWater ? Spot(Outer + 8000.f, Outer + 120000.f, 40.f, 140.f) : Spot(Outer + 8000.f, Outer + 160000.f);
-			const float Far = (P.Size() - Outer) / 160000.f;
-			const float H = Rng.FRandRange(1500.f, 5000.f) + (bWater ? 8000.f : 24000.f) * Far * Rng.FRand();
-			const float W = Rng.FRandRange(1800.f, 5000.f);
-			const float Yaw = Rng.FRandRange(0.f, 90.f), D = W * Rng.FRandRange(0.6f, 1.4f);
-			Pair(Shades[Rng.RandHelper(Shades.Num())], P.X, P.Y, H * 0.5f - 70.f, Yaw, FVector(W, D, H));
-			if (!Windows) continue;
-			const FRotator Rot(0.f, Yaw, 0.f);
-			for (int32 Face = 0; Face < 4; ++Face)
-			{
-				const FVector Normal = Rot.RotateVector(Face == 0 ? FVector::ForwardVector : Face == 1 ? -FVector::ForwardVector : Face == 2 ? FVector::RightVector : -FVector::RightVector);
-				const FVector Along = FVector::CrossProduct(FVector::UpVector, Normal);
-				const float Half = Face < 2 ? W * 0.5f : D * 0.5f, Width = Face < 2 ? D : W; // out from the middle; the face's width
-				const float Seg = Width / 4.f;
-				for (float Z = 500.f; Z < H - 300.f; Z += 400.f)
-					for (int32 k = 0; k < 4; ++k)
-					{
-						if (Lights.FRand() > 0.33f) continue;
-						const FVector C = FVector(P.X, P.Y, Z) + Normal * (Half + 6.f) + Along * (-Width * 0.5f + Seg * (k + 0.5f));
-						Pair(Windows, C.X, C.Y, C.Z, Yaw + (Face < 2 ? 0.f : 90.f), FVector(10.f, Seg * 0.85f, 170.f));
-					}
-			}
-		}
+		BuildCity(Root, Scene, G, Outer, OuterX, Shapes, Rng);
 		break;
-	}
 	case EA::Trees:
 	case EA::Plain:
 	{
@@ -1236,7 +1433,7 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 	}
 	// The lights (step 3, FootballLighting): the banks, fixtures, the video boards.
 	FootballLighting::DressStadium(Root, Rig);
-	if (!bOldBowl && G.Around != FS::EAround::None) BuildSurroundings(Root, Scene, G, Hy + U.Back());
+	if (!bOldBowl && G.Around != FS::EAround::None) BuildSurroundings(Root, Scene, G, Hy + U.Back(), Hx + U.Back());
 	return Root;
 }
 
