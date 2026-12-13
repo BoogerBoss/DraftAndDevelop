@@ -28,6 +28,7 @@
 #include "footballmgmt/offseason_plan.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/practice.h"
+#include "footballmgmt/schemes.h"
 #include "footballmgmt/preseason.h"
 #include "footballmgmt/reports.h"
 #include "footballmgmt/scoutjobs.h"
@@ -128,7 +129,7 @@ std::string GameSession::staff_area_label(const std::string& area)
         {"captains", "naming the captains"},        {"mentoring", "mentor pairings"},
         {"meetings", "team meetings"},              {"code", "the code of conduct"},
         {"training", "individual training"},        {"duties", "staff duties"},
-        {"practice", "the week's practice"},        {"camp_theme", "the camp theme"},
+        {"practice", "the week's practice and game plan"},{"camp_theme", "the camp theme"},
         {"camp_programme", "the camp programme"},   {"offseason_plans", "offseason plans"},
         {"scouting", "scouting assignments"},       {"preseason", "joint practices"},
         {"talks", "one-on-one talks"},              {"committee", "the committee vote"},
@@ -334,30 +335,47 @@ std::vector<GameSession::StaffDeadline> GameSession::deadlines_on(int day) const
         d.viaEngine = true;
         out.push_back(d);
     }
-    // The week's practice when you set none (a wall: practice needs a plan). Asked as the week opens, the day after the
-    // last game (week 1: six days before it), before any of its practice days (Rob 2026-12-13). The engine still runs
-    // the week at the game day's check-in, but on the plan fixed here.
+    // The week (Rob 2026-12-13): its practice and the game plan, one pop-up as the week opens - the day after the last
+    // game (week 1: six days before it), before any practice day. A wall: the week needs a practice plan and the game
+    // a plan. Settled by yours (Home: Practice, the Week's game plan) or the staff's for this week. The practice week
+    // is locked once this day passes (after_day); the engine still runs it at the game day's check-in, on that plan.
     for (std::size_t i = 0; i < W.year.weekGames.size(); ++i) {
-        const int opens = i == 0 ? W.year.weekGames[0] - 6 : W.year.weekGames[i - 1] + 1;
-        if (opens != day || !held("practice")) continue;
+        if (week_opens(W, static_cast<int>(i) + 1) != day || !held("practice")) continue;
         const int wk = static_cast<int>(i) + 1;
-        bool plays = false;
-        for (const auto& g : W.season.schedule.games) plays = plays || (g.week == wk && (g.home == me || g.away == me));
-        if (!plays && wk > W.season.schedule.weeks) break; // (out of the playoffs: no wall)
-        auto none = [me, wk](const World& c) {
+        std::string opp;
+        for (const auto& g : W.season.schedule.games)
+            if (g.week == wk && (g.home == me || g.away == me)) opp = g.home == me ? g.away : g.home;
+        if (opp.empty() && wk > W.season.schedule.weeks) break; // (out of the playoffs: no wall)
+        auto practiceNone = [me, wk](const World& c) {
             PracticeWeek own;
             const auto& pw = c.teams.at(me).practiceWeeks;
             return !own_practice_week(c, me, wk, own) && !(pw.count(wk) && pw.at(wk) == "staff");
         };
-        if (none(W)) {
-            std::snprintf(buf, sizeof buf, "Week %d's practice: you set none (the staff's plan, or yours on Home: Practice)", wk);
-            out.push_back({"practice", buf, true,
-                           [me, wk](World& c) {
+        auto planNone = [this, me, wk, opp](const World& c) {
+            if (opp.empty() || !plan_.empty()) return false; // a bye has no game; your standing plan is yours
+            const auto& gp = c.teams.at(me).gamePlanWeeks;
+            return !(gp.count(wk) && gp.at(wk) == "staff");
+        };
+        if (!practiceNone(W) && !planNone(W)) break;
+        std::string what = practiceNone(W) ? "the practice" : "";
+        if (planNone(W)) what += std::string(what.empty() ? "" : " and ") + "the game plan vs " + W.L.team(opp).fullName;
+        std::snprintf(buf, sizeof buf, "Week %d opens: %s (the staff's, or yours on Home: Practice and the Week's game plan)", wk, what.c_str());
+        out.push_back({"practice", buf, true,
+                       [me, wk, opp, practiceNone, planNone](World& c) {
+                           if (practiceNone(c)) {
                                c.teams.at(me).practiceWeeks[wk] = "staff";
                                c.log_tx(me, "practice_plan", "", "the staff plan week " + std::to_string(wk) + "'s practice");
-                           },
-                           none});
-        }
+                           }
+                           if (planNone(c)) {
+                               c.teams.at(me).gamePlanWeeks[wk] = "staff";
+                               const GamePlan g = suggest_game_plan(c, me, opp, wk);
+                               char line[200];
+                               std::snprintf(line, sizeof line, "the staff's game plan vs %s: pass %.0f%%, play action %.0f%%, blitz %.0f%%, man %.0f%%",
+                                             c.L.team(opp).fullName.c_str(), g.passRate * 100, g.playAction * 100, g.blitzRate * 100, g.manRate * 100);
+                               c.log_tx(me, "game_plan", "", line);
+                           }
+                       },
+                       [practiceNone, planNone](const World& c) { return practiceNone(c) || planNone(c); }});
         break;
     }
     // The committee vote when you haven't voted (left alone, you abstain)

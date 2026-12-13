@@ -237,6 +237,7 @@ TEST_CASE("The staff pop-up: a new wall - a week with no practice plan holds Con
     REQUIRE(found);
     const TodoItem* t = popup(s, "practice");
     CHECK(t->wall);
+    CHECK(t->text.find("game plan") != std::string::npos);
     // asked as the week opens, before its practice days: the day after the last game (week 1: six days before it)
     int wk = 0;
     for (std::size_t i = 0; i < w.year.weekGames.size(); ++i)
@@ -254,9 +255,13 @@ TEST_CASE("The staff pop-up: a new wall - a week with no practice plan holds Con
     // the staff's plan this week: the wall is settled, and Continue goes on
     CHECK(s.staff_answer(t->id, "fix").empty());
     CHECK(w.teams.at(me).practiceWeeks.at(wk) == "staff");
+    CHECK(w.teams.at(me).gamePlanWeeks.at(wk) == "staff"); // one pop-up: the practice and the game plan
     PracticeWeek own;
     CHECK_FALSE(own_practice_week(w, me, wk, own)); // ("staff" is the staff plan, not yours)
     answer(s, "practice");
     s.advance();
     CHECK(w.today > day);
+    // the week is under way: its practice is locked (Rob 2026-12-13)
+    CHECK_FALSE(s.set_practice_week(wk, "recovery").empty());
+    CHECK(w.teams.at(me).practiceWeeks.at(wk) == "staff");
 }

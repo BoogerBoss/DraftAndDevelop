@@ -92,6 +92,11 @@ void practice_page(const GameSession& s, Page& p)
         const bool mine = own_practice_week(w, me, week, own, &why);
         const std::string label = mine ? preset_label(w, own.preset) + (tf.practiceWeeks.count(week) ? " (this week's own)" : "") : why.empty() ? "Staff plan" : "Staff plan: yours " + why;
         Cell b;
+        if (practice_week_locked(w, week)) { // under way: what it opened with
+            t.rows.push_back({cell(std::to_string(week)), cell(g ? (g->home == me ? "vs " + team_name(w, g->away) : "at " + team_name(w, g->home)) : "Bye", g ? Tone::Plain : Tone::Muted),
+                              cell(label, mine ? Tone::Good : Tone::Muted), cell("under way: locked", Tone::Muted)});
+            continue;
+        }
         for (const char* id : {"standard", "no_pads", "recovery", "development"})
             b.buttons.push_back({preset_label(w, id), act({"practice", "week", std::to_string(week), id}), tf.practiceWeeks.count(week) && tf.practiceWeeks.at(week) == id});
         if (tf.practiceWeeks.count(week)) b.buttons.push_back({"Clear", act({"practice", "week", std::to_string(week), ""})});

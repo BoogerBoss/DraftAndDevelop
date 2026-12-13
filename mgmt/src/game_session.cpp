@@ -707,6 +707,18 @@ void GameSession::after_day()
     World& W = w();
     const int today = W.today; // the day just played has moved on: `today` is the next day
     fa_check_bids();
+    // the week under way keeps the practice it opened with (Rob 2026-12-13): a later standing plan is for later weeks
+    if (in_seat())
+        for (int wk = 1; wk <= static_cast<int>(W.year.weekGames.size()); ++wk)
+            if (practice_week_locked(W, wk) && W.year.weekGames[static_cast<std::size_t>(wk - 1)] >= today) {
+                TeamFile& tf = W.teams.at(team_);
+                if (!tf.practiceWeeks.count(wk)) {
+                    bool game = false;
+                    for (const auto& g : W.season.schedule.games) game = game || (g.week == wk && (g.home == team_ || g.away == team_));
+                    tf.practiceWeeks[wk] = !game ? "bye" : tf.practicePlan.empty() ? "staff" : tf.practicePlan;
+                }
+                break;
+            }
     // Your staff's moves (transactions logged for your team)
     for (; logCursor_ < W.log.size(); ++logCursor_) {
         const Transaction& t = W.log[logCursor_];
@@ -1529,6 +1541,7 @@ std::string GameSession::set_practice(const std::string& preset)
 std::string GameSession::set_practice_week(int week, const std::string& preset)
 {
     journal({{"op", "set_practice_week"}, {"week", week}, {"preset", preset}});
+    if (practice_week_locked(w(), week)) return "week " + std::to_string(week) + "'s practice is under way: it's locked";
     TeamFile& tf = w().teams.at(team_);
     if (preset.empty()) {
         tf.practiceWeeks.erase(week);

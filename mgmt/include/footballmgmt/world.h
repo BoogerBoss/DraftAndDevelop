@@ -871,6 +871,7 @@ struct TeamFile {
     // A week that breaks the practice rules runs the staff plan (logged).
     std::string practicePlan, practiceRepPlan;
     std::map<int, std::string> practiceWeeks;
+    std::map<int, std::string> gamePlanWeeks;   // week -> "staff": the staff's game plan taken for that week (the week's pop-up)
     bool campProgrammeSet = false;               // M4: you picked the camp programme (else the staff's default)
     std::map<std::string, std::string> practiceGroup; // #22: player -> first | second | scout (overrides the depth chart)
     std::map<std::string, std::string> repTag;        // #22: player -> more | fewer | rest (normal when absent)

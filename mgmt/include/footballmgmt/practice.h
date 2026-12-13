@@ -29,6 +29,10 @@ PracticeWeek plan_practice_week(const World& w, const std::string& team, int wee
 // M4: the week a team set itself (TeamFile::practicePlan / practiceWeeks / practiceRepPlan); false = none set, or it
 // breaks the rules (then *why says why and the staff plan runs).
 bool own_practice_week(const World& w, const std::string& team, int week, PracticeWeek& out, std::string* why = nullptr);
+// The day a season week opens: the day after the last week's game (week 1: six days before its game). Past it, the
+// week's practice is under way and locked (Rob 2026-12-13).
+int week_opens(const World& w, int week);
+bool practice_week_locked(const World& w, int week);
 // Checks a week against the practice rules ("" = legal; otherwise one line saying why).
 std::string check_practice_plan(const World& w, const std::string& team, const PracticeWeek& plan, int week);
 // The limits bar: padded used / season, early weeks used, double weeks left, the latest week's longest day.

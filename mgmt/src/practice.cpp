@@ -761,6 +761,19 @@ bool own_practice_week(const World& w, const std::string& team, int week, Practi
     return true;
 }
 
+int week_opens(const World& w, int week)
+{
+    const auto& wg = w.year.weekGames;
+    if (week < 1 || week > static_cast<int>(wg.size())) return -1;
+    return week == 1 ? wg[0] - 6 : wg[static_cast<std::size_t>(week - 2)] + 1;
+}
+
+bool practice_week_locked(const World& w, int week)
+{
+    const int o = week_opens(w, week);
+    return o >= 0 && w.today > o;
+}
+
 void practice_week(World& w, const std::string& team, int week)
 {
     PracticeWeek plan;
@@ -1949,6 +1962,8 @@ void practice_new_league_year(World& w)
         tf.padCredit = 0;
         tf.outOfShapeCamp = 0;
         tf.practiceLog.clear();
+        tf.practiceWeeks.clear(); // a season's weeks, not the next one's (your standing plan stays)
+        tf.gamePlanWeeks.clear();
     }
     for (auto& [id, f] : w.files) {
         f.practiceUnits = 0;
