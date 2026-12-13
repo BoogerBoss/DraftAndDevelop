@@ -38,7 +38,13 @@ float st = Sleeve.a;
 float from = st > 3.5 ? upper - 3.0 : Arm.w - 1.5;
 float armOk = (st > 0.5 && st < 1.5) || st > 3.5 || (st > 1.5 && st < 2.5 && side > 0) || (st > 2.5 && st < 3.5 && side < 0);
 float onArm = Mask.b * step(0.75 * halfw, abs(P.x)) * step(from, t) * step(t, wrist) * (armOk ? 1 : 0) * (1 - Glove);
-c = lerp(c, Sleeve.rgb * Shade * 2.0, onArm);
+// a compression knit: fine ribs round the arm (fading out where a pixel covers more than a rib), a hem at each end
+float px = length(fwidth(P));
+float3 rd = normalize(cross(ax, float3(0, 0, 1)) + 1e-4);
+float rib = 0.5 - 0.5 * cos(dot(P - S, rd) * 6.2832 / 0.18 + dot(P - S, cross(ax, rd)) * 6.2832 / 0.18);
+float ribs = 1 - 0.1 * rib * (1 - smoothstep(0.04, 0.12, px));
+float hemBand = 1 - 0.18 * (1 - smoothstep(0.6, 1.0, min(t - from, wrist - t)));
+c = lerp(c, Sleeve.rgb * Shade * 2.0 * ribs * hemBand, onArm);
 // the cleats: no mask, at the feet
 float shoe = (1 - saturate((Mask.r + Mask.g + Mask.b) * 3.0)) * step(P.z, Leg.w + 4.0);
 c = lerp(c, Cleat.rgb * Shade * 1.7, shoe * Cleat.a);

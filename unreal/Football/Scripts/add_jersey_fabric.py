@@ -51,6 +51,11 @@ float yoke = smoothstep(sh - 9.0, sh - 4.0, P.z) * smoothstep(0.55, 0.8, abs(P.x
            + smoothstep(sh + 2.0, sh + 6.0, P.z);           // the shoulders and the sleeves above the pads' line
 float panel = jersey * saturate(1 - yoke);
 float meshH = panel * hole * meshFade;
+// the lettering (Cover, from the lettering node; 0 for the colour pass): tackle twill sewn on - no holes, its own fine
+// diagonal weave, raised about a millimetre so its edge catches the light
+float cover = saturate(Cover);
+meshH *= 1 - cover;
+float twl = cover * (0.5 - 0.5 * cos(frac((q.x - q.y) / 0.12) * 6.2832)) * (1 - smoothstep(0.03, 0.1, px));
 // the twill: diagonal ribs 0.15 cm apart
 float tw = frac((q.x + q.y) / 0.15);
 float twill = pants * (0.5 - 0.5 * cos(tw * 6.2832)) * (1 - smoothstep(0.03, 0.12, px));
@@ -76,11 +81,12 @@ if (Mode == 1)
     float r = Rough;
     r = lerp(r, 0.55, pants);                                    // the pants' sheen
     r = lerp(r, 0.95, meshH);                                    // the holes: no shine
+    r = lerp(r, 0.45, cover);                                    // the twill: a soft satin shine
     r = lerp(r, 0.8, panel * 0.0 + yoke * jersey * 0.25);        // the yoke's plain knit a shade smoother
     return r.xxx;
 }
 // the normal: the height of all three, as a bump in the surface's own (tangent) frame from its screen derivatives
-float h = -0.6 * meshH + 0.25 * twill - 0.5 * stitch - 0.8 * groove;
+float h = -0.6 * meshH + 0.25 * twill - 0.5 * stitch - 0.8 * groove + 0.45 * cover + 0.12 * twl;
 float2 duvx = ddx(UV), duvy = ddy(UV);
 float hx = ddx(h), hy = ddy(h);
 float det = duvx.x * duvy.y - duvx.y * duvy.x;
@@ -138,7 +144,7 @@ else:
         cn.set_editor_property("code", FABRIC)
         cn.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
         ins = []
-        for i in ("Mode", "Mask", "Pos", "Nor", "UV", "Rough", "ShL", "ShR", "Body", "On"):
+        for i in ("Mode", "Mask", "Pos", "Nor", "UV", "Rough", "ShL", "ShR", "Body", "On", "Cover"):
             ci = unreal.CustomInput()
             ci.set_editor_property("input_name", i)
             ins.append(ci)
@@ -155,6 +161,7 @@ else:
         mel.connect_material_expressions(shr, "RGBA", cn, "ShR")
         mel.connect_material_expressions(body, "RGBA", cn, "Body")
         mel.connect_material_expressions(on, "", cn, "On")
+        mel.connect_material_expressions(m, "", cn, "Cover") if mode == 0 else None   # add_jersey_twill.py wires the lettering in
         return cn
 
     f_col, f_rough, f_nrm = fabric(0, Y), fabric(1, Y + 400), fabric(2, Y + 800)

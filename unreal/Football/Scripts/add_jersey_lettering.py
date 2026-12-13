@@ -141,6 +141,7 @@ float3 col = c;
 if (Outline.a > 1.5) col = lerp(col, Outline2.rgb * Shade * 2, out2.r * m);
 if (Outline.a > 0.5) col = lerp(col, Outline.rgb * Shade * 2, out1.r * m);
 col = lerp(col, Ink * Shade * 2, fill.r * m);
+Cover = saturate(max(fill.r, max(Outline.a > 0.5 ? out1.r : 0, Outline.a > 1.5 ? out2.r : 0)) * m);   // (jersey v2 twill)
 return col;"""
 
 NEW_INPUTS = ["Font", "Glyphs", "Outline", "Outline2", "NameA", "NameB", "NameC", "NamePlate"]
@@ -194,11 +195,19 @@ if "Glyphs" not in names:
         mel.connect_material_expressions(p, "" if n in ("Font", "Glyphs") else "RGBA", node, n)
     log("inputs added")
 node.set_editor_property("code", CODE)
+if not any(str(o.get_editor_property("output_name")) == "Cover" for o in node.get_editor_property("additional_outputs")):
+    co = unreal.CustomOutput()
+    co.set_editor_property("output_name", "Cover")
+    co.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    node.set_editor_property("additional_outputs", [co])
+    log("Cover output added")
 # The lettering goes last (sewn on top: solid twill, no mesh holes, no knit through it): the colour that fed it now feeds
 # what it fed, and it takes the material's final colour instead.
 MP = unreal.MaterialProperty
 final = mel.get_material_property_input_node(mat, MP.MP_BASE_COLOR)
-if final != node:
+worn = any(isinstance(e, unreal.MaterialExpressionCustom) and "jersey v2 wear" in e.get_editor_property("code")
+           for e in mel.get_material_expressions(mat))   # the gear and the wear go over it since steps 6-7
+if final != node and not worn:
     base_src = mel.get_inputs_for_material_expression(mat, node)[0]          # input 0 is Base
     for e in mel.get_material_expressions(mat):
         if e == node:
