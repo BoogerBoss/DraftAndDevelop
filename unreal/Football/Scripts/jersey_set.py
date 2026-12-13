@@ -113,7 +113,7 @@ def main():
         pngs = [os.path.join(out, f"uniforms_{n}.png") for n in names]
         cmd = [UE, PROJ, f"-ExecCmds=py {script}", "-windowed", "-ResX=1280", "-ResY=720", "-unattended", "-nosound",
                "-ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False"]
-        p = subprocess.Popen(cmd, env=env)
+        p = subprocess.Popen(cmd + extra, env=env)
         t0 = time.time()
         while time.time() - t0 < 900 and p.poll() is None:
             time.sleep(3)

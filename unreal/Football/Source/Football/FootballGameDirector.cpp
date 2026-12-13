@@ -2651,10 +2651,12 @@ void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Nu
 	{
 		V->SetUniform(K.Jersey, K.Pants, Number, K.Shell, K.HelmetStripe, K.bLogo ? T.Logo : -1);
 		V->SetKit(K, T.Logo);
+		V->SetGear(V->DirtKey, K);
 		V->SetLettering(K.Font, K.Outline, K.Outline, K.bOutline ? 1 : 0, Name, FLinearColor(K.Nameplate.R, K.Nameplate.G, K.Nameplate.B, K.bNameplate ? 1.f : 0.f));
 		return;
 	}
 	V->SetKit(FUniformKit(), -1);
+	V->SetGear(V->DirtKey, FUniformKit());
 	const FLinearColor Jersey = FootballTeams::UniformJersey(T, TeamInfo[1 - Side], Side == 1);
 	const bool bWhites = !Jersey.Equals(T.Primary, 0.01f);
 	V->SetUniform(Jersey, bWhites ? T.Primary : T.Secondary, Number, T.Primary, T.Secondary, T.Logo);

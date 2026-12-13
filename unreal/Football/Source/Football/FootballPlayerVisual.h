@@ -83,6 +83,10 @@ public:
 	// Jersey v2 step 4 (Scripts/add_jersey_kit.py): a team's uniform set from data/uniforms after SetUniform: pants, socks,
 	// collar, the sleeve, pants and sock stripes, the numbers' colour and the helmet (shell, facemask, stripe, logo, finish).
 	void SetKit(const struct FUniformKit& Kit, int32 Logo);
+	// Jersey v2 step 7 (Scripts/add_jersey_gear.py): his own gear, rolled from Key (side * 1000 + number) so it's the same
+	// all game and no two look alike - glove colour, arm sleeves (both, one, forearms), the cleats' colour, a towel at his
+	// waist, a smoked visor - weighted by position (the QB nearly always wears a towel, linemen seldom wear sleeves).
+	void SetGear(int32 Key, const struct FUniformKit& Kit);
 	// Jersey v2 step 6 (Scripts/add_jersey_wear.py): the grass and mud he's picked up - x his front, y his back, z his knees,
 	// w all over, 0..1 - built while he's on the ground (TickDirt) and kept with him through the game by the director
 	// (DirtKey: his side and number); plus the rain on him (FootballField::PlayersWet).
@@ -322,6 +326,7 @@ private:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Helmet;
 	// The padding inside it, made for each body's head (art/player_meshy/make_helmet_liner.py): in the helmet's own frame.
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HelmetLiner;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Visor;   // (jersey v2 step 7) SetGear
 	// Squash: the shell's height, as a share of its width's scale (fit_helmet.py: these heads are flatter on top).
 	void PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg, float Squash = 1.f, const TCHAR* LinerPath = nullptr);
 	const TCHAR* FacemaskPath = TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet.SM_FootballHelmet");   // by slot (SetBodyForSlot)

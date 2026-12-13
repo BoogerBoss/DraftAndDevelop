@@ -154,6 +154,14 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 	HelmetLiner->SetGenerateOverlapEvents(false);
 	HelmetLiner->SetVisibility(false);
 
+	Visor = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Visor"));
+	Visor->SetupAttachment(Helmet);
+	Visor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Visor->SetGenerateOverlapEvents(false);
+	Visor->SetCastShadow(false);
+	Visor->SetVisibility(false);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (Cube.Succeeded()) Visor->SetStaticMesh(Cube.Object);
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	if (Cylinder.Succeeded()) TeamDisc->SetStaticMesh(Cylinder.Object);
 
@@ -433,6 +441,72 @@ void AFootballPlayerVisual::SetKit(const FUniformKit& Kit, int32 Logo)
 	}
 }
 
+void AFootballPlayerVisual::SetGear(int32 Key, const FUniformKit& Kit)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	Visor->SetVisibility(false);
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	if (bOld || !Kit.bValid || !bFitOn)
+	{
+		Mid->SetVectorParameterValue(TEXT("GearSleeve"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		Mid->SetVectorParameterValue(TEXT("GearCleat"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		Mid->SetVectorParameterValue(TEXT("GearTowel"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		return;
+	}
+	FRandomStream R(Key * 7919 + 101);
+	const FLinearColor Black(0.015f, 0.015f, 0.017f), White = FootballTeams::RoadWhite;
+	const bool bQB = BodySlot == 0, bSkill = BodySlot >= 1 && BodySlot <= 9, bLine = BodySlot >= 13;
+	auto Pick = [&](std::initializer_list<TPair<float, FLinearColor>> Options) {
+		float Total = 0.f;
+		for (const auto& O : Options) Total += O.Key;
+		float X = R.FRand() * Total;
+		for (const auto& O : Options) { if ((X -= O.Key) <= 0.f) return O.Value; }
+		return Options.begin()->Value;
+	};
+	// The gloves: his jersey's colour, the numbers', white or black.
+	const FLinearColor Glove = Pick({{0.4f, Kit.Jersey}, {0.25f, Kit.Numbers}, {0.2f, White}, {0.15f, Black}});
+	Mid->SetVectorParameterValue(TEXT("KitGlove"), FLinearColor(Glove.R, Glove.G, Glove.B, 1.f));
+	// Arm sleeves: skill players often, linemen seldom; both arms, one, or the forearms.
+	const float SleeveOdds = bSkill ? 0.55f : bLine ? 0.2f : 0.35f;
+	float Style = 0.f;
+	if (R.FRand() < SleeveOdds) Style = float(R.RandRange(0, 9) < 5 ? 1 : R.RandRange(0, 9) < 6 ? 4 : R.RandRange(2, 3));
+	const FLinearColor Sleeve = Pick({{0.45f, Kit.Jersey}, {0.3f, Black}, {0.25f, White}});
+	Mid->SetVectorParameterValue(TEXT("GearSleeve"), FLinearColor(Sleeve.R, Sleeve.G, Sleeve.B, Style));
+	// The cleats: black, white, or a team colour.
+	const FLinearColor Cleat = Pick({{0.5f, Black}, {0.3f, White}, {0.2f, Kit.Numbers}});
+	Mid->SetVectorParameterValue(TEXT("GearCleat"), FLinearColor(Cleat.R, Cleat.G, Cleat.B, 1.f));
+	// A towel tucked in at the front of the waist on his right (drawn on the pants): white, now and then his jersey's colour.
+	const float TowelOdds = bQB ? 0.8f : bSkill ? 0.35f : 0.1f;
+	const FLinearColor TowelC = R.FRand() < 0.8f ? FLinearColor(0.8f, 0.8f, 0.78f) : Kit.Jersey;
+	Mid->SetVectorParameterValue(TEXT("GearTowel"), FLinearColor(TowelC.R, TowelC.G, TowelC.B, R.FRand() < TowelOdds ? 1.f : 0.f));
+	// A smoked visor inside the facemask (helmet space: +Y forward, cm), over the eyes.
+	static const bool bAllVisors = FParse::Param(FCommandLine::Get(), TEXT("FootballVisorAll"));
+	if (Helmet->IsVisible() && (R.FRand() < (bLine ? 0.1f : 0.25f) || bAllVisors))
+	{
+		Visor->AttachToComponent(Helmet, FAttachmentTransformRules::KeepRelativeTransform);
+		Visor->SetRelativeTransform(FTransform(FRotator(-10.f, 0.f, 0.f), FVector(0.f, 15.5f, 1.4f), FVector(0.2f, 0.004f, 0.048f)));
+		// The facemask's own glossy paint, near black: a smoked shield with the sky in it.
+		const int32 MaskSlot = Helmet->GetMaterialIndex(TEXT("M_Helmet_Facemask"));
+		UMaterialInterface* Paint = MaskSlot != INDEX_NONE ? Helmet->GetMaterial(MaskSlot) : nullptr;
+		if (UMaterialInstanceDynamic* PaintMid = Cast<UMaterialInstanceDynamic>(Paint)) Paint = PaintMid->Parent;
+		UMaterialInstanceDynamic* VM = Paint ? Visor->CreateDynamicMaterialInstance(0, Paint) : nullptr;
+		if (VM)
+		{
+			// plain maps (no scuffs or stamped detail from the facemask's atlas): smooth, non-metal, glossy
+			static UTexture* WhiteTex = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
+			static UTexture* BlackTex = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineResources/Black.Black"));
+			static UTexture* Flat = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineMaterials/FlatNormal.FlatNormal"));
+			if (WhiteTex) VM->SetTextureParameterValue(TEXT("AOTex"), WhiteTex);
+			if (BlackTex) { VM->SetTextureParameterValue(TEXT("MetallicTex"), BlackTex); VM->SetTextureParameterValue(TEXT("BaseColorTex"), BlackTex); }
+			if (Flat) VM->SetTextureParameterValue(TEXT("NormalTex"), Flat);
+			VM->SetVectorParameterValue(TEXT("TeamColour"), FLinearColor(0.006f, 0.007f, 0.01f));
+			VM->SetScalarParameterValue(TEXT("Roughness"), 0.06f);
+		}
+		Visor->SetVisibility(true);
+	}
+}
+
 bool AFootballPlayerVisual::PreviewTeamKit(const FString& TeamId, int32 Set, int32 Number, const FString& Name)
 {
 	for (const FFootballTeamInfo& T : FootballTeams::All())
@@ -443,6 +517,7 @@ bool AFootballPlayerVisual::PreviewTeamKit(const FString& TeamId, int32 Set, int
 		SetUniform(K.Jersey, K.Pants, Number, K.Shell, K.HelmetStripe, K.bLogo ? T.Logo : -1);
 		SetKit(K, T.Logo);
 		SetLettering(K.Font, K.Outline, K.Outline, K.bOutline ? 1 : 0, Name, FLinearColor(K.Nameplate.R, K.Nameplate.G, K.Nameplate.B, K.bNameplate ? 1.f : 0.f));
+		SetGear((Set == 1 ? 1000 : 0) + Number, K);
 		return true;
 	}
 	return false;
