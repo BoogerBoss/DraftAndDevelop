@@ -37,7 +37,7 @@ void standings_blocks(const GameSession& s, Page& p, bool compact)
             std::stable_sort(rows.begin(), rows.end(), [](const TeamRecord* a, const TeamRecord* b) { return a->divRank && b->divRank ? a->divRank < b->divRank : a->pct() > b->pct(); });
             for (const TeamRecord* r : rows) {
                 const bool mine = r->teamId == me;
-                std::vector<Cell> row{cell(team_name(w, r->teamId), mine ? Tone::Accent : Tone::Plain, mine), cell(fmt("%d-%d-%d", r->w, r->l, r->t)), cell(fmt("%.3f", r->pct()))};
+                std::vector<Cell> row{team_cell(w, r->teamId, "", mine ? Tone::Accent : Tone::Plain, mine), cell(fmt("%d-%d-%d", r->w, r->l, r->t)), cell(fmt("%.3f", r->pct()))};
                 if (!compact) {
                     row.push_back(cell(std::to_string(r->pf)));
                     row.push_back(cell(std::to_string(r->pa)));
@@ -123,6 +123,12 @@ std::string team_bar(const GameSession& s, Page& p, const PageArgs& a)
     }
     const std::size_t n = ts.size();
     const std::string prev = ts[(i + n - 1) % n].id, next = ts[(i + 1) % n].id;
+    Block badge = table_block("", {col("")}); // M7: the team's logo and name above the picker
+    badge.header = false;
+    Cell tc = team_cell(w, team, "", Tone::Plain, true);
+    badge.rows.push_back({tc});
+    badge.rowHeight = 40;
+    p.blocks.push_back(badge);
     p.blocks.push_back(buttons_block({{"<", "arg:team=" + prev}, {team_name(w, team), "", true}, {">", "arg:team=" + next}, {"Yours", "arg:team=", team == s.team()}}));
     p.face = {{"Previous team", "arg:team=" + prev}, {"Next team", "arg:team=" + next}};
     return team;
@@ -212,8 +218,8 @@ void schedule(const GameSession& s, Page& p, const PageArgs& a)
         const Tone tn = ours ? Tone::Accent : Tone::Plain;
         Cell box;
         if (r && s.engine().box(g.id)) box.buttons = {{"Box score", "arg:box=" + g.id}};
-        std::vector<Cell> row{cell(team_name(w, g.away), tn, ours), cell(r ? std::to_string(r->awayScore) : "", tn, r && r->awayScore > r->homeScore),
-                              cell("at " + team_name(w, g.home), tn, ours), cell(r ? std::to_string(r->homeScore) : "", tn, r && r->homeScore > r->awayScore), box};
+        std::vector<Cell> row{team_cell(w, g.away, "", tn, ours), cell(r ? std::to_string(r->awayScore) : "", tn, r && r->awayScore > r->homeScore),
+                              team_cell(w, g.home, "at ", tn, ours), cell(r ? std::to_string(r->homeScore) : "", tn, r && r->homeScore > r->awayScore), box};
         for (auto& c : row) c.mark = ours;
         t.rows.push_back(row);
     }
@@ -381,7 +387,7 @@ void team_stats(const GameSession& s, Page& p, const PageArgs& a)
     const int nTeams = static_cast<int>(rows.size());
     for (const auto& [team, x] : rows) {
         const bool ours = team == s.team();
-        std::vector<Cell> row{cell(team_name(w, team), ours ? Tone::Accent : Tone::Plain, ours), cell(x.t ? fmt("%d-%d-%d", x.w, x.l, x.t) : fmt("%d-%d", x.w, x.l))};
+        std::vector<Cell> row{team_cell(w, team, "", ours ? Tone::Accent : Tone::Plain, ours), cell(x.t ? fmt("%d-%d-%d", x.w, x.l, x.t) : fmt("%d-%d", x.w, x.l))};
         for (int c = 0; c < nc; ++c) {
             const int r = rank[team][static_cast<std::size_t>(c)];
             Cell v = cell(fmt(cols[c].f, cols[c].v(x)), Tone::Plain, c == sortBy);
@@ -530,7 +536,7 @@ void box_scores(const GameSession& s, Page& p, const PageArgs& a)
         const Tone tn = ours ? Tone::Accent : Tone::Plain;
         Cell box;
         box.buttons = {{"Box score", "arg:box=" + id}};
-        std::vector<Cell> row{cell(team_name(w, b.away), tn, ours), cell(std::to_string(b.score[1]), tn, b.score[1] > b.score[0]), cell("at " + team_name(w, b.home), tn, ours),
+        std::vector<Cell> row{team_cell(w, b.away, "", tn, ours), cell(std::to_string(b.score[1]), tn, b.score[1] > b.score[0]), team_cell(w, b.home, "at ", tn, ours),
                               cell(std::to_string(b.score[0]), tn, b.score[0] > b.score[1]), box};
         for (auto& c : row) c.mark = ours;
         t.rows.push_back(row);
@@ -710,7 +716,7 @@ void leaderboards(const GameSession& s, Page& p, const PageArgs& a)
         const HubRow& r = rows[i];
         const bool ours = r.team == s.team();
         std::vector<Cell> row{cell(r.qualified ? std::to_string(++place) : "-", Tone::Muted),
-                              m.team ? cell(team_name(w, r.team), ours ? Tone::Accent : Tone::Plain, ours) : player_cell(w, r.id, true),
+                              m.team ? team_cell(w, r.team, "", ours ? Tone::Accent : Tone::Plain, ours) : player_cell(w, r.id, true),
                               cell(r.team, ours ? Tone::Accent : Tone::Muted), cell(r.group, Tone::Muted), cell(an_format(m, r.value), r.qualified ? Tone::Plain : Tone::Muted),
                               pct_cell(r.pct, m.better == "style"), cell(fmt("%.0f / %.0f", r.sample, m.threshold), r.qualified ? Tone::Muted : Tone::Bad)};
         for (auto& c : row) c.mark = ours;
@@ -746,7 +752,7 @@ void tidbits(const GameSession& s, Page& p, const PageArgs& a)
         const bool isTeam = x->subject.rfind("team:", 0) == 0;
         t.rows.push_back({cell(fmt("%d wk %d", x->season, x->week), Tone::Muted), cell(x->tag, Tone::Accent),
                           cell(x->where == "writer" ? "The writer" : x->where == "opponent" ? "Opponent rpt" : x->where == "practice" ? "Practice rpt" : "Your director", Tone::Muted),
-                          isTeam ? cell(team_name(w, x->subject.substr(5))) : player_cell(w, x->subject, true), cell(x->text)});
+                          isTeam ? team_cell(w, x->subject.substr(5)) : player_cell(w, x->subject, true), cell(x->text)});
     }
     p.blocks.push_back(t);
 }

@@ -62,6 +62,7 @@ std::vector<Todo> section_todos(const GameSession& s, const std::string& section
 
 struct Shell {
     std::string teamId, teamName, primary; // the badge: "CLE", "Cleveland Iron", "#A23B2C"
+    std::string logo;                      // M7: the badge's logo (logo.h's key)
     std::string standing;                  // "4-4  ·  1st in the Capital"
     std::string dateLine;                  // "Mon Nov 1 2027  ·  Regular"
     std::string nextLine;                  // "Sun Nov 7: game day vs Chicago Blizzard · 6 days"
@@ -79,6 +80,7 @@ Shell shell(const GameSession& s);
 struct MatchSide {
     std::string id, name, record, divPlace; // "CLE", "Cleveland Iron", "4-4", "1st"
     std::string primary;                    // the team's colour, "#A23B2C"
+    std::string logo;                       // M7: its logo (logo.h's key)
 };
 struct Matchup {
     bool hasGame = false;
@@ -226,6 +228,7 @@ struct TeamRow {
     int rank = 0;
     bool mine = false;
     bool inHunt = false; // below the playoff line
+    std::string logo;    // M7: its logo (logo.h's key)
 };
 struct BarRow {
     std::string label, value;

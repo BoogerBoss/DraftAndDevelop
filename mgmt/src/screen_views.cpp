@@ -3,6 +3,7 @@
 // same numbers; the wording is the prototype's.
 
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/logo.h"
 #include "footballmgmt/screen_views.h"
 
 #include <algorithm>
@@ -149,6 +150,7 @@ Shell shell(const GameSession& s)
     v.teamId = me;
     v.teamName = t.fullName;
     v.primary = t.primary;
+    v.logo = logo_key(w, me);
     const Standings table = s.standings_now(); // kept: of() points into it
     const TeamRecord& r = table.of(me);
     v.standing = r.record() + "  ·  " + ordinal(r.divRank) + " in the " + w.L.division(t.divisionId).name;
@@ -247,7 +249,7 @@ HomeWeek home_week(const GameSession& s)
         const Standings st = s.standings_now();
         auto side = [&](const std::string& t) {
             const TeamRecord& r = st.of(t);
-            return MatchSide{t, team_name(w, t), r.record(), ordinal(r.divRank), w.L.team(t).primary};
+            return MatchSide{t, team_name(w, t), r.record(), ordinal(r.divRank), w.L.team(t).primary, logo_key(w, t)};
         };
         m.hasGame = true;
         m.week = ng.week;
@@ -631,10 +633,10 @@ LeagueOverview league_overview(const GameSession& s)
     int n = 0;
     for (const TeamRecord* r : confRows) {
         if (++n > 11) break;
-        v.playoff.push_back({r->teamId, team_name(w, r->teamId), r->record(), r->seed ? fmt("%d", r->seed) : "", n, r->teamId == me, n >= 8});
+        v.playoff.push_back({r->teamId, team_name(w, r->teamId), r->record(), r->seed ? fmt("%d", r->seed) : "", n, r->teamId == me, n >= 8, logo_key(w, r->teamId)});
     }
     for (std::size_t i = 0; i < all.size(); ++i)
-        v.power.push_back({all[i]->teamId, team_name(w, all[i]->teamId), all[i]->record(), fmt("%+d", all[i]->pf - all[i]->pa), static_cast<int>(i) + 1, all[i]->teamId == me, false});
+        v.power.push_back({all[i]->teamId, team_name(w, all[i]->teamId), all[i]->record(), fmt("%+d", all[i]->pf - all[i]->pa), static_cast<int>(i) + 1, all[i]->teamId == me, false, logo_key(w, all[i]->teamId)});
     std::vector<const TeamRecord*> o = all;
     auto ppg = [](const TeamRecord* r) { const int g = r->w + r->l + r->t; return g ? r->pf / static_cast<double>(g) : 0.0; };
     std::stable_sort(o.begin(), o.end(), [&](const TeamRecord* a, const TeamRecord* b) { return ppg(a) > ppg(b); });

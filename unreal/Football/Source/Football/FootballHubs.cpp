@@ -17,6 +17,7 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
+#include "FootballPages.h"
 #include "FootballUIStyle.h"
 
 using namespace FootballUI;
@@ -363,7 +364,16 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 		auto Side = [](const ui::MatchSide& S, bool bLeft) -> TSharedRef<SWidget> {
 			const EHorizontalAlignment A = bLeft ? HAlign_Left : HAlign_Right;
 			return SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(A)[Label(S.id, 54, EWeight::Bold)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(A)
+				[
+					// M7: the team's logo beside its abbreviation (inside, toward the middle)
+					bLeft ? StaticCastSharedRef<SWidget>(SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(S.id, 54, EWeight::Bold)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14, 0, 0, 0)[FootballPages::Logo(S.logo, 60)])
+					: StaticCastSharedRef<SWidget>(SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 14, 0)[FootballPages::Logo(S.logo, 60)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(S.id, 54, EWeight::Bold)])
+				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(A).Padding(0, 2, 0, 0)[Label(S.name, 15, EWeight::Semi)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(A).Padding(0, 4, 0, 0)[Label(S.record + "  ·  " + S.divPlace + " in division", 13, EWeight::Regular, Muted)];
 		};
