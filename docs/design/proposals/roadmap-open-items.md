@@ -64,7 +64,23 @@ behalf in an undelegated area, a pop-up shows what the staff would do and offers
 2. full delegation of that area;
 3. leaving it to you.
 
-Not built yet. Today these act for your club without a pop-up first. Each should go through it:
+**Progress (bb554d6, mgmt/m3):** the framework is built (mgmt/src/staff_moves.cpp; a pop-up card in the proto and
+Unreal; Go to game day / Sim / Watch stop at pop-ups). These go through it now:
+- the cut-down (a wall);
+- roster room over 90/53 (a wall). Unsigned draft picks count toward the 90, as in the NFL, so the room is asked
+  for, never taken.
+- cap compliance (a wall);
+- fifth-year and team options (they lapse if left);
+- the camp staff seat (a wall);
+- your draft picks on the clock (a wall);
+- the waiver-claim and engine releases for room (an ask);
+- trade offers and cover calls lapse instead of the staff deciding;
+- a discipline card holds game day;
+- depth holes get a one-time head-coach cover.
+
+The rest of the list below and the code sweep are in progress.
+
+Originally (before bb554d6) these acted for your club without a pop-up first. Each should go through it:
 - **Silent, a log line after:**
   - the cut-down cuts past 53;
   - fifth-year and team options at their deadline;
