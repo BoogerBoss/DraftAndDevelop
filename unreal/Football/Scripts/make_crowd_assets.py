@@ -10,7 +10,7 @@ Then headless:        UnrealEditor-Cmd.exe Football.uproject -run=pythonscript -
                                                 when it changed (HomeT / AwayT, game seconds)
 /Game/Art/Stadium/Crowd/M_Fan                   plays each fan's clip from the bake in the vertex shader
 
-Per-instance data (7 floats, FootballField's crowd): 0 side (0 home, 1 away), 1 a random number (which clip a mood gives
+Per-instance data (7 floats, FootballField's crowd): 0 side (0 home, 1 away, 2 neither: always calm - v2 step 4's sideline crew; 0.25 / 1.25 a side's sideline people, who never leave), 1 a random number (which clip a mood gives
 this fan, skin and trouser colour, cap or not, speed), 2 the fan's phase (its loop's start, and how late a change reaches
 it), 3 standing section (1: stands when calm), 4-6 shirt colour (linear).
 Which clip a mood gives: -1 groan (6 in 10) or sit; 0 sit (standing section: stand); 1 clap (65 in 100, sitting or
@@ -83,7 +83,7 @@ if eal.does_asset_exist(mpc_path):
     eal.delete_asset(mpc_path)
 mpc = at.create_asset("MPC_Crowd", DIR, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
 params = []
-for n in ("HomeMood", "HomePrev", "HomeT", "AwayMood", "AwayPrev", "AwayT"):
+for n in ("HomeMood", "HomePrev", "HomeT", "AwayMood", "AwayPrev", "AwayT", "HomeLeave", "AwayLeave", "Flash"):  # (v2 step 6: leave, flash)
     p = unreal.CollectionScalarParameter()
     p.set_editor_property("parameter_name", n)
     p.set_editor_property("default_value", 0.0)
@@ -123,8 +123,8 @@ struct FanFns
 };
 FanFns F;
 const float side = CD0, r = CD1, phase = CD2, st = CD3;
-const float mood = side < 0.5 ? HM : AM;
-const float prev = side < 0.5 ? HP : AP;
+const float mood = side > 1.5 ? 0.0 : side < 0.5 ? HM : AM;
+const float prev = side > 1.5 ? 0.0 : side < 0.5 ? HP : AP;
 const float t0 = side < 0.5 ? HT : AT;
 const float w = saturate((T - t0 - phase * 0.35) / 0.45);
 const float speed = 0.9 + 0.2 * frac(r * 7.13);
@@ -153,13 +153,15 @@ col = lerp(col, shirt, VC.r);
 col = lerp(col, skin, VC.g);
 col = lerp(col, cap, VC.b);
 Col = col;
+// (v2 step 6) A blowout: the losing side's leavers (that side's share, HL / AL) gone - sunk into the concrete.
+if (frac(side) < 0.1 && frac(r * 11.3) < (side > 1.5 ? 0.0 : side < 0.5 ? HL : AL)) P += float3(0.0, 0.0, -400.0); // (side 0.25 / 1.25: the sideline's, who stay)
 return P;
 """ % {"fr": FR, "rows": ROWS, **{f"d{i}": DUR[i] for i in range(7)}}
 
 cust = node(unreal.MaterialExpressionCustom, -700, 0)
 cust.set_editor_property("code", CODE)
 cust.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-names = ["UV", "VC", "T", "HM", "HP", "HT", "AM", "AP", "AT", "PosTex", "NrmTex"] + [f"CD{i}" for i in range(7)]
+names = ["UV", "VC", "T", "HM", "HP", "HT", "AM", "AP", "AT", "PosTex", "NrmTex"] + [f"CD{i}" for i in range(7)] + ["HL", "AL"]
 ins = []
 for n in names:
     ci = unreal.CustomInput()
@@ -182,8 +184,8 @@ mel.connect_material_expressions(vc, "", cust, "VC")
 tm = node(unreal.MaterialExpressionTime, -1100, -100)
 mel.connect_material_expressions(tm, "", cust, "T")
 y = 0
-for n in ("HM", "HP", "HT", "AM", "AP", "AT"):
-    full = {"HM": "HomeMood", "HP": "HomePrev", "HT": "HomeT", "AM": "AwayMood", "AP": "AwayPrev", "AT": "AwayT"}[n]
+for n in ("HM", "HP", "HT", "AM", "AP", "AT", "HL", "AL"):
+    full = {"HM": "HomeMood", "HP": "HomePrev", "HT": "HomeT", "AM": "AwayMood", "AP": "AwayPrev", "AT": "AwayT", "HL": "HomeLeave", "AL": "AwayLeave"}[n]
     cp = node(unreal.MaterialExpressionCollectionParameter, -1100, y)
     cp.set_editor_property("collection", mpc)
     cp.set_editor_property("parameter_name", full)

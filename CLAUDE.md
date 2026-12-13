@@ -156,9 +156,15 @@ Unreal (engine at `D:\UE_5.8`; close the editor first, Live Coding blocks builds
   Crowd (step 4, `FootballCrowd.cpp`; fans by Blender `art/stadium/crowd/make_fans.py`, then headless `Scripts/make_crowd_assets.py`):
   `-FootballOldCrowd` the box fans, `-FootballCrowdSeat=<cm>` (default 55; 43 = about 60k fans), `-FootballCrowdFill=<0..1>`,
   `-FootballCrowdStill` (no animation), `-FootballCrowdMood=H,A|cycle` (force each side's mood: -1 dismay .. 2 wild),
-  `-FootballCrowdCam=side|away|end|press|tunnel` (close on the lower deck, the press box, the tunnel, for review).
+  `-FootballCrowdCam=side|away|end|press|tunnel|sky|skyend|outside` (close on the lower deck, the press box, the tunnel; sky / skyend: high over a rim, out at the skyline; outside: the bowl from 300 m off).
   Bowl (step 5, in `FootballField.cpp`): three decks, curved rake, seats, suites, ribbon boards, press box, tunnel;
-  `-FootballOldBowl` the two straight decks as before.
+  `-FootballOldBowl` the two straight decks as before; portals and aisle rails. Each team's ground (step 6): `data/stadiums/<slot>.json`
+  (README there) with roof, surface and capacity from `league/teams.json`; `-FootballHome=<slot> -FootballAway=<slot>` in watch
+  games, `-FootballStadium=<slot>|plain`, `-FootballRoof=open|closed`; the midfield logo's and the turf names' materials by headless `Scripts/make_field_logo.py` (names atlas:
+  `py art/stadium/make_field_names.py`); a franchise game's crowd is its gate (`FrontMatch::fill`), `-FootballCrowdFill=` overrides.
+- Stadium v2 (`docs/design/stadium-plan.md`, its v2 section): the city's materials (`M_Building`, `M_Traffic`) by headless
+  `Scripts/make_city_materials.py`; review set `py unreal/Football/Scripts/stadium_set.py <out dir> [--shots] [--stats] [--only a,b]`
+  (the same 14 stills and frame times before and after a change; the before is in `docs/reports/stadium/v2/before/`). Video boards (v2 step 3): `-FootballBoardCard=<WORD>[,away|replay]` forces a card (`_` for a space). Weather (v2 step 5, `FootballWeather.cpp`; `M_Precip` by headless `Scripts/make_weather_materials.py`): rolled per game from the ground's `climate`, `-FootballWeather=auto|clear|rain|snow|fog`; `-FootballLight=sunset` (day into night over the game; `-FootballSunsetAt=<0..1>` holds it). Crowd v3 (step 6; `M_Flag`, `M_Flash`, MPC leave/flash by headless `Scripts/make_crowd_v3.py`): `-FootballCrowdLeave=H,A` forces each side's share gone home. Turf v2 (step 7; `M_Turf` snow and `M_FieldName` outline by headless `Scripts/make_turf_v2.py`): wear builds over the game and rain / snow lie on it unless `-FootballWear=` / `-FootballWet=` fix them; `-FootballCrowdCam=endzone` looks down into an end zone. Team identity (step 8): each stadium file's `seats` list + `seatPattern`, `roofStyle`, `banners`, `ringOfHonour` (README there); `-FootballCrowdCam=ring` faces the ring of honour.
 - Gameplay camera sits behind the quarterback; stick input is camera-relative.
 - Editor Python scripts run headless with `UnrealEditor-Cmd.exe <uproject> -run=pythonscript -script=<path>`.
 

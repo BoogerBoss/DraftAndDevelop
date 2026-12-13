@@ -1,0 +1,45 @@
+{
+  // The MIN uniforms (jersey v2 step 4, invented): pine green and birch tan, a lumberjack's plaid-red accent.
+  // Format: data/uniforms/README.md.
+  "slot": "MIN",
+  "font": "serif",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "double", "colour": "secondary", "colour2": "white"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "double", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#8B2E2E",
+    "numbers": "secondary",
+    "outline": "black",
+    "pants": "secondary",
+    "pantsStripe": "none",
+    "socks": "#8B2E2E",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "none", "stripeColour": "secondary", "logo": true, "finish": "matte"}
+  }
+}

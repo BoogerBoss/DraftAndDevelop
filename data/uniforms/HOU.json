@@ -1,0 +1,45 @@
+{
+  // The HOU uniforms (jersey v2 step 4, invented): oil black with a teal sheen.
+  // Format: data/uniforms/README.md.
+  "slot": "HOU",
+  "font": "modern",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "fade", "colour": "secondary", "colour2": "white"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "chrome"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "fade", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "chrome"}
+  },
+  "alternate": {
+    "jersey": "secondary",
+    "numbers": "primary",
+    "outline": "white",
+    "pants": "primary",
+    "pantsStripe": "none",
+    "socks": "secondary",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "primary", "colour2": "primary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "primary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  }
+}

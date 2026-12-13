@@ -1,0 +1,45 @@
+{
+  // The DAL uniforms (jersey v2 step 4, invented): midnight navy at home (the dark set), saddle tan pants.
+  // Format: data/uniforms/README.md.
+  "slot": "DAL",
+  "font": "block",
+  "home": {
+    "jersey": "secondary",
+    "numbers": "white",
+    "outline": "primary",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "secondary",
+    "sockStripe": "primary",
+    "sleeves": {"style": "double", "colour": "primary", "colour2": "white"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "double", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "secondary",
+    "outline": "primary",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "secondary",
+    "sockStripe": "primary",
+    "sleeves": {"style": "double", "colour": "secondary", "colour2": "primary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "double", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "white",
+    "pantsStripe": "none",
+    "socks": "secondary",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "white", "facemask": "secondary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  }
+}

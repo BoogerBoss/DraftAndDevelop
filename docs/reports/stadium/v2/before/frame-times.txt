@@ -1,0 +1,8 @@
+plain_day       pass 1: preset day, 3299 frames: frame 7.58 ms (p95 8.60, 132 fps), game 4.57, render 7.55, GPU 7.08 ms
+NY_day          pass 1: preset day, 3090 frames: frame 8.09 ms (p95 9.11, 124 fps), game 4.75, render 8.06, GPU 7.58 ms
+BOS_night       pass 1: preset night, 3065 frames: frame 8.16 ms (p95 8.99, 123 fps), game 4.66, render 8.13, GPU 7.70 ms
+BOS_night_wide  pass 1: preset night, 2234 frames: frame 11.20 ms (p95 11.93, 89 fps), game 4.65, render 11.18, GPU 10.74 ms
+plain_day       pass 2: preset day, 3243 frames: frame 7.71 ms (p95 8.75, 130 fps), game 4.64, render 7.69, GPU 7.20 ms
+NY_day          pass 2: preset day, 3059 frames: frame 8.17 ms (p95 9.17, 122 fps), game 4.62, render 8.15, GPU 7.66 ms
+BOS_night       pass 2: preset night, 2960 frames: frame 8.45 ms (p95 9.71, 118 fps), game 5.97, render 7.08, GPU 7.73 ms
+BOS_night_wide  pass 2: preset night, 2273 frames: frame 11.00 ms (p95 11.71, 91 fps), game 7.02, render 10.95, GPU 10.52 ms

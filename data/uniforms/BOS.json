@@ -1,0 +1,45 @@
+{
+  // The BOS uniforms (jersey v2 step 4, invented): brick red and cream, colonial piping.
+  // Format: data/uniforms/README.md.
+  "slot": "BOS",
+  "font": "serif",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "none",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "triple", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "#9A9EA2", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "secondary",
+    "numbers": "primary",
+    "outline": "none",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "secondary",
+    "sockStripe": "primary",
+    "sleeves": {"style": "triple", "colour": "primary", "colour2": "primary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "#9A9EA2", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#5A1F17",
+    "numbers": "secondary",
+    "outline": "primary",
+    "pants": "secondary",
+    "pantsStripe": "none",
+    "socks": "#5A1F17",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "#5A1F17", "facemask": "secondary", "stripe": "none", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  }
+}

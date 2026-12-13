@@ -24,6 +24,7 @@
 
 #include "footballmgmt/dates.h"
 #include "footballmgmt/fan_voice.h"
+#include "footballmgmt/business.h"
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/league.h"
 #include "footballmgmt/posts.h"
@@ -86,12 +87,13 @@ struct Front::Impl {
 
     // SimEngine::human, on the worker thread inside a Continue: hand the match out and wait for the engine.
     SimBoxScore hand_over(const SimMatch& sm, const std::string& me, const std::string& title, fcall::BoothInfo booth = {},
-                          std::string line = {}, double vig = 0, std::shared_ptr<std::vector<std::string>> said = nullptr)
+                          std::string line = {}, double vig = 0, std::shared_ptr<std::vector<std::string>> said = nullptr, double fill = -1)
     {
         auto fm = std::make_shared<FrontMatch>();
         fm->line = std::move(line); // #126
         fm->linesOn = !fm->line.empty();
         fm->vig = vig;
+        fm->fill = fill;
         fm->booth = std::move(booth);
         fm->setup = sm.setup;
         fm->you = sm.request.home == me ? 0 : 1;
@@ -791,7 +793,10 @@ void Front::play_game(bool handChartToHeadCoach)
             auto said = std::make_shared<std::vector<std::string>>();
             fcall::BoothInfo booth = booth_snapshot(s.w(), m, &s.engine(), said);
             const GameLine* gl = game_line(s.w(), m.request.id); // #126: the closing line (set before kick-off)
-            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), gl ? line_text(s.w(), *gl) : std::string(), odds_vig(s.w()), said);
+            // The stands (stadium plan): the business model's gate for this game, on a ground that has one.
+            double fill = -1;
+            if (business_layer(s.w()) != "off" && (!m.request.neutral)) fill = home_game_quote(s.w(), m.request.home, m.request.away, m.request.playoff).fill;
+            SimBoxScore box = p_->hand_over(m, me, title, std::move(booth), gl ? line_text(s.w(), *gl) : std::string(), odds_vig(s.w()), said, fill);
             apply_booth_said(s.w(), *said);
             return box;
         };

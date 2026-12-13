@@ -35,6 +35,32 @@ Nothing in the repo was changed.
 > -X end, lit inside. Legs and a catwalk under the end-zone video boards. The upper rim is about 3.3 m higher and
 > as far back as before. `-FootballOldBowl` builds the two straight decks as before; `-FootballCrowdCam=press|tunnel`
 > for review. Not yet: vomitories, stair rails, roof, seat colours per team (step 6 data).
+> **Step 6 (2026-12-12):** each team's ground from data. `data/stadiums/<slot>.json` (32 files, format in its README) holds
+> the look: two or three decks, suites or none, seat colours (a team colour, a hex, or mixed), the facade, the end zones
+> (each team's colour as before, or both the home colour; the names, or the city in one end and the name in the other),
+> the home logo or name at midfield (`M_FieldLogo`, `Scripts/make_field_logo.py`, from the helmet logo atlas), the video
+> board (both ends, one end, or four faces hung over midfield; its width), the lights (rims, towers or both), what's
+> around it (city, trees, hills, mountains, water, desert, plain) and the crowd (the visitors' share, how loud, which
+> ends stand). Roof, surface and capacity stay in `league/teams.json`, which management reads: the surface sets the turf,
+> the capacity the number of rows (the bowl adds upper and lower rows until its seats reach it: 58,000 to 82,500), the
+> roof is built - a canopy over the upper deck with the lights under its front edge, a dome's lid, a retractable's rails
+> and panels (shut, or parked open over the ends) - and under a shut roof the game uses an indoor light preset (banks
+> at full, no sun). `FootballStadiums.cpp` reads it; the game director, the menu backdrop and Play Now use the home
+> team's ground. A team without a file, and `-FootballOldBowl`, get the plain ground (step 5's). Switches:
+> `-FootballStadium=<slot>|plain`, `-FootballRoof=open|closed`, `-FootballHome=<slot> -FootballAway=<slot>` (watch games).
+> **Bowl extras (2026-12-12):** vomitories - a portal in the middle of every other section on the straights, six rows
+> deep in the lower deck's middle and four in the upper deck's front, a dark mouth to the field and a rail round the top
+> (24 in the plain ground); a handrail up the middle of every aisle with a post every fourth row. Fixed: the corner
+> aisles drifted from row to row (the spacing's phase); they now run straight up the slope as step 5 meant.
+> **Leftovers (2026-12-12):** the press box's strip reads by day (a brighter strip under its eave and a lit ceiling behind
+> the glass); a city or waterfront ground's towers have lit windows at dusk and night (a third of each floor's quarters);
+> the end-zone and midfield names are paint on the turf from one atlas of every team name and city
+> (`art/stadium/make_field_names.py` -> `T_FieldNames`, index `data/stadiums/field-names.json`; `M_FieldName` by
+> `Scripts/make_field_logo.py`; a name not in it stays text); and a game played from the franchise fills the stands from
+> management's gate for it (`home_game_quote`, the business model's price and demand before the game): a sellout looks as
+> before (88% of seats with a fan in them), fewer sold leaves the upper deck emptiest (each deck's share of the shortfall:
+> lower and club 0.4, upper 1.6). Not built: the upper-deck impostors (not needed: New York's 73,000 fans run at 7.9 ms),
+> a crowned field.
 
 ## The answer
 
@@ -162,6 +188,72 @@ Things to check before building:
 - Frame time with 60k fans: test step 4 with the impostor fallback ready.
 - The stadium is moved to follow each snap (`PlaceStadium`), so baked lighting is out; everything above is dynamic.
 - Fab assets cost money and need a licence check: nothing should be bought without Rob's yes.
+
+## Stadium v2 (2026-12-12)
+
+Rob asked for a v2 that upgrades what's there rather than polishing it: eight steps in order, a commit after each, the
+current stadium filmed first as the before (`docs/reports/stadium/v2/before/`, by `unreal/Football/Scripts/stadium_set.py`:
+the same 14 stills and frame times again at the end as the after). Shader Model 5, no ray tracing, nothing bought.
+
+1. **Real skyline (done).** One building material (`M_Building`, `Scripts/make_city_materials.py`): walls in a colour with a
+   window grid on every face, glass by day, a share of windows lit at dusk and night (brighter with distance so a far
+   skyline still reads), worked out in each building's own space so they stay put as the stadium slides and turns. A street
+   grid out past downtown (140 m blocks, 18 m streets) with street lights and moving traffic at dusk and night
+   (`M_Traffic`), a parking plaza with parked cars round the bowl, blocks built up by distance from a downtown (setbacks,
+   roof boxes, masts with red lights), parks, lower towers out to the haze. Each city's shape is data (`skyline` in
+   `data/stadiums/<slot>.json`: tallest tower, density, downtown's bearing and distance), downtowns near enough (700-1,100 m)
+   to show over the rim. Two old bugs fixed on the way: the land under a city was 8 km and a single box (made 8 km plus a
+   frame of tiles to 30 km: one 60 km box ruins the depth near the camera), and a waterfront's water lay under the land.
+2. **Stadium structure (done).** The outside: a skin of concourse glass from the ground to the rim (the building material's
+   curtain wall: dark glass by day, softly lit at dusk and night), piers every 9 m and a floor band at each concourse level
+   standing proud of it, a spiral ramp at each corner up to the main concourse with a bridge across; open grounds get a lip
+   over the top rows and a fascia. The rim light banks (which stood 3-6 m outside the back wall with nothing under them) on six
+   steel columns from the ground, a lattice of braces and struts back to the wall's top. `-FootballCrowdCam=outside` looks
+   at it from 300 m off. (A dome's outside stays dark: under its roof the game uses the indoor light, no sun.)
+3. **Live video boards (done).** The main board between plays: both teams in their colours with scores, timeouts left and the
+   ball; the period and clock, the down and distance on a bar in the offense's colour, and where the ball is. A home moment
+   (touchdown, field goal, extra point, interception, fumble, sack, first down) takes the main board and the ribbons over: the
+   team's colour, bars sweeping across, a strobe for the first second and a half, chase lights round the edge, the word
+   sliding in, then the new score. The away team's score gets a plain card (the home boards don't cheer for them); its other
+   moments none. A replay shows the replay card: a blinking red dot, the moment or the gain, a running tape bar. The cards
+   animate at 15 frames a second; the scoreboard redraws only when it changes. `-FootballBoardCard=<WORD>[,away|replay]`.
+4. **Sideline life (done).** From the crowd's people (`M_Fan`; its side 2 is new: always calm, for the crew): on each team area
+   30 players standing at the front of the mat (thickest round midfield) and 16 on the benches, in the team's jersey colour,
+   and six coaches on the front edge; the home cheerleaders, two rows of six near each end on both sidelines; three camera
+   operators behind each end line. The players and cheerleaders react with their side's crowd mood (a home touchdown: the
+   home bench jumps). Each snap the chain crew on the visitors' sideline (the rear rod 10 yards short of the line to gain, the
+   forward rod at it, the chain on the ground between, the down box at the ball with its number; goal to go: the box only) and
+   two sideline camera operators either side of the ball (`FootballField::SpawnChains`).
+5. **Weather and sky (done).** Each game at an open ground rolls its weather from the city's climate (`climate` in
+   data/stadiums, README there for the chances) on the game's seed; a shut roof: always clear. Rain and snow fall round the
+   camera (three shells of streaks or wobbling flakes, `M_Precip`); under them the sun goes behind cloud (soft shadows, the
+   fog thicker and grey). Fog: the far stands fade. Haze: volumetric fog whenever the banks carry the field outdoors (dusk,
+   night) or the weather's in, so the banks glow through it. `-FootballLight=sunset`: late-afternoon sun at kickoff, dusk a
+   quarter in, night by the third quarter, the city and bowl windows and the fixtures brightening as it falls. Presentation
+   only: the sim plays the same in any weather.
+6. **Crowd v3 (done; no student section: this is the pros).** Every play gets a reaction: a turnover or a sack sets the
+   defence's fans off (the others in dismay), a first down or a third- or fourth-down stop gets its side up and clapping, on
+   top of the touchdowns and big gains. About one fan in 70 holds up a sign (mostly white with a line of writing; some in the
+   side's colour), flags wave on poles in the standing sections and here and there (`M_Flag`), and at night phones flash in
+   the stands, a burst on a big moment (`M_Flash`). A thin house empties as a real one does: the upper deck first, the ends
+   before the sidelines, whole sections emptier than their neighbours, so a losing team's empty seats come in patches. A
+   blowout sends the losing side's fans home: from 17 points down, half of them gone at 31, a fifth of that through the third
+   quarter, the rest across the fourth; visiting fans leave at 0.6 the rate; the sideline people stay. (Fixes: the fans now
+   react with `-nosound`, and `-FootballCrowdMood=H,A` reads past its comma.)
+7. **Turf v2 (done).** The end zone and midfield names are painted with a dark outline round the letters (`M_FieldName`:
+   the mask widened by 6 texels of its atlas, kept inside the name's own cell). The turf wears as the game goes: under half
+   the wear at kickoff, half as much again as the old fixed amount by the final gun, between the hashes, in the goal mouths and
+   before the benches. Rain soaks in over the game (darker and shinier); snow lies white over the field and the end zones,
+   trampled through to the grass where it wears (so the middle of the field shows more as the game goes) and swept off the
+   lines so the yard lines and numbers still read. `-FootballWear=` / `-FootballWet=` still fix them for the whole game.
+   (Fix: the names were drawn with the texture across the plane the wrong way round, as streaks; they now read from the
+   field of play.) Not done: snow on the apron outside the turf box stays green.
+8. **Team identity (done).** Each team's stadium file now says more about the club. Seats in several colours get a pattern:
+   scattered, a colour a deck, the sections taking turns, or rows fading up each deck (13 grounds have one). A roof has a
+   style: grey steel, white fabric, glass panels on a close grid of trusses, or steel in the team's colour. The club's title
+   years hang as banners at the tunnel end, under the roof's front edge or on posts along the rim, and a ring of honour (four
+   to eight names and numbers, fewer at the young clubs) runs along the upper deck's front on the side the main camera
+   faces. The banners and names are fictional dressing; the league's own history (management) doesn't feed them yet.
 
 ## Sources
 

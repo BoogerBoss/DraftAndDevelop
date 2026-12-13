@@ -265,6 +265,7 @@ void AFootballTackleDirector::HandleCapture(float RealDelta)
 	if (GifFramesTaken < GifFrames)
 	{
 		FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%04d.png"), GifFramesTaken)), true, false);
+		UE_LOG(LogTemp, Log, TEXT("Football gif frame %d at %llu"), GifFramesTaken, uint64(GFrameCounter));
 		++GifFramesTaken;
 	}
 	else

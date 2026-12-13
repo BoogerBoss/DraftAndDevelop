@@ -315,6 +315,7 @@ struct FrontMatch {
     int you = 0;                // 0 home, 1 away
     std::string home, away;     // full names
     std::string title;          // "Week 3: Chicago Bears at Dallas Cowboys"
+    double fill = -1;           // the home gate's share of seats sold (0..1; the business model's quote for this game), -1 unknown
     // The commentary booth's knowledge of this game (#110): names, backgrounds, season memory - a snapshot, safe to use
     // on the game's thread; what it marks as said goes back to the league when the game is handed back.
     fcall::BoothInfo booth;

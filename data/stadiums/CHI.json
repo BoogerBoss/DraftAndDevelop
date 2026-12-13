@@ -1,0 +1,20 @@
+{
+  // The Icehouse, Chicago (Chicago Blizzard). Its roof (open), surface (grass) and capacity
+  // (61,500) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // An old stone ground by the lake; the name at midfield.
+  "slot": "CHI",
+  "climate": "cold",
+  "decks": 2,
+  "suites": true,
+  "seats": "primary",
+  "facade": "#5A4E44",
+  "endZones": {"colour": "primary", "text": "name"},
+  "midfield": "name",
+  "board": {"place": "one-end", "width": 36},
+  "lights": "towers",
+  "skyline": {"tallest": 430, "density": 1.3, "downtown": 95, "distance": 900},
+  "around": "water",
+  "banners": [1956, 1975, 1989, 2024],
+  "ringOfHonour": [{"name": "Galloway", "number": 49}, {"name": "Castillo", "number": 38}, {"name": "Sandoval", "number": 41}, {"name": "Ridley", "number": 92}, {"name": "Moreau", "number": 87}],
+  "crowd": {"away": 0.05, "loud": 1.05, "standing": "home-end"}
+}

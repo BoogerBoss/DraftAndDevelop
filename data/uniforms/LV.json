@@ -1,0 +1,45 @@
+{
+  // The LV uniforms (jersey v2 step 4, invented): black with neon-pink numbers and a glow outline.
+  // Format: data/uniforms/README.md.
+  "slot": "LV",
+  "font": "modern",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "tv", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "black",
+    "outline": "secondary",
+    "pants": "black",
+    "pantsStripe": "secondary",
+    "socks": "black",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "tv", "colour": "black", "colour2": "secondary"},
+    "collar": "black",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#3A3A3A",
+    "numbers": "secondary",
+    "outline": "black",
+    "pants": "black",
+    "pantsStripe": "none",
+    "socks": "black",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "#3A3A3A", "facemask": "secondary", "stripe": "none", "stripeColour": "secondary", "logo": true, "finish": "matte"}
+  }
+}

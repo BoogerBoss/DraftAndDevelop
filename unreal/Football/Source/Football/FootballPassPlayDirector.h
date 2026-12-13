@@ -105,5 +105,6 @@ private:
 	bool bScriptLob = false;
 	bool bScriptThrown = false;
 	bool bSideCam = false;
+	bool bCloseCam = false; // -FootballCloseCam: (animation review) low and close on the ball - its catcher, its carrier
 	TArray<FVector> BallTrail;
 };
