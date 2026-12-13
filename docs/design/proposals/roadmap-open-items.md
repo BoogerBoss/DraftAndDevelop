@@ -5,13 +5,9 @@ lives. Strike an item through, with its date and commit, when it's done.
 
 ## M2 leftovers (still open)
 
-- **Seen in Unreal.** The new parts compile in the editor but haven't been looked at on screen:
-  - the watched game-day page;
-  - the scoring summary at the final;
-  - the Play prompt when the depth chart has holes ("Fill the depth chart" / "Head coach fills it, play");
-  - Home's starters panel, read from the depth chart (24 rows);
-  - your players' rating ranges.
-- **The roadmap's done check.** Not yet run: a whole game called by the booth whose box score matches.
+- ~~**Seen in Unreal.**~~ Done 2026-12-13 (M8, 75051fa): screenshots in docs/reports/m8/.
+- ~~**The roadmap's done check.**~~ Done 2026-12-13 (M8, 310058f): a whole game called by the booth agrees with its
+  box score (test_m8.cpp).
 - **Featured players.** Set in the weekly game plan (up to two of your players to get the ball more), but the sim
   doesn't read them. This waits on a bible rule for what featuring a player does.
 - **The depth chart cover bug.** When your listed starter is hurt, the game doesn't move your #2 up: the spot is
@@ -21,11 +17,11 @@ lives. Strike an item through, with its date and commit, when it's done.
 ## Other open items
 
 - **Q19:** waits until Rob says.
-- **The Reader rename:** approved (overnight Q11); rename one of the two `Reader` structures. Not started.
-- **Development labels:** the development labels and the Home development tile still use the true potential gap.
-  They should use your staff's potential range, as the player page and roster now do (M1).
-- **Free agency delegation button:** staff bid for your club only when free agency is delegated
-  (`GameSession::delegate_free_agency`), but no screen offers it yet, so today they never bid for you.
+- ~~**The Reader rename.**~~ Done 2026-12-13 (M8, 0c4eef3): reports.h `Reader` is now `ReportReader`.
+- ~~**Development labels.**~~ Done 2026-12-13 (M8, e4f8a3e): labels read your staff's potential minus overall.
+  Still open: the label's age-vs-peak split reads the true peak age (the bible says only "fogged for others").
+- ~~**Free agency delegation button.**~~ Done 2026-12-13 (M8, 19b894d): the button on Transactions > Free agency,
+  and a staff pop-up as the market's bids open.
 - **Bible items set aside for later:**
   - save size, to investigate (Game Modes, Menus and Saves Bible);
   - one definitive roster-minimum table (Roster Building Bible);
@@ -38,23 +34,44 @@ lives. Strike an item through, with its date and commit, when it's done.
 
 Each milestone's done check passes as a headless test (test_m3_roster, test_m4_running, test_m5_people). Still open:
 
-- **Not seen in Unreal.** The editor builds with the new nav pills; nobody has opened the screens there yet.
+- ~~**Not seen in Unreal.**~~ Done 2026-12-13 (M8): screenshots in docs/reports/m8/. The discipline and roster-cover
+  screens weren't captured (no open case in the run).
 - **Reporters (M5).** There's no bible rule for reporters (#55 is marked not built), so none were built. The News
   page now has the #118 filters and rumours. It has no search box yet, because pages have no text input.
 - **Roster minimums.** M3 makes in-season fills of your 53 and of short groups yours (or your staff's, if you hand
   over roster cover). This leans on the open roster-minimum table in the Roster Building Bible.
-- **The room's loose ends:**
-  - a trade request makes no to-do;
-  - benching a promised starter doesn't warn you (`promise_warning` has no caller);
-  - offered one-on-ones still go to the head coach after `openDays`.
-- **The owner and the money:**
-  - a plain "yes" from the owner talk grants nothing;
-  - the direction (`set_direction`), the per-game ticket, concession and merch levers, and the business priority
-    have no commands.
+- ~~**The room's loose ends.**~~ Done 2026-12-13 (M8, 61bc832): a trade request makes an FYI to-do; benching a
+  promised starter warns you. One-on-ones past `openDays` already go through the staff pop-up (no change).
+- **The owner and the money:** the direction, business priority and price levers have commands and buttons
+  (M8, 464ad7f). Still open: a plain "yes" from the owner talk grants nothing (the Owner bible is a stub).
 - **Legality fallbacks kept (M3):** these still happen for you, and the log says so:
   - your staff cut past 53 at the cut-down deadline;
   - they decide options still open at their deadline;
   - they fill a staff seat still open when camp opens.
+
+## M6 to M8 leftovers (2026-12-13)
+
+M6 and M7 are merged into main (696e425); M8 is on branch mgmt/m8. Rob 2026-12-13: no tuning, and no tuning
+proposals, until the bibles are done.
+
+- **Sim stats out of range** (M6 soak, docs/reports/m6/soak-20-seasons.txt): 5082 season rushing yards, 74 sacks,
+  800 rushing yards in a game, 29 points a team-game. Waits on the stats bible, then a tuning proposal.
+- **Season length:** the committee lengthened the season from 16 to 19 games over the 20-season soak. Needs a bible
+  rule on whether, or how far, it can.
+- **Waits on bibles:** the honours rule, MVP and other awards, retired numbers and rings of honor (Stats bible);
+  difficulty levels past Standard (Difficulty bible, open questions in its Define list); morale's "++" threshold;
+  the owner talk's plain "yes"; the to-do catalog and the one-on-one outcome past its window.
+- **M7 leftovers:** Why? opens as a page, not a side drawer; the Unreal setup step is mouse-only; not built:
+  delegation presets, the business-layer switch, gameplay sliders; the proto has no just-hired start.
+- **Display, seen in the M8 look-through (not fixed):**
+  - the red stop banner stays after its pop-ups are answered, until Continue;
+  - the play-hold note under the game-day hero is clipped;
+  - facility condition text is clipped in its cell;
+  - Home's injury report said "out" where the doctor's report said "Doubtful";
+  - Finances' lower blocks fall below a 900-pixel window;
+  - the year-start free agency pop-up preview can say "nothing they can do" (it runs only `fa_daily` on a copy).
+- **For Rob:** install Inno Setup for the installer (the zip is the fallback); the playtest and the store; the name
+  matches in docs/reports/m7/names-check.txt; review the hint, Handbook and setup texts.
 
 ## The staff pop-up (Rob 2026-12-12)
 
