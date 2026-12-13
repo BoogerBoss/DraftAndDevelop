@@ -76,4 +76,10 @@ void PaintGame(UWorld* World, int32 Yardline, const FFieldPaint& Paint, TArray<A
 // null: the plain ground.
 AActor* SpawnStadium(UWorld* World, const FLinearColor& HomeColour, const FLinearColor& AwayColour, const FFootballStadium* Ground = nullptr);
 void PlaceStadium(AActor* Stadium, int32 Yardline, bool bHomeOffense);
+
+// The chain crew and sideline cameras (stadium v2 step 4), in the snap's frame (the ball at X = 0, the offense going +X):
+// on the visitors' sideline the rear rod (10 yards short of the line to gain), the forward rod at the line to gain, the chain
+// between, the down box at the ball with its number, a crew member at each; two camera operators either side of the ball.
+// Goal to go: the down box only. Down 0 or ToGo >= 100 (a kick): nothing (nullptr).
+AActor* SpawnChains(UWorld* World, int32 Yardline, int32 ToGo, int32 Down, bool bHomeOffense);
 }

@@ -217,7 +217,13 @@ the same 14 stills and frame times again at the end as the after). Shader Model 
    sliding in, then the new score. The away team's score gets a plain card (the home boards don't cheer for them); its other
    moments none. A replay shows the replay card: a blinking red dot, the moment or the gain, a running tape bar. The cards
    animate at 15 frames a second; the scoreboard redraws only when it changes. `-FootballBoardCard=<WORD>[,away|replay]`.
-4. Sideline life.
+4. **Sideline life (done).** From the crowd's people (`M_Fan`; its side 2 is new: always calm, for the crew): on each team area
+   30 players standing at the front of the mat (thickest round midfield) and 16 on the benches, in the team's jersey colour,
+   and six coaches on the front edge; the home cheerleaders, two rows of six near each end on both sidelines; three camera
+   operators behind each end line. The players and cheerleaders react with their side's crowd mood (a home touchdown: the
+   home bench jumps). Each snap the chain crew on the visitors' sideline (the rear rod 10 yards short of the line to gain, the
+   forward rod at it, the chain on the ground between, the down box at the ball with its number; goal to go: the box only) and
+   two sideline camera operators either side of the ball (`FootballField::SpawnChains`).
 5. Weather and sky.
 6. Crowd v3 (no student section: this is the pros).
 7. Turf v2.

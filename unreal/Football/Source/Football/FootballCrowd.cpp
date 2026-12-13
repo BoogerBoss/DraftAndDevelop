@@ -110,11 +110,20 @@ void FootballCrowd::FBuilder::Seat(const FVector& At, float Yaw, bool bUpper, bo
 	++Count;
 }
 
+void FootballCrowd::FBuilder::Person(const FVector& At, float Yaw, const FLinearColor& Shirt, int32 Side, bool bStanding, float Scale)
+{
+	const float P = Rng.FRand();
+	UInstancedStaticMeshComponent* C = Near[P < 0.45f ? 0 : P < 0.7f ? 1 : 2];
+	const int32 I = C->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), At, FVector(Scale)), false);
+	const float Data[7] = {float(Side), Rng.FRand(), Rng.FRand(), bStanding ? 1.f : 0.f, Shirt.R, Shirt.G, Shirt.B};
+	C->SetCustomData(I, MakeArrayView(Data, 7), false);
+}
+
 void FootballCrowd::FBuilder::Finish()
 {
 	for (UInstancedStaticMeshComponent* C : {Near[0], Near[1], Near[2], Far})
 		if (C) C->MarkRenderStateDirty();
-	UE_LOG(LogTemp, Log, TEXT("Football crowd: %d fans (seat %.0f cm, fill %.2f)"), Count, SeatSpacing(), Fill());
+	if (Count > 0) UE_LOG(LogTemp, Log, TEXT("Football crowd: %d fans (seat %.0f cm, fill %.2f)"), Count, SeatSpacing(), Fill()); // (Person alone: the sideline, quiet)
 }
 
 void FootballCrowd::SetMood(UWorld* World, EMood Home, EMood Away)

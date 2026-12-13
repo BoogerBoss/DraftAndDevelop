@@ -31,6 +31,9 @@ namespace FootballCrowd
 		// One seat: At on the row's floor, Yaw the way the fan faces, bUpper the upper deck (far fans), bAway an away fan,
 		// bStanding a standing section.
 		void Seat(const FVector& At, float Yaw, bool bUpper, bool bAway, bool bStanding);
+		// One person on the field's level (stadium v2 step 4: the benches, coaches, cheerleaders, chain crew, camera operators):
+		// a near fan in Shirt; Side 0 home, 1 away (each reacts with its side's mood), 2 neither (always calm); bStanding as Seat.
+		void Person(const FVector& At, float Yaw, const FLinearColor& Shirt, int32 Side, bool bStanding, float Scale = 1.f);
 		void Finish();
 		int32 Count = 0;
 

@@ -812,6 +812,57 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 			for (int32 B = -1; B <= 1; B += 2)
 				Box(Benches, FVector(B * 0.24f * Len, S * (Far - 2.5f * 91.44f), 22.f), 0.f, FVector(0.4f * Len, 55.f, 45.f));
 		}
+		// (stadium v2 step 4) Sideline life, from the crowd's people (each side's react with its fans' mood; the crew stay
+		// calm): on each team's area its players - most standing along the front of the mat watching, some sitting on the
+		// benches - and its coaches on the front edge; the home team's cheerleaders on the apron near each end, both sides;
+		// camera operators behind each end line. The chain crew and the sideline cameras move with each snap (SpawnChains).
+		if (Fans)
+		{
+			FRandomStream Side(77);
+			const FLinearColor Black(0.03f, 0.03f, 0.035f), White(0.8f, 0.8f, 0.8f);
+			for (int32 Team = 0; Team < 2; ++Team)
+			{
+				const float S = Team == 0 ? 1.f : -1.f, Facing = Team == 0 ? -90.f : 90.f;
+				const FLinearColor Jersey = Team == 0 ? HomeColour : AwayColour;
+				const float Near = Sideline + 4.f * 91.44f + 30.f, Far = Sideline + 14.f * 91.44f;
+				// The players: 30 standing in a loose crowd at the front, thickest round midfield; 16 on the benches.
+				for (int32 i = 0; i < 30; ++i)
+				{
+					const float U = Side.FRandRange(-1.f, 1.f), X = U * FMath::Abs(U) * 0.42f * Len + Side.FRandRange(-60.f, 60.f);
+					const float Y = S * (Near + Side.FRandRange(80.f, 330.f));
+					Fans->Person(FVector(X, Y, 0.f), Facing + Side.FRandRange(-25.f, 25.f), Jersey, Team, true, Side.FRandRange(1.06f, 1.14f));
+				}
+				for (int32 B = -1; B <= 1; B += 2)
+					for (int32 k = 0; k < 8; ++k)
+					{
+						const float X = B * 0.24f * Len + (k - 3.5f) * 0.4f * Len / 8.f + Side.FRandRange(-25.f, 25.f);
+						Fans->Person(FVector(X, S * (Far - 2.5f * 91.44f - 30.f), 0.f), Facing, Jersey, Team, false, 1.1f);
+					}
+				// The coaches: the head coach at the front near midfield, assistants either side (team polos, dark).
+				for (int32 k = 0; k < 6; ++k)
+				{
+					const float X = k == 0 ? Side.FRandRange(-150.f, 150.f) : (k % 2 ? 1.f : -1.f) * Side.FRandRange(300.f, 1300.f);
+					Fans->Person(FVector(X, S * (Near + 40.f), 0.f), Facing + Side.FRandRange(-15.f, 15.f), k % 3 == 2 ? Black : Jersey * 0.5f, Team, true);
+				}
+				// The cheerleaders: two rows of six near each end, in the home colours and white.
+				for (int32 End = -1; End <= 1; End += 2)
+					for (int32 k = 0; k < 12; ++k)
+					{
+						const float X = End * (3000.f + (k % 6) * 150.f), Y = S * (Sideline + 7.5f * 91.44f + (k / 6) * 140.f);
+						Fans->Person(FVector(X, Y, 0.f), Facing, k % 2 ? White : HomeColour, 0, true, 0.96f);
+					}
+			}
+			// Camera operators behind each end line, a camera on the shoulder.
+			UInstancedStaticMeshComponent* Cams = MakeIsm(FLinearColor(0.02f, 0.02f, 0.025f), false);
+			for (int32 End = -1; End <= 1; End += 2)
+				for (const float Y : {-900.f, 300.f, 1200.f})
+				{
+					const FVector At(End * (60.f * 91.44f + 250.f), Y, 0.f);
+					const float Yaw = End > 0 ? 180.f : 0.f;
+					Fans->Person(At, Yaw, Black, 2, true);
+					Box(Cams, At + FRotator(0.f, Yaw, 0.f).RotateVector(FVector(10.f, 28.f, 158.f)), Yaw, FVector(55.f, 22.f, 28.f));
+				}
+		}
 	}
 
 	// The bowl's plan: a rounded rectangle, half extents Hx x Hy at the front row, corner radius R; each row steps out
@@ -1526,4 +1577,78 @@ void FootballField::PlaceStadium(AActor* Stadium, int32 Yardline, bool bHomeOffe
 	if (!Stadium) return;
 	// Midfield is X = (50 - Yardline) yards in the snap's frame; Home's end is -X when Home has the ball.
 	Stadium->SetActorLocationAndRotation(FVector((50.f - float(Yardline)) * kYard, 0.f, 0.f), FRotator(0.f, bHomeOffense ? 0.f : 180.f, 0.f));
+}
+
+AActor* FootballField::SpawnChains(UWorld* World, int32 Yardline, int32 ToGo, int32 Down, bool bHomeOffense)
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UStaticMesh* Cylinder = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	if (!World || !Cube || !Cylinder || Down < 1 || Down > 4 || ToGo < 1 || ToGo >= 100) return nullptr;
+	AActor* Root = World->SpawnActor<AActor>(FVector::ZeroVector, FRotator::ZeroRotator);
+	if (!Root) return nullptr;
+	USceneComponent* Scene = NewObject<USceneComponent>(Root, TEXT("ChainsRoot"));
+	Scene->SetMobility(EComponentMobility::Movable);
+	Root->SetRootComponent(Scene);
+	Scene->RegisterComponent();
+	auto MakeIsm = [&](UStaticMesh* Mesh, const FLinearColor& Colour) {
+		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(Root);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetupAttachment(Scene);
+		C->SetStaticMesh(Mesh);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCastShadow(true);
+		C->SetMaterial(0, MakeColour(Root, Colour));
+		C->RegisterComponent();
+		return C;
+	};
+	auto Add = [](UInstancedStaticMeshComponent* C, const FVector& Loc, const FVector& Size) {
+		C->AddInstance(FTransform(FRotator::ZeroRotator, Loc, Size / 100.f), false);
+	};
+	const FLinearColor Orange(0.95f, 0.28f, 0.02f), Black(0.03f, 0.03f, 0.035f);
+	UInstancedStaticMeshComponent* Poles = MakeIsm(Cylinder, Orange);
+	UInstancedStaticMeshComponent* Gear = MakeIsm(Cube, Black);
+	UInstancedStaticMeshComponent* Pads = MakeIsm(Cube, Orange);
+	// The visitors' sideline: the home bench is +Y in the stadium's frame, which turns 180 degrees when the visitors have the ball.
+	const float Sy = bHomeOffense ? -1.f : 1.f, Y = Sy * (kHalfWidth + 200.f), Face = Sy > 0.f ? -90.f : 90.f;
+	const bool bGoal = Yardline + ToGo >= 100;
+	const float Gain = float(ToGo) * kYard, Rear = Gain - 10.f * kYard;
+	TUniquePtr<FootballCrowd::FBuilder> People;
+	if (FootballCrowd::Enabled()) People = MakeUnique<FootballCrowd::FBuilder>(Root, FLinearColor::White, FLinearColor::White);
+	auto Crew = [&](float X, float Dy) {
+		if (People) People->Person(FVector(X, Y + Sy * Dy, 0.f), Face, Black, 2, true);
+	};
+	if (!bGoal)
+		for (const float X : {Rear, Gain})
+		{
+			Add(Poles, FVector(X, Y, 120.f), FVector(6.f, 6.f, 240.f));   // the rod, 8 ft
+			Add(Pads, FVector(X, Y, 250.f), FVector(8.f, 36.f, 26.f));   // its paddle
+			Crew(X - 35.f, 45.f);
+		}
+	if (!bGoal) Add(Gear, FVector((Rear + Gain) * 0.5f, Y, 1.5f), FVector(Gain - Rear, 3.f, 3.f)); // the chain, on the ground
+	// The down box: a rod with the down on a box on top, at the ball.
+	Add(Poles, FVector(0.f, Y + Sy * 40.f, 120.f), FVector(6.f, 6.f, 240.f));
+	Add(Pads, FVector(0.f, Y + Sy * 40.f, 262.f), FVector(10.f, 48.f, 48.f));
+	for (const float Dir : {-1.f, 1.f})
+	{
+		UTextRenderComponent* T = NewObject<UTextRenderComponent>(Root);
+		T->SetupAttachment(Scene);
+		T->SetText(FText::AsNumber(Down));
+		T->SetTextRenderColor(FColor::Black);
+		T->SetHorizontalAlignment(EHTA_Center);
+		T->SetVerticalAlignment(EVRTA_TextCenter);
+		T->SetWorldSize(42.f);
+		T->SetRelativeLocationAndRotation(FVector(Dir * 5.5f, Y + Sy * 40.f, 262.f), FRotator(0.f, Dir > 0.f ? 0.f : 180.f, 0.f));
+		T->RegisterComponent();
+	}
+	Crew(-35.f, 85.f);
+	// The sideline cameras: an operator either side of the ball, a few yards back, a camera on the shoulder.
+	for (const float X : {-6.f * kYard, 9.f * kYard})
+	{
+		const FVector At(X, Y + Sy * 380.f, 0.f);
+		if (People) People->Person(At, Face, Black, 2, true);
+		Gear->AddInstance(FTransform(FRotator(0.f, Face, 0.f), At + FRotator(0.f, Face, 0.f).RotateVector(FVector(10.f, 28.f, 158.f)), FVector(0.55f, 0.22f, 0.28f)), false);
+	}
+	if (People) People->Finish();
+	for (UInstancedStaticMeshComponent* C : {Poles, Gear, Pads}) C->MarkRenderStateDirty();
+	return Root;
 }

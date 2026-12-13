@@ -5,6 +5,7 @@
 --shots: the stills below at 1600x900 (<out>/<name>.png). --stats: frame times at 1920x1080 (VSync off, 25 s after a 5 s settle,
 `-FootballFrameStats`), each run --passes times, written to <out>/frame-times.txt. Neither flag: both.
 One game at a time: waits while another UnrealEditor or a compile is busy (frame times: a test run or tuner too), and kills only the game it started.
+--no-wait: stills go ahead while other games run (another session's; frame times always wait).
 """
 import os, subprocess, sys, time
 
@@ -82,7 +83,8 @@ def main():
         for name, at, args in SHOTS:
             if only and name not in only:
                 continue
-            wait_quiet(BUSY_GAME)
+            if "--no-wait" not in a:  # (--no-wait: another session's games may run alongside; fine for stills, not frame times)
+                wait_quiet(BUSY_GAME)
             png = os.path.join(out, name + ".png")
             if os.path.exists(png):
                 os.remove(png)

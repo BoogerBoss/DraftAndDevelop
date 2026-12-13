@@ -591,6 +591,9 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 	FieldActors.Append(Painted);
 	if (!bNoStadium && !IsValid(Stadium)) Stadium = FootballField::SpawnStadium(GetWorld(), TeamColour[0], TeamColour[1], &Ground);
 	FootballField::PlaceStadium(Stadium, Yardline, bHome);
+	// The chain crew and sideline cameras (stadium v2 step 4).
+	if (bScrimmageLines && !bNoStadium)
+		if (AActor* Chains = FootballField::SpawnChains(GetWorld(), Yardline, ToGo, SnapState.down, bHome)) FieldActors.Add(Chains);
 }
 
 void AFootballGameDirector::ShowPlay()
