@@ -227,7 +227,7 @@ TEST_CASE("The staff pop-up: a deadline - the head coach's rests the day before 
     CHECK(sat == 0);
 }
 
-TEST_CASE("The staff pop-up: a new wall - a week with no practice plan holds Continue until you set one or take the staff's [slow]")
+TEST_CASE("The staff pop-up: a new wall - a week with no practice plan holds Continue as it opens, until you set one or take the staff's [slow]")
 {
     GameSession s(opts(4409));
     const World& w = s.w();
@@ -237,10 +237,12 @@ TEST_CASE("The staff pop-up: a new wall - a week with no practice plan holds Con
     REQUIRE(found);
     const TodoItem* t = popup(s, "practice");
     CHECK(t->wall);
+    // asked as the week opens, before its practice days: the day after the last game (week 1: six days before it)
     int wk = 0;
     for (std::size_t i = 0; i < w.year.weekGames.size(); ++i)
-        if (w.year.weekGames[i] == w.today + 1) wk = static_cast<int>(i) + 1;
+        if ((i == 0 ? w.year.weekGames[0] - 6 : w.year.weekGames[i - 1] + 1) == w.today) wk = static_cast<int>(i) + 1;
     REQUIRE(wk > 0);
+    CHECK(w.year.weekGames[wk - 1] - w.today >= 5);
     // left to you: Continue holds on the same day, the wall raised again
     const int day = w.today;
     CHECK(s.staff_answer(t->id, "mine").empty());

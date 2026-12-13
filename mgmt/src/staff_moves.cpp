@@ -334,10 +334,12 @@ std::vector<GameSession::StaffDeadline> GameSession::deadlines_on(int day) const
         d.viaEngine = true;
         out.push_back(d);
     }
-    // The week's practice when you set none (a wall: practice needs a plan): the day before the game (the practice
-    // week runs at the game day's check-in), and the bye
+    // The week's practice when you set none (a wall: practice needs a plan). Asked as the week opens, the day after the
+    // last game (week 1: six days before it), before any of its practice days (Rob 2026-12-13). The engine still runs
+    // the week at the game day's check-in, but on the plan fixed here.
     for (std::size_t i = 0; i < W.year.weekGames.size(); ++i) {
-        if (W.year.weekGames[i] != day + 1 || !held("practice")) continue;
+        const int opens = i == 0 ? W.year.weekGames[0] - 6 : W.year.weekGames[i - 1] + 1;
+        if (opens != day || !held("practice")) continue;
         const int wk = static_cast<int>(i) + 1;
         bool plays = false;
         for (const auto& g : W.season.schedule.games) plays = plays || (g.week == wk && (g.home == me || g.away == me));
