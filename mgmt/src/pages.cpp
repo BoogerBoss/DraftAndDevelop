@@ -48,7 +48,23 @@ std::string staff_area_screen(const std::string& area)
     if (area == "waivers") return "go:Transactions/Waivers";
     if (area == "practice_squad") return "go:Transactions/Practice squad";
     if (area == "udfa") return "go:Transactions/Undrafted";
-    if (area == "free_agency") return "go:Transactions/Free agency";
+    if (area == "free_agency" || area == "offer_sheets" || area == "tenders" || area == "tryouts") return "go:Transactions/Free agency";
+    if (area == "futures") return "go:Transactions/Practice squad";
+    if (area == "expiring") return "go:Transactions/Expiring contracts";
+    if (area == "hurt" || area == "injured_list") return "go:Team/Injuries";
+    if (area == "positions") return "go:Team/Roster";
+    if (area == "captains" || area == "mentoring" || area == "meetings" || area == "talks" || area == "code") return "go:Team/Locker room";
+    if (area == "training") return "go:Home/Training";
+    if (area == "duties") return "go:Staff/Duties";
+    if (area == "practice") return "go:Home/Practice";
+    if (area == "camp_theme" || area == "camp_programme") return "go:Home/Camp";
+    if (area == "offseason_plans") return "go:Home/Offseason plans";
+    if (area == "scouting") return "go:Scouting/Board";
+    if (area == "preseason") return "go:Home/Preseason plan";
+    if (area == "owner_talk") return "go:Business/Owner";
+    if (area == "sponsor" || area == "business") return "go:Business/Finances";
+    if (area == "agent_bundles") return "go:Transactions/Negotiation";
+    if (area == "staff_requests") return "go:Staff/Hiring";
     return "go:Home/To-do";
 }
 
@@ -101,7 +117,7 @@ void stop_banner(const GameSession& s, Page& p)
                         "Your staff bid for anyone you leave to them."
                       : "Free agency goes on: players decide at the end of each day. Raise, hold or pull your offers.";
         break;
-    case StopKind::Expiring: say = "Expiring contracts: decide re-sign, tag, tender or let walk for each player whose contract ends. Continue and your staff take their own word for the rest."; break;
+    case StopKind::Expiring: say = "Expiring contracts: decide re-sign, tag, tender or let walk for each player whose contract ends. Left undecided, a player walks into free agency unless you take your staff's word (the pop-up)."; break;
     case StopKind::Draft: say = "The draft is on: Next pick makes one pick at a time, Draft picks a player when you're on the clock, and Finish today lets every team (yours by your staff) make the rest of today's picks."; break;
     case StopKind::Cutdown: say = "Cut-down to 53 today. Release anyone yourself from the Roster first; your staff cut the rest."; break;
     case StopKind::TradeDeadline: say = "Trade deadline day: the last day for trades this season (Transactions > Trades)."; break;

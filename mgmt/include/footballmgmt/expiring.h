@@ -39,6 +39,7 @@ int expiring_stop_day(const World& w);
 void expiring_reminders(World& w);
 // The stop: every team's undecided players take the staff's recommendation (AI teams; your delegated staff).
 void expiring_stop(World& w);
+void expiring_stop_team(World& w, const std::string& team); // one club's (held by the staff pop-up: the undecided walk)
 // The decision the team made for him this league year ("" none).
 std::string expiring_decision(const World& w, const std::string& team, const std::string& playerId);
 

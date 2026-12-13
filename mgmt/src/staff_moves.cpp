@@ -15,9 +15,16 @@
 #include <cstdio>
 
 #include "footballmgmt/contract_bets.h"
+#include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/draft.h"
+#include "footballmgmt/expiring.h"
+#include "footballmgmt/fa_pool.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/free_agency.h"
+#include "footballmgmt/health.h"
+#include "footballmgmt/negotiation.h"
+#include "footballmgmt/roster_games.h"
 #include "footballmgmt/plan_mode.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/staff_career.h"
@@ -96,6 +103,10 @@ std::string GameSession::staff_area_label(const std::string& area)
         {"waivers", "waiver claims"},               {"practice_squad", "the practice squad"},
         {"udfa", "undrafted signings"},             {"tags", "player tags"},
         {"cover", "roster cover"},                  {"free_agency", "free agency"},
+        {"hurt", "play-hurt calls"},                {"injured_list", "the injured lists (IR returns)"},
+        {"offer_sheets", "matching offer sheets"},  {"futures", "futures deals"},
+        {"tryouts", "weekly tryouts"},              {"positions", "position moves"},
+        {"expiring", "expiring contracts"},         {"tenders", "restricted free-agent tenders"},
     };
     const auto it = k.find(area);
     if (it != k.end()) return it->second;
@@ -181,6 +192,60 @@ std::vector<GameSession::StaffDeadline> GameSession::deadlines_on(int day) const
                                    if (s.teamId == me && s.leaving) return true;
                                return false;
                            }});
+        }
+    }
+    // Play-hurt calls the day before your game: the head coach's rests (left alone, a hurt man plays if he's able)
+    for (std::size_t i = 0; i < W.year.weekGames.size(); ++i) {
+        if (W.year.weekGames[i] != day + 1 || !held("hurt")) continue;
+        const int wk = static_cast<int>(i) + 1;
+        bool plays = false;
+        for (const auto& g : W.season.schedule.games) plays = plays || (g.week == wk && (g.home == me || g.away == me));
+        if (!plays) break;
+        if (const auto rests = head_coach_rests(W, me, wk); !rests.empty()) {
+            std::snprintf(buf, sizeof buf, "Play-hurt calls for tomorrow: the head coach would rest %zu (left alone, a hurt man plays if he's able)", rests.size());
+            out.push_back({"hurt", buf, false, [me, wk](World& c) { rest_hurt_players(c, me, wk); }, nullptr});
+        }
+        break;
+    }
+    // Offer sheets past their match window (left alone, not matched: he leaves, a pick back if his tender brings one)
+    if (held("offer_sheets")) {
+        int n = 0;
+        for (const auto& sh : W.offerSheets) n += !sh.decided && sh.oldTeam == me && day - sh.day >= W.figures.offerSheetMatchDays;
+        if (n) {
+            std::snprintf(buf, sizeof buf, "Offer sheet%s to match today: %d (left alone, not matched: he leaves, with a pick back if his tender brings one)", n == 1 ? "" : "s", n);
+            out.push_back({"offer_sheets", buf, false, [me](World& c) { decide_offer_sheets(c, me); }, nullptr});
+        }
+    }
+    // Futures deals on their day (left alone, it lapses: nobody signed)
+    if (W.futuresTodo && W.futuresTodo->team == me && day >= W.futuresTodo->decideDay && held("futures")) {
+        std::snprintf(buf, sizeof buf, "Futures deals due today: your staff picked %zu (left alone, nobody is signed)", W.futuresTodo->staffPicks.size());
+        StaffDeadline d{"futures", buf, false, [](World& c) { futures_daily(c); }, nullptr};
+        d.viaEngine = true;
+        out.push_back(d);
+    }
+    // Expiring contracts at their stop (left alone, the undecided walk into free agency)
+    if (event_on(W, day, "expiring_contracts") && held("expiring")) {
+        int n = 0;
+        for (const auto& e : expiring_contracts(W, me)) n += e.decided.empty();
+        if (n) {
+            std::snprintf(buf, sizeof buf, "Expiring contracts: %d undecided (left alone, they walk into free agency)", n);
+            StaffDeadline d{"expiring", buf, false, [me](World& c) { expiring_stop_team(c, me); }, nullptr};
+            d.viaEngine = true;
+            out.push_back(d);
+        }
+    }
+    // Restricted and exclusive-rights tenders when the negotiating window opens (left alone, not tendered)
+    if (event_on(W, day, "negotiating_window") && held("tenders")) {
+        const int s = cap_season(W);
+        int n = 0;
+        for (const auto& [id, c] : W.contracts)
+            n += c.teamId == me && c.last_real_season() == s && c.kind != "practice_squad" && c.kind != "franchise" && c.kind != "transition" &&
+                 free_agent_class(W, id) != "ufa" && expiring_decision(W, me, id).empty();
+        if (n) {
+            std::snprintf(buf, sizeof buf, "Restricted free agents to tender today: %d undecided (left alone, not tendered)", n);
+            StaffDeadline d{"tenders", buf, false, [me](World& c) { fa_tenders(c, me); }, nullptr};
+            d.viaEngine = true;
+            out.push_back(d);
         }
     }
     // Your picks on a draft day (a wall): the staff pick for you only when you let them
@@ -308,14 +373,18 @@ Stop GameSession::staff_check(bool continuing)
     return held;
 }
 
-void GameSession::staff_ask(const std::string& area, const std::string& line)
+void GameSession::staff_ask(const std::string& area, const std::string& line, const std::string& fix)
 {
-
     if (previewing_) return;
     const std::string key = "ask:" + area;
+    for (const auto& t : todos_) // left to you: the same move isn't asked again for a week
+        if (!t.open && t.kind == "staff_move" && t.key == key && t.outcome.rfind("left to you", 0) == 0 && w().today - t.created <= 7 &&
+            std::find(t.options.begin(), t.options.end(), line) != t.options.end())
+            return;
     for (auto& t : todos_)
         if (t.open && t.kind == "staff_move" && t.key == key) {
             if (std::find(t.options.begin(), t.options.end(), line) == t.options.end() && t.options.size() < 40) t.options.push_back(line);
+            if (!fix.empty() && std::find(t.fixes.begin(), t.fixes.end(), fix) == t.fixes.end()) t.fixes.push_back(fix);
             t.recommendation = "your staff would: " + t.options.front() + (t.options.size() > 1 ? " (+" + std::to_string(t.options.size() - 1) + " more)" : "");
             return;
         }
@@ -327,6 +396,7 @@ void GameSession::staff_ask(const std::string& area, const std::string& line)
     t.expires = w().today + 7;
     t.text = "Your staff would act: " + staff_area_label(area);
     t.options = {line};
+    if (!fix.empty()) t.fixes = {fix};
     t.recommendation = "your staff would: " + line;
     add_todo(t);
 }
@@ -337,9 +407,19 @@ std::string GameSession::staff_fix(TodoItem& t, const std::string& who)
     oneTime_[t.area] = today;
     t.open = false;
     t.outcome = who;
-    if (t.key.rfind("ask:", 0) == 0) return ""; // the engine's next run makes the moves
+    if (t.key.rfind("ask:", 0) == 0) { // the engine's next run makes the daily moves; a one-off move runs now (its data)
+        if (t.fixes.empty()) return "";
+        staff_runs();
+        std::string why;
+        for (const auto& op : t.fixes)
+            if (const std::string e = run_staff_op(w(), team_, op); !e.empty() && why.empty()) why = e;
+        after_day();
+        if (!why.empty()) t.outcome = who + " (" + why + ")";
+        return "";
+    }
     for (auto& d : deadlines_on(today))
         if (d.area + "@" + std::to_string(today) == t.key && d.run) {
+            if (d.viaEngine) break; // today's run makes them, the hold lifted (oneTime_)
             staff_runs();
             d.run(w());
             after_day();
@@ -374,6 +454,49 @@ std::string GameSession::staff_answer(int todoId, const std::string& choice)
         return "unknown answer " + choice;
     }
     return "no such pop-up";
+}
+
+std::string run_staff_op(World& w, const std::string& team, const std::string& op)
+{
+    std::vector<std::string> a;
+    for (std::size_t from = 0;;) {
+        const std::size_t bar = op.find('|', from);
+        a.push_back(op.substr(from, bar == std::string::npos ? std::string::npos : bar - from));
+        if (bar == std::string::npos) break;
+        from = bar + 1;
+    }
+    auto arg = [&](std::size_t i) { return i < a.size() ? a[i] : std::string(); };
+    const std::string& kind = a.front();
+    if (kind == "late_sign") return fa_late_sign(w, team, arg(1), std::stoll(arg(2)));
+    if (kind == "stash") return stash_return(w, team, arg(1));
+    if (kind == "position") return position_move_now(w, arg(1), arg(2), arg(3));
+    if (kind == "extend") {
+        const Player* p = w.player(arg(1));
+        if (!p || p->teamId != team) return "he's gone";
+        return ai_extend(w, team, arg(1), std::stoi(arg(2)), std::stoll(arg(3))) ? "" : "he wouldn't sign";
+    }
+    if (kind == "june1") {
+        const Player* p = w.player(arg(1));
+        if (!p || p->status != Status::FreeAgent) return "he signed elsewhere";
+        w.june1Rights[p->id] = team;
+        w.log_tx(team, "june1_tender", p->id, "110 % tender: exclusive rights after July 22 if unsigned");
+        return "";
+    }
+    if (kind == "tryouts") {
+        std::string why;
+        std::string ids = arg(1);
+        for (std::size_t from = 0; from <= ids.size();) {
+            const std::size_t comma = ids.find(',', from);
+            const std::string id = ids.substr(from, comma == std::string::npos ? std::string::npos : comma - from);
+            if (!id.empty())
+                if (const std::string e = run_tryout(w, team, id); !e.empty() && why.empty()) why = e;
+            if (comma == std::string::npos) break;
+            from = comma + 1;
+        }
+        if (why.empty()) w.log_tx(team, "tryouts", "", "worked out the staff's picks");
+        return why;
+    }
+    return "unknown staff move " + kind;
 }
 
 std::vector<const TodoItem*> GameSession::staff_popups() const

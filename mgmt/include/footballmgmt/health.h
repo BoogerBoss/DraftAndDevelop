@@ -51,6 +51,10 @@ void roll_prospect_injuries(World& w);
 void college_injuries_at_camp(World& w);
 // Weekly: treatment, ranges narrowing, re-injury windows, playing-hurt decisions, the Wednesday report.
 void health_week(World& w, const std::string& team, int week);
+// The staff pop-up (Rob 2026-12-12): the head coach's rests for this week's game, read the day before (player, why);
+// rest_hurt_players makes them (calls "sit" for health_week). A club whose calls are held plays the rest if able.
+std::vector<std::pair<std::string, std::string>> head_coach_rests(const World& w, const std::string& team, int week);
+void rest_hurt_players(World& w, const std::string& team, int week);
 // #94: game day, before inactives: the readiness roll for each Doubtful and Questionable player on this week's report.
 // Ready: he plays as called (playing hurt, with #33 7c's dip). Not ready: he sits. Out never plays.
 void health_game_day(World& w, const std::string& team, int week);

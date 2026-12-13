@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
@@ -591,8 +592,8 @@ void holdouts_at_camp(World& w)
         if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>() - drop - static_cast<int>(std::lround(agent_holdout_push(w, id)))) continue;
         if (w.file(id).accrued < H.value("minAccrued", 0)) continue; // MG24M
         const std::string team = c.teamId;
-        // the team may simply pay him (AI; a user decides himself)
-        if (r.chance(H.at("teamExtendChance").get<double>())) {
+        // the team may simply pay him (AI; a user decides himself: the staff pop-up, Rob 2026-12-12)
+        if (r.chance(H.at("teamExtendChance").get<double>()) && !staff_hold(w, team, "contracts")) {
             const Ask a = player_ask(w, id, team);
             if (a.willing && ai_extend(w, team, id, a.years, a.apy)) { rep_event(w, team, "pays_own"); continue; }
         }
@@ -742,6 +743,13 @@ void ai_resign(World& w)
             const Money edge = premium ? cap : cap * 97 / 100;
             if (static_cast<double>(a.apy) > limit || committed + a.apy > edge) {
                 if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
+                continue;
+            }
+            if (staff_hold(w, t.id, "contracts")) { // the staff pop-up (Rob 2026-12-12): left alone, he isn't re-signed (free agency)
+                char buf[200];
+                std::snprintf(buf, sizeof buf, "re-sign %s %s: %d yr%s, about $%.1fM a year", p->position.c_str(), p->name().c_str(), a.years, a.years == 1 ? "" : "s",
+                              static_cast<double>(a.apy) / 1e6);
+                staff_ask(w, t.id, "contracts", buf, "extend|" + p->id + "|" + std::to_string(a.years) + "|" + std::to_string(static_cast<Money>(limit)));
                 continue;
             }
             if (ai_extend(w, t.id, p->id, a.years, static_cast<Money>(limit))) committed += a.apy;

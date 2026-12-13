@@ -362,6 +362,16 @@ void pool_week(World& w)
                         best = &p;
                 if (best) picks.push_back(best->id);
             }
+            if (!picks.empty() && staff_hold(w, t.id, "tryouts")) { // the staff pop-up (Rob 2026-12-12): left alone, no tryouts this week
+                std::string who, ids;
+                for (const auto& id : picks)
+                    if (const Player* p = w.player(id)) {
+                        who += (who.empty() ? "" : ", ") + p->position + " " + p->name();
+                        ids += (ids.empty() ? "" : ",") + id;
+                    }
+                staff_ask(w, t.id, "tryouts", "work out " + who + " this week", "tryouts|" + ids);
+                picks.clear();
+            }
         }
         int ran = 0;
         std::map<std::string, int> byPos;
@@ -447,7 +457,8 @@ void futures_season_end(World& w)
     // the staff's picks for every team first, then signed in rounds (one each a round, so no team takes the pool first)
     std::map<std::string, std::vector<std::string>> picks;
     for (const auto& t : w.L.teams) picks[t.id] = futures_picks(w, t.id);
-    const bool userTodo = !w.userTeam.empty() && !(w.delegationLimits.count(w.userTeam) && w.delegationLimits.at(w.userTeam).on);
+    const bool userTodo = !w.userTeam.empty() && !(w.delegationLimits.count(w.userTeam) && w.delegationLimits.at(w.userTeam).on) &&
+                          (!w.rosterHold || staff_hold(w, w.userTeam, "futures")); // (in a session: unless you handed futures deals over)
     if (userTodo) {
         w.futuresTodo = FuturesTodo{};
         w.futuresTodo->team = w.userTeam;
@@ -495,8 +506,10 @@ void futures_daily(World& w)
 {
     if (!w.futuresTodo || w.today < w.futuresTodo->decideDay) return;
     std::vector<std::string> ids; // the staff's picks still available
-    for (const auto& id : w.futuresTodo->staffPicks)
-        if (const Player* p = w.player(id); p && ((p->status == Status::PracticeSquad && p->teamId == w.futuresTodo->team) || p->status == Status::FreeAgent)) ids.push_back(id);
+    // the staff pop-up (Rob 2026-12-12): yours and unanswered, it lapses: nobody signed (the squad still goes at season end)
+    if (!staff_hold(w, w.futuresTodo->team, "futures"))
+        for (const auto& id : w.futuresTodo->staffPicks)
+            if (const Player* p = w.player(id); p && ((p->status == Status::PracticeSquad && p->teamId == w.futuresTodo->team) || p->status == Status::FreeAgent)) ids.push_back(id);
     answer_futures(w, ids);
 }
 

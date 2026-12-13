@@ -211,20 +211,28 @@ void injured_list_daily(World& w, const std::string& team, int remainingGames)
     // activate him once he's healthy inside it; A3: camp lists come off once he's healthy and past the minimum
     const int wk = w.current_week();
     const int keepBack = wk > 0 && wk < static_cast<int>(num(S, "keepBackUntilWeek", 12)) ? static_cast<int>(num(S, "keepBack", 1)) : 0;
+    // The staff pop-up (Rob 2026-12-12): yours, each is asked first. Left alone, a window isn't opened and a man isn't
+    // activated (the NFL default: a window that runs out leaves him on IR for the season).
+    const bool held = staff_hold(w, team, "injured_list");
+    const bool full = w.count(team, Status::Roster) >= w.rules.roster.rosterSize; // (make_room would release one)
     for (Player* p : w.on_team(team, Status::Reserve)) {
         PlayerFile& f = w.file(p->id);
+        const std::string who = p->position + " " + p->name();
         if (f.reserve == Reserve::IR) {
             if (f.practiceWindowOpenedDay < 0) {
                 if (f.irSeasonOver || !f.irDesignatedForReturn || w.today < f.irEarliestReturnDay) continue;
                 if (ready_in_window(w, f) < num(S, "aiDesignateOdds", 0.6) || returns_left(w, team) <= keepBack) continue;
+                if (held) { staff_ask(w, team, "injured_list", "open " + who + "'s practice window (an IR return)"); continue; }
                 designate_for_return(w, team, p->id);
                 continue;
             }
             if (f.injuryGames > 0) continue;
+            if (held) { staff_ask(w, team, "injured_list", "activate " + who + " from IR" + (full ? " (releasing a player to make room)" : "")); continue; }
             if (!make_room(w, team, *p, "made room for an IR return")) continue;
             activate_from_reserve(w, team, p->id);
         } else if (f.reserve == Reserve::PUP || f.reserve == Reserve::NFI) {
             if (f.injuryGames > 0 || w.today < f.irEarliestReturnDay) continue;
+            if (held) { staff_ask(w, team, "injured_list", "activate " + who + " from " + (f.reserve == Reserve::PUP ? "PUP" : "NFI") + (full ? " (releasing a player to make room)" : "")); continue; }
             if (!make_room(w, team, *p, "made room for a camp-list return")) continue;
             activate_from_reserve(w, team, p->id);
         }

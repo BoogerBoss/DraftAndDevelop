@@ -39,6 +39,7 @@
 #include "footballmgmt/contract_bets.h"
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/plan_mode.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/preseason.h"
@@ -319,10 +320,13 @@ void GameSession::wire()
     w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
     // M3 (Rob 2026-12-12): every roster move yours unless you hand the area to your staff
     w().rosterHold = [this](const World&, const std::string& team, const std::string& area) {
-        return team == team_ && in_seat() && !delegated_.count("roster_" + area) && !oneTime_.count(area); // "cover": roster_cover (delegate_cover); a one-time fix lets it through
+        return team == team_ && in_seat() && !delegated_.count("roster_" + area) && !delegated_.count(area) && !oneTime_.count(area); // "cover": roster_cover (delegate_cover); a one-time fix lets it through
     };
-    w().staffAsk = [this](const World&, const std::string& team, const std::string& area, const std::string& line) {
-        if (team == team_ && in_seat()) staff_ask(area, line);
+    w().staffAsk = [this](const World&, const std::string& team, const std::string& area, const std::string& line, const std::string& fix) {
+        if (team == team_ && in_seat()) staff_ask(area, line, fix);
+    };
+    w().staffFixed = [this](const World&, const std::string& team, const std::string& area) {
+        return team == team_ && in_seat() && oneTime_.count(area) && oneTime_.at(area) == w().today;
     };
     w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
 }
@@ -342,6 +346,7 @@ GameSession::~GameSession()
         w().faOfferHold = nullptr;
         w().rosterHold = nullptr;
         w().staffAsk = nullptr;
+        w().staffFixed = nullptr;
         w().coverGate = nullptr;
         w().disciplineGate = nullptr;
     }
@@ -631,6 +636,13 @@ Stop GameSession::fast_forward_staff(int day)
     // Every decision goes to the staff on the way (tests, soaks, tools): offers and to-dos as the staff would answer,
     // each staff pop-up their fix, no hold
     auto staff_all = [this] {
+        if (actives_due()) { // the staff's 48 for your game, their elevations made (the accept isn't journalled: this run is)
+            prepare_game_day();
+            const bool replaying = replaying_;
+            replaying_ = true;
+            confirm_actives();
+            replaying_ = replaying;
+        }
         for (auto& o : offers_)
             if (o.open) resolve_offer(o, o.staffAccept, "staff (fast-forward)");
         for (auto& t : todos_)
@@ -1273,8 +1285,22 @@ void GameSession::prepare_game_day()
 
 std::vector<std::string> GameSession::actives_proposal() const
 {
-    if (team_.empty()) return {};
-    return staff_game_day_actives(w(), team_).actives;
+    if (team_.empty() || !w().teams.count(team_)) return {};
+    const World& W = w();
+    const int wk = game_week_today(W);
+    // your 48 owned: the staff's elevations aren't made for you (the staff pop-up, Rob 2026-12-12); their 48 lists
+    // them, and setting it makes them
+    if (W.teams.at(team_).activesOwned && wk && W.morningDay == W.today && W.policy.elevateWhenShort) {
+        if (proposalDay_ != W.today || proposalLog_ != W.log.size()) {
+            World c = plan_copy(W);
+            cover_game_day(c, team_, wk, true);
+            proposal_ = staff_game_day_actives(c, team_).actives;
+            proposalDay_ = W.today;
+            proposalLog_ = W.log.size();
+        }
+        return proposal_;
+    }
+    return staff_game_day_actives(W, team_).actives;
 }
 
 std::string GameSession::set_actives(const std::vector<std::string>& idsIn)
@@ -1463,7 +1489,12 @@ std::string GameSession::delegate_free_agency(bool toStaff)
 
 std::string GameSession::delegate_roster(const std::string& area, bool toStaff)
 {
-    static const std::set<std::string> areas = {"contracts", "tags", "waivers", "practice_squad", "udfa", "cutdown", "hiring"};
+    static const std::set<std::string> areas = {"contracts", "tags", "waivers", "practice_squad", "udfa", "cutdown", "hiring",
+                                                // the staff pop-up's areas (Rob 2026-12-12)
+                                                "hurt", "injured_list", "offer_sheets", "futures", "tryouts", "positions", "expiring", "tenders",
+                                                "captains", "mentoring", "meetings", "code", "training", "duties", "practice", "camp_theme",
+                                                "camp_programme", "offseason_plans", "scouting", "preseason", "talks", "committee", "owner_talk",
+                                                "sponsor", "business", "agent_bundles", "staff_requests"};
     if (!areas.count(area)) return "no such area: " + area;
     journal({{"op", "delegate_roster"}, {"area", area}, {"toStaff", toStaff}});
     if (toStaff) delegated_.insert("roster_" + area);

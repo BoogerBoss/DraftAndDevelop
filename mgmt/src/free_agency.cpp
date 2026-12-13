@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <set>
 
 #include "footballmgmt/contracts.h"
@@ -372,7 +373,19 @@ void fa_negotiating_window(World& w)
     const int s = cap_season(w);
     fa_market_prepass(w); // AV4: the market's M by position and tier, and each AI team's budget, for the new league year
     // RFA / ERFA tenders before anyone else may talk to them
+    fa_tenders(w);
+    // pending unrestricted free agents: offers and verbal agreements
+    std::vector<std::string> pool;
+    for (const auto& [id, c] : w.contracts)
+        if (c.last_real_season() == s && c.kind != "practice_squad" && free_agent_class(w, id) == "ufa") pool.push_back(id);
+    fa_negotiating_window_offers(w, pool);
+}
+
+void fa_tenders(World& w, const std::string& only)
+{
+    const int s = cap_season(w);
     for (auto& [id, c] : w.contracts) {
+        if (!only.empty() && c.teamId != only) continue;
         if (c.last_real_season() != s || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
         Player* p = w.player(id);
         if (!p) continue;
@@ -383,6 +396,7 @@ void fa_negotiating_window(World& w)
         // least the cheapest)
         const std::string decided = expiring_decision(w, c.teamId, id);
         if (decided == "let walk" || decided == "re-sign") continue;
+        if (decided.empty() && staff_hold(w, c.teamId, "tenders")) continue; // the staff pop-up (Rob 2026-12-12): left alone, not tendered
         const double margin = w.valuationData.at("expiring").value("tenderMargin", 2.0);
         std::string kind;
         if (cls == "erfa") {
@@ -414,10 +428,10 @@ void fa_negotiating_window(World& w)
         c.tenderKind = kind;
         w.log_tx(c.teamId, "tender", id, kind + ": $" + std::to_string(yv.base / 1000) + "K");
     }
-    // pending unrestricted free agents: offers and verbal agreements
-    std::vector<std::string> pool;
-    for (const auto& [id, c] : w.contracts)
-        if (c.last_real_season() == s && c.kind != "practice_squad" && free_agent_class(w, id) == "ufa") pool.push_back(id);
+}
+
+void fa_negotiating_window_offers(World& w, std::vector<std::string>& pool)
+{
     for (const auto& id : pool)
         if (const Player* p = w.player(id)) w.windowTeam[id] = p->teamId;
     ai_offers(w, pool, true);
@@ -552,17 +566,29 @@ void fa_daily(World& w)
     std::vector<OfferSheet> due;
     for (const auto& sh : w.offerSheets)
         if (!sh.decided && w.today - sh.day >= w.figures.offerSheetMatchDays) due.push_back(sh);
-    for (const auto& sh : due) {
-        const Player* p = w.player(sh.playerId);
-        // #40 A3: match when keeping him at the sheet's price is worth more than the pick the sheet would bring back
-        bool match = p && price_deal(w, sh.oldTeam, *p, sh.apy, sh.years, cap_season(w)) >= -tender_pick_points(w, sh.tenderKind, w.files.count(sh.playerId) ? w.files.at(sh.playerId).draftRound : 0);
-        if (match) {
-            const Money cost = offer_sheet_match_cost(w, sh);
-            if (cap_room(w, sh.oldTeam, cap_season(w)) < cost) ai_make_cap_room(w, sh.oldTeam, cost, false); // restructures only: not worth cutting players for
-            match = cap_room(w, sh.oldTeam, cap_season(w)) >= cost;
-        }
-        if (!match_offer_sheet(w, sh.oldTeam, sh.playerId, match).empty() && match) match_offer_sheet(w, sh.oldTeam, sh.playerId, false);
+    for (const auto& sh : due) decide_offer_sheet(w, sh, staff_hold(w, sh.oldTeam, "offer_sheets"));
+}
+
+void decide_offer_sheet(World& w, const OfferSheet& sh, bool held)
+{
+    const Player* p = w.player(sh.playerId);
+    // #40 A3: match when keeping him at the sheet's price is worth more than the pick the sheet would bring back
+    // (held: the staff pop-up, Rob 2026-12-12; left alone, not matched: he leaves, a pick back if the tender owes one)
+    bool match = !held && p && price_deal(w, sh.oldTeam, *p, sh.apy, sh.years, cap_season(w)) >= -tender_pick_points(w, sh.tenderKind, w.files.count(sh.playerId) ? w.files.at(sh.playerId).draftRound : 0);
+    if (match) {
+        const Money cost = offer_sheet_match_cost(w, sh);
+        if (cap_room(w, sh.oldTeam, cap_season(w)) < cost) ai_make_cap_room(w, sh.oldTeam, cost, false); // restructures only: not worth cutting players for
+        match = cap_room(w, sh.oldTeam, cap_season(w)) >= cost;
     }
+    if (!match_offer_sheet(w, sh.oldTeam, sh.playerId, match).empty() && match) match_offer_sheet(w, sh.oldTeam, sh.playerId, false);
+}
+
+void decide_offer_sheets(World& w, const std::string& team)
+{
+    std::vector<OfferSheet> due;
+    for (const auto& sh : w.offerSheets)
+        if (!sh.decided && sh.oldTeam == team && w.today - sh.day >= w.figures.offerSheetMatchDays) due.push_back(sh);
+    for (const auto& sh : due) decide_offer_sheet(w, sh, false);
 }
 
 // #184 (Rob): how well a player knows a team's system, 0-1. Players have no per-scheme proficiency yet (Topic 4
@@ -672,11 +698,26 @@ void fa_late(World& w)
         // AV4: one mechanism: his ask (fallen while unsigned) within his flexibility
         if (offer_pull(w, o) < 1.0 - F(w).at("ask").value("acceptWithin", 0.03)) continue;
         if (agent_notice_until(w, best->id) >= 0) continue; // #65 A2: changing agents
+        if (staff_hold(w, team, "free_agency")) { // the staff pop-up (Rob 2026-12-12): yours unless delegated; left alone, nobody signs
+            char buf[64];
+            std::snprintf(buf, sizeof buf, "1 yr $%.2fM", static_cast<double>(bestApy) / 1e6);
+            staff_ask(w, team, "free_agency", "sign " + best->position + " " + best->name() + ", " + buf + " (late market" +
+                      (roster_count(w, team) + 1 > roster_limit(w) ? "; a release for room)" : ")"), "late_sign|" + best->id + "|" + std::to_string(bestApy));
+            continue;
+        }
         if (roster_count(w, team) + 1 > roster_limit(w)) {      // a full roster: cut the weakest at his position if he's better
             if (!w.makeRoom || !w.makeRoom(w, team, *best)) continue;
         }
         sign_offer(w, o, "late market");
     }
+}
+
+std::string fa_late_sign(World& w, const std::string& team, const std::string& id, Money apy)
+{
+    const Player* p = w.player(id);
+    if (!p || p->status != Status::FreeAgent) return "he signed elsewhere";
+    if (roster_count(w, team) + 1 > roster_limit(w) && (!w.makeRoom || !w.makeRoom(w, team, *p))) return "no room on the roster";
+    return sign_offer(w, FaOffer{team, id, 1, apy, w.today, false, false}, "late market");
 }
 
 std::string offer_sheet(World& w, const std::string& team, const std::string& id, int years, Money apy)
@@ -763,6 +804,11 @@ void fa_june1(World& w)
         if (fit == w.files.end()) continue;
         const PlayerFile& f = fit->second;
         if (f.expiredFrom.empty() || f.expiredSeason != w.year.season) continue;
+        if (staff_hold(w, f.expiredFrom, "tenders")) { // the staff pop-up (Rob 2026-12-12): left alone, no rights taken
+            staff_ask(w, f.expiredFrom, "tenders", "June 1 tender for " + p.position + " " + p.name() + " (110 % of last salary: exclusive rights after July 22 if unsigned)",
+                      "june1|" + p.id);
+            continue;
+        }
         w.june1Rights[p.id] = f.expiredFrom;
         w.log_tx(f.expiredFrom, "june1_tender", p.id, "110 % tender: exclusive rights after July 22 if unsigned");
     }

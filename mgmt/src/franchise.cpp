@@ -534,7 +534,7 @@ Player* street_free_agent(World& w, const std::string& g)
 
 } // namespace
 
-void cover_game_day(World& w, const std::string& team, int week)
+void cover_game_day(World& w, const std::string& team, int week, bool elevate)
 {
     const InjuryReportWeek* rep = report_for(w, team, week);
     std::map<std::string, double> have;
@@ -549,7 +549,7 @@ void cover_game_day(World& w, const std::string& team, int week)
     TeamFile& tf = w.teams.at(team);
     const int limit = w.rules.roster.elevationsPerGame;
     auto lift = [&](Player* p) {
-        if (!p || !elevate_player(w, team, p->id).empty()) return false;
+        if (!elevate || !p || !elevate_player(w, team, p->id).empty()) return false;
         have[p->group] += 1;
         total += 1;
         ++w.coverElevations;
@@ -1080,6 +1080,38 @@ void begin_league_year(World& w, int season)
     }
 }
 
+namespace {
+
+// his best role in the new group, with proficiency at the cross-role floor ("" if none); `trial` is him there
+std::string position_trial(const World& w, const Player& p, const Json& m, Player& trial, double& bestG)
+{
+    const std::string to = m.at("to");
+    trial = p;
+    trial.group = to;
+    std::string best;
+    bestG = -1;
+    for (const auto& role : w.pd.graded_roles(to)) {
+        trial.proficiency[role] = std::max({trial.proficiency.count(role) ? trial.proficiency[role] : 0, w.pd.floor(p.position, role), m.value("proficiency", 0)});
+        const double g = role_overall(w.pd, trial, role);
+        const auto& main = w.pd.group(to).roles; // extra roles (returner, gunner) are not a position
+        if (g > bestG && std::find(main.begin(), main.end(), role) != main.end()) { bestG = g; best = role; }
+    }
+    return best;
+}
+
+void position_apply(World& w, Player& p, Player&& trial, const std::string& best, const Json& m)
+{
+    const std::string from = m.at("from"), to = m.at("to");
+    const std::string was = p.position;
+    trial.position = best;
+    trial.cliffAge += m.at("cliffGain").get<int>();
+    refresh(w.pd, trial);
+    p = std::move(trial);
+    w.log_tx(p.teamId, "position_change", p.id, from + " (" + was + ") to " + to + " (" + best + "): the staff moved him as his speed went");
+}
+
+} // namespace
+
 int ai_position_moves(World& w)
 {
     int moved = 0;
@@ -1090,29 +1122,38 @@ int ai_position_moves(World& w)
             if (p.group != from || p.teamId.empty() || p.age < m.at("minAge").get<int>() || p.age > m.at("maxAge").get<int>()) continue;
             const double phys = area_score(w.pd, p, Area::Physical);
             if (phys >= area_score(w.pd, p, Area::Technical) || phys >= area_score(w.pd, p, Area::Mental)) continue;
-            // his best role in the new group, with proficiency at the cross-role floor
-            Player trial = p;
-            trial.group = to;
-            std::string best;
+            Player trial;
             double bestG = -1;
-            for (const auto& role : w.pd.graded_roles(to)) {
-                trial.proficiency[role] = std::max({trial.proficiency.count(role) ? trial.proficiency[role] : 0, w.pd.floor(p.position, role), m.value("proficiency", 0)});
-                const double g = role_overall(w.pd, trial, role);
-                const auto& main = w.pd.group(to).roles; // extra roles (returner, gunner) are not a position
-                if (g > bestG && std::find(main.begin(), main.end(), role) != main.end()) { bestG = g; best = role; }
-            }
+            const std::string best = position_trial(w, p, m, trial, bestG);
             if (best.empty() || bestG < p.overall - m.at("maxOverallLoss").get<double>() || !r.chance(m.at("chance").get<double>())) continue;
-            const std::string was = p.position;
-            trial.position = best;
-            trial.cliffAge += m.at("cliffGain").get<int>();
-            refresh(w.pd, trial);
-            p = std::move(trial);
-            w.log_tx(p.teamId, "position_change", p.id, from + " (" + was + ") to " + to + " (" + best + "): the staff moved him as his speed went");
+            if (staff_hold(w, p.teamId, "positions")) { // the staff pop-up (Rob 2026-12-12): left alone, he stays where he is
+                staff_ask(w, p.teamId, "positions", "move " + p.position + " " + p.name() + " from " + from + " to " + to + " (" + best + "): his speed is going",
+                          "position|" + p.id + "|" + from + "|" + to);
+                continue;
+            }
+            position_apply(w, p, std::move(trial), best, m);
             ++moved;
         }
     }
     if (moved) w.reindex();
     return moved;
+}
+
+std::string position_move_now(World& w, const std::string& id, const std::string& from, const std::string& to)
+{
+    Player* p = w.player(id);
+    if (!p || p->group != from) return "he has moved on";
+    for (const auto& m : w.positionMoves.at("moves")) {
+        if (m.at("from").get<std::string>() != from || m.at("to").get<std::string>() != to) continue;
+        Player trial;
+        double bestG = -1;
+        const std::string best = position_trial(w, *p, m, trial, bestG);
+        if (best.empty()) return "no role for him there";
+        position_apply(w, *p, std::move(trial), best, m);
+        w.reindex();
+        return "";
+    }
+    return "no such move";
 }
 
 void ai_offseason_fill(World& w)
@@ -1374,7 +1415,8 @@ void game_day_morning(World& w)
         prof::mark("game:practice_week"); practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
         // roster cover (Rob 2026-12-08): elevations on the doctor's report, before the readiness roll (the real deadline
         // is the day before, so a game-day scratch isn't replaced)
-        prof::mark("game:elevations"); if (w.policy.elevateWhenShort) cover_game_day(w, team, wk);
+        // the staff pop-up (Rob 2026-12-12): your 48 owned, the staff's elevations are only in their proposed 48
+        prof::mark("game:elevations"); if (w.policy.elevateWhenShort) cover_game_day(w, team, wk, !w.teams.at(team).activesOwned);
     }
 }
 

@@ -34,22 +34,51 @@ const TodoItem* popup(const GameSession& s, const std::string& area)
     return nullptr;
 }
 
-// Continue to the morning of `day`, answering whatever else stops on the way the way a careful user would: offers
-// declined, cover calls kept, the chart covered once, your 48 the staff's, every other pop-up left to you, each draft
-// pick yours (the best on your board), and the cut-down done by hand the day before.
+// Answer whatever stops the way a careful user would: offers declined, cover calls kept, your 48 the staff's, every
+// other pop-up left to you (a wall: the staff's fix), each draft pick yours (the best on your board). A pop-up for
+// `keep` is left open.
+void answer(GameSession& s, const std::string& keep = "")
+{
+    for (const auto& t : std::vector<TodoItem>(s.todos())) {
+        if (!t.open) continue;
+        if (t.kind == "trade_offer") s.reject_offer(t.offerId);
+        else if (t.kind == "cover_ir") s.cover_answer(t.id, "keep");
+        else if (t.kind == "cover_sign") s.cover_answer(t.id, "none");
+        else if (t.kind == "actives") s.todo_accept(t.id);
+        else if (t.kind == "discipline") s.todo_accept(t.id);
+        else if (t.kind == "staff_move" && t.area != "draft" && t.area != "room" && t.area != keep) s.staff_answer(t.id, t.wall ? "fix" : "mine");
+    }
+}
+
+// Continue until `found` (true: stop there) or the morning of `day`; answer() on the way.
+template <class F> bool reach_until(GameSession& s, int day, F found, const std::string& keep = "")
+{
+    for (int i = 0; i < 900 && s.w().today < day; ++i) {
+        if (found()) return true;
+        answer(s, keep);
+        while (s.draft_clock().live) {
+            if (s.draft_clock().yours) {
+                const auto board = s.draft_board();
+                REQUIRE(!board.empty());
+                REQUIRE(s.draft_pick(board.front().playerId).empty());
+            } else {
+                REQUIRE(s.draft_to_mine().empty());
+            }
+        }
+        for (const auto& t : std::vector<TodoItem>(s.todos()))
+            if (t.open && t.kind == "staff_move" && (t.area == "draft" || t.area == "room")) s.staff_answer(t.id, "fix");
+        const Stop st = s.advance();
+        if (st.kind == StopKind::DepthChart) s.depth_cover_once();
+    }
+    return found();
+}
+
+// Continue to the morning of `day`, answering whatever else stops on the way (answer()).
 void reach(GameSession& s, int day)
 {
     const std::string me = s.team();
     for (int i = 0; i < 600 && s.w().today < day; ++i) {
-        for (const auto& t : std::vector<TodoItem>(s.todos())) {
-            if (!t.open) continue;
-            if (t.kind == "trade_offer") s.reject_offer(t.offerId);
-            else if (t.kind == "cover_ir") s.cover_answer(t.id, "keep");
-            else if (t.kind == "cover_sign") s.cover_answer(t.id, "none");
-            else if (t.kind == "actives") s.todo_accept(t.id);
-            else if (t.kind == "discipline") s.todo_accept(t.id);
-            else if (t.kind == "staff_move" && t.area != "draft" && t.area != "room") s.staff_answer(t.id, t.wall ? "fix" : "mine");
-        }
+        answer(s);
         while (s.draft_clock().live) {
             if (s.draft_clock().yours) {
                 const auto board = s.draft_board();
@@ -126,7 +155,12 @@ TEST_CASE("The staff pop-up: the one-time fix makes exactly the moves it showed;
     // the preview ran on a copy: the first cut it showed is the first one made
     bool found = false;
     for (const auto& n : s.staff_log()) found = found || (!shown.empty() && n.text.find(shown.front().substr(0, 12)) != std::string::npos);
-    CHECK(s.advance().kind != StopKind::StaffMove);
+    // the cut-down is settled: Continue goes on (other areas' new pop-ups may stop it, never the cut-down's again)
+    const Stop st = s.advance();
+    for (const auto& x : s.todos())
+        if (x.open && x.kind == "staff_move") MESSAGE("after the fix: " << x.area << ": " << x.text);
+    CHECK((st.kind != StopKind::StaffMove || popup(s, "cutdown") == nullptr));
+    CHECK(s.w().today > cut);
 }
 
 TEST_CASE("The staff pop-up: Go to game day stops at a pop-up instead of handing it to the staff")
@@ -138,4 +172,56 @@ TEST_CASE("The staff pop-up: Go to game day stops at a pop-up instead of handing
     for (const auto& t : s.todos()) CHECK(t.outcome.find("fast-forward") == std::string::npos);
     MESSAGE("ff stopped " << s.w().today - (target - 60) << " days in: " << s.stop().label);
     if (s.w().today < target) CHECK((!s.staff_popups().empty() || s.stop().kind == StopKind::StaffMove || s.stop().kind == StopKind::DepthChart || s.stop().kind == StopKind::CheckIn));
+}
+
+TEST_CASE("The staff pop-up: an ask - the week's tryouts wait for you; the one-time fix works them out [slow]")
+{
+    GameSession s(opts(4407));
+    const std::string me = s.team();
+    const World& w = s.w();
+    REQUIRE(w.year.weekGames.size() > 8);
+    const bool found = reach_until(s, w.year.weekGames[8], [&] { return popup(s, "tryouts") != nullptr; }, "tryouts");
+    REQUIRE(found);
+    const TodoItem* t = popup(s, "tryouts");
+    CHECK_FALSE(t->wall);
+    CHECK(t->key == "ask:tryouts");
+    CHECK_FALSE(t->fixes.empty());
+    CHECK(t->options.front().find("work out") == 0);
+    // nothing was worked out for you: the move waits on the answer
+    auto tryouts_today = [&] {
+        int n = 0;
+        for (const auto& x : w.log) n += x.day == w.today && x.teamId == me && x.kind == "tryouts";
+        return n;
+    };
+    CHECK(tryouts_today() == 0);
+    CHECK(s.staff_answer(t->id, "fix").empty());
+    CHECK(tryouts_today() == 1);
+    CHECK_FALSE(s.roster_delegated("tryouts"));
+    CHECK(popup(s, "tryouts") == nullptr);
+}
+
+TEST_CASE("The staff pop-up: a deadline - the head coach's rests the day before a game; left alone, the hurt play if able [slow]")
+{
+    GameSession s(opts(4408));
+    const std::string me = s.team();
+    const World& w = s.w();
+    REQUIRE(w.year.weekGames.size() > 12);
+    const bool found = reach_until(s, w.year.weekGames[12], [&] { return popup(s, "hurt") != nullptr; }, "hurt");
+    REQUIRE(found);
+    const TodoItem* t = popup(s, "hurt");
+    CHECK_FALSE(t->wall);
+    CHECK(t->key == "hurt@" + std::to_string(w.today));
+    CHECK(t->options.front().find("rested") != std::string::npos);
+    CHECK(s.staff_answer(t->id, "mine").empty());
+    // Continue: the doctor's report for the game has no rest called (an eligible man plays, or plays limited)
+    const std::size_t reports = w.teams.at(me).injuryReports.size();
+    reach_until(s, w.today + 2, [] { return false; });
+    REQUIRE(w.teams.at(me).injuryReports.size() > reports);
+    int calls = 0, sat = 0;
+    for (const auto& l : w.teams.at(me).injuryReports[reports].lines) {
+        calls += !l.call.empty();
+        sat += l.call == "sit";
+    }
+    CHECK(calls > 0);
+    CHECK(sat == 0);
 }

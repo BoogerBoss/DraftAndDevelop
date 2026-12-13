@@ -165,15 +165,24 @@ void expiring_reminders(World& w)
 
 void expiring_stop(World& w)
 {
-    for (const auto& t : w.L.teams)
-        for (const auto& e : expiring_contracts(w, t.id)) {
-            if (!e.decided.empty()) continue;
-            std::string choice = e.choice;
-            if (choice == "tag") choice = e.priceResign > e.priceTender ? "re-sign" : "tender"; // the window has closed
-            if (choice == "tender" && cheapest_tender(w, e.playerId, e.freeAgentClass).empty()) choice = "let walk";
-            if (decide_expiring(w, t.id, e.playerId, choice).empty())
-                w.log_tx(t.id, "expiring_decision", e.playerId, choice + ": " + e.why);
+    for (const auto& t : w.L.teams) expiring_stop_team(w, t.id);
+}
+
+void expiring_stop_team(World& w, const std::string& team)
+{
+    const bool held = staff_hold(w, team, "expiring"); // the staff pop-up (Rob 2026-12-12): left alone, the undecided walk
+    for (const auto& e : expiring_contracts(w, team)) {
+        if (!e.decided.empty()) continue;
+        if (held) {
+            if (decide_expiring(w, team, e.playerId, "let walk").empty()) w.log_tx(team, "expiring_decision", e.playerId, "let walk: not decided by the stop");
+            continue;
         }
+        std::string choice = e.choice;
+        if (choice == "tag") choice = e.priceResign > e.priceTender ? "re-sign" : "tender"; // the window has closed
+        if (choice == "tender" && cheapest_tender(w, e.playerId, e.freeAgentClass).empty()) choice = "let walk";
+        if (decide_expiring(w, team, e.playerId, choice).empty())
+            w.log_tx(team, "expiring_decision", e.playerId, choice + ": " + e.why);
+    }
 }
 
 } // namespace fmgmt

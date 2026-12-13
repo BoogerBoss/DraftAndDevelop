@@ -43,6 +43,8 @@ void ai_cutdown(World& w);
 void ai_cutdown_team(World& w, const std::string& team); // one club's cut-down (the staff pop-up's fix; ai_cutdown skips a held club)                    // to 53 on cut-down day
 void ai_form_practice_squads(World& w);
 int ai_position_moves(World& w);              // MG22A: staff-suggested moves (CB to S) at the new league year; returns how many
+// the staff pop-up's one-time fix for a held club's move (from/to as the move's entry): "" or why not
+std::string position_move_now(World& w, const std::string& playerId, const std::string& from, const std::string& to);
 void ai_offseason_fill(World& w);             // after the draft: undrafted free agents to the 90
 void ai_season_end(World& w);                 // futures deals; practice squads dissolve
 // Contract work (ai_contracts.cpp): stay cap-legal, tags, options, honours; stand-ins for re-signing and
@@ -70,7 +72,8 @@ void fill_active_roster(World& w, const std::string& team);
 Player* cut_candidate(World& w, const std::string& team, const std::string& groupHint = "", bool healthyOnly = false);
 // Roster cover (Rob 2026-12-08; docs/design/roster-injury-methodology.md). Game day, after the injury report and before
 // the readiness roll: elevations by the doctor's odds, short groups first, then the total to the actives.
-void cover_game_day(World& w, const std::string& team, int week);
+// elevate false (your 48 owned): the short-group count only; the elevations are your 48's to make (the staff's 48 lists them)
+void cover_game_day(World& w, const std::string& team, int week, bool elevate = true);
 // The Tuesday after a game: a group short of healthy players for a third straight game, with two out 2+ games, or with
 // no one left to elevate gets a promotion or a signing for the season (room from the least valuable healthy player).
 void cover_week(World& w, const std::string& team);

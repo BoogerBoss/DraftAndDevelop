@@ -79,7 +79,12 @@ struct TodoItem {
     // `options` holds what the staff would do, one move a line.
     std::string area;
     bool wall = false;
+    std::vector<std::string> fixes; // an ask's moves as data (run_staff_op): what its one-time fix makes
 };
+
+// The staff pop-up's one-time fix for an ask whose move the engine won't make again on its own ("kind|arg|arg", as
+// staff_ask's `fix`): the move for `team`, made now ("" or why not). Data, so a save and its replay keep it.
+std::string run_staff_op(World& w, const std::string& team, const std::string& op);
 
 struct TradeOffer {
     int id = 0;
@@ -578,16 +583,20 @@ private:
         bool wall = false;
         std::function<void(World&)> run;           // the staff's move for your club (on a copy: the preview; for real: the fix)
         std::function<bool(const World&)> still;   // a wall: still needed (Continue holds while true)
+        bool viaEngine = false;                    // the fix lets today's engine run make the moves (run is the preview only)
     };
     std::vector<StaffDeadline> deadlines_on(int day) const; // the staff moves due on `day` for your club
     std::vector<std::string> staff_preview(const std::string& area, const std::function<void(World&)>& run);
     Stop staff_stop(int day) const;      // stop_on's part: a pop-up due that day, or a wall still held
     Stop staff_check(bool continuing);   // raise today's pop-ups; Continue past the open ones (walls hold)
-    void staff_ask(const std::string& area, const std::string& line); // World::staffAsk: a held move the engine would make
+    void staff_ask(const std::string& area, const std::string& line, const std::string& fix); // World::staffAsk: a held move the engine would make
     std::string staff_fix(TodoItem& t, const std::string& who);
     Stop fast_forward_staff(int day);
     std::map<std::string, int> oneTime_; // area -> the day its one-time staff fix covers (the engine's held moves go through)
     bool previewing_ = false;            // a pop-up's preview runs on a copy (the session's hooks do nothing)
+    mutable std::vector<std::string> proposal_; // actives_proposal's cache (a copy's elevations): the day and log it read
+    mutable int proposalDay_ = -1;
+    mutable std::size_t proposalLog_ = 0;
 
     SessionOptions opt_;
     DataDir dir_;

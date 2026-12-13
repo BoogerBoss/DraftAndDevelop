@@ -63,6 +63,8 @@ double stash_return_estimate(const World& w, const std::string& team, const Play
 double visible_weakest(const World& w, const std::string& viewer, const std::string& team, const std::string& group);
 // A2: he cleared waivers; a stashing team gets him back by odds (signed to its practice squad), else he's open.
 void stash_cleared(World& w, const std::string& playerId);
+// A stash back to `team`'s practice squad, if he comes (the staff's move; the staff pop-up's fix for a held club)
+std::string stash_return(World& w, const std::string& team, const std::string& playerId);
 // A2/#12: the teams `fromTeam`'s staff think would claim him (his claim value as it reads him against each team's
 // weakest healthy player there as it reads them), best first, up to the setting's `takers`. Never another team's own read.
 std::vector<std::string> likely_takers(const World& w, const std::string& fromTeam, const Player& p);

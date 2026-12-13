@@ -1641,7 +1641,10 @@ public:
     // "waivers", "practice_squad", "udfa", "cutdown" (the reserve lists at the cut-down; the cuts only past the limit),
     // "cover" (in-season fills of the 53 and short groups; the session's roster-cover delegation). Read through staff_hold().
     std::function<bool(const World&, const std::string& team, const std::string& area)> rosterHold;
-    std::function<void(const World&, const std::string& team, const std::string& area, const std::string& line)> staffAsk; // staff_ask()
+    // staff_ask(): `fix` is the move as data (run_staff_op), for a move the engine won't make again on its own the same day
+    std::function<void(const World&, const std::string& team, const std::string& area, const std::string& line, const std::string& fix)> staffAsk;
+    // the staff pop-up: true = `team` took its staff's one-time fix for this area today (a weekly or one-off move runs again for it)
+    std::function<bool(const World&, const std::string& team, const std::string& area)> staffFixed;
     // M3: the human's undrafted bids (prospect id -> signing bonus), entered into the scramble for his club
     std::map<std::string, Money> userUdfaBids;
 
@@ -1693,6 +1696,8 @@ struct RosterHold {
 inline bool staff_hold(const World& w, const std::string& team, const char* area) { return w.rosterHold && w.rosterHold(w, team, area); }
 // The staff pop-up (Rob 2026-12-12): a move the staff would make for a held club, described ("sign WR J. Smith"); the
 // session raises a pop-up (fix once, delegate, or leave it to you). Call it where the move is skipped.
-inline void staff_ask(const World& w, const std::string& team, const char* area, const std::string& line) { if (w.staffAsk) w.staffAsk(w, team, area, line); }
+inline void staff_ask(const World& w, const std::string& team, const char* area, const std::string& line, const std::string& fix = "") { if (w.staffAsk) w.staffAsk(w, team, area, line, fix); }
+// The staff pop-up: `team` took the one-time fix for `area` today (only the user's club can)
+inline bool staff_fixed(const World& w, const std::string& team, const char* area) { return w.staffFixed && w.staffFixed(w, team, area); }
 
 } // namespace fmgmt
