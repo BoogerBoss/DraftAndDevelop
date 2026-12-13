@@ -41,11 +41,23 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   - **One definitive roster-minimum table** (Rob 2026-12-12, overnight Q5): two tables exist today and disagree -
     data/depth charts.json `staffMinimums` (the staff's chart: Edge 4, LB 5, no FB) and data/roster policy.json
     `minimumByGroup` (the AI's roster: Edge 3, LB 4, FB 1). Settle one table here, with its values, for both readers.
+    **Tight ends and fullbacks: 3-4 in total** (Rob 2026-12-12; #114's "TE and FB 3-4"). Today's minimums are TE 3
+    plus FB 1 = 4, already the top of that range: settle with the table. A group at its minimum is an odd move, except
+    fullbacks and specialists (Rob 2026-12-12: correct).
   - #114 cut-down keeps 3 special teamers in total, not one each of K, P and LS (week-1 teams short a long snapper, punter or kicker): fixed by #114 point 2, position ranges.
+- **Draft grades** (#76) (Rob 2026-12-12): define fully here. The hindsight slot curve (what each pick slot is expected to
+  produce) reads #72 measured value today; should it read #69 league worth? (M12.)
+- **Cap style** (#115) (Rob 2026-12-12): #115's target "cap styles stay stable per team (about 3x apart)" names no measure.
+  To be decided here: what a team's cap style is, then its target.
 
 ### Measures
 
-- None captured yet.
+- **Cut-down, waiver and trade targets** (Rob 2026-12-12): #114's targets live only in the proposal and the soak. Each season,
+  league-wide: that year's draft picks cut at the final cut-down about 15-25 (rounds 1-4 almost never, round 6 about
+  15%, round 7 about 25%; more than half the teams cut none) - measured 68; waiver claims at the cut-down about 25-35
+  - measured 185; QBs about 2.4 a team, none with 1, about 1 team a year with 4 - measured about 11 with 4+; one each
+  of K, P and LS (about 5 teams kept two healthy kickers); lopsided settled trades under about 20% (#86) - measured
+  0.8 (80%). Settle each target here.
 
 ### Proposed from outside research (2026-12-11)
 

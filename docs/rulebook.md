@@ -6146,6 +6146,10 @@ substances, flagrant fouls and suspensions stay with the league office (section 
   (he's dressed but off the chart; his backup starts; the chart's usual fallback). **Quarter benchings are recorded
   and felt, but not yet served on the field** (the sim hook, #107 point 6, isn't built). A benching left at the
   season's end is dropped at the new league year. Benchings are public (the news feed); fines stay internal.
+- **Not an incident** (Rob 2026-12-12): a team discipline case (every infraction here, the camp conditioning test,
+  walking out, a practice fight, a post against the team) doesn't count as an incident. Only league incidents (rule
+  above: arrests and failed tests) count against the owner's Culture (-3 each), the media ("A player incident" -4),
+  the owner's Culture conditions and the clean-record goals. Before this, every team case counted too.
 - **Fog and history:** your players' cases are exact; his history follows him ("Fined 4 times; benched 1 game in 3
   seasons"), and another team sees only his benchings.
 - **Not built:** quarter benchings on the field (sim hook); the media panel's question about a benching (#55) and a

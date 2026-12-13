@@ -39,7 +39,8 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 
 ### Measures
 
-- None captured yet.
+- **Schedule fairness targets** (Rob 2026-12-12): only placeholders in the soak. Rest-differential spread across teams (max -
+  min) 0-14 days a season - measured 29; teams flagged by the fairness report 0-4 a season - measured about 16.
 
 ## Tunables and calibration
 

@@ -42,7 +42,11 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 
 ### Measures
 
-- None captured yet.
+- **What staff add to growth and health** (Rob 2026-12-12): no bible defines it yet. #20's staff-effect test holds placeholder
+  targets only: position coaches (teaching, group sliders) elite vs poor about +2 to +4 overall points for their
+  group's young players over 3 seasons; strength and medical staff about 10-20% fewer days lost. Measured 2026-12-11
+  (24 seeds x 5 seasons): position coaches +0.03 +/- 0.10; medical +2.1% +/- 3.5% (too noisy to judge). Define here
+  how much each staff rating moves growth and injuries; the Staff and Front Office bible points here.
 
 ## Tunables and calibration
 

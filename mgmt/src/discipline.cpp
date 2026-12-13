@@ -543,7 +543,8 @@ int discipline_infraction(World& w, const std::string& team, const std::string& 
     c.advice = head_coach_call(w, c, &hcReason);
     s.soak.infractions++;
     if (trait_of(w, *p, "professionalism") <= D(w).at("soak").value("lowProfTo", 8)) s.soak.lowProf++;
-    w.teams.at(team).incidentsThisSeason++;
+    // Rob 2026-12-12: a team discipline case is not an incident (only league incidents count against the owner's
+    // Culture, the media and the clean-record goals)
     s.cases.push_back(c);
     const std::string gate = w.disciplineGate ? w.disciplineGate(w, s.cases.back()) : std::string();
     if (gate == "hold") {

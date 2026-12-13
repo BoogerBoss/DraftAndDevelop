@@ -29,6 +29,9 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 
 - Audit proposals/hidden-mechanics-audit-2026-12-08.md section B7 (the placeholder engine: live only with --placeholder; commissioner; spring league; schemes).
 - Backlog (00-systems): #119 Hall of Fame, #123 scheme eras, #124 season in review.
+- **The Hall of Fame** (#119) (Rob 2026-12-12): rename it (the league's own name for its hall) and define it fully here: who is
+  eligible, who votes, the case and its words (Lock / Strong / On the bubble / Long shot against #24's one-ladder rule,
+  review L8), at most 4 a year at 95% (Rob 2026-12-01). Built today as #119.
 
 ### Measures
 

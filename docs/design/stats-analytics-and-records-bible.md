@@ -33,7 +33,9 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 
 ### Measures
 
-- None captured yet.
+- **The analytics checks' targets** (Rob 2026-12-12): completion % over expected (CPOE) and rush yards over expected (RYOE)
+  should average about 0 league-wide (an "over expected" stat does by definition); measured CPOE -6 points and RYOE
+  +0.98 a carry, so the expected models don't match the sim. Define the targets and the models here.
 
 ### Proposed from outside research (2026-12-11)
 

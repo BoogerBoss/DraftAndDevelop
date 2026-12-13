@@ -35,7 +35,8 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   it fades as renewals drop) to be scoped here. Built today without one (rulebook 65).
 - **To review (Rob 2026-12-11, open questions to settle in this bible):**
   - #151 about 33 #78 sub-facilities with no effects: give each placeholder effects per level, build cost, upkeep and build time? Does building work cause a temporary hit to that area?
-  - Owner meetings (bug found 2026-12-11): the camp conditioning test and other new discipline cases count as league incidents, so Culture meetings rose 4 -> 51 over 5 seasons. Stop counting the conditioning test, or count only public benchings?
+  - Owner meetings: **ruled (Rob 2026-12-12):** team discipline cases are not incidents; only league incidents
+    (arrests, failed tests) count against Culture, the media and the clean-record goals. Built (rulebook 68).
 
 ### Measures
 
