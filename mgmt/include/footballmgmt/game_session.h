@@ -63,7 +63,7 @@ struct TodoItem {
     std::string kind;            // trade_offer | injury | roster | league (cap day, TV deal, the commissioner, votes, the report) | cap_floor | league_ruling |
                                  // committee_ballot | committee_result | discipline (#107: a case on your team) |
                                  // offseason_plans | offseason_plan_report (#128) |
-                                 // camp_theme | camp_theme_report (#127)
+                                 // camp_theme | camp_theme_report (#127) | trade_request (M8: one of yours asks for a trade, FYI)
     std::string text, recommendation;
     std::string playerId;
     bool decision = false;

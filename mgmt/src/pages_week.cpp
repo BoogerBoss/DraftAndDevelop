@@ -13,6 +13,7 @@
 #include "footballmgmt/hub.h"
 #include "footballmgmt/hub_play.h"
 #include "footballmgmt/player.h"
+#include "footballmgmt/promises.h"
 #include "footballmgmt/sim_bridge.h"
 #include "footballmgmt/world.h"
 #include "pages_common.h"
@@ -287,6 +288,30 @@ const std::vector<DepthPackage>& packages(const World& w, const std::string& me)
     return t.packages.empty() ? w.depthData.packages : t.packages;
 }
 
+// M8 (#7): the starter at `slot` who was promised a start and would lose it to `incoming` (or to an empty spot): the
+// promise's warning ("" none). The base package only and never a hurt starter, as depth.cpp counts a benching.
+std::string bench_warning(const World& w, const std::string& team, const std::string& package, const std::string& slot, const std::string& incoming)
+{
+    if (w.depthData.packages.empty() || package != w.depthData.packages.front().id) return "";
+    const auto& chart = w.teams.at(team).depth.chart;
+    const auto pc = chart.find(package);
+    if (pc == chart.end()) return "";
+    const auto it = pc->second.find(slot);
+    if (it == pc->second.end() || it->second.empty() || it->second.front().empty() || it->second.front() == incoming) return "";
+    const std::string cur = it->second.front();
+    const Player* sp = w.player(cur);
+    if (!sp || w.injured(*sp) || !promised_start(w, team, cur)) return "";
+    return promise_warning(w, team, cur);
+}
+
+// The warning as a note after the move ("Bench anyway?" asked before, on the pick)
+std::string bench_note(std::string warning)
+{
+    const std::string q = " Bench anyway?";
+    if (warning.size() >= q.size() && warning.compare(warning.size() - q.size(), q.size(), q) == 0) warning.resize(warning.size() - q.size());
+    return warning.empty() ? warning : "  Note: " + warning;
+}
+
 void depth(const GameSession& s, Page& p, const PageArgs& a)
 {
     const World& w = s.w();
@@ -363,6 +388,8 @@ void depth(const GameSession& s, Page& p, const PageArgs& a)
                     if (pl.teamId == me && (pl.status == Status::Roster || pl.status == Status::PracticeSquad) && fits(pl, slot->role))
                         pool.push_back({role_overall(w.pd, pl, slot->role), &pl});
                 std::stable_sort(pool.begin(), pool.end(), [](const auto& x, const auto& y) { return x.first > y.first; });
+                if (rank == 0) // M8: benching a promised starter asks first
+                    if (const std::string warn = bench_warning(w, me, P.id, sid, ""); !warn.empty()) p.blocks.push_back(text_block("", {span(warn, Tone::Warn, true)}));
                 Block t = table_block(fmt("Put a player at %s %s, #%d", P.label.c_str(), sid.c_str(), rank + 1),
                                       {col("Player"), col("At " + slot->role, 140, true), col("Now", 160), col("", 170)});
                 for (const auto& [ovr, pl] : pool) {
@@ -726,19 +753,22 @@ bool week_act(GameSession& s, const std::string& screen, const std::vector<std::
                     if (k < it->second.size()) pl = s.w().player(it->second[k]);
                 }
             const std::string name = pl ? pl->name() : "";
+            const std::string warn = bench_warning(s.w(), s.team(), f[2], f[3], pl ? pl->id : "");
             msg = s.move_depth(f[2], f[3], std::stoi(f[4]), 0);
-            if (msg.empty()) msg = name + " starts at " + f[3];
+            if (msg.empty()) msg = name + " starts at " + f[3] + bench_note(warn);
         } else if (f[1] == "clear" && f.size() >= 4) {
             msg = s.clear_depth(f[2], f[3]);
             if (msg.empty()) msg = f[3] + ": the staff's pick";
         } else if (f[1] == "set" && f.size() >= 6) { // package, slot, rank, player
             const int rank = std::stoi(f[4]);
+            const std::string warn = rank == 0 ? bench_warning(s.w(), s.team(), f[2], f[3], f[5]) : "";
             msg = s.set_depth_at(f[2], f[3], rank, f[5]);
             const Player* pl = s.w().player(f[5]);
-            if (msg.empty()) msg = (pl ? pl->name() : f[5]) + fmt(" is #%d at ", rank + 1) + f[3];
+            if (msg.empty()) msg = (pl ? pl->name() : f[5]) + fmt(" is #%d at ", rank + 1) + f[3] + bench_note(warn);
         } else if (f[1] == "blank" && f.size() >= 5) {
+            const std::string warn = std::stoi(f[4]) == 0 ? bench_warning(s.w(), s.team(), f[2], f[3], "") : "";
             msg = s.blank_depth(f[2], f[3], std::stoi(f[4]));
-            if (msg.empty()) msg = f[3] + fmt(" #%d is open", std::stoi(f[4]) + 1);
+            if (msg.empty()) msg = f[3] + fmt(" #%d is open", std::stoi(f[4]) + 1) + bench_note(warn);
         } else if (f[1] == "delegate") {
             const bool hc = f[2] == "1";
             msg = s.delegate_depth(hc);

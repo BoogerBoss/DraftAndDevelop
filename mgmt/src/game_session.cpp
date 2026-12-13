@@ -740,6 +740,19 @@ void GameSession::after_day()
             td.recommendation = "rulings are final (no appeals): plan the depth chart around any suspension";
             add_todo(td);
         }
+        // M8: one of your players asks for a trade (or demands one): an FYI, closed if he takes it back
+        if (t.teamId == team_ && (t.kind == "trade_request" || t.kind == "trade_demand")) {
+            const Player* p = W.player(t.playerId);
+            TodoItem td;
+            td.kind = "trade_request";
+            td.playerId = t.playerId;
+            td.text = (p ? p->position + " " + p->name() : t.playerId) + (t.kind == "trade_demand" ? " demands a trade" : " asks to be traded") + (t.detail.empty() ? "" : " (" + t.detail + ")");
+            td.recommendation = "talk to him (Team: Locker room), or shop him (Transactions: Trades)";
+            add_todo(td);
+        }
+        if (t.teamId == team_ && t.kind == "trade_request_withdrawn")
+            for (auto& o : todos_)
+                if (o.open && o.kind == "trade_request" && o.playerId == t.playerId) { o.open = false; o.outcome = "he took it back"; }
         // #128: the offseason plan step (a decision until phase 1), the phase-1 check-in and the results at camp
         if (t.teamId == team_ && (t.kind == "offseason_plans" || t.kind == "plan_checkin" || t.kind == "plan_results")) {
             TodoItem td;

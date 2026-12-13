@@ -99,7 +99,7 @@ std::vector<Todo> section_todos(const GameSession& s, const std::string& sec)
     for (std::size_t i = s.todos().size(); i > 0; --i) {
         const TodoItem& t = s.todos()[i - 1];
         if (!t.open) continue;
-        const std::string area = t.kind == "trade_offer" || t.kind == "cap_floor" ? "Transactions" : t.kind == "injury" || t.kind == "roster" ? "Team" : "League";
+        const std::string area = t.kind == "trade_offer" || t.kind == "cap_floor" ? "Transactions" : t.kind == "injury" || t.kind == "roster" || t.kind == "trade_request" ? "Team" : "League";
         if (area == sec) out.push_back({t.text, t.decision, false});
     }
     const auto ng = s.next_game();
