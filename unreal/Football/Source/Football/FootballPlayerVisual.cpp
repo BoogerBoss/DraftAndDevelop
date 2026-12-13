@@ -398,6 +398,36 @@ void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinear
 		if (UniformMids[Slot]) UniformMids[Slot]->SetVectorParameterValue(TEXT("Paint Tint"), Slot == 0 ? Jersey : Trim);
 }
 
+void AFootballPlayerVisual::SetLettering(int32 Font, FLinearColor Outline, FLinearColor Outline2, int32 Outlines, const FString& Name,
+										 FLinearColor Plate)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	if (bOld) { Font = 0; Outlines = 0; Plate.A = 0.f; }
+	Mid->SetScalarParameterValue(TEXT("Font"), float(FMath::Clamp(Font, 0, 3)));
+	Mid->SetVectorParameterValue(TEXT("NumOutline"), FLinearColor(Outline.R, Outline.G, Outline.B, float(FMath::Clamp(Outlines, 0, 2))));
+	Mid->SetVectorParameterValue(TEXT("NumOutline2"), Outline2);
+	// The letters as atlas cells: A-Z 0-25, ' 26, . 27, - 28; a space is a blank cell (-2: skipped but keeps its width)
+	float Codes[12];
+	for (float& C : Codes) C = -1.f;
+	const FString Up = bOld ? FString() : Name.ToUpper();
+	int32 N = 0;
+	for (int32 I = 0; I < Up.Len() && N < 12; ++I)
+	{
+		const TCHAR Ch = Up[I];
+		if (Ch >= 'A' && Ch <= 'Z') Codes[N++] = float(Ch - 'A');
+		else if (Ch == TEXT('\'')) Codes[N++] = 26.f;
+		else if (Ch == '.') Codes[N++] = 27.f;
+		else if (Ch == '-') Codes[N++] = 28.f;
+		else if (Ch == ' ' && N > 0) Codes[N++] = 99.f;   // past the atlas: an empty cell
+	}
+	Mid->SetVectorParameterValue(TEXT("NameA"), FLinearColor(Codes[0], Codes[1], Codes[2], Codes[3]));
+	Mid->SetVectorParameterValue(TEXT("NameB"), FLinearColor(Codes[4], Codes[5], Codes[6], Codes[7]));
+	Mid->SetVectorParameterValue(TEXT("NameC"), FLinearColor(Codes[8], Codes[9], Codes[10], Codes[11]));
+	Mid->SetVectorParameterValue(TEXT("NamePlate"), Plate);
+}
+
 void AFootballPlayerVisual::PreviewUniform(int32 Slot, bool bHome, FLinearColor Jersey, FLinearColor Trim, int32 Number,
 										   FLinearColor HelmetShell, FLinearColor HelmetTrim, int32 Logo)
 {

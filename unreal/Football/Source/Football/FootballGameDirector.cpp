@@ -725,7 +725,7 @@ void AFootballGameDirector::ShowPlay()
 		V->SetActorHiddenInGame(i >= NumBodies);
 		const bool bOffenseBody = i < 6 || (i >= 13 && i < 18);
 		const bool bHomeBody = bOffenseBody == (SnapState.offense == 0);
-		Dress(V, bHomeBody ? 0 : 1, JerseyNumber(i, false)); // the disc: blue = Home, orange = Away; the uniform (step 6)
+		Dress(V, bHomeBody ? 0 : 1, JerseyNumber(i, false), i); // the disc: blue = Home, orange = Away; the uniform (step 6)
 	}
 	Curr = Capture();
 	Prev = Curr;
@@ -1387,7 +1387,7 @@ void AFootballGameDirector::StartKick()
 		// A field goal: the kicking team are bodies 0-10. A kickoff or punt: the kicking team is the
 		// sim's Defense (they tackle).
 		const bool bKicking = Kick ? (i < NumBodies && Kick->world().body(fsim::BodyId(i)).side == fsim::Side::Defense) : i <= 10;
-		Dress(V, bKicking == (KickTeam == 0) ? 0 : 1, JerseyNumber(i, true));
+		Dress(V, bKicking == (KickTeam == 0) ? 0 : 1, JerseyNumber(i, true), i, true);
 	}
 	Prev = Curr;
 	Accumulator = 0.0;
@@ -2617,7 +2617,19 @@ void AFootballGameDirector::FanMoment(int32 CheeringSide, float Seconds)
 // ---------------------------------------------------------------------------------------------
 // Step 6: presentation - the uniforms, the instant replay.
 
-void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const
+// Jersey v2 step 3: who wears a play's body slot (the sim's starters by place; fsim::kPerson*): the name on his back.
+// Substitutes and the special-teams units aren't tracked here: a kick's bodies wear no name.
+static int32 PersonForBody(int32 Body)
+{
+	if (Body == 0) return fsim::kPersonQB;
+	if (Body >= 1 && Body <= 5) return fsim::kPersonReceiver + (Body - 1);
+	if (Body >= 6 && Body <= 12) return fsim::kPersonDefender + (Body - 6);
+	if (Body >= 13 && Body <= 17) return fsim::kPersonLine + (Body - 13);
+	if (Body >= 18 && Body <= 21) return fsim::kPersonRush + (Body - 18);
+	return -1;
+}
+
+void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Number, int32 Body, bool bKick) const
 {
 	V->SetTeam(Side == 0);
 	// Home in its colour, the road side in white (uniform-plan.md 2026-12-07): on whites the team's primary is the trim
@@ -2627,6 +2639,11 @@ void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Nu
 	const FLinearColor Jersey = FootballTeams::UniformJersey(T, TeamInfo[1 - Side], Side == 1);
 	const bool bWhites = !Jersey.Equals(T.Primary, 0.01f);
 	V->SetUniform(Jersey, bWhites ? T.Primary : T.Secondary, Number, T.Primary, T.Secondary, T.Logo);
+	// The lettering (step 3; step 4 reads each team's from data/uniforms): the numbers outlined in the other team colour
+	// on whites, else white on a dark jersey and near black on a light one; the player's name on his back.
+	const int32 Person = bKick ? -1 : PersonForBody(Body);
+	const FLinearColor Outline = bWhites ? T.Secondary : Jersey.GetLuminance() < 0.35f ? FootballTeams::RoadWhite : FLinearColor(0.02f, 0.02f, 0.03f);
+	V->SetLettering(0, Outline, Outline, 1, Person >= 0 ? PlayerName(Side, Person) : FString(), FLinearColor(0.f, 0.f, 0.f, 0.f));
 }
 
 bool AFootballGameDirector::BigPlay() const
@@ -2659,7 +2676,7 @@ void AFootballGameDirector::StartReplay(bool bFromPause)
 		for (int32 i = 0; i < NumBodies; ++i)
 		{
 			const bool bOffenseBody = i < 6 || (i >= 13 && i < 18);
-			Dress(Visuals[i], bOffenseBody == (ReplaySnap.offense == 0) ? 0 : 1, JerseyNumber(i, false));
+			Dress(Visuals[i], bOffenseBody == (ReplaySnap.offense == 0) ? 0 : 1, JerseyNumber(i, false), i);
 		}
 	}
 	ReplayT = 0.f;

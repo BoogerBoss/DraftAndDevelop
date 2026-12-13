@@ -87,6 +87,7 @@ floor.static_mesh_component.set_static_mesh(unreal.load_asset("/Engine/BasicShap
 floor.set_actor_scale3d(unreal.Vector(200, 200, 1))
 floor.static_mesh_component.set_material(0, unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"))
 
+NAMES = {12: "Nordquist", 88: "Okafor", 22: "Bellamy", 54: "Castellanos", 72: "Van der Berg", 94: "Ruiz"}
 # (slot, number): the QB, a WR, the RB, an LB, a lineman, a defensive tackle (2026-12-08)
 ROSTER = [(0, 12), (1, 88), (5, 22), (10, 54), (13, 72), (18, 94)]
 GROUPS = {"front": (0, 0), "back": (-3000, 180), "side": (-6000, 90), "close": (-12000, 0), "heads": (-15000, 0),
@@ -114,6 +115,11 @@ for name, (x, yaw) in GROUPS.items():
         a = spawn(unreal.FootballPlayerVisual, (x, y, 0), (0, 0, yaw))
         jersey, trim, p, s, logo = dress(team, home)
         a.preview_uniform(slot, home, jersey, trim, num, p, s, logo)
+        if hasattr(a, "set_lettering"):   # (jersey v2 step 3) the font, the numbers' outline and a name on the back
+            whites = jersey is not p
+            outline = s if whites else (WHITE if lum(jersey) < 0.35 else unreal.LinearColor(0.02, 0.02, 0.03, 1))
+            a.set_lettering(int(os.environ.get("UNIFORM_FONT", "0")), outline, outline, 1, NAMES.get(num, ""),
+                            unreal.LinearColor(0, 0, 0, 0))
 
 # the facemask styles (make_facemasks.py) side by side in the home team's colours, three-quarter view: open (QB,
 # receivers, DBs), standard (backs, TEs, LBs), the lineman's cage

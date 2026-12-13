@@ -320,7 +320,7 @@ private:
 	bool bPlayTurnover = false; // this play's ball changed hands (an interception, the defence's fumble recovery)
 	// Step 6, presentation: each body's uniform (the disc, the jersey and trim, the number), and the instant replay - the
 	// last live play's snapshots, played again after a big play (BigPlay) or from the pause menu; A skips.
-	void Dress(AFootballPlayerVisual* V, int32 Side, int32 Number) const;
+	void Dress(AFootballPlayerVisual* V, int32 Side, int32 Number, int32 Body = -1, bool bKick = false) const;
 	bool BigPlay() const;            // a touchdown, a turnover or a gain of 20 yards or more (-FootballNoReplay: never)
 	void StartReplay(bool bFromPause);
 	void TickReplay(float DeltaSeconds, APlayerController* PC);

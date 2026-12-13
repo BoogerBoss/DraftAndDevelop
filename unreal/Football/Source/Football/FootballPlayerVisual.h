@@ -77,6 +77,11 @@ public:
 	void SetBodyScale(float Scale);
 	// Close-up checks from editor scripts (Scripts/shot_uniforms.py): the body for a slot, dressed, standing in its
 	// reference pose (no game running). Home: the team disc's side.
+	// Jersey v2 step 3 (Scripts/add_jersey_lettering.py): the lettering after SetUniform - the team's font (0 block,
+	// 1 condensed, 2 serif, 3 modern), the numbers' outlines (Outlines 0-2; the second in Outline2), the name on the back
+	// (A-Z, ' . -; up to 12 letters, longer is cut) and a name plate behind it (a = 1 on).
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	void SetLettering(int32 Font, FLinearColor Outline, FLinearColor Outline2, int32 Outlines, const FString& Name, FLinearColor Plate);
 	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
 	void PreviewUniform(int32 Slot, bool bHome, FLinearColor Jersey, FLinearColor Trim, int32 Number, FLinearColor HelmetShell,
 						FLinearColor HelmetTrim, int32 Logo);
