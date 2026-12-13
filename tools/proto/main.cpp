@@ -48,6 +48,9 @@
 #include "footballmgmt/practice.h"
 #include "footballmgmt/preseason.h"
 #include "footballmgmt/screen_pages.h"
+#include "footballmgmt/crash_report.h"
+#include "footballmgmt/logo.h"
+#include "footballmgmt/settings.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/trades.h"
@@ -457,6 +460,39 @@ struct StatRow {
     fsim::StatLine line;
 };
 
+// ---------------------------------------------------------------- M7 team logos (logo.h draws them; raylib keeps the textures)
+
+namespace {
+const Texture2D* logo_texture(const std::string& key, int px)
+{
+    static std::map<std::string, Texture2D> cache;
+    if (key.empty()) return nullptr;
+    const std::string k = key + "@" + std::to_string(px);
+    auto it = cache.find(k);
+    if (it == cache.end()) {
+        const LogoImage img = logo_image("", key, px);
+        Texture2D t{};
+        if (!img.rgba.empty()) {
+            Image im{const_cast<std::uint8_t*>(img.rgba.data()), img.size, img.size, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+            t = LoadTextureFromImage(im);
+            SetTextureFilter(t, TEXTURE_FILTER_BILINEAR);
+        }
+        it = cache.emplace(k, t).first;
+    }
+    return it->second.id ? &it->second : nullptr;
+}
+// an inline logo (size px square; drawn at twice the size for a sharp edge)
+void logo_icon(const std::string& key, float size)
+{
+    if (const Texture2D* t = logo_texture(key, static_cast<int>(size * 2))) rlImGuiImageSize(t, static_cast<int>(size), static_cast<int>(size));
+    else ImGui::Dummy(ImVec2(size, size));
+}
+void logo_at(ImDrawList* d, const std::string& key, ImVec2 p, float size)
+{
+    if (const Texture2D* t = logo_texture(key, static_cast<int>(size * 2))) d->AddImage(ImTextureID(t->id), p, ImVec2(p.x + size, p.y + size));
+}
+} // namespace
+
 // ---------------------------------------------------------------- the app
 
 struct App {
@@ -467,6 +503,11 @@ struct App {
     int seed = 2027;
     int teamPick = 0;
     bool building = false;
+    fmgmt::ui::PageArgs setupArgs;   // M7 the new-league setup's choices (09-ui-flow 7b)
+    AppSettings appSet;              // M7 the App settings (<documents>/Football/settings.json)
+    std::string settingsFile;
+    std::map<std::string, std::string> inputs; // M7 the pages' text boxes, by page and block
+    std::string confirmDelete, renaming, renameText; // the save panel's are-you-sure and rename box
     std::vector<double> strengths; // the team picker's starters' quality (once)
     // navigation
     std::string section = "Home", screen = "Overview";
@@ -638,6 +679,7 @@ struct App {
     {
         stopTime = GetTime();
         const Stop& st = s->stop();
+        crash_note(date_label(w().today) + ": " + st.label); // M7: the crash log's trail
         if (v2 && (st.kind == StopKind::MondayRecap || st.kind == StopKind::Saturday || st.kind == StopKind::GameDay)) {
             go("Home", "Hub"); // the week: the game, the checklist, the recap line (Rob 2026-12-03)
             return;
@@ -841,7 +883,8 @@ struct App {
     // the screens built after this prototype's own (the UI port, 2026-12-10): management's pages (screen_pages.h),
     // drawn as they come so the prototype shows what Unreal shows
     std::map<std::string, fmgmt::ui::PageArgs> pageArgs; // each page's own settings ("Team/Game-day 48" -> sit=...)
-    void page_screen(const std::string& sec, const std::string& scr);
+    void page_screen(const std::string& sec, const std::string& scr, const fmgmt::ui::Page* pre = nullptr);
+    void start_setup(); // M7: build the league the setup chose
     void page_action(const std::string& sec, const std::string& scr, const std::string& action);
     void game_plan();
     void draft_room();
@@ -949,28 +992,16 @@ void App::new_league()
     ImGui::Dummy(ImVec2(0, 12));
     if (!s) {
         ImGui::SeparatorText("New league");
-        ImGui::BeginDisabled(building);
-        ImGui::SetNextItemWidth(220);
-        ImGui::Combo("League", &cfg, cfgs, 2);
-        ImGui::SetNextItemWidth(220);
-        ImGui::InputInt("Seed", &seed);
-        ImGui::Dummy(ImVec2(0, 8));
+        (void)cfgs;
         if (building) ImGui::TextColored(kGold, "Building the league (players, staff, contracts, the draft class)...");
-        else if (ImGui::Button("Build the league", ImVec2(220, 34))) {
-            building = true;
-            busy = true;
-            done = false;
-            const std::string c = cfgs[cfg];
-            const std::uint64_t sd = static_cast<std::uint64_t>(seed);
-            worker = std::thread([this, c, sd] {
-                SessionOptions o;
-                o.config = c;
-                o.seed = sd;
-                built = std::make_unique<GameSession>(o);
-                done = true;
-            });
+        else {
+            // M7: the setup steps (09-ui-flow 7b), management's page; its choices lock when the save starts
+            ImGui::BeginChild("##setup", ImVec2(1100, 520));
+            if (!setupArgs.count("hints")) setupArgs["hints"] = appSet.hintsForNewSaves ? "on" : "off";
+            const fmgmt::ui::Page sp = fmgmt::ui::setup_page(setupArgs, "", {"default-32", "stage4-8"});
+            page_screen("Setup", setupArgs.count("step") ? setupArgs["step"] : "You", &sp);
+            ImGui::EndChild();
         }
-        ImGui::EndDisabled();
         ImGui::Dummy(ImVec2(0, 16));
         ImGui::SeparatorText("Or load a save");
         if (loading) ImGui::TextColored(kGold, "Loading %s: replaying the league, now at %s...", loadName.c_str(), date_label(loadDay.load()).c_str());
@@ -993,6 +1024,8 @@ void App::new_league()
             for (const auto& t : w().L.teams) {
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn();
+                logo_icon(logo_key(t.logo, t.primary, t.secondary), 20);
+                ImGui::SameLine();
                 if (ImGui::Selectable(t.fullName.c_str(), teamPick == i, ImGuiSelectableFlags_SpanAllColumns)) teamPick = i;
                 ImGui::TableNextColumn();
                 std::string div = t.divisionId;
@@ -1017,6 +1050,31 @@ void App::new_league()
     }
     ImGui::EndGroup();
     ImGui::End();
+}
+
+// M7: the setup's choices become the session's options (they lock when the save starts)
+void App::start_setup()
+{
+    const fmgmt::ui::SetupChoice c = fmgmt::ui::setup_choice(setupArgs, appSet.hintsForNewSaves);
+    if (c.start == "just_hired") { // the prototype always opens with a team; the game window has the out-of-work start
+        message = "The just-hired start plays in the game window; the prototype starts with a team you pick.";
+        setupArgs["start"] = "";
+    }
+    building = true;
+    busy = true;
+    done = false;
+    worker = std::thread([this, c] {
+        SessionOptions o;
+        o.config = c.config;
+        o.seed = c.seed;
+        o.rules = c.rules;
+        o.leaguePreset = c.leaguePreset;
+        o.difficulty = c.difficulty;
+        o.hints = c.hints;
+        o.name = c.name;
+        built = std::make_unique<GameSession>(o);
+        done = true;
+    });
 }
 
 // ---------------------------------------------------------------- the frame
@@ -1049,12 +1107,38 @@ void App::save_load_panel(bool canSave)
         ImGui::TextColored(kDim, "No saves yet (they go in %s).", saves_dir().c_str());
         return;
     }
+    if (!confirmDelete.empty()) {
+        ImGui::TextColored(kRed, "Are you sure? Deleting %s can't be undone.", std::filesystem::path(confirmDelete).stem().string().c_str());
+        if (ImGui::Button("Delete it")) {
+            const std::string why = fmgmt::ui::save_delete(confirmDelete);
+            message = why.empty() ? "Deleted " + std::filesystem::path(confirmDelete).stem().string() : why;
+            confirmDelete.clear();
+            savesListed = -100;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Keep it")) confirmDelete.clear();
+    }
+    if (!renaming.empty()) {
+        char buf[128];
+        std::snprintf(buf, sizeof buf, "%s", renameText.c_str());
+        ImGui::SetNextItemWidth(400);
+        if (ImGui::InputText("New name##rename", buf, sizeof buf)) renameText = buf;
+        ImGui::SameLine();
+        if (ImGui::Button("Rename it")) {
+            const std::string why = fmgmt::ui::save_rename(renaming, renameText);
+            message = why.empty() ? "Renamed to " + renameText : why;
+            if (why.empty()) renaming.clear();
+            savesListed = -100;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel##rename")) renaming.clear();
+    }
     if (ImGui::BeginTable("saves", 5, kTable, ImVec2(860, std::min(40.f + 30.f * saves.size(), 360.f)))) {
         ImGui::TableSetupColumn("Save", ImGuiTableColumnFlags_WidthFixed, 300);
         ImGui::TableSetupColumn("Team", ImGuiTableColumnFlags_WidthFixed, 210);
         ImGui::TableSetupColumn("Date", ImGuiTableColumnFlags_WidthFixed, 110);
         ImGui::TableSetupColumn("League", ImGuiTableColumnFlags_WidthFixed, 100);
-        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 70);
+        ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 190);
         ImGui::TableHeadersRow();
         for (const auto& [f, i] : saves) {
             ImGui::TableNextRow();
@@ -1075,6 +1159,17 @@ void App::save_load_panel(bool canSave)
             if (ImGui::SmallButton("Load")) {
                 start_load(f, i);
                 if (canSave) ImGui::CloseCurrentPopup();
+            }
+            ImGui::SameLine(); // M7 (7c): rename, and delete after an are-you-sure
+            if (ImGui::SmallButton("Rename")) {
+                renaming = f;
+                renameText = std::filesystem::path(f).stem().string();
+                confirmDelete.clear();
+            }
+            ImGui::SameLine();
+            if (ImGui::SmallButton("Delete")) {
+                confirmDelete = f;
+                renaming.clear();
             }
             ImGui::PopID();
         }
@@ -1339,18 +1434,37 @@ void App::page_action(const std::string& sec, const std::string& scr, const std:
         go(s2 == "People" ? section : s2, c2);
         return;
     }
+    if (sec == "Setup") { // M7 the new-league setup: its args are the choices
+        if (action.rfind("arg:", 0) == 0) set_args(setupArgs, action.substr(4));
+        else if (action == "setup\tstart") start_setup();
+        return;
+    }
     if (action.rfind("arg:", 0) == 0) {
         set_args(pageArgs[key], action.substr(4));
+        return;
+    }
+    if (action.rfind("app\t", 0) == 0) { // M7 an App setting, kept in the settings file
+        const std::string rest = action.substr(4);
+        const auto t = rest.find('\t');
+        std::string why = apply_app_setting(appSet, rest.substr(0, t), t == std::string::npos ? "" : rest.substr(t + 1));
+        if (why.empty() && !settingsFile.empty()) why = save_app_settings(settingsFile, appSet);
+        ImGui::GetIO().FontGlobalScale = appSet.uiScale / 100.0f;
+        message = why.empty() ? "Settings saved" : why;
         return;
     }
     const std::string said = fmgmt::ui::page_act(*s, sec, scr, action);
     if (!said.empty()) message = said;
 }
 
-void App::page_screen(const std::string& sec, const std::string& scr)
+void App::page_screen(const std::string& sec, const std::string& scr, const fmgmt::ui::Page* pre)
 {
     using namespace fmgmt::ui;
-    const Page p = page(*s, sec, scr, pageArgs[sec + "/" + scr]);
+    Page p;
+    if (pre) p = *pre;
+    else if (sec == "Settings") { // M7: the App tab reads this window's settings
+        p = settings_page(s.get(), appSet, scr, pageArgs[sec + "/" + scr]);
+        p.popups = staff_popups(*s);
+    } else p = page(*s, sec, scr, pageArgs[sec + "/" + scr]);
     std::string pending; // run after drawing (a command changes the session)
     auto button = [&](const Button& b, int k) {
         ImGui::PushID(k);
@@ -1370,7 +1484,8 @@ void App::page_screen(const std::string& sec, const std::string& scr)
     }
     if (!p.popups.empty()) { // the staff pop-up (Rob 2026-12-12): first on the page until answered
         const fmgmt::ui::Popup& u = p.popups.front();
-        page_span({u.wall ? "Your staff would act (Continue holds until it's settled)" : "Your staff would act", u.wall ? Tone::Bad : Tone::Accent, true});
+        if (u.kind == "hint") page_span({"First-season guidance", Tone::Accent, true}); // M7: never a wall
+        else page_span({u.wall ? "Your staff would act (Continue holds until it's settled)" : "Your staff would act", u.wall ? Tone::Bad : Tone::Accent, true});
         page_span({u.title, Tone::Plain, true});
         for (const auto& sp : u.lines) page_span(sp);
         for (std::size_t k = 0; k < u.buttons.size(); ++k) {
@@ -1425,6 +1540,10 @@ void App::page_screen(const std::string& sec, const std::string& scr)
                         ImGui::PushID(static_cast<int>(c));
                         const Cell& x = b.rows[r][c];
                         if (x.dim) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.5f);
+                        if (!x.logo.empty()) { // M7 the team's logo
+                            logo_icon(x.logo, b.rowHeight >= 36 ? 36.f : 18.f);
+                            if (!x.lines.empty()) ImGui::SameLine();
+                        }
                         if (x.rating > 0) {
                             rating_pill(x.rating);
                             if (!x.lines.empty() || !x.group.empty()) ImGui::SameLine();
@@ -1460,6 +1579,25 @@ void App::page_screen(const std::string& sec, const std::string& scr)
             break;
         }
         case Block::Kind::Chart: break;
+        case Block::Kind::Input: { // M7: a text box; a button whose action ends in '=' or a tab takes the text
+            for (const auto& sp : b.text) page_span(sp);
+            const std::string ik = sec + "/" + scr + "#" + std::to_string(bi) + b.title;
+            if (!inputs.count(ik)) inputs[ik] = b.input;
+            char buf[256];
+            std::snprintf(buf, sizeof buf, "%s", inputs[ik].c_str());
+            ImGui::SetNextItemWidth(420);
+            if (ImGui::InputText("##in", buf, sizeof buf)) inputs[ik] = buf;
+            for (std::size_t i = 0; i < b.buttons.size(); ++i) {
+                ImGui::SameLine();
+                const std::string before = pending;
+                button(b.buttons[i], static_cast<int>(i));
+                if (pending != before && !pending.empty() && (pending.back() == '=' || pending.back() == '\t')) {
+                    pending += inputs[ik];
+                    inputs.erase(ik);
+                }
+            }
+            break;
+        }
         }
         ImGui::PopID();
     };
@@ -1482,7 +1620,8 @@ void App::page_screen(const std::string& sec, const std::string& scr)
 
 void App::dispatch()
 {
-    if (screen == "Hub") hub();
+    if (section == "Settings" || section == "Handbook" || section == "Why") page_screen(section, screen); // M7
+    else if (screen == "Hub") hub();
     else if (screen == "Pill sheet") pill_sheet(); // the elite-colour comparison (--screen "Home/Pill sheet")
     else if (screen == "Overview") {
         if (v2) home2();
@@ -3454,6 +3593,8 @@ void App::standings_screen(bool compact)
                 for (const TeamRecord* r : rows) {
                     ImGui::TableNextRow();
                     ImGui::TableNextColumn();
+                    logo_icon(logo_key(w(), r->teamId), 18);
+                    ImGui::SameLine();
                     ImGui::TextColored(r->teamId == me() ? kGold : ImVec4(1, 1, 1, 1), "%s", tname(r->teamId).c_str());
                     ImGui::TableNextColumn();
                     ImGui::Text("%d-%d-%d", r->w, r->l, r->t);
@@ -3541,8 +3682,12 @@ void App::schedule()
             ImGui::TableNextRow();
             const ImVec4 c = g.home == me() || g.away == me() ? kGold : ImVec4(1, 1, 1, 1);
             ImGui::TableNextColumn();
+            logo_icon(logo_key(w(), g.away), 18);
+            ImGui::SameLine();
             ImGui::TextColored(c, "%s%s", tname(g.away).c_str(), r ? fmt("  %d", r->awayScore).c_str() : "");
             ImGui::TableNextColumn();
+            logo_icon(logo_key(w(), g.home), 18);
+            ImGui::SameLine();
             ImGui::TextColored(c, "%s%s", tname(g.home).c_str(), r ? fmt("  %d", r->homeScore).c_str() : "");
             ImGui::TableNextColumn();
             ImGui::TextColored(kDim, "%s%s", g.slot.c_str(), g.flexed ? " (flexed)" : "");
@@ -6177,12 +6322,15 @@ void App::top_bar2()
 
     // the club: badge, name, record and place
     const float cx = 94; // right of the arrows
-    const ImVec4 tc = hex_colour(w().L.team(me()).primary);
-    d->AddRectFilled(ImVec2(cx, 12), ImVec2(cx + 40, 52), u32(tc), 8);
-    d->AddLine(ImVec2(cx + 4, 13), ImVec2(cx + 36, 13), IM_COL32(255, 255, 255, 70));
-    push_font(look::bold, 15);
-    v2_centre_text(d, cx + 20, 22, ImVec4(1, 1, 1, 1), abbr(me()).c_str());
-    pop_font();
+    if (logo_texture(logo_key(w(), me()), 80)) logo_at(d, logo_key(w(), me()), ImVec2(cx, 12), 40); // M7: the club's logo
+    else {
+        const ImVec4 tc = hex_colour(w().L.team(me()).primary);
+        d->AddRectFilled(ImVec2(cx, 12), ImVec2(cx + 40, 52), u32(tc), 8);
+        d->AddLine(ImVec2(cx + 4, 13), ImVec2(cx + 36, 13), IM_COL32(255, 255, 255, 70));
+        push_font(look::bold, 15);
+        v2_centre_text(d, cx + 20, 22, ImVec4(1, 1, 1, 1), abbr(me()).c_str());
+        pop_font();
+    }
     ImGui::SetCursorPos(ImVec2(cx + 52, 11));
     push_font(look::semi, 17);
     ImGui::TextUnformatted(tname(me()).c_str());
@@ -6253,6 +6401,14 @@ void App::top_bar2()
         savesListed = -100;
     }
     if (ImGui::IsItemHovered()) ImGui::SetTooltip("Save / Load");
+    rx -= 46; // M7: the Handbook and Settings
+    ImGui::SetCursorPos(ImVec2(rx, 14));
+    if (v2_icon_button(ICON_FA_BOOK_OPEN "##handbook", ImVec2(40, 36))) go("Handbook", "Key dates");
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Front Office Handbook");
+    rx -= 46;
+    ImGui::SetCursorPos(ImVec2(rx, 14));
+    if (v2_icon_button(ICON_FA_GEAR "##settings", ImVec2(40, 36))) go("Settings", "League");
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Settings");
     ImGui::SetNextWindowPos(ImVec2(W - 900, kTop2 + 2));
     ImGui::SetNextWindowSize(ImVec2(880, 0));
     if (ImGui::BeginPopup("##saveload")) {
@@ -6506,8 +6662,10 @@ void App::home2(bool rundown)
             const float x = left ? o.x + 28 : o.x + wM - 28;
             push_font(look::bold, 54);
             const std::string ab = abbr(t);
-            d->AddText(ImVec2(left ? x : x - ImGui::CalcTextSize(ab.c_str()).x, o.y + 28), u32(look::text), ab.c_str());
+            const float aw = ImGui::CalcTextSize(ab.c_str()).x;
+            d->AddText(ImVec2(left ? x : x - aw, o.y + 28), u32(look::text), ab.c_str());
             pop_font();
+            logo_at(d, logo_key(w(), t), ImVec2(left ? x + aw + 14 : x - aw - 14 - 60, o.y + 32), 60); // M7
             push_font(look::semi, 15);
             const std::string nm = w().L.team(t).fullName;
             d->AddText(ImVec2(left ? x : x - ImGui::CalcTextSize(nm.c_str()).x, o.y + 98), u32(look::text), nm.c_str());
@@ -7386,8 +7544,10 @@ void App::home_week()
         auto side = [&](const ui::MatchSide& t, bool left) {
             const float x = left ? o.x + 28 : o.x + wM - 28;
             push_font(look::bold, 54);
-            d->AddText(ImVec2(left ? x : x - ImGui::CalcTextSize(t.id.c_str()).x, o.y + 28), u32(look::text), t.id.c_str());
+            const float aw = ImGui::CalcTextSize(t.id.c_str()).x;
+            d->AddText(ImVec2(left ? x : x - aw, o.y + 28), u32(look::text), t.id.c_str());
             pop_font();
+            logo_at(d, t.logo, ImVec2(left ? x + aw + 14 : x - aw - 14 - 60, o.y + 32), 60); // M7
             push_font(look::semi, 15);
             d->AddText(ImVec2(left ? x : x - ImGui::CalcTextSize(t.name.c_str()).x, o.y + 98), u32(look::text), t.name.c_str());
             pop_font();
@@ -8238,6 +8398,8 @@ struct Args {
     std::string accent;      // the mock-ups' accent (see the list in main; "" = cobalt)
     std::string elite;       // the elite rating colour: violet (default), cyan, blue
     bool noDirector = false; // the shot check: your director of analytics gone (the "no director" states, #14 C6)
+    bool crashTest = false;  // M7: crash on purpose (the crash-report check)
+    std::string setupStep;   // M7: the setup check's step
 };
 
 void style()
@@ -8337,6 +8499,8 @@ int main(int argc, char** argv)
         else if (k == "--elite") a.elite = val();
         else if (k == "--to-week") a.toWeek = std::atoi(val().c_str());
         else if (k == "--load") a.load = val();
+        else if (k == "--crash-test") a.crashTest = true; // M7
+        else if (k == "--setup") a.setupStep = val();     // M7: the new-league setup at this step
         else if (k == "--size") { a.width = std::atoi(val().c_str()); a.height = std::atoi(val().c_str()); }
     }
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
@@ -8380,7 +8544,21 @@ int main(int argc, char** argv)
     style();
 
     App app;
-    if (a.shotMode || a.open) {
+    // M7: crash reports stay on this computer (<documents>/Football/Crashes); the App settings' file beside them
+    const std::string docs = game_documents_dir();
+    crash_install(docs.empty() ? "" : docs + "/Crashes", "", "Football prototype");
+    if (const std::string said = crash_pending(docs.empty() ? "" : docs + "/Crashes"); !said.empty()) app.message = said;
+    app.settingsFile = docs.empty() ? "" : docs + "/settings.json";
+    app.appSet = load_app_settings(app.settingsFile);
+    ImGui::GetIO().FontGlobalScale = app.appSet.uiScale / 100.0f;
+    if (a.crashTest) { // the crash-report check: a deliberate crash
+        volatile int* nil = nullptr;
+        *nil = 1;
+    }
+    if (!a.setupStep.empty()) app.setupArgs["step"] = a.setupStep;
+    if (a.shotMode && !a.setupStep.empty()) { // the setup check: the new-league page, no league built
+        app.setupArgs["step"] = a.setupStep;
+    } else if (a.shotMode || a.open) {
         // A screenshot check: everything synchronous, then one picture
         SessionOptions o;
         o.config = a.config;
