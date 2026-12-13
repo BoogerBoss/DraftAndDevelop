@@ -6,7 +6,7 @@
   "climate": "cold",
   "decks": 3,
   "suites": true,
-  "seats": "primary",
+  "seats": ["primary", "secondary"],
   "facade": "#3A3E48",
   "endZones": {"colour": "secondary", "text": "city-name"},
   "midfield": "logo",
@@ -14,5 +14,8 @@
   "lights": "rim",
   "skyline": {"tallest": 60, "density": 1.0, "downtown": 25, "distance": 900},
   "around": "city",
+  "seatPattern": "decks",
+  "banners": [1967, 1974, 1983, 1994, 2009],
+  "ringOfHonour": [{"name": "Niven", "number": 93}, {"name": "Stroud", "number": 45}, {"name": "Okafor", "number": 98}, {"name": "Keel", "number": 96}, {"name": "Greer", "number": 81}],
   "crowd": {"away": 0.07, "loud": 1.0, "standing": "home-end"}
 }

@@ -6,7 +6,7 @@
   "climate": "cold",
   "decks": 3,
   "suites": true,
-  "seats": "secondary",
+  "seats": ["primary", "secondary", "black"],
   "facade": "#C9CED6",
   "endZones": {"colour": "primary", "text": "name"},
   "midfield": "logo",
@@ -14,5 +14,7 @@
   "lights": "rim",
   "skyline": {"tallest": 110, "density": 1.1, "downtown": 25, "distance": 900},
   "around": "city",
+  "seatPattern": "decks",
+  "ringOfHonour": [{"name": "Nwosu", "number": 48}, {"name": "Abernathy", "number": 17}],
   "crowd": {"away": 0.08, "loud": 1.15, "standing": "both-ends"}
 }

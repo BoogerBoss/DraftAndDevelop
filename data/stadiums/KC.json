@@ -13,5 +13,6 @@
   "board": {"place": "ends", "width": 44},
   "lights": "rim",
   "around": "plain",
+  "ringOfHonour": [{"name": "Embry", "number": 64}, {"name": "Jessup", "number": 15}, {"name": "Odom", "number": 97}, {"name": "Nwosu", "number": 9}, {"name": "Castillo", "number": 11}],
   "crowd": {"away": 0.04, "loud": 1.3, "standing": "home-end"}
 }

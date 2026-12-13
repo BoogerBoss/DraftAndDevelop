@@ -13,5 +13,7 @@
   "board": {"place": "one-end", "width": 40},
   "lights": "towers",
   "around": "hills",
+  "banners": [1977, 1979, 1980, 2006],
+  "ringOfHonour": [{"name": "Whitfield", "number": 26}, {"name": "Lattimore", "number": 41}, {"name": "Lindqvist", "number": 55}, {"name": "Pruitt", "number": 21}],
   "crowd": {"away": 0.04, "loud": 1.2, "standing": "home-end"}
 }

@@ -14,5 +14,7 @@
   "lights": "towers",
   "skyline": {"tallest": 430, "density": 1.3, "downtown": 95, "distance": 900},
   "around": "water",
+  "banners": [1956, 1975, 1989, 2024],
+  "ringOfHonour": [{"name": "Galloway", "number": 49}, {"name": "Castillo", "number": 38}, {"name": "Sandoval", "number": 41}, {"name": "Ridley", "number": 92}, {"name": "Moreau", "number": 87}],
   "crowd": {"away": 0.05, "loud": 1.05, "standing": "home-end"}
 }

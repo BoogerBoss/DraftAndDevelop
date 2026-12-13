@@ -1421,6 +1421,8 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 		if (CrowdCam == TEXT("outside")) { From = FVector(-9000.f, 30000.f, 6000.f); To = FVector(0.f, 0.f, 2200.f); }
 		// endzone: over the goal line, looking down into one end zone (its painted name; v2 step 7).
 		if (CrowdCam == TEXT("endzone")) { From = FVector(-2900.f, 0.f, 1700.f); To = FVector(-5000.f, 0.f, 0.f); }
+		// ring: from the -Y sideline across at the +Y side's upper deck front (the ring of honour; v2 step 8).
+		if (CrowdCam == TEXT("ring")) { From = FVector(-1200.f, -2600.f, 700.f); To = FVector(600.f, 6000.f, 1900.f); }
 		const FVector Loc = T.TransformPosition(From);
 		Camera->SetActorLocationAndRotation(Loc, (T.TransformPosition(To) - Loc).Rotation());
 		return;

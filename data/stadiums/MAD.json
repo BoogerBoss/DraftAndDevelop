@@ -6,7 +6,7 @@
   "climate": "mild",
   "decks": 3,
   "suites": true,
-  "seats": "primary",
+  "seats": ["primary", "secondary", "black"],
   "facade": "#D9D2C3",
   "endZones": {"colour": "primary", "text": "city-name"},
   "midfield": "logo",
@@ -14,6 +14,8 @@
   "lights": "rim",
   "skyline": {"tallest": 250, "density": 1.2, "downtown": 15, "distance": 900},
   "around": "city",
+  "seatPattern": "decks",
+  "roofStyle": "team",
   "crowd": {"away": 0.07, "loud": 1.1, "standing": "both-ends"},
   "roofClosed": false
 }

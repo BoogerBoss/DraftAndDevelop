@@ -6,12 +6,14 @@
   "climate": "cold",
   "decks": 3,
   "suites": true,
-  "seats": "primary",
+  "seats": ["primary", "secondary", "black"],
   "facade": "#3A332C",
   "endZones": {"colour": "primary", "text": "name"},
   "midfield": "logo",
   "board": {"place": "ends", "width": 48},
   "lights": "rim",
   "around": "mountains",
+  "seatPattern": "decks",
+  "ringOfHonour": [{"name": "Embry", "number": 36}, {"name": "Mott", "number": 90}, {"name": "Ibarra", "number": 60}, {"name": "Easley", "number": 56}, {"name": "Lusk", "number": 71}, {"name": "Oakes", "number": 75}, {"name": "Yost", "number": 92}],
   "crowd": {"away": 0.06, "loud": 1.15, "standing": "home-end"}
 }

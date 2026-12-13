@@ -6,7 +6,7 @@
   "climate": "cold",
   "decks": 2,
   "suites": false,
-  "seats": "primary",
+  "seats": ["primary", "secondary"],
   "facade": "#34303C",
   "endZones": {"colour": "primary", "text": "city-name"},
   "midfield": "logo",
@@ -14,5 +14,8 @@
   "lights": "rim",
   "skyline": {"tallest": 200, "density": 0.9, "downtown": 95, "distance": 700},
   "around": "water",
+  "seatPattern": "decks",
+  "banners": [1976, 1987, 2024],
+  "ringOfHonour": [{"name": "Lattimore", "number": 14}, {"name": "Nunley", "number": 73}, {"name": "Cordova", "number": 34}, {"name": "Whitfield", "number": 93}, {"name": "Harlan", "number": 78}, {"name": "Kessler", "number": 78}, {"name": "Lowry", "number": 16}, {"name": "Winslow", "number": 2}],
   "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"}
 }

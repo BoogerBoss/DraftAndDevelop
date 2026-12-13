@@ -6,13 +6,16 @@
   "climate": "wet",
   "decks": 2,
   "suites": true,
-  "seats": "mixed",
+  "seats": ["secondary", "primary"],
   "facade": "#3C4248",
   "endZones": {"colour": "primary", "text": "name"},
   "midfield": "logo",
   "board": {"place": "centre", "width": 30},
   "lights": "rim",
   "around": "mountains",
+  "seatPattern": "fade",
+  "roofStyle": "white",
+  "ringOfHonour": [{"name": "Vickers", "number": 6}],
   "crowd": {"away": 0.06, "loud": 1.0, "standing": "home-end"},
   "roofClosed": true
 }

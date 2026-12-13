@@ -6,7 +6,7 @@
   "climate": "wet",
   "decks": 3,
   "suites": true,
-  "seats": "primary",
+  "seats": ["primary", "black"],
   "facade": "#E8E8E8",
   "endZones": {"colour": "primary", "text": "name"},
   "midfield": "logo",
@@ -14,5 +14,6 @@
   "lights": "rim",
   "skyline": {"tallest": 310, "density": 1.3, "downtown": 100, "distance": 1000},
   "around": "water",
+  "seatPattern": "sections",
   "crowd": {"away": 0.12, "loud": 0.95, "standing": "none"}
 }

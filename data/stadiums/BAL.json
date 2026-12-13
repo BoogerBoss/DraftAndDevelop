@@ -14,5 +14,6 @@
   "lights": "rim",
   "skyline": {"tallest": 160, "density": 1.0, "downtown": 90, "distance": 800},
   "around": "water",
+  "ringOfHonour": [{"name": "Teague", "number": 27}, {"name": "Jessup", "number": 89}, {"name": "Huxley", "number": 35}, {"name": "Yost", "number": 24}, {"name": "Bramlett", "number": 74}],
   "crowd": {"away": 0.05, "loud": 1.1, "standing": "home-end"}
 }

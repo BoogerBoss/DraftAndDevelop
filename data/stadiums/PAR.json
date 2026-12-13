@@ -6,7 +6,7 @@
   "climate": "wet",
   "decks": 3,
   "suites": true,
-  "seats": "secondary",
+  "seats": ["primary", "secondary", "black"],
   "facade": "#3A3548",
   "endZones": {"colour": "primary", "text": "name"},
   "midfield": "logo",
@@ -14,6 +14,9 @@
   "lights": "rim",
   "skyline": {"tallest": 230, "density": 1.4, "downtown": 10, "distance": 1400},
   "around": "city",
+  "seatPattern": "decks",
+  "roofStyle": "glass",
+  "ringOfHonour": [{"name": "Sandoval", "number": 97}, {"name": "Zielinski", "number": 75}, {"name": "Hargrove", "number": 70}],
   "crowd": {"away": 0.08, "loud": 1.0, "standing": "home-end"},
   "roofClosed": false
 }

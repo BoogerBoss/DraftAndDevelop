@@ -6,13 +6,17 @@
   "climate": "warm",
   "decks": 3,
   "suites": true,
-  "seats": "secondary",
+  "seats": ["primary", "secondary"],
   "facade": "#C6B79B",
   "endZones": {"colour": "secondary", "text": "city-name"},
   "midfield": "logo",
   "board": {"place": "centre", "width": 50},
   "lights": "rim",
   "around": "plain",
+  "seatPattern": "decks",
+  "roofStyle": "glass",
+  "banners": [1975, 1986, 1998, 2009],
+  "ringOfHonour": [{"name": "Yancey", "number": 81}, {"name": "Nwosu", "number": 77}, {"name": "Zielinski", "number": 79}, {"name": "Holcomb", "number": 98}],
   "crowd": {"away": 0.07, "loud": 1.0, "standing": "home-end"},
   "roofClosed": true
 }

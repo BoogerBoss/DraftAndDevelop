@@ -1134,7 +1134,18 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 					if (InAisle(O, Along, bCorner) || InVom(D, Row, Along, bCorner)) return;
 					if ((InTunnel(D, At) && Z < kTunnelHigh + 60.f) || UnderPressBox(D, Row, At)) return;
 					const FVector Out = FRotator(0.f, Yaw, 0.f).Vector();
-					const int32 Which = SeatPans.Num() > 1 ? SeatRng.RandHelper(SeatPans.Num()) : 0;
+					// (v2 step 8) several colours by the ground's pattern: scattered, a colour a deck (lower, club, upper), the
+					// sections between the aisles taking turns, or bands of rows up each deck.
+					const int32 NumC = SeatPans.Num();
+					int32 Which = 0;
+					if (NumC > 1)
+						switch (G.SeatPattern)
+						{
+						case FS::ESeatPattern::Decks: Which = D.Kind == 0 ? 0 : D.Kind == 2 ? NumC - 1 : 1; break;
+						case FS::ESeatPattern::Sections: Which = ((FMath::FloorToInt(Along / 1400.f) % NumC) + NumC) % NumC; break;
+						case FS::ESeatPattern::Fade: Which = FMath::Min(NumC - 1, Row * NumC / FMath::Max(1, D.Rows)); break;
+						default: Which = SeatRng.RandHelper(NumC); break;
+						}
 					Box(SeatPans[Which], FVector(At.X, At.Y, Z + 37.f) - Out * 2.f, Yaw, FVector(44.f, SeatStep * 0.84f, 6.f));
 					Box(SeatBacks[Which], FVector(At.X, At.Y, Z + 62.f) + Out * 24.f, Yaw, FVector(5.f, SeatStep * 0.84f, 42.f));
 				}
@@ -1464,6 +1475,63 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 		Ribbon(U.Offset - 82.f, U.Base - 110.f);
 		FootballLighting::DressRibbons(Root, Panels);
 
+		// (v2 step 8) The team's history: its title banners at the -X end (hung under a roof's front edge, else standing on the
+		// rim on two posts), each the team's colour with the year and CHAMPIONS in its second colour and a stripe at the foot;
+		// and the ring of honour, a band in the team's colour under the upper deck's ribbon on both sides, the names and
+		// numbers along the +Y side (the one the main camera faces).
+		if (!bPlain)
+		{
+			const FColor Ink = G.Secondary.ToFColor(true);
+			auto Words = [&](const FString& Text, const FVector& At, float Yaw, float Size) {
+				UTextRenderComponent* T = NewObject<UTextRenderComponent>(Root);
+				T->SetupAttachment(Scene);
+				T->SetText(FText::FromString(Text));
+				T->SetTextRenderColor(Ink);
+				T->SetHorizontalAlignment(EHTA_Center);
+				T->SetVerticalAlignment(EVRTA_TextCenter);
+				T->SetWorldSize(Size);
+				T->SetCastShadow(false);
+				T->SetRelativeLocationAndRotation(At, FRotator(0.f, Yaw, 0.f));
+				T->RegisterComponent();
+			};
+			if (!G.Banners.IsEmpty())
+			{
+				UInstancedStaticMeshComponent* Cloth = MakeIsm(G.Primary, false);
+				UInstancedStaticMeshComponent* Stripe = MakeIsm(G.Secondary, false);
+				const float W = 420.f, H = 760.f;
+				const bool bHung = G.HasRoof();
+				const float O = bHung ? U.Offset - 280.f : U.Back() - 190.f;
+				const float Top = bHung ? U.Edge + 850.f - 70.f : Rig.BackZ + 70.f + 100.f + H;
+				const float X = -(Ax + R + O);
+				const int32 N = G.Banners.Num();
+				const float Gap = FMath::Min(560.f, 2.f * Ay / float(N));
+				for (int32 i = 0; i < N; ++i)
+				{
+					const float Y = (0.5f * float(N - 1) - float(i)) * Gap; // (oldest on the left, seen from the field)
+					Box(Cloth, FVector(X, Y, Top - H * 0.5f), 0.f, FVector(10.f, W, H));
+					Box(Stripe, FVector(X + 2.f, Y, Top - H + 45.f), 0.f, FVector(10.f, W, 40.f));
+					if (!bHung)
+						for (const float Sy : {-1.f, 1.f})
+							Box(Concrete, FVector(X - 10.f, Y + Sy * (W * 0.5f - 15.f), (Rig.BackZ + 70.f + Top - H * 0.5f) * 0.5f), 0.f, FVector(12.f, 12.f, Top - H * 0.5f - Rig.BackZ - 70.f));
+					Words(G.Banners[i], FVector(X + 8.f, Y, Top - H * 0.45f), 0.f, 150.f);
+					Words(TEXT("CHAMPIONS"), FVector(X + 8.f, Y, Top - H * 0.22f), 0.f, 52.f);
+				}
+			}
+			if (!G.Ring.IsEmpty())
+			{
+				UInstancedStaticMeshComponent* Band = MakeIsm(G.Primary * 0.8f, false);
+				const float Ob = U.Offset - 96.f, Zc = U.Base - 235.f;
+				for (const float Sy : {-1.f, 1.f})
+					Box(Band, FVector(0.f, Sy * (Ay + R + Ob), Zc), 0.f, FVector(2.f * Ax, 12.f, 130.f));
+				const int32 N = G.Ring.Num();
+				for (int32 i = 0; i < N; ++i)
+				{
+					const float X = -Ax + (float(i) + 0.5f) * 2.f * Ax / float(N);
+					Words(FString::Printf(TEXT("%s  %d"), *G.Ring[i].Name.ToUpper(), G.Ring[i].Number), FVector(X, Ay + R + Ob - 8.f, Zc), -90.f, 100.f);
+				}
+			}
+		}
+
 		// The roof (step 6, teams.json's): a canopy - a ring of roof over the upper deck from its back wall to 2.5 m past its
 		// front, ribs on top, a fascia at the front edge the lights hang under; a dome adds a ring of wall over the canopy's
 		// front edge and a lid over the field; a retractable adds two rails over the field and its two panels, shut (a lid
@@ -1473,7 +1541,15 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 			const float RoofZ = U.Edge + 850.f, FrontO = U.Offset - 250.f, BackO = U.Back() + 80.f;
 			const float DomeZ = RoofZ + 1400.f;
 			const float OpenX = Hx + FrontO, OpenY = Hy + FrontO; // the opening's half extents
-			UInstancedStaticMeshComponent* Roof = MakeIsm(FLinearColor(0.38f, 0.39f, 0.41f), true);
+			// (v2 step 8) what it's made of: grey steel, white fabric, glass panels (pale, a closer grid of trusses), or steel in
+			// the team's colour.
+			const FS::ERoofStyle Style = G.RoofStyle;
+			const FLinearColor RoofColour = Style == FS::ERoofStyle::White ? FLinearColor(0.78f, 0.79f, 0.80f)
+				: Style == FS::ERoofStyle::Glass ? FLinearColor(0.42f, 0.50f, 0.56f)
+				: Style == FS::ERoofStyle::Team ? G.Primary * 0.55f + FLinearColor(0.03f, 0.03f, 0.03f) : FLinearColor(0.38f, 0.39f, 0.41f);
+			const FLinearColor LidColour = Style == FS::ERoofStyle::White ? FLinearColor(0.86f, 0.87f, 0.88f)
+				: Style == FS::ERoofStyle::Glass ? FLinearColor(0.58f, 0.68f, 0.76f) : FLinearColor(0.5f, 0.5f, 0.52f);
+			UInstancedStaticMeshComponent* Roof = MakeIsm(RoofColour, true);
 			Ring(Roof, (FrontO + BackO) * 0.5f, BackO - FrontO, RoofZ, RoofZ + 120.f);
 			Ring(Facade, FrontO + 20.f, 40.f, RoofZ - 60.f, RoofZ + 200.f);
 			Ring(Facade, U.Back() + 40.f, 80.f, Rig.BackZ, RoofZ); // the back wall up to the roof
@@ -1514,10 +1590,11 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 						}
 				}
 			};
-			UInstancedStaticMeshComponent* LidC = MakeIsm(FLinearColor(0.5f, 0.5f, 0.52f), false);
+			UInstancedStaticMeshComponent* LidC = MakeIsm(LidColour, false);
 			UInstancedStaticMeshComponent* Truss = MakeIsm(FLinearColor(0.2f, 0.2f, 0.22f), false);
 			auto Trusses = [&](float Z) {
-				for (float X = -OpenX + 750.f; X < OpenX; X += 1500.f)
+				const float TrussStep = Style == FS::ERoofStyle::Glass ? 500.f : 1500.f; // (glass: the panels' frame)
+				for (float X = -OpenX + TrussStep * 0.5f; X < OpenX; X += TrussStep)
 					Box(Truss, FVector(X, 0.f, Z - 160.f), 0.f, FVector(60.f, 2.f * OpenY, 120.f));
 				for (const float Y : {-OpenY * 0.5f, 0.f, OpenY * 0.5f})
 					Box(Truss, FVector(0.f, Y, Z - 160.f), 0.f, FVector(2.f * OpenX, 60.f, 120.f));
@@ -1547,7 +1624,7 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 				{
 					// The panels parked open over the ends (each half the opening long, overhanging the ends' back).
 					const float Len = OpenX;
-					UInstancedStaticMeshComponent* Panel = MakeIsm(FLinearColor(0.42f, 0.43f, 0.45f), true);
+					UInstancedStaticMeshComponent* Panel = MakeIsm(Style == FS::ERoofStyle::Steel ? FLinearColor(0.42f, 0.43f, 0.45f) : LidColour, true);
 					for (const float S : {-1.f, 1.f})
 						Box(Panel, FVector(S * (OpenX - 1200.f + Len * 0.5f), 0.f, DomeZ + 100.f), 0.f, FVector(Len, 2.f * OpenY * 0.42f + 900.f, 200.f));
 				}

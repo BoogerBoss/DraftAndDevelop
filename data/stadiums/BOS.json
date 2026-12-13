@@ -6,7 +6,7 @@
   "climate": "cold",
   "decks": 2,
   "suites": true,
-  "seats": "primary",
+  "seats": ["primary", "secondary"],
   "facade": "#6E3528",
   "endZones": {"colour": "primary", "text": "name"},
   "midfield": "logo",
@@ -14,5 +14,8 @@
   "lights": "towers",
   "skyline": {"tallest": 230, "density": 1.1, "downtown": 30, "distance": 800},
   "around": "city",
+  "seatPattern": "decks",
+  "banners": [1963],
+  "ringOfHonour": [{"name": "Embry", "number": 84}, {"name": "Keel", "number": 58}, {"name": "Fairbanks", "number": 21}, {"name": "Holcomb", "number": 60}],
   "crowd": {"away": 0.05, "loud": 1.05, "standing": "home-end"}
 }

@@ -6,7 +6,7 @@
   "climate": "mild",
   "decks": 2,
   "suites": true,
-  "seats": "mixed",
+  "seats": ["primary", "black"],
   "facade": "#2F3540",
   "endZones": {"colour": "primary", "text": "city-name"},
   "midfield": "logo",
@@ -14,5 +14,7 @@
   "lights": "rim",
   "skyline": {"tallest": 190, "density": 0.9, "downtown": 20, "distance": 800},
   "around": "city",
+  "seatPattern": "sections",
+  "ringOfHonour": [{"name": "Fairbanks", "number": 53}, {"name": "Zielinski", "number": 58}, {"name": "Kincheloe", "number": 68}, {"name": "Fenwick", "number": 77}, {"name": "Fontaine", "number": 76}],
   "crowd": {"away": 0.08, "loud": 1.0, "standing": "home-end"}
 }

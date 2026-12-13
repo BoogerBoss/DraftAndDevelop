@@ -6,12 +6,14 @@
   "climate": "cold",
   "decks": 2,
   "suites": true,
-  "seats": "primary",
+  "seats": ["secondary", "primary"],
   "facade": "#3A3530",
   "endZones": {"colour": "primary", "text": "name"},
   "midfield": "logo",
   "board": {"place": "ends", "width": 40},
   "lights": "towers",
   "around": "trees",
+  "seatPattern": "fade",
+  "ringOfHonour": [{"name": "Pellegrini", "number": 27}, {"name": "Castillo", "number": 33}, {"name": "Oakes", "number": 17}, {"name": "Rasmussen", "number": 3}, {"name": "Ridley", "number": 22}, {"name": "Fairbanks", "number": 46}, {"name": "Niven", "number": 70}],
   "crowd": {"away": 0.05, "loud": 1.05, "standing": "home-end"}
 }

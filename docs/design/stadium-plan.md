@@ -248,7 +248,12 @@ the same 14 stills and frame times again at the end as the after). Shader Model 
    lines so the yard lines and numbers still read. `-FootballWear=` / `-FootballWet=` still fix them for the whole game.
    (Fix: the names were drawn with the texture across the plane the wrong way round, as streaks; they now read from the
    field of play.) Not done: snow on the apron outside the turf box stays green.
-8. Team identity.
+8. **Team identity (done).** Each team's stadium file now says more about the club. Seats in several colours get a pattern:
+   scattered, a colour a deck, the sections taking turns, or rows fading up each deck (13 grounds have one). A roof has a
+   style: grey steel, white fabric, glass panels on a close grid of trusses, or steel in the team's colour. The club's title
+   years hang as banners at the tunnel end, under the roof's front edge or on posts along the rim, and a ring of honour (four
+   to eight names and numbers, fewer at the young clubs) runs along the upper deck's front on the side the main camera
+   faces. The banners and names are fictional dressing; the league's own history (management) doesn't feed them yet.
 
 ## Sources
 

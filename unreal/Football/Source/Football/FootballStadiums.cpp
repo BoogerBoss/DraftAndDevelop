@@ -106,13 +106,39 @@ FFootballStadium FootballStadiums::For(const FFootballTeamInfo& Home)
 		G.Decks = FMath::Clamp(G.Decks, 2, 3);
 		F->TryGetBoolField(TEXT("suites"), G.bSuites);
 		FString S;
+		auto SeatColour = [&](const FString& W) { return W.StartsWith(TEXT("#")) ? FootballTeams::FromHex(W, G.Primary) : W.Equals(TEXT("black"), ESearchCase::IgnoreCase) ? FLinearColor(0.05f, 0.05f, 0.055f) : SeatShade(ColourWord(W, G, G.Primary)); };
+		const TArray<TSharedPtr<FJsonValue>>* SeatList = nullptr;
 		if (F->TryGetStringField(TEXT("seats"), S))
 		{
 			if (S.Equals(TEXT("mixed"), ESearchCase::IgnoreCase))
 				G.SeatColours = {SeatShade(G.Primary), SeatShade(G.Secondary), FLinearColor(0.05f, 0.05f, 0.055f)};
 			else
-				G.SeatColours = {S.StartsWith(TEXT("#")) ? FootballTeams::FromHex(S, G.Primary) : SeatShade(ColourWord(S, G, G.Primary))};
+				G.SeatColours = {SeatColour(S)};
 		}
+		else if (F->TryGetArrayField(TEXT("seats"), SeatList)) // (v2 step 8) several colours, laid out by "seatPattern"
+			for (const TSharedPtr<FJsonValue>& V : *SeatList)
+				if (V.IsValid()) G.SeatColours.Add(SeatColour(V->AsString()));
+		G.SeatPattern = Word<FS::ESeatPattern>(F, TEXT("seatPattern"),
+											   {{TEXT("mixed"), FS::ESeatPattern::Mixed}, {TEXT("decks"), FS::ESeatPattern::Decks},
+												{TEXT("sections"), FS::ESeatPattern::Sections}, {TEXT("fade"), FS::ESeatPattern::Fade}},
+											   FS::ESeatPattern::Mixed);
+		G.RoofStyle = Word<FS::ERoofStyle>(F, TEXT("roofStyle"),
+										   {{TEXT("steel"), FS::ERoofStyle::Steel}, {TEXT("white"), FS::ERoofStyle::White},
+											{TEXT("glass"), FS::ERoofStyle::Glass}, {TEXT("team"), FS::ERoofStyle::Team}},
+										   FS::ERoofStyle::Steel);
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (F->TryGetArrayField(TEXT("banners"), List))
+			for (const TSharedPtr<FJsonValue>& V : *List)
+				if (V.IsValid()) G.Banners.Add(V->Type == EJson::Number ? FString::FromInt(int32(V->AsNumber())) : V->AsString());
+		if (F->TryGetArrayField(TEXT("ringOfHonour"), List))
+			for (const TSharedPtr<FJsonValue>& V : *List)
+			{
+				const TSharedPtr<FJsonObject> O = V.IsValid() ? V->AsObject() : nullptr;
+				FS::FHonour H;
+				if (!O.IsValid() || !O->TryGetStringField(TEXT("name"), H.Name)) continue;
+				O->TryGetNumberField(TEXT("number"), H.Number);
+				G.Ring.Add(H);
+			}
 		if (F->TryGetStringField(TEXT("facade"), S)) G.Facade = FootballTeams::FromHex(S, G.Facade);
 		if (F->TryGetStringField(TEXT("concrete"), S)) G.Concrete = FootballTeams::FromHex(S, G.Concrete);
 		const TSharedPtr<FJsonObject>* Ez = nullptr;

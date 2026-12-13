@@ -13,5 +13,6 @@
   "board": {"place": "ends", "width": 44},
   "lights": "towers",
   "around": "mountains",
+  "ringOfHonour": [{"name": "Orr", "number": 83}, {"name": "Nwosu", "number": 49}, {"name": "Kincheloe", "number": 28}, {"name": "Lowry", "number": 61}, {"name": "Keel", "number": 9}],
   "crowd": {"away": 0.05, "loud": 1.25, "standing": "both-ends"}
 }

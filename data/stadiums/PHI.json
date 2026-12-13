@@ -6,7 +6,7 @@
   "climate": "cold",
   "decks": 3,
   "suites": true,
-  "seats": "mixed",
+  "seats": ["secondary", "primary"],
   "facade": "#3A3F48",
   "endZones": {"colour": "primary", "text": "city-name"},
   "midfield": "logo",
@@ -14,5 +14,8 @@
   "lights": "rim",
   "skyline": {"tallest": 290, "density": 1.1, "downtown": 25, "distance": 900},
   "around": "city",
+  "seatPattern": "fade",
+  "banners": [1953, 1956, 1978, 2001],
+  "ringOfHonour": [{"name": "Odom", "number": 89}, {"name": "Gentry", "number": 7}, {"name": "Ibarra", "number": 13}, {"name": "Bramlett", "number": 1}, {"name": "Orr", "number": 57}],
   "crowd": {"away": 0.04, "loud": 1.15, "standing": "home-end"}
 }

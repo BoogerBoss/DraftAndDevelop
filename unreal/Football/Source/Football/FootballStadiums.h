@@ -17,6 +17,9 @@ struct FFootballStadium
 	enum class EEndZoneText : uint8 { Teams, Name, CityName, None };
 	enum class EMidfield : uint8 { Name, Logo, None };
 	enum class EStanding : uint8 { HomeEnd, None, BothEnds };
+	enum class ESeatPattern : uint8 { Mixed, Decks, Sections, Fade };   // (v2 step 8) how several seat colours are laid out
+	enum class ERoofStyle : uint8 { Steel, White, Glass, Team };         // (v2 step 8) what the roof is made of
+	struct FHonour { FString Name; int32 Number = 0; };                  // (v2 step 8) a ring of honour's name and number
 
 	FString Slot;                    // the team whose ground it is ("" the plain ground)
 	FString Name;                    // "Five Boroughs Stadium"
@@ -30,7 +33,11 @@ struct FFootballStadium
 	int32 Capacity = 0;              // seats; 0: the step 5 rows (about 54,000)
 	int32 Decks = 3;                 // 2: a lower and an upper deck; 3: lower, club, upper
 	bool bSuites = true;             // a ring of suites behind the club deck (3 decks) or between the two
-	TArray<FLinearColor> SeatColours; // one: every seat; several: mixed (empty: a dark shade of the home colour)
+	TArray<FLinearColor> SeatColours; // one: every seat; several: laid out by SeatPattern (empty: a dark shade of the home colour)
+	ESeatPattern SeatPattern = ESeatPattern::Mixed; // several colours: scattered seat by seat, a colour a deck, sections, rows fading up
+	ERoofStyle RoofStyle = ERoofStyle::Steel;       // a roof's look: grey steel, white fabric, glass panels, the team's colour
+	TArray<FString> Banners;         // (v2 step 8) title years, a banner each at the -X end
+	TArray<FHonour> Ring;            // (v2 step 8) the ring of honour along the +Y side's upper deck front
 	FLinearColor Facade = FLinearColor(0.12f, 0.13f, 0.16f);
 	FLinearColor Concrete = FLinearColor(0.30f, 0.30f, 0.32f);
 	bool bEndZonesTeams = true;      // each end zone in the colour of the team defending it (as before); else EndZoneColour both

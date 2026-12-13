@@ -6,12 +6,15 @@
   "climate": "dry",
   "decks": 3,
   "suites": true,
-  "seats": "primary",
+  "seats": ["primary", "secondary", "black"],
   "facade": "#18181C",
   "endZones": {"colour": "primary", "text": "city-name"},
   "midfield": "logo",
   "board": {"place": "centre", "width": 40},
   "lights": "rim",
   "around": "desert",
+  "seatPattern": "decks",
+  "roofStyle": "glass",
+  "ringOfHonour": [{"name": "Pace", "number": 79}, {"name": "Dawes", "number": 86}],
   "crowd": {"away": 0.15, "loud": 1.0, "standing": "home-end"}
 }

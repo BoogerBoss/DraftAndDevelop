@@ -6,7 +6,7 @@
   "climate": "warm",
   "decks": 2,
   "suites": true,
-  "seats": "secondary",
+  "seats": ["primary", "secondary", "black"],
   "facade": "#D9D4C7",
   "endZones": {"colour": "secondary", "text": "city-name"},
   "midfield": "logo",
@@ -14,5 +14,9 @@
   "lights": "rim",
   "skyline": {"tallest": 260, "density": 1.0, "downtown": 90, "distance": 850},
   "around": "water",
+  "seatPattern": "decks",
+  "roofStyle": "team",
+  "banners": [2005, 2018],
+  "ringOfHonour": [{"name": "Birch", "number": 54}, {"name": "Pace", "number": 79}, {"name": "Nwosu", "number": 20}, {"name": "Zielinski", "number": 17}, {"name": "Winslow", "number": 33}, {"name": "Holcomb", "number": 58}, {"name": "Bramlett", "number": 65}],
   "crowd": {"away": 0.1, "loud": 0.9, "standing": "home-end"}
 }

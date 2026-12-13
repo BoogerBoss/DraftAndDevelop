@@ -14,5 +14,8 @@
   "lights": "rim",
   "skyline": {"tallest": 220, "density": 0.8, "downtown": 35, "distance": 800},
   "around": "city",
+  "roofStyle": "steel",
+  "banners": [1983, 1989, 2019],
+  "ringOfHonour": [{"name": "Iverson", "number": 60}, {"name": "Keel", "number": 4}, {"name": "Bramlett", "number": 26}, {"name": "Jett", "number": 30}],
   "crowd": {"away": 0.06, "loud": 1.25, "standing": "home-end"}
 }
