@@ -318,7 +318,7 @@ void GameSession::wire()
     w().tradeGate = [this](World& world, const TradeProposal& t) { return gate(world, t); };
     w().threeTeamGate = [this](World& world, const ThreeTeamDeal& d) { return gate3(world, d); };
     w().planHook = [this](World&, int week) { apply_plan(week); };
-    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && (fa_held(id) || !delegated_.count("free_agency")); }; // Rob 2026-12-12: your staff bid for you only when free agency is delegated
+    w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && (fa_held(id) || (!delegated_.count("free_agency") && !(oneTime_.count("free_agency") && oneTime_.at("free_agency") == w().today))); }; // Rob 2026-12-12: your staff bid for you only when free agency is delegated (or that day's one-time fix, M8)
     w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
     // M3 (Rob 2026-12-12): every roster move yours unless you hand the area to your staff
     w().rosterHold = [this](const World&, const std::string& team, const std::string& area) {

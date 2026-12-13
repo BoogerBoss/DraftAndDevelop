@@ -127,7 +127,7 @@ void stop_banner(const GameSession& s, Page& p)
     case StopKind::Saturday: say = "The day before the game: decisions are waiting on your to-do list."; break;
     case StopKind::FreeAgency:
         say = st.hard ? "Free agency opens today. Make offers from Free agency: they go into opening day's hours against every other team's. "
-                        "Your staff bid for anyone you leave to them."
+                        "Your staff bid only if you hand free agency to them (Free agency)."
                       : "Free agency goes on: players decide at the end of each day. Raise, hold or pull your offers.";
         break;
     case StopKind::Expiring: say = "Expiring contracts: decide re-sign, tag, tender or let walk for each player whose contract ends. Left undecided, a player walks into free agency unless you take your staff's word (the pop-up)."; break;

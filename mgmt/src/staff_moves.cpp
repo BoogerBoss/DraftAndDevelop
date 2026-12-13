@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <set>
 
 #include "footballmgmt/contract_bets.h"
 #include "footballmgmt/contracts.h"
@@ -276,6 +277,33 @@ std::vector<GameSession::StaffDeadline> GameSession::deadlines_on(int day) const
             d.viaEngine = true;
             out.push_back(d);
         }
+    }
+    // Free-agent bidding (M8; Rob 2026-12-12: your staff bid for you only when free agency is delegated) on the days
+    // the market's bids open: the negotiating window and the new league year's first day (left alone, only your offers
+    // go out). The one-time fix lets them bid that day.
+    // (the new league year's only after a negotiating window: a league that starts that day has no market yet)
+    if ((event_on(W, day, "negotiating_window") || (day == W.year.start && !W.windowTeam.empty())) && held("free_agency")) {
+        const bool window = event_on(W, day, "negotiating_window");
+        StaffDeadline d{"free_agency",
+                        window ? "The negotiating window opens: your staff would bid for free agents (left alone, only your offers go out)"
+                               : "Free agency opens: your staff would bid for free agents (left alone, only your offers go out)",
+                        false,
+                        [me, window](World& c) {
+                            std::set<std::pair<std::string, long long>> before;
+                            for (const auto& o : c.faOffers)
+                                if (o.team == me) before.insert({o.playerId, o.apy});
+                            if (window) fa_negotiating_window(c);
+                            else fa_daily(c);
+                            for (const auto& o : c.faOffers)
+                                if (o.team == me && !before.count({o.playerId, o.apy})) {
+                                    const std::string line = "offer to " + player_word(c, o.playerId) + ": " + std::to_string(o.years) + " year" + (o.years == 1 ? "" : "s") + " at " + money_text(o.apy) + " a year";
+                                    c.log_tx(me, "fa_offer", o.playerId, line);
+                                    c.log.back().line = line;
+                                }
+                        },
+                        nullptr};
+        d.viaEngine = true;
+        out.push_back(d);
     }
     // ---- coaching, the room, the front office (Group B)
     const bool campDay = day == W.year.day_of("camp");

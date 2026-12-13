@@ -201,7 +201,7 @@ void free_agency(const GameSession& s, Page& p, const PageArgs& a)
     if (day >= 0)
         intro.text.push_back(span(fmt("Free agency, day %d of %d. Make an offer: at the end of each day he signs with the best offer within reach of his ask "
                                       "(money and structure, then what he wants: role, coaching, contention, your reputation). Rivals raise when they see a "
-                                      "contest. A player you bid on is yours: your staff bid for the rest.",
+                                      "contest.",
                                       day, w.faData.value("activeDays", 40)),
                                   Tone::Muted));
     else
@@ -213,6 +213,11 @@ void free_agency(const GameSession& s, Page& p, const PageArgs& a)
     for (std::size_t i = outcomes.size() > 3 ? outcomes.size() - 3 : 0; i < outcomes.size(); ++i)
         intro.text.push_back(span(outcomes[i], outcomes[i].find("Signed") != std::string::npos ? Tone::Good : Tone::Accent));
     p.blocks.push_back(intro);
+    // who bids for your club (M8): you, unless free agency is handed to your staff (then they bid for anyone you leave)
+    p.blocks.push_back(text_block("", {span(s.fa_delegated() ? "Your staff bid for your club: a player you bid on or withdraw from is yours, they bid for the rest."
+                                                             : "You make every offer: your staff bid for no one unless you hand free agency to them.",
+                                            s.fa_delegated() ? Tone::Muted : Tone::Good)}));
+    p.blocks.push_back(buttons_block({{s.fa_delegated() ? "Take free agency back" : "Hand free agency to your staff", act({"fa", "delegate", s.fa_delegated() ? "0" : "1"})}}));
 
     const std::string group = arg(a, "group");
     p.blocks.push_back(group_pills(w, "group", group));
@@ -640,7 +645,10 @@ bool moves_act(GameSession& s, const std::string& screen, const std::vector<std:
     };
     if (f[0] == "fa" && f.size() >= 3) {
         const std::string id = f[2], nm = name(id);
-        if (f[1] == "sign") {
+        if (f[1] == "delegate") { // M8: "fa	delegate	1|0"
+            msg = s.delegate_free_agency(f[2] == "1");
+            if (msg.empty()) msg = f[2] == "1" ? "Handed to your staff: they bid for anyone you leave to them" : "Yours again: your staff bid for no one";
+        } else if (f[1] == "sign") {
             msg = s.sign_free_agent(id);
             if (msg.empty()) msg = "Signed " + nm + ": " + money(w.contracts.at(id).apy()) + " a year";
         } else if (f[1] == "offer") {
