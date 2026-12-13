@@ -628,7 +628,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             // #28 practice reports: the duty holders (or who covers), the latest week's notes, the latest evaluations
             OJson duty = OJson::object();
             for (const char* side : {"offence", "defence"}) {
-                const Reader rd = report_reader(w, t.id, side == std::string("offence") ? "QB" : "LB");
+                const ReportReader rd = report_reader(w, t.id, side == std::string("offence") ? "QB" : "LB");
                 OJson holders = OJson::array();
                 for (const Staff* s : duty_holders(w, t.id, std::string("reports_") + side))
                     holders.push_back({{"id", s->id}, {"name", s->name()}, {"role", s->role}, {"load", round1(coach_load(w, *s))}, {"capacity", round1(coach_capacity(w, *s))},

@@ -52,7 +52,7 @@ TEST_CASE("reports: the duty - coaches only, up to 3, stretch lowers the read, u
     const double ocWithout = coach_load(L.w, *oc);
     REQUIRE(set_report_duty(L.w, L.A, "offence", {oc->id}).empty());
     CHECK(coach_load(L.w, *oc) == doctest::Approx(ocWithout + 2));
-    const Reader byOc = report_reader(L.w, L.A, "WR");
+    const ReportReader byOc = report_reader(L.w, L.A, "WR");
     CHECK(byOc.who == oc->id);
     CHECK(byOc.skills.technique <= scout_skills(L.w.sd, *oc).technique + 1e-9);
     // shared: each pays half the load
@@ -61,7 +61,7 @@ TEST_CASE("reports: the duty - coaches only, up to 3, stretch lowers the read, u
     CHECK(coach_load(L.w, *qc) == doctest::Approx(qcBefore + 1));
     // uncovered: the offensive practice runner (the coordinator) at 75 %
     REQUIRE(set_report_duty(L.w, L.A, "offence", {}).empty());
-    const Reader cover = report_reader(L.w, L.A, "WR");
+    const ReportReader cover = report_reader(L.w, L.A, "WR");
     CHECK(cover.covering);
     CHECK(cover.skills.technique == doctest::Approx(scout_skills(L.w.sd, *oc).technique * 0.75));
     // special teams: read within the special teams duty

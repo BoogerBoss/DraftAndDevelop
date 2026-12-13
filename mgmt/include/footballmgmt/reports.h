@@ -32,13 +32,13 @@ void reports_ai_layout(World& w, const std::string& team);
 // The reader for a player's side: effective Scouting skills (each holder's ratings x (0.6 + 0.4 x
 // effectiveness), averaged across holders; uncovered: the practice runner x uncoveredShare); special teams:
 // the special teams coordinator. `who` = the reader's staff id (the first holder), `covering` when uncovered.
-struct Reader {
+struct ReportReader {
     ScoutSkills skills;
     std::string who;
     bool covering = false, evaluator = false;
     double judging() const { return (skills.athleticism + skills.technique + skills.mental) / 3.0; }
 };
-Reader report_reader(const World& w, const std::string& team, const std::string& group);
+ReportReader report_reader(const World& w, const std::string& team, const std::string& group);
 
 // --- bands (#28 section 2: one own-player band formula, owned here; #25 uses it)
 // #25 section 2: opening half-width by accrued seasons (rookie 10, year 2 6, year 3 6, year 4+ 4); new to the team:

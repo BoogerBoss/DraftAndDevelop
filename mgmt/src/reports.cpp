@@ -72,9 +72,9 @@ void reports_init_duties(World& w) { duties_init(w); }
 
 void reports_ai_layout(World& w, const std::string& team) { duties_ai_layout(w, team); }
 
-Reader report_reader(const World& w, const std::string& team, const std::string& group)
+ReportReader report_reader(const World& w, const std::string& team, const std::string& group)
 {
-    Reader rd;
+    ReportReader rd;
     const std::string side = side_of(group);
     if (side == "special") { // read within the special teams duty
         const auto st = duty_holders(w, team, "special_teams");
@@ -174,7 +174,7 @@ void band_injury_reopen(World& w, const std::string& team, const Player& p, cons
 double band_narrowing(const World& w, const std::string& team, const Player& p, double exposure)
 {
     const Json& R = RP(w);
-    const Reader rd = report_reader(w, team, p.group);
+    const ReportReader rd = report_reader(w, team, p.group);
     const double A = std::clamp(rd.judging(), 1.0, 20.0);
     const double acc = R.at("accuracy")[0].get<double>() + R.at("accuracy")[1].get<double>() * A / 20.0;
     const double filmRating = duty_rating(w, team, "film"); // the Cutting game film duty (04 A4); uncovered: nobody cuts it
@@ -253,7 +253,7 @@ void reports_week(World& w, const std::string& team, int week, const std::string
     for (Player* p : w.on_team(team, Status::PracticeSquad)) people.push_back(p);
     for (Player* p : people) {
         PlayerFile& f = w.file(p->id);
-        const Reader rd = report_reader(w, team, p->group);
+        const ReportReader rd = report_reader(w, team, p->group);
         const double A = std::clamp(rd.judging(), 1.0, 20.0);
         const std::string key = team + "/" + p->id + "/" + std::to_string(w.year.season) + "/" + std::to_string(week) + "/" + kind;
         // the band: opened when he's new to this team's read, then narrowed by this week's exposure (#25 section 2)
@@ -312,7 +312,7 @@ PracticeEvaluation full_evaluation(World& w, const std::string& team, const std:
     Player* p = w.player(playerId);
     if (!p) return ev;
     PlayerFile& f = w.file(playerId);
-    const Reader rd = report_reader(w, team, p->group);
+    const ReportReader rd = report_reader(w, team, p->group);
     const std::string key = team + "/" + p->id + "/" + std::to_string(w.year.season) + "/eval/" + kind + "/" + std::to_string(w.today);
     ev.season = w.year.season;
     ev.day = w.today;
