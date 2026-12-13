@@ -91,6 +91,7 @@ bool practice_squad_veteran(const World& w, const std::string& id)
 }
 
 int roster_limit(const World& w) { return w.offseason_roster() ? w.rules.roster.offseasonRosterSize : w.rules.roster.rosterSize; }
+int roster_limit_count(const World& w, const std::string& team) { return limit_count(w, team); }
 
 std::vector<std::string> waiver_order(const World& w)
 {

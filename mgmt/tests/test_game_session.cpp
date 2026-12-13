@@ -32,8 +32,10 @@ void reach(GameSession& s, StopKind kind, int maxStops = 400)
     for (int i = 0; i < maxStops && s.stop().kind != kind; ++i) {
         const Stop st = s.advance();
         if (st.kind == StopKind::DepthChart) s.delegate_depth(true);
-        for (const auto& t : s.todos())
-            if (t.open && t.kind == "actives") s.todo_accept(t.id);
+        for (const auto& t : std::vector<TodoItem>(s.todos())) {
+            if (t.open && (t.kind == "actives" || t.kind == "discipline")) s.todo_accept(t.id); // the 48; a card by the code
+            if (t.open && t.kind == "staff_move" && t.wall) s.staff_answer(t.id, "fix"); // a wall: the staff's fix this once
+        }
     }
     REQUIRE_MESSAGE(s.stop().kind == kind, "never reached " << std::string(to_string(kind)) << "; held at " << s.stop().label);
 }
@@ -67,9 +69,12 @@ TEST_CASE("game session: a league year stops at every default and hard stop, and
         if (got.kind != StopKind::Saturday && got.kind != StopKind::Career && s.open_decisions() == 0)
             CHECK_MESSAGE(predicted.day == got.day, "predicted " << std::string(to_string(predicted.kind)) << ", stopped at " << got.label);
         kinds.insert(got.kind);
-        // keep decisions from piling up: take the staff's word
-        for (const auto& t : s.todos())
-            if (t.open) s.todo_accept(t.id);
+        // keep decisions from piling up: take the staff's word (a game day's holes, then its check-in: each a stop)
+        for (const auto& t : std::vector<TodoItem>(s.todos()))
+            if (t.open) {
+                s.todo_accept(t.id);
+                kinds.insert(s.stop().kind);
+            }
         kinds.insert(s.stop().kind); // after the check-in's 48: game day
     }
     for (StopKind k : {StopKind::CheckIn})
@@ -77,7 +82,7 @@ TEST_CASE("game session: a league year stops at every default and hard stop, and
     for (StopKind k : {StopKind::FreeAgency, StopKind::Draft, StopKind::Cutdown, StopKind::GameDay, StopKind::MondayRecap, StopKind::TradeDeadline, StopKind::Playoffs})
         CHECK_MESSAGE(kinds.count(k), "never stopped at " << std::string(to_string(k)));
     // a regular season is 3 stops a week or so, not one a day
-    CHECK(stops < 3 * static_cast<int>(w.year.weekGames.size()) + 15);
+    CHECK(stops < 3 * static_cast<int>(w.year.weekGames.size()) + 16); // (+1: week 1's practice ask, six days before the opener)
     CHECK(s.w().history.size() >= 1);
 }
 

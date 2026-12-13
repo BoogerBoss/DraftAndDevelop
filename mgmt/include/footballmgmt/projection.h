@@ -38,6 +38,9 @@ struct Projection {
 int horizon_first_season(const World& w);
 // A team's projection of a player (cached for the day; a move, a new contract or an injury refreshes it).
 const Projection& project(const World& w, const std::string& team, const Player& p);
+// A copy's projections dropped when it goes (a pop-up's preview): the cache keeps up to 8 Worlds and evicts the oldest,
+// so a copy's leftovers would decide when the live World's own are rebuilt
+void projection_forget(std::uint64_t serial);
 
 // The projected depth chart (#11 section 2, the engine only): for each season of the horizon and each position group,
 // the players the team expects to hold (keep >= minKeep), best projected first, with their projected overall.

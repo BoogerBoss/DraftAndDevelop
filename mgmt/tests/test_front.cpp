@@ -34,12 +34,18 @@ FrontView take_staff_48(Front& f, FrontView v)
     for (int round = 0; round < 3; ++round) {
         bool took = false;
         for (const auto& t : v.todos)
-            if (t.kind == "depth_holes" || t.kind == "actives") {
+            if (t.kind == "depth_holes" || t.kind == "actives" || t.kind == "discipline") { // (a discipline card holds game day: stick to the code)
                 f.todo_accept(t.id);
                 v = settle(f);
                 took = true;
                 break;
             }
+        // the staff pop-up (Rob 2026-12-12): their fix this once, from the pop-up's own button
+        if (!took && !v.popups.empty()) {
+            f.page_act(v.popups.front().buttons.front().action);
+            v = settle(f);
+            took = true;
+        }
         if (!took) break;
     }
     return v;
@@ -278,11 +284,13 @@ TEST_CASE("front: the screens' views, Continue a day at a time, game day and Sim
 
     // Go to game day, then Sim the game: the week's game is played
     int guard = 0;
-    while (v.home.game.hasGame && !v.home.game.gameDay && guard++ < 3) {
+    while (v.home.game.hasGame && !v.home.game.gameDay && guard++ < 30) { // (it stops at each staff pop-up on the way: their fix once)
         f.go_to_game_day();
         v = settle(f);
         REQUIRE(v.error.empty());
+        v = take_staff_48(f, v);
     }
+    v = take_staff_48(f, v);
     REQUIRE(v.home.game.hasGame);
     CHECK(v.home.game.gameDay);
     CHECK(v.canPlay);
@@ -470,7 +478,12 @@ TEST_CASE("M2 watch: your game through the sim, played back - the scoreboard, dr
         if (v.home.game.hasGame && v.home.game.week >= 1) {
             f.watch_game();
             v = settle(f);
-            REQUIRE(v.error.empty());
+            for (int k = 0; k < 30 && !v.error.empty(); ++k) { // held on the way (a pop-up, the game day's holds): answer, again
+                v = take_staff_48(f, v);
+                f.watch_game();
+                v = settle(f);
+            }
+            REQUIRE_MESSAGE(v.error.empty(), v.error);
             break;
         }
         f.advance();

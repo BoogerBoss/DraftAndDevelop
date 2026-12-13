@@ -110,8 +110,11 @@ void voices_programme(World& w)
     const Json& K = F(w).at("community").at("kinds");
     for (const auto& t : w.L.teams) {
         const std::string c = community_programme_choice(w, t.id);
-        const bool run = c == "run" || (c == "staff" && staff_would_run_programme(w, t.id));
+        // the staff pop-up (Rob 2026-12-12): your club left to the staff's call runs it only when you let them; left
+        // alone, no programme
+        const bool run = c == "run" || (c == "staff" && staff_would_run_programme(w, t.id) && !staff_hold(w, t.id, "community"));
         if (!run) continue;
+        if (t.id == w.userTeam) w.log_tx(t.id, "community_programme", "", "the community programme runs this offseason"); // (the pop-up's preview reads it)
         Rng r = w.rng("community-programme/" + t.id);
         std::vector<std::string> kinds;
         for (auto it = K.begin(); it != K.end(); ++it) kinds.push_back(it.key());

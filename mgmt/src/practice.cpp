@@ -741,9 +741,48 @@ std::string practice_limits_line(const World& w, const std::string& team)
 
 // ------------------------------------------------------------------ running it
 
+// M4: the week a team set itself (its standing week or this week's own); false = none, or it breaks the rules (the
+// staff plan runs; *why says why).
+bool own_practice_week(const World& w, const std::string& team, int week, PracticeWeek& out, std::string* why)
+{
+    const TeamFile& tf = w.teams.at(team);
+    const auto it = tf.practiceWeeks.find(week);
+    std::string name = it != tf.practiceWeeks.end() ? it->second : tf.practicePlan;
+    if (name.empty() || name == "staff") return false; // "staff": the staff plan this week (the staff pop-up's fix)
+    if (it == tf.practiceWeeks.end() && !game_of(w, team, week)) name = "bye";
+    PracticeWeek p = practice_preset(w, name);
+    if (!tf.practiceRepPlan.empty() && name != "bye") p.repPlan = tf.practiceRepPlan;
+    const std::string err = check_practice_plan(w, team, p, week);
+    if (!err.empty()) {
+        if (why) *why = err;
+        return false;
+    }
+    out = p;
+    return true;
+}
+
+int week_opens(const World& w, int week)
+{
+    const auto& wg = w.year.weekGames;
+    if (week < 1 || week > static_cast<int>(wg.size())) return -1;
+    return week == 1 ? wg[0] - 6 : wg[static_cast<std::size_t>(week - 2)] + 1;
+}
+
+bool practice_week_locked(const World& w, int week)
+{
+    const int o = week_opens(w, week);
+    return o >= 0 && w.today > o;
+}
+
 void practice_week(World& w, const std::string& team, int week)
 {
-    PracticeWeek plan = plan_practice_week(w, team, week);
+    PracticeWeek plan;
+    std::string why;
+    const bool own = own_practice_week(w, team, week, plan, &why);
+    if (!own) {
+        plan = plan_practice_week(w, team, week);
+        if (!why.empty()) w.log_tx(team, "practice_plan", "", "the staff ran week " + std::to_string(week) + "'s practice: yours " + why);
+    }
     const Game* g = game_of(w, team, week);
     const bool bye = !g;
     TeamFile& tf = w.teams.at(team);
@@ -1007,7 +1046,7 @@ void joint_practices_book(World& w)
     for (std::size_t i = order.size(); i > 1; --i) std::swap(order[i - 1], order[static_cast<std::size_t>(ro.range(0, static_cast<int>(i) - 1))]);
     for (const auto& team : order) {
         TeamFile& tf = w.teams.at(team);
-        if (!tf.jointDelegated) continue;
+        if (!tf.jointDelegated || staff_hold(w, team, "preseason")) continue; // (the staff pop-up: left alone, no joint practices for you)
         Rng r = w.rng("joint-book/" + team);
         const double gp = rating(w, staff_of(w, team, "Head coach"), "game_preparation");
         double want = J.at("want")[0].get<double>() + J.at("want")[1].get<double>() * gp / 20.0;
@@ -1019,7 +1058,7 @@ void joint_practices_book(World& w)
         std::vector<std::pair<double, std::string>> cands;
         for (const auto& o : w.L.teams) {
             if (o.id == team || (g1 && (g1->home == o.id || g1->away == o.id))) continue;
-            if (!w.teams.at(o.id).jointDelegated) continue; // a club that made its own Preseason plan books its own (Rob 2026-12-07)
+            if (!w.teams.at(o.id).jointDelegated || staff_hold(w, o.id, "preseason")) continue; // a club that made its own Preseason plan books its own (Rob 2026-12-07)
             if (tier_index(pair_tier(w, team, o.id)) > tier_index(w.rules.practice.jointMaxTravelTier)) continue;
             const std::string rel = coach_relation(w, team, o.id);
             if (rel == "hostile") continue;
@@ -1689,7 +1728,13 @@ void training_month(World& w)
                 // the AI's players (and yours handed to the staff) follow their coaches: rehab on and off
                 if (!f.trainByUser && st == Status::Roster) {
                     const TrainingSuggestion s = training_suggestion(w, tm.id, *p);
-                    if ((s.option == "rehab") != (f.trainFocus == "rehab")) set_training(w, tm.id, p->id, s.option, s.role, false);
+                    if ((s.option == "rehab") != (f.trainFocus == "rehab")) {
+                        if (staff_hold(w, tm.id, "training")) // the staff pop-up (Rob 2026-12-12): left alone, his training stays
+                            staff_ask(w, tm.id, "training", "individual training: " + p->position + " " + p->name() + (s.option == "rehab" ? " to rehab" : " off rehab, to " + s.option),
+                                      "train|" + p->id + "|" + s.option + "|" + s.role + "|0");
+                        else
+                            set_training(w, tm.id, p->id, s.option, s.role, false);
+                    }
                 }
                 if (f.trainFocus.empty()) continue;
                 ++n;
@@ -1753,6 +1798,12 @@ void ai_individual_training(World& w)
             PlayerFile& f = w.file(p->id);
             if (f.trainByUser) continue; // yours: kept as you set it
             const TrainingSuggestion s = training_suggestion(w, t.id, *p);
+            if (staff_hold(w, t.id, "training")) { // the staff pop-up (Rob 2026-12-12): left alone, his training stays as it is
+                if (s.option != f.trainFocus)
+                    staff_ask(w, t.id, "training", "individual training: " + p->position + " " + p->name() + " to " + (s.option.empty() ? std::string("none") : s.option),
+                              "train|" + p->id + "|" + s.option + "|" + s.role + "|1");
+                continue;
+            }
             f.retrainProgress = 0;
             set_training(w, t.id, p->id, s.option, s.role, false);
         }
@@ -1911,6 +1962,8 @@ void practice_new_league_year(World& w)
         tf.padCredit = 0;
         tf.outOfShapeCamp = 0;
         tf.practiceLog.clear();
+        tf.practiceWeeks.clear(); // a season's weeks, not the next one's (your standing plan stays)
+        tf.gamePlanWeeks.clear();
     }
     for (auto& [id, f] : w.files) {
         f.practiceUnits = 0;

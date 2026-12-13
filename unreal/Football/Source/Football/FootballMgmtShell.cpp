@@ -42,13 +42,13 @@ const std::vector<std::string>& SFootballShell::Sections()
 const std::vector<SFootballShell::Pill>& SFootballShell::Pills(const std::string& Section)
 {
 	static const std::vector<std::pair<std::string, std::vector<Pill>>> All = {
-		{"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}, {"Career", {"Career"}}}},
-		{"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Game-day 48", {"Game-day 48"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
-		{"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
-		{"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},
-		{"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation", "Contract"}}, {"Log", {"Transaction log"}}}},
+		{"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {"Practice", "Training", "Camp", "Offseason plans"}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}, {"Career", {"Career"}}}},
+		{"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Game-day 48", {"Game-day 48"}}, {"Scheme and development", {"Development"}}, {"Locker room", {"Locker room"}}}},
+		{"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {"Hiring", "Duties"}}}},
+		{"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Board", "Combine", "Draft results"}}, {"College", {"College"}}, {"Pro", {"Pro"}}, {"Shortlists", {"Shortlists"}}}},
+		{"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency", "Waivers", "Undrafted"}}, {"Practice squad", {"Practice squad"}}, {"Cap and contracts", {"Cap", "Expiring contracts", "Negotiation", "Contract"}}, {"Log", {"Transaction log"}}}},
 		{"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {}}}},
-		{"Business", {{"Overview", {"Hub"}}, {"Owner", {}}, {"Finances", {}}, {"Fans and facilities", {}}}},
+		{"Business", {{"Overview", {"Hub"}}, {"Owner", {"Owner"}}, {"Finances", {"Finances"}}, {"Fans and facilities", {"Fans"}}}},
 		{"People", {}}, // a person's page (opened from a name): no tabs of its own
 	};
 	for (const auto& [Sec, P] : All)
@@ -192,14 +192,25 @@ void SFootballShell::Rebuild()
 	}
 	Ticker->SetLines(V.staffLog);
 	Focusables.clear();
-	Root->SetContent(
+	TSharedRef<SWidget> Content =
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[BuildTopBar()]
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(2)[SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(Edge)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(24, 12, 24, 0)[BuildTabs()]
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(24, 12, 24, 12)[BuildBody()]
 		+ SVerticalBox::Slot().AutoHeight()[BuildActionBar()]
-		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(30)[Ticker.ToSharedRef()]]);
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(30)[Ticker.ToSharedRef()]];
+	if (V.chosen && !V.popups.empty())
+	{
+		// the staff pop-up (Rob 2026-12-12): over everything until answered; the controller's focus is on its buttons
+		Focusables.clear();
+		FootballPages::Ctx PC;
+		PC.Act = [this](const std::string& A) { PageAct(A); };
+		PC.Focusables = &Focusables;
+		Root->SetContent(SNew(SOverlay) + SOverlay::Slot()[Content] + SOverlay::Slot()[FootballPages::Popup(V.popups.front(), PC)]);
+	}
+	else
+		Root->SetContent(Content);
 	// the controller: focus back on the button it was on (or the page's first) once the page is drawn
 	if (bWasGamepad && !Focusables.empty())
 	{

@@ -32,6 +32,28 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   offers, the shopping list, futures deals, staff promotions, waiver flags, contract approvals, dated decisions and
   the rest) into one table.
 - Audit Q10 (open): the automatic weekly post-game meeting and auto-picked decision cards for the user's team.
+- **The staff pop-up (Rob 2026-12-12, to review; not Locked):** any time a staff member is about to do something
+  on your behalf in an area you haven't delegated, a pop-up comes first. It says exactly what the staff would do
+  (the moves, by name), and offers three choices:
+  1. a one-time staff fix (they do it this once);
+  2. full delegation of that area from now on;
+  3. leaving it to you.
+
+  Nothing ever moves without you knowing, and you always get the chance to delegate the jobs you hate. This covers
+  the legality deadlines too. Today these run silently, with only a log line afterwards:
+  - the cut-down cuts past 53 (a hard stop, but no list of who goes);
+  - fifth-year and team options still open at their deadline;
+  - a staff seat still open when camp opens.
+
+  Every staff fallback for your club goes through the same pop-up; the list to sweep is in
+  proposals/roadmap-open-items.md. On screen it shows on the Game Modes, Menus and Saves Bible's to-do and pop-up
+  surface.
+
+  **"Leave it to me" can be a hard wall (Rob 2026-12-12):** some things the game can't go on without: too few
+  players at a position, over 53 at the cut-down, no legal game-day 48. For those, choosing "leave it to me"
+  doesn't let you Continue past it. Continue holds there until you fix it, take the one-time staff fix, or delegate
+  the area. Where nothing illegal follows (an option, a camp theme, a practice week), "leave it to me" lets the
+  deadline pass, as it does today.
 - **To review (Rob 2026-12-11, open questions to settle in this bible):**
   - #150 / #22 practice types and the weekly schedule (as revised 2026-11-19): approve? Keep Light / Normal / High with a "Hard" warning at 20%+ past the default field time?
   - #132 schedule: one team's most primetime games a season. Set to 6 for now (Rob 2026-12-12; was 5), to be decided

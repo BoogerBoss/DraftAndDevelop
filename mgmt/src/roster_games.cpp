@@ -97,7 +97,8 @@ std::string poach_offer(World& w, const std::string& team, const std::string& id
     o.team = team;
     o.from = p->teamId;
     o.playerId = id;
-    const bool you = !w.userTeam.empty() && o.from == w.userTeam; // your window: a to-do (the staff's pick if you let it pass)
+    // your window: a to-do; unanswered, it lapses (the staff pop-up, Rob 2026-12-12); delegated, the staff answer now
+    const bool you = !w.userTeam.empty() && o.from == w.userTeam && (!w.rosterHold || staff_hold(w, o.from, "practice_squad")); // (headless: a to-do as before)
     const auto pick = staff_poach_pick(w, o.from, *p);
     o.staffPick = pick.first;
     o.staffWhy = pick.second;
@@ -144,10 +145,11 @@ void poach_daily(World& w)
         if (w.today < o.decideDay) { open.push_back(o); continue; }
         Player* p = w.player(o.playerId);
         if (!p || p->status != Status::PracticeSquad || p->teamId != o.from) continue; // he moved meanwhile
-        std::string answer = o.answer.empty() ? o.staffPick : o.answer; // your window closed: the staff's pick
+        // your window closed unanswered: it lapses (the NFL default: nothing offered, he may leave)
+        std::string answer = o.answer.empty() ? (o.userTodo && staff_hold(w, o.from, "practice_squad") ? "let_go" : o.staffPick) : o.answer;
         if (answer == "promote") {
             const Contract keep = minimum_contract(w, *p, o.from, cap_season(w));
-            if (limit_room(w, o.from) <= 0) {
+            if (limit_room(w, o.from) <= 0 && !staff_hold(w, o.from, "room")) { // (yours: no release for room; a full 53 raises instead)
                 Player* c = cut_candidate(w, o.from, p->group);
                 if (c && w.value(*c, o.from) < w.value(*p, o.from)) release_player(w, o.from, c->id, "made room to keep a practice-squad player");
             }
@@ -340,6 +342,18 @@ void stash_cleared(World& w, const std::string& id)
     w.stashes.erase(it);
     Player* p = w.player(id);
     if (!p || p->status != Status::FreeAgent) return;
+    if (staff_hold(w, team, "practice_squad")) { // the staff pop-up (Rob 2026-12-12): left alone, he stays a free agent
+        staff_ask(w, team, "practice_squad", "re-sign " + p->position + " " + p->name() + " to the practice squad (he cleared waivers; the squad's least valuable goes if it's full)",
+                  "stash|" + id);
+        return;
+    }
+    stash_return(w, team, id);
+}
+
+std::string stash_return(World& w, const std::string& team, const std::string& id)
+{
+    Player* p = w.player(id);
+    if (!p || p->status != Status::FreeAgent) return "he signed elsewhere";
     Rng r = w.rng("stash|" + id);
     const bool comes = r.chance(stash_return_chance(w, team, *p));
     if (comes && !sign_to_practice_squad(w, team, id).empty()) {
@@ -352,9 +366,10 @@ void stash_cleared(World& w, const std::string& id)
     if (comes && (w.player(id)->status == Status::PracticeSquad || sign_to_practice_squad(w, team, id).empty())) {
         ++w.stashReturned;
         w.log_tx(team, "stash_returned", id, p->name() + " cleared waivers and came back to the practice squad");
-    } else {
-        ++w.stashLost;
+        return "";
     }
+    ++w.stashLost;
+    return comes ? "no spot on the practice squad" : "he chose to go elsewhere";
 }
 
 } // namespace fmgmt

@@ -331,7 +331,7 @@ HomeWeek home_week(const GameSession& s)
     for (const auto& p : w.st.players) {
         if (p.status == Status::FreeAgent) {
             ++fas;
-            if (!bestFa || p.overall > bestFa->overall) bestFa = &p;
+            if (!bestFa || shown_overall(w, p) > shown_overall(w, *bestFa)) bestFa = &p; // what your scouts see, not the truth
         }
         waivers += p.status == Status::Waivers;
     }
@@ -339,7 +339,7 @@ HomeWeek home_week(const GameSession& s)
     const bool deadlinePassed = w.today > w.year.tradeDeadline;
     v.add = {
         {"trades", "Trades", deadlinePassed ? std::string("deadline passed") : offers ? fmt("%d offer%s  ·  deadline %s", offers, offers == 1 ? "" : "s", deadline.c_str()) : "deadline " + deadline, false, {"Transactions", "Trades"}},
-        {"free_agents", "Free agents", bestFa ? fmt("%d  ·  best %s %d", fas, bestFa->group.c_str(), bestFa->overall) : fmt("%d", fas), false, {"Transactions", "Free agency"}},
+        {"free_agents", "Free agents", bestFa ? fmt("%d  ·  best %s %d", fas, bestFa->group.c_str(), shown_overall(w, *bestFa)) : fmt("%d", fas), false, {"Transactions", "Free agency"}},
         {"waivers", "Waiver wire", fmt("%d on waivers", waivers), false, {"Transactions", "Hub"}},
         {"hiring", "Hire coaches and staff", "no openings", true, {"Staff", "Hub"}},
         {"draft", "Scout the draft", "your board", true, {"Scouting", "Hub"}},
@@ -400,8 +400,8 @@ TeamOverview team_overview(const GameSession& s)
         v.mostUnsettled.push_back(player_line(w, *moods[i].second, moods[i].first < -3 ? "unsettled" : "settled", moods[i].first < -3 ? Tone::Warn : Tone::Muted));
     std::vector<const Player*> young;
     for (const Player* p : ros)
-        if (p->age <= 25 && p->overallPotential > p->overall) young.push_back(p);
-    std::stable_sort(young.begin(), young.end(), [](const Player* a, const Player* b) { return a->overallPotential - a->overall > b->overallPotential - b->overall; });
+        if (p->age <= 25 && shown_potential(w, *p) > shown_overall(w, *p)) young.push_back(p); // the shown room, not the true one
+    std::stable_sort(young.begin(), young.end(), [&w](const Player* a, const Player* b) { return shown_potential(w, *a) - shown_overall(w, *a) > shown_potential(w, *b) - shown_overall(w, *b); });
     for (std::size_t i = 0; i < young.size() && i < 6; ++i) v.development.push_back(player_line(w, *young[i]));
     v.scheme = {{"Offence", "West Coast, 11 personnel", 74}, {"Defence", "4-3 Over, Cover 3", 66}, {"Kicking", "Directional punts", 71}};
     v.selfScout = "Self-scout: you run on 1st down 62% of the time; the league average is 48%.";
@@ -536,7 +536,7 @@ TransactionsOverview transactions_overview(const GameSession& s)
         if (p.status == Status::FreeAgent) fas.push_back(&p);
         waivers += p.status == Status::Waivers;
     }
-    std::stable_sort(fas.begin(), fas.end(), [](const Player* a, const Player* b) { return a->overall > b->overall; });
+    std::stable_sort(fas.begin(), fas.end(), [&w](const Player* a, const Player* b) { return shown_overall(w, *a) > shown_overall(w, *b); }); // as your scouts see them
     const bool deadlinePassed = w.today > w.year.tradeDeadline;
     v.top = top(s, "Transactions", "trades and free agents first; the cap under them",
                 {{"Trade offers", fmt("%d", offers), "waiting on you", offers ? Tone::Warn : Tone::Plain},

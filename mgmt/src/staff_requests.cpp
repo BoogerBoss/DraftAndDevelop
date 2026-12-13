@@ -176,7 +176,8 @@ void staff_requests_daily(World& w)
 {
     // your club's requests past their deadline: your staff decide
     for (auto& q : w.staffRequests)
-        if (q.answer.empty() && w.today >= q.deadline) answer_staff_request(w, q.id, ai_answer(w, q));
+        if (q.answer.empty() && w.today >= q.deadline) // the staff pop-up (Rob 2026-12-12): left to you, it lapses as declined
+            answer_staff_request(w, q.id, staff_hold(w, q.team, "staff_requests") ? (q.kind == "raise" ? "decline" : "keep") : ai_answer(w, q));
     // old answered requests go
     w.staffRequests.erase(std::remove_if(w.staffRequests.begin(), w.staffRequests.end(), [&](const World::StaffRequest& q) { return !q.answer.empty() && w.today - q.day > 400; }),
                           w.staffRequests.end());

@@ -640,6 +640,7 @@ struct Front::Impl {
             v.business = ui::business_overview(*s);
             if (!pageScreen.empty() && ui::page_built(pageSection, pageScreen)) v.page = ui::page(*s, pageSection, pageScreen, pageArgs);
             if (pageSection == "Home" && pageScreen == "Saves") v.page = ui::saves_page(v.saves, true, default_save_name(), savesDir);
+            v.popups = ui::staff_popups(*s);
             v.pageNote = pageNote;
             v.pageNoteId = pageNoteId;
         }
@@ -753,7 +754,7 @@ void Front::go_to_game_day()
         const GameSession::NextGame ng = p_->s->next_game();
         if (ng.week == 0) throw std::runtime_error("no game on the schedule");
         p_->s->stop_request = false;
-        p_->s->fast_forward(ng.day);
+        p_->s->fast_forward(ng.day, false);
         p_->autosave();
     });
 }
@@ -765,7 +766,7 @@ void Front::sim_game()
         const GameSession::NextGame ng = p_->s->next_game();
         if (ng.week == 0) throw std::runtime_error("no game on the schedule");
         p_->s->stop_request = false;
-        p_->s->fast_forward(ng.day + 1);
+        p_->s->fast_forward(ng.day + 1, false);
         p_->autosave();
     });
 }
@@ -775,11 +776,13 @@ void Front::play_game(bool handChartToHeadCoach)
     p_->push("Game day: getting your game ready", [this, handChartToHeadCoach] {
         if (!p_->s || !p_->chosen) throw std::runtime_error("pick your team first");
         GameSession& s = *p_->s;
-        // your chart's empty starting spots: Play asked first; "hand it to the head coach" fills them (he keeps the chart)
+        // your chart's empty starting spots: Play asked first; "the head coach covers it" fills them for this game only
+        // (the staff pop-up's one-time fix; the chart stays yours)
         if (s.stop().kind == StopKind::DepthChart) {
             if (!handChartToHeadCoach) throw std::runtime_error(s.stop().label);
-            s.delegate_depth(true);
+            s.depth_cover_once();
         }
+        if (s.stop().kind == StopKind::StaffMove || s.stop().kind == StopKind::CheckIn) throw std::runtime_error(s.stop().label);
         const GameSession::NextGame ng = s.next_game();
         if (s.stop().kind != StopKind::GameDay || ng.week == 0 || ng.day != s.w().today) throw std::runtime_error("no game of yours today");
         const std::string me = s.team(), title = p_->matchup(ng);
@@ -819,8 +822,11 @@ void Front::watch_game()
         if (ng.week == 0) throw std::runtime_error("no game on the schedule");
         if (ng.day != s.w().today || (s.stop().kind != StopKind::GameDay && s.stop().kind != StopKind::CheckIn)) {
             s.stop_request = false;
-            s.fast_forward(ng.day); // to game day first (its holds still hold)
+            s.fast_forward(ng.day, false); // to game day first (its holds still hold)
         }
+        // held (your chart's holes, your 48, a staff pop-up): nothing to watch until it's settled
+        if (s.w().today != ng.day) throw std::runtime_error(s.stop().label);
+        if (s.stop().kind == StopKind::DepthChart || s.stop().kind == StopKind::CheckIn || s.stop().kind == StopKind::StaffMove) throw std::runtime_error(s.stop().label);
         if (!p_->boothRules) {
             try {
                 p_->boothRules = std::make_unique<fcall::RuleSet>(p_->dataDir.empty() ? fcall::load_rules() : fcall::load_rules(p_->dataDir + "/commentary"));
@@ -861,7 +867,7 @@ void Front::watch_game()
             }
         } unhook{e};
         s.stop_request = false;
-        s.fast_forward(ng.day + 1);
+        s.fast_forward(ng.day + 1, false);
     });
 }
 

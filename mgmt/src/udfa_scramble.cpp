@@ -29,6 +29,14 @@ int udfa_scramble(World& w, int target)
         std::map<std::string, std::vector<Bid>> bids;
         for (const auto& t : w.L.teams) {
             if (w.count(t.id, Status::Roster) >= target) continue;
+            if (staff_hold(w, t.id, "udfa")) { // M3: your bids, every round until he signs somewhere (your budget limits them)
+                for (const auto& [id, bonus] : w.userUdfaBids) {
+                    const Player* p = w.player(id);
+                    if (!p || p->status != Status::DraftProspect || p->classYear > w.year.season) continue;
+                    bids[id].push_back({t.id, std::min<Money>(bonus, left[t.id])});
+                }
+                continue;
+            }
             std::vector<std::pair<double, std::string>> board;
             for (const auto& p : w.st.players)
                 if (p.status == Status::DraftProspect && p.classYear <= w.year.season) board.push_back({ps_value(w, p, t.id), p.id});
@@ -61,6 +69,9 @@ int udfa_scramble(World& w, int target)
             const Money pay = std::max<Money>(0, std::min(best->bonus, left[best->team]));
             w.pendingContract = udfa_contract(w, *p, best->team, s, pay);
             if (sign_player(w, best->team, id, Status::Roster, "udfa").empty()) {
+                if (staff_hold(w, best->team, "udfa")) // M3: your own bid landed: your move, not the staff's
+                    for (auto it = w.log.rbegin(); it != w.log.rend(); ++it)
+                        if (it->kind == "udfa" && it->playerId == id) { it->decider = "you"; break; }
                 left[best->team] -= pay;
                 ++signed_;
                 any = true;
@@ -68,6 +79,7 @@ int udfa_scramble(World& w, int target)
         }
         if (!any) break;
     }
+    w.userUdfaBids.clear(); // M3: the scramble is over; who's left signs as a free agent
     for (const auto& [team, l] : left) w.udfaBudgetUsed[s][team] = static_cast<double>(budget - l) / static_cast<double>(std::max<Money>(1, budget));
     return signed_;
 }

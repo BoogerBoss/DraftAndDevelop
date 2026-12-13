@@ -53,8 +53,27 @@ int first_game_day(const GameSession& s)
 
 namespace {
 // Game day's holds, as a user who takes the staff's word: the chart's holes to the head coach, then the staff's 48
+// The staff pop-ups up now: a wall (a week's practice with none set) the staff's this once, the others left to you
+void settle_walls(GameSession& s)
+{
+    auto settle = [&] {
+        int n = 0;
+        for (const auto& t : std::vector<TodoItem>(s.todos()))
+            if (t.open && t.kind == "staff_move") n += s.staff_answer(t.id, t.wall ? "fix" : "mine") == "";
+        return n;
+    };
+    // (a stop on a pop-up's day before they're up: Continue raises them and holds there)
+    if (settle() == 0 && s.stop().kind == StopKind::StaffMove) {
+        const int day = s.w().today;
+        s.advance();
+        REQUIRE(s.w().today == day);
+        settle();
+    }
+}
+
 void through_holds(GameSession& s)
 {
+    settle_walls(s);
     if (s.stop().kind == StopKind::DepthChart) REQUIRE(s.delegate_depth(true) == "");
     if (s.stop().kind == StopKind::CheckIn) REQUIRE(s.confirm_actives() == "");
     REQUIRE(s.stop().kind != StopKind::DepthChart);
@@ -73,7 +92,11 @@ TEST_CASE("save and load: a league comes back exactly as it was saved [slow]")
             if (t.open) s.todo_accept(t.id);
     }
     // a Continue stopped part-way (the window's Stop): it ends on the day it was stopped, and so does its replay
-    for (int i = 0; i < 20 && s.next_stop().day - s.w().today < 3; ++i) s.advance(); // a stretch of days to stop inside
+    for (int i = 0; i < 20 && s.next_stop().day - s.w().today < 3; ++i) { // a stretch of days to stop inside
+        s.advance();
+        for (const auto& t : std::vector<TodoItem>(s.todos()))
+            if (t.open) s.todo_accept(t.id);
+    }
     const int stopAt = s.next_stop().day - 1;
     REQUIRE(stopAt > s.w().today);
     s.w().dailyHooks.push_back({"test-stop", [&s, stopAt](World& w) {
@@ -127,6 +150,7 @@ TEST_CASE("save and load: a game you played comes back with its score, not the s
     GameSession s(opts(8102));
     const std::string me = s.team();
     s.fast_forward(first_game_day(s) - 1);
+    settle_walls(s);
     // your game, played "outside": the sim's game with the score changed, as a 3D match would hand it back
     s.engine().mine = [&](const GameRequest& g) { return g.home == me || g.away == me; };
     s.engine().human = [&](const SimMatch& m) {
@@ -178,6 +202,7 @@ TEST_CASE("save and load: the booth's season memory from a game you played comes
     GameSession s(opts(8104));
     const std::string me = s.team();
     s.fast_forward(first_game_day(s) - 1);
+    settle_walls(s);
     // your game, played "outside" with the booth: it told two of your players' stories, as game day writes them back
     std::vector<std::string> told;
     s.engine().mine = [&](const GameRequest& g) { return g.home == me || g.away == me; };
@@ -268,6 +293,7 @@ TEST_CASE("game plan: yours goes over the staff's, the sim's defence reads it, a
     CHECK(!s.set_plan(bad).empty());
     REQUIRE(s.set_plan(c).empty());
     s.fast_forward(first_game_day(s) - 1);
+    settle_walls(s);
     // the game as the sim builds it: your defence's dials come from your blitz and man rates
     int aggression = -1, manLean = -1;
     s.engine().mine = [&](const GameRequest& g) { return g.home == me || g.away == me; };
@@ -424,6 +450,7 @@ TEST_CASE("negotiation: his ask, a check that changes nothing, an offer he signs
     GameSession s(opts(8107));
     const std::string me = s.team();
     s.fast_forward(first_game_day(s) - 1);
+    settle_walls(s);
     // a player of yours who will talk and would sign at a little over his ask
     std::string id;
     Offer o;

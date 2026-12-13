@@ -14,6 +14,7 @@
 #include "footballmgmt/dates.h"
 #include "footballmgmt/person_page.h"
 #include "footballmgmt/staff_career.h"
+#include "footballmgmt/progression.h"
 #include "pages_common.h"
 #include "pages_stats.h"
 
@@ -619,6 +620,7 @@ void person(const GameSession& s, Page& p, const PageArgs& a)
     if (pl) {
         tabsRow.push_back({"Game log", "arg:tab=game_log", tab == "game_log"});
         if (pl->teamId == s.team()) tabsRow.push_back({"Health", "arg:tab=health", tab == "health"});
+        if (pl->teamId == s.team()) tabsRow.push_back({"Growth", "arg:tab=growth", tab == "growth"}); // M4: why he grew
     }
     p.blocks.push_back(buttons_block(tabsRow));
     if (pl && tab == "stats") { // the sim's season lines as the Stats screens show them
@@ -668,6 +670,29 @@ void person(const GameSession& s, Page& p, const PageArgs& a)
         if (rows.empty()) p.blocks.push_back(text_block("", {span(fmt("No sim games for him in %d.", season), Tone::Muted)}));
         for (const auto& c : stat_cats())
             if (Block t = stat_block(w, c, rows, false, 0); !t.rows.empty()) p.blocks.push_back(t);
+        return;
+    }
+    if (pl && tab == "growth") { // M4: this season's growth by source (#30, by sign), his training, his practice
+        const PlayerFile& f = w.files.at(id);
+        Block g = text_block("Growth this season", {span(development_label(w.pd, w.gen.prog, *pl), Tone::Plain, true)});
+        static const std::map<std::string, std::string> words = {{"natural", "his natural growth (age and ceiling)"}, {"practice", "practice"}, {"games", "game snaps"},
+                                                                 {"study", "film and study"}, {"recovery", "getting back from injury"}, {"age", "age"}};
+        for (const auto& [k, v] : f.devSources) {
+            if (v > 0.05) g.text.push_back(span("Lifted by " + (words.count(k) ? words.at(k) : k), Tone::Good));
+            else if (v < -0.05) g.text.push_back(span("Held back by " + (words.count(k) ? words.at(k) : k), Tone::Warn));
+        }
+        if (f.devSources.empty()) g.text.push_back(span("No growth recorded yet this season.", Tone::Muted));
+        const Json tr = s.training(id);
+        if (tr.contains("line")) g.text.push_back(span("Individual training: " + tr.value("line", std::string())));
+        else if (!tr.value("label", std::string()).empty()) g.text.push_back(span("Individual training: " + tr.value("label", std::string()), Tone::Muted));
+        if (f.extraDays > 0) g.text.push_back(span(fmt("Extra work after practice: stayed %d of %d days", f.extraStayed, f.extraDays), Tone::Muted));
+        const TeamFile& tf = w.teams.at(s.team());
+        for (auto it = tf.practiceNotes.rbegin(); it != tf.practiceNotes.rend(); ++it)
+            if (it->playerId == id && it->season == w.year.season) {
+                g.text.push_back(span(fmt("Practice, week %d (your coach's read): %s", it->week, it->note.c_str()), Tone::Muted));
+                break;
+            }
+        p.blocks.push_back(g);
         return;
     }
     if (pl && tab == "health") {

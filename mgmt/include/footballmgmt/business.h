@@ -12,6 +12,8 @@ class World;
 struct GameResult;
 
 std::string business_layer(const World& w); // off | delegate | full ("light" in older data reads as delegate)
+// The staff pop-up's preview of the new league year's season ticket price for your club (on a copy)
+void season_price_preview(World& w, const std::string& team);
 
 // Set up fan bases, levers and the first budget (end of the Franchise constructor).
 void business_init(World& w);

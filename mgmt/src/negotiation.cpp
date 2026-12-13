@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 #include "footballmgmt/cap_economy.h"
 #include "footballmgmt/contracts.h"
@@ -591,8 +592,8 @@ void holdouts_at_camp(World& w)
         if (trait(w, *p, "financial_ambition") < H.at("ambitionMin").get<int>() - drop - static_cast<int>(std::lround(agent_holdout_push(w, id)))) continue;
         if (w.file(id).accrued < H.value("minAccrued", 0)) continue; // MG24M
         const std::string team = c.teamId;
-        // the team may simply pay him (AI; a user decides himself)
-        if (r.chance(H.at("teamExtendChance").get<double>())) {
+        // the team may simply pay him (AI; a user decides himself: the staff pop-up, Rob 2026-12-12)
+        if (r.chance(H.at("teamExtendChance").get<double>()) && !staff_hold(w, team, "contracts")) {
             const Ask a = player_ask(w, id, team);
             if (a.willing && ai_extend(w, team, id, a.years, a.apy)) { rep_event(w, team, "pays_own"); continue; }
         }
@@ -744,6 +745,13 @@ void ai_resign(World& w)
                 if (p->overall >= 80) rep_event(w, t.id, "lets_stars_walk");
                 continue;
             }
+            if (staff_hold(w, t.id, "contracts")) { // the staff pop-up (Rob 2026-12-12): left alone, he isn't re-signed (free agency)
+                char buf[200];
+                std::snprintf(buf, sizeof buf, "re-sign %s %s: %d yr%s, about $%.1fM a year", p->position.c_str(), p->name().c_str(), a.years, a.years == 1 ? "" : "s",
+                              static_cast<double>(a.apy) / 1e6);
+                staff_ask(w, t.id, "contracts", buf, "extend|" + p->id + "|" + std::to_string(a.years) + "|" + std::to_string(static_cast<Money>(limit)));
+                continue;
+            }
             if (ai_extend(w, t.id, p->id, a.years, static_cast<Money>(limit))) committed += a.apy;
         }
     }
@@ -757,6 +765,7 @@ void ai_core_extensions(World& w)
         const Json& E = w.negotiationData.at("coreExtension");
         Rng r = w.rng("core-extensions");
         for (const auto& t : w.L.teams) {
+            if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
             const Philosophy& ph = w.teams.at(t.id).philosophy;
             double cm = 10;
             for (const auto& st : w.st.staff)
@@ -784,6 +793,7 @@ void ai_core_extensions(World& w)
         }
     }
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         const Philosophy& ph = w.teams.at(t.id).philosophy;
         // next season's commitments: an extension must fit under next year's cap (MG24P)
         Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
@@ -824,6 +834,7 @@ void ai_tag_extensions(World& w)
     const Json& P = w.negotiationData.at("starRetention").at("premium");
     Rng r = w.rng("tag-extensions");
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         Money committed = w.teams.at(t.id).cap.dead_in(s + 1);
         for (const auto& [cid, cc] : w.contracts)
             if (cc.teamId == t.id) committed += cap_hit(w, cc, s + 1);
@@ -856,6 +867,7 @@ int ai_room_extensions(World& w)
     const Money cap = league_cap(w, s);
     int done = 0;
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "contracts")) continue; // M3: yours
         const Money nextCap = next_cap_budget(w, t.id);
         const Money room = cap_room(w, t.id, s);
         const double share = static_cast<double>(room) / static_cast<double>(std::max<Money>(1, cap));

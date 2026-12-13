@@ -33,6 +33,8 @@ double offer_pull(const World& w, const FaOffer& o);
 // The phases, called by the franchise loop on their dates.
 double tender_pick_points(const World& w, const std::string& tenderKind, int draftRound); // #40 A3: the pick's worth in value points
 void fa_negotiating_window(World& w); // pending UFAs: offers and verbal agreements; RFA / ERFA tenders
+void fa_tenders(World& w, const std::string& only = ""); // its RFA / ERFA tenders (one club's: only); a held club's undecided aren't tendered
+void fa_negotiating_window_offers(World& w, std::vector<std::string>& pool); // its offers and verbal agreements
 void fa_open(World& w);               // league year day 0: verbal deals are signed (or fall through)
 void fa_daily(World& w);              // every day of the active period: AI offers, players decide, offer sheets
 void fa_late(World& w);               // weekly after it, to week 4: teams with a hole sign unsigned veterans (#184)
@@ -43,5 +45,10 @@ std::string offer_sheet(World& w, const std::string& team, const std::string& pl
 // Cap room the old team needs to match (the sheet's first-year hit less the tender's); matching without it is refused.
 Money offer_sheet_match_cost(const World& w, const OfferSheet& sh);
 std::string match_offer_sheet(World& w, const std::string& oldTeam, const std::string& playerId, bool match);
+// The old team's call on a sheet past its match window (held: the staff pop-up; not matched); a club's due sheets.
+void decide_offer_sheet(World& w, const OfferSheet& sh, bool held);
+void decide_offer_sheets(World& w, const std::string& team);
+// The staff pop-up's one-time fix for a late-market signing (fa_late's pick for a held club)
+std::string fa_late_sign(World& w, const std::string& team, const std::string& playerId, Money apy);
 
 } // namespace fmgmt

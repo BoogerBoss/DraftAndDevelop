@@ -104,6 +104,8 @@ const RosterAudit& roster_audit(const World& w, const std::string& team)
     return a;
 }
 
+void roster_audit_forget(std::uint64_t serial) { cache().erase(serial); }
+
 void roster_audit_refresh(const World& w, const std::string& team)
 {
     auto& all = cache();

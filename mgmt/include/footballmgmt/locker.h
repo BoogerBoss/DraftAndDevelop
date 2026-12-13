@@ -11,6 +11,8 @@
 namespace fmgmt {
 
 void locker_form(World& w, const std::string& team);   // tiers, groups, captains (league year, cut-down)
+// Your captains (the staff pop-up, Rob 2026-12-12: held, the head coach names none): up to captains.count on your 53
+std::string name_captains(World& w, const std::string& team, const std::vector<std::string>& ids);
 void locker_tiers(World& w, const std::string& team);  // tiers only (weekly)
 void locker_week(World& w, const std::string& team);   // after a game: pull, troublemakers, trade requests, chemistry, buy-in, atmosphere
 void locker_new_league_year(World& w);                 // turnover hits chemistry; groups re-form

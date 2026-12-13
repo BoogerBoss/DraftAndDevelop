@@ -218,20 +218,32 @@ void schedule(const GameSession& s, Page& p, const PageArgs& a)
 
 void news(const GameSession& s, Page& p, const PageArgs& a)
 {
+    // M5 (roadmap 2026-12-12): the league's news through your filters (#118, remembered): groups, one team, your
+    // division, your shortlists, who you follow; rumours carry their likelihood word; search by name
     const World& w = s.w();
-    const bool mine = arg(a, "mine") == "1";
-    p.blocks.push_back(text_block("", {span("News", Tone::Plain, true), span("Newest first; headlines lit.", Tone::Muted)}));
-    p.blocks.push_back(buttons_block({toggle("Your team only", a, "mine")}));
-    p.face = {{mine ? "Every team" : "Your team only", std::string("arg:mine=") + (mine ? "" : "1")}};
+    const NewsPrefs& np = s.news_prefs();
+    p.blocks.push_back(text_block("", {span("News", Tone::Plain, true), span("Newest first; headlines lit. Your filters are remembered.", Tone::Muted)}));
+    std::vector<Button> g{{"Everything", act({"news", "reset"}), np.groups.empty() && np.team.empty() && !np.myDivision && !np.shortlists && !np.following}};
+    for (const auto& x : news_groups(w)) g.push_back({x.label, act({"news", "group", x.id}), np.groups.count(x.id) > 0});
+    p.blocks.push_back(buttons_block(g, "Kinds"));
+    p.blocks.push_back(buttons_block({{"Your team only", act({"news", "team", np.team == s.team() ? "" : s.team()}), np.team == s.team()},
+                                      {"Your division", act({"news", "division", np.myDivision ? "0" : "1"}), np.myDivision},
+                                      {"Your shortlists", act({"news", "shortlists", np.shortlists ? "0" : "1"}), np.shortlists},
+                                      {"Who you follow", act({"news", "following", np.following ? "0" : "1"}), np.following}},
+                                     "Whose"));
+    const std::string q = arg(a, "q");
+    if (!q.empty()) {
+        Block h = table_block("Search: " + q, {col("Found"), col("", 0)});
+        for (const auto& x : s.search(q)) h.rows.push_back({cell(x.text), cell(x.group, Tone::Muted)});
+        h.empty = "Nothing found.";
+        p.blocks.push_back(h);
+    }
     Block t = table_block("", {col("Date", 130), col("Team", 70), col("Headline", 0)});
-    t.empty = "No news yet.";
-    int n = 0;
-    for (std::size_t i = w.news.size(); i > 0 && n < 200; --i) {
-        const NewsItem& it = w.news[i - 1];
-        if (mine && it.team != s.team()) continue;
-        ++n;
+    t.empty = "No news through these filters.";
+    for (const auto& it : s.news(200)) {
         const bool head = it.tier == "headline";
-        t.rows.push_back({cell(date_label(it.day), Tone::Muted), cell(it.team, it.team == s.team() ? Tone::Accent : Tone::Plain), cell(it.headline, head ? Tone::Accent : Tone::Plain, head)});
+        t.rows.push_back({cell(date_label(it.day), Tone::Muted), cell(it.team, it.team == s.team() ? Tone::Accent : Tone::Plain),
+                          cell((it.rumour ? "Rumour (" + it.word + "): " : "") + it.headline, it.rumour ? Tone::Muted : head ? Tone::Accent : Tone::Plain, head)});
     }
     p.blocks.push_back(t);
 }
@@ -766,7 +778,27 @@ bool league_page(const GameSession& s, Page& p, const PageArgs& a)
     return true;
 }
 
-// League's pages only read: every action on them is "arg:" (the UI's).
-bool league_act(GameSession&, const std::string&, const std::vector<std::string>&, std::string&) { return false; }
+// League's pages read, except the news filters (M5: remembered, journalled).
+bool league_act(GameSession& s, const std::string&, const std::vector<std::string>& f, std::string& msg)
+{
+    if (f[0] != "news" || f.size() < 2) return false;
+    NewsPrefs np = s.news_prefs();
+    if (f[1] == "reset") {
+        msg = s.reset_news().empty() ? "Showing everything" : "Not now";
+        return true;
+    }
+    if (f.size() < 3) return false;
+    if (f[1] == "group") {
+        if (np.groups.count(f[2])) np.groups.erase(f[2]);
+        else np.groups.insert(f[2]);
+    } else if (f[1] == "team") np.team = f[2];
+    else if (f[1] == "division") np.myDivision = f[2] == "1";
+    else if (f[1] == "shortlists") np.shortlists = f[2] == "1";
+    else if (f[1] == "following") np.following = f[2] == "1";
+    else return false;
+    const std::string err = s.set_news_filters(np);
+    msg = err.empty() ? "Filters set" : err;
+    return true;
+}
 
 } // namespace fmgmt::ui::pg

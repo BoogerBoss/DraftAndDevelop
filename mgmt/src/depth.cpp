@@ -905,6 +905,7 @@ void ai_assign_tags(World& w)
 {
     const Json& ai = w.depthData.tagAi;
     for (const auto& team : w.L.teams) {
+        if (staff_hold(w, team.id, "tags")) continue; // M3: yours
         // tags are re-decided each camp: clear the AI's old ones (promises it kept stay kept)
         for (Player* p : w.on_team(team.id, Status::Roster))
             if (!w.file(p->id).tag.empty()) set_tag(w, team.id, p->id, "");

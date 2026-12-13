@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 #include "footballmgmt/locker.h"
 #include "footballmgmt/mood.h"
@@ -160,6 +161,8 @@ void mentoring_assign(World& w, const std::string& team)
     for (Player* p : roster)
         if (can_mentee(w, *p) && !L.mentorOf.count(p->id) && !mentoring_room(w, *p).empty()) mentees.push_back(p);
     std::stable_sort(mentees.begin(), mentees.end(), [](const Player* a, const Player* b) { return a->overallPotential > b->overallPotential; });
+    const bool held = staff_hold(w, team, "mentoring"); // the staff pop-up (Rob 2026-12-12): each pairing asked; left alone, none made
+    std::map<std::string, int> asked;                     // (held: the pairings asked so far count toward a mentor's load)
     for (Player* e : mentees) {
         // the staff's pick: the best believed effectiveness x dilution in his room, never a worse example on work ethic or
         // professionalism as they read it (M9)
@@ -169,14 +172,18 @@ void mentoring_assign(World& w, const std::string& team)
             if (!can_mentor(w, *m, *e) || !same_room(w, *m, *e)) continue;
             if (read_trait(w, team, *m, "work_ethic") < read_trait(w, team, *e, "work_ethic") || read_trait(w, team, *m, "professionalism") < read_trait(w, team, *e, "professionalism"))
                 continue;
-            int n = 0;
+            int n = asked[m->id];
             for (const auto& [x, y] : L.mentorOf) n += y == m->id;
             const Json& D = M(w).at("dilution");
             const double dil = D[std::min<std::size_t>(static_cast<std::size_t>(n), D.size() - 1)].get<double>();
             const double v = mentor_effectiveness(w, team, *m, *e) * dil;
             if (v > bestV) { bestV = v; best = m; }
         }
-        if (best) set_mentor(w, team, e->id, best->id);
+        if (best && held) {
+            ++asked[best->id];
+            staff_ask(w, team, "mentoring", best->position + " " + best->name() + " mentors " + e->position + " " + e->name(), "mentor|" + e->id + "|" + best->id);
+        } else if (best)
+            set_mentor(w, team, e->id, best->id);
     }
 }
 

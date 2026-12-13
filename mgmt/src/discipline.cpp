@@ -437,6 +437,8 @@ void discipline_camp(World& w)
     for (const auto& t : w.L.teams) {
         TeamCode& c = code_for(w, t.id);
         c.announced = true;
+        // the staff pop-up (Rob 2026-12-12): yours unless handed over; left alone, the code is announced as it stands, as yours
+        if (c.author == "head_coach" && staff_hold(w, t.id, "code")) c.author = "you";
         const double level = code_level(w, c, t.id);
         const std::string word = code_strictness_word(w, c, t.id);
         if (t.id == w.userTeam) w.log_tx(t.id, "code_announced", "", "the code of conduct is announced: " + word);

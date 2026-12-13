@@ -333,6 +333,9 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		// the check's click: the first button on the page (a buttons row or a table cell) with that label
 		const std::string Want = TCHAR_TO_UTF8(*Press);
 		std::string Action;
+		for (const fmgmt::ui::Popup& Pu : V.popups) // the staff pop-up over the page first
+			for (const fmgmt::ui::Button& Bt : Pu.buttons)
+				if (Action.empty() && Bt.label == Want && Bt.enabled) Action = Bt.action;
 		for (const fmgmt::ui::Block& B : V.page.blocks)
 		{
 			for (const fmgmt::ui::Button& Bt : B.buttons)

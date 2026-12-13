@@ -63,6 +63,7 @@ struct SessionSnapshot {
         io(a, s.planRecords_);
         io(a, s.faBids_);
         io(a, s.faOutcomes_);
+        io(a, s.oneTime_);
         io(a, s.last_sim);
         io(a, s.journal_);
     }

@@ -591,6 +591,7 @@ void staff_carousel_daily(World& w)
                 open.push_back({pri, s.role});
             }
         if (open.empty()) continue;
+        if (staff_hold(w, team, "hiring")) continue; // M3/M4 / the staff pop-up: your seats are yours (camp opening holds Continue until they're filled)
         std::stable_sort(open.begin(), open.end());
         int offers = 0;
         for (const auto& [pri, role] : open) {
@@ -757,6 +758,7 @@ void staff_new_league_year(World& w)
         if (s.retiring && !s.teamId.empty()) {
             s.leaving = true;
             if (s.role == "General manager" && s.teamId != w.userTeam && seat_search_open(w, s.teamId)) continue; // #16: the search fills it
+            if (staff_hold(w, s.teamId, "hiring")) continue; // yours: the seat is open for you to fill (Staff: Hiring)
             seats.push_back({s.teamId, s.role});
         }
     for (const auto& [team, role] : seats) fill_seat_now(w, team, role, "a retirement");

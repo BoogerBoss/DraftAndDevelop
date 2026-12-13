@@ -22,6 +22,8 @@ void sponsor_new_league_year(World& w);
 std::string sponsor_take(World& w, const std::string& team, int index, const std::string& area = "");
 // Daily: your offers past `answerDays` are taken by the director
 void sponsor_daily(World& w);
+// The day your unanswered choice is made (-1: none open). The staff pop-up's deadline (left alone, none taken).
+int sponsor_due_day(const World& w, const std::string& team);
 // After each game (C15 media duties)
 void sponsor_week(World& w, const std::string& team);
 // The season's end: C13 and C14 settle into next year's letter; fan revenue comes back a step

@@ -170,6 +170,8 @@ double SeasonProjection::at(double q) const { return median + sd * normal_quanti
 
 int horizon_first_season(const World& w) { return w.year.season; }
 
+void projection_forget(std::uint64_t serial) { cache().erase(serial); }
+
 const Projection& project(const World& w, const std::string& team, const Player& p)
 {
     auto& all = cache();

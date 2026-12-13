@@ -287,13 +287,13 @@ struct HubPill {
     std::vector<const char*> screens;
 };
 const std::map<std::string, std::vector<HubPill>> kRegroup = {
-    {"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}, {"Career", {"Career"}}}},
-    {"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Game-day 48", {"Game-day 48"}}, {"Scheme and development", {}}, {"Locker room", {}}}},
-    {"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {}}}},
-    {"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Draft results"}}, {"Pro", {}}, {"Shortlists", {}}}},
-    {"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency"}}, {"Cap and contracts", {"Expiring contracts", "Negotiation", "Contract"}}, {"Log", {"Transaction log"}}}},
+    {"Home", {{"This week", {"Hub"}}, {"Game plan", {"Game plan", "Reports"}}, {"Practice", {"Practice", "Training", "Camp", "Offseason plans"}}, {"Preseason plan", {"Preseason plan"}}, {"Calendar", {"Calendar"}}, {"Recap", {"Recap"}}, {"Career", {"Career"}}}},
+    {"Team", {{"Overview", {"Hub"}}, {"Roster", {"Roster", "Injuries"}}, {"Depth chart", {"Depth chart"}}, {"Game-day 48", {"Game-day 48"}}, {"Scheme and development", {"Development"}}, {"Locker room", {"Locker room"}}}},
+    {"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {"Hiring", "Duties"}}}},
+    {"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Board", "Combine", "Draft results"}}, {"College", {"College"}}, {"Pro", {"Pro"}}, {"Shortlists", {"Shortlists"}}}},
+    {"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency", "Waivers", "Undrafted"}}, {"Practice squad", {"Practice squad"}}, {"Cap and contracts", {"Cap", "Expiring contracts", "Negotiation", "Contract"}}, {"Log", {"Transaction log"}}}},
     {"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {}}}},
-    {"Business", {{"Overview", {"Hub"}}, {"Owner", {}}, {"Finances", {}}, {"Fans and facilities", {}}}},
+    {"Business", {{"Overview", {"Hub"}}, {"Owner", {"Owner"}}, {"Finances", {"Finances"}}, {"Fans and facilities", {"Fans"}}}},
 };
 
 // the regrouped section a built screen lives in ("" for screens outside the pills: the to-do list, the pill sheet)
@@ -323,11 +323,12 @@ struct Section {
     std::vector<const char*> screens;
 };
 const std::vector<Section> kSections = {
-    {"Home", {"Overview", "Calendar", "To-do", "Recap", "Preseason plan", "Career"}}, // Overview: the tiled home (style mock-up)
-    {"Team", {"Roster", "Depth chart", "Game-day 48", "Game plan", "Injuries", "Reports"}}, // Reports: the opponent and practice reports (#14 C5)
-    {"Staff", {"Staff chart", "Staff log"}},
-    {"Scouting", {"Draft room", "Draft results"}},
-    {"Transactions", {"Expiring contracts", "Negotiation", "Contract", "Free agency", "Trades", "Transaction log"}},
+    {"Home", {"Overview", "Calendar", "To-do", "Recap", "Practice", "Training", "Camp", "Offseason plans", "Preseason plan", "Career"}}, // Overview: the tiled home (style mock-up)
+    {"Team", {"Roster", "Depth chart", "Game-day 48", "Game plan", "Injuries", "Reports", "Development", "Locker room"}},
+    {"Business", {"Owner", "Finances", "Fans"}}, // Reports: the opponent and practice reports (#14 C5)
+    {"Staff", {"Staff chart", "Staff log", "Hiring", "Duties"}},
+    {"Scouting", {"Draft room", "Board", "Combine", "Draft results", "College", "Pro", "Shortlists"}},
+    {"Transactions", {"Expiring contracts", "Negotiation", "Contract", "Cap", "Free agency", "Waivers", "Undrafted", "Practice squad", "Trades", "Transaction log"}},
     {"League", {"Standings", "Schedule and results", "Futures", "News", "Voices", "Season review", "Following"}},
     {"Data hub", {"Stats", "Advanced"}}, // #14 Part C: Stats (traditional) and Advanced (the catalogue)
 };
@@ -1367,6 +1368,18 @@ void App::page_screen(const std::string& sec, const std::string& scr)
         for (const auto& sp : p.bannerText) page_span(sp);
         ImGui::Separator();
     }
+    if (!p.popups.empty()) { // the staff pop-up (Rob 2026-12-12): first on the page until answered
+        const fmgmt::ui::Popup& u = p.popups.front();
+        page_span({u.wall ? "Your staff would act (Continue holds until it's settled)" : "Your staff would act", u.wall ? Tone::Bad : Tone::Accent, true});
+        page_span({u.title, Tone::Plain, true});
+        for (const auto& sp : u.lines) page_span(sp);
+        for (std::size_t k = 0; k < u.buttons.size(); ++k) {
+            if (k) ImGui::SameLine();
+            button(u.buttons[k], 9000 + static_cast<int>(k));
+        }
+        if (u.more > 0) page_span({std::to_string(u.more) + " more waiting after this one", Tone::Muted});
+        ImGui::Separator();
+    }
     auto draw_block = [&](const Block& b, int bi) {
         ImGui::PushID(bi);
         if (!b.title.empty()) {
@@ -1490,6 +1503,13 @@ void App::dispatch()
     else if (screen == "Game-day 48") page_screen("Team", "Game-day 48");
     else if (screen == "Career") page_screen("Home", "Career");
     else if (screen == "Contract") page_screen("Transactions", "Contract");
+    else if (screen == "Cap" || screen == "Waivers" || screen == "Undrafted" || screen == "Practice squad") page_screen("Transactions", screen); // M3
+    else if (screen == "Practice" || screen == "Training" || screen == "Camp" || screen == "Offseason plans") page_screen("Home", screen); // M4
+    else if (screen == "Development") page_screen("Team", screen); // M4
+    else if (screen == "Locker room") page_screen("Team", screen); // M5
+    else if (screen == "Owner" || screen == "Finances" || screen == "Fans") page_screen("Business", screen); // M5
+    else if (screen == "Hiring" || screen == "Duties") page_screen("Staff", screen); // M4
+    else if (screen == "Board" || screen == "Combine" || screen == "College" || screen == "Pro" || screen == "Shortlists") page_screen("Scouting", screen); // M3
     else if (screen == "Person") page_screen("People", "Person");
     else if (screen == "Game plan") game_plan();
     else if (screen == "Injuries") injuries();
@@ -7400,8 +7420,8 @@ void App::home_week()
         const bool gameDay = g.gameDay; // on the day: one button, the game itself
         if (gameDay) ImGui::SetCursorPos(ImVec2(wM * 0.5f - bw * 0.5f, by));
         if (gameDay) {
-            if (ImGui::Button("Play the game  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1); });
-        } else if (ImGui::Button("Go to game day  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("To game day", [this, day = g.day] { s->fast_forward(day); });
+            if (ImGui::Button("Play the game  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1, false); });
+        } else if (ImGui::Button("Go to game day  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("To game day", [this, day = g.day] { s->fast_forward(day, false); });
         pop_font();
         ImGui::PopStyleColor(4);
         if (gameDay) ImGui::PopStyleVar();
@@ -7411,7 +7431,7 @@ void App::home_week()
             ImGui::PushStyleColor(ImGuiCol_Border, look::edge);
             ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1);
             push_font(look::semi, 17);
-            if (ImGui::Button("Sim the game  " ICON_FA_FORWARD, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1); });
+            if (ImGui::Button("Sim the game  " ICON_FA_FORWARD, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1, false); });
             pop_font();
             ImGui::PopStyleVar(2);
             ImGui::PopStyleColor(2);

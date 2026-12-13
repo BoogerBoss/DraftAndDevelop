@@ -436,6 +436,12 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   director of team operations reduces it. Every trip leaves the day before; you pick only the transatlantic flight day.
 
 ## 10. Practice and the offseason programme
+- **Your practice and staff (M4, roadmap 2026-12-12):** you set a **standing week** (a preset), any one week's own
+  preset, the rep plan and the camp programme; with none set your staff plan each week (a to-do at camp says so), and a
+  week of yours that breaks the practice rules runs the staff's plan (logged). Your open staff seats stay open until you
+  hire (a to-do; the staff fill one only if camp opens with it still open, or if you hand them hiring); you fire, and
+  you set coaching duties. Screens: Home (Practice, Training, Camp, Offseason plans), Team: Development (why each
+  player grew, by source and by sign, #30) and the player page's Growth tab, Staff (Hiring, Duties).
 - **Practice (#22, approved 2026-11-19; proposals/22-practice-types.md):** a day has **three blocks**: blocks 1–2 open,
   **block 3 always extra work**. Fixed shapes: **game day** walkthrough · game · post-game; **domestic travel day**
   walkthrough · travel · travel; **transatlantic flight day** travel in all three; **day off** the same day every week,
@@ -517,6 +523,11 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   the league average stays 60. No noise on weekly growth or decline. Event style (09 7a) is the storyteller's own.
 
 ## 12. Locker room and story
+- **Your room (M5, roadmap 2026-12-12):** Team: Locker room shows the Room's word, the leaders' stance, captains,
+  each player's morale level and standing, trade requests, mentors and open promises, and what happened (talks,
+  meetings, requests, promises). You hold one-on-ones (your staff's likelihood word for each approach), call team
+  meetings, make promises and pair mentors. A checked-out player won't talk extension, so the room changes that
+  decision for you.
 - **One word: Morale (Rob 2026-11-22).** "Mood" and "morale" are one thing: **morale reasons** add up to a
   **morale level**. Older text saying "mood" means morale; code names (`mood.cpp`) stay until next touched. The whole
   locker room's end goal, layers and flow: proposals/group7-locker-room-overview.md.
@@ -570,6 +581,13 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - **Roster (03 #1–3, R1):** 53, game day 48 (47 unless 8 OL) + emergency third QB. Practice squad 16 (10 restricted ≤ 2
   accrued seasons + 6 unrestricted), **4 protected at a time** from poaching (#12: the pro weekly rule; each protection indefinite, X weeks or one week; asked with the Wednesday injury report), 3 call-ups per player a season, +1 international
   slot. Depth chart with sub packages, auto-filled. IR, cuts, waivers (pro rules).
+- **Every roster move yours (M3, roadmap 2026-12-12):** your staff make no roster move for your club unless you hand
+  them the area: contracts (tags, extensions, front-loads, dead-weight cuts, options), the public player tags,
+  waivers, the practice squad (signings and protections), undrafted signings (your bids go into the scramble), the
+  cut-down's reserve lists, and in-season roster cover (filling the 53 and short groups). Legality still holds: past
+  53 at the cut-down deadline, or an option still open at its deadline, your staff act and the log says so. Screens:
+  Transactions (Cap, Waivers, Practice squad, Undrafted, three-team trades and "What would make this work?" on
+  Trades), Scouting (Board, Combine, College, Pro, Shortlists). Free agency works the same way (Rob 2026-12-12).
 - **Roster management (#12, approved 2026-11-21; proposals/12-saved-depth-charts.md):** every depth chart entry is
   Auto (staff), **Set** (yours; delegated staff may overwrite) or **Locked** (yours; never changed). An unavailable
   player stays in his spot greyed with an icon and the numbers below move up; he slots back when available; only a
@@ -754,6 +772,11 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
 - v1: roster rules stages 4–6; draft stage 5–6; contracts stage 5 simple → 6 full; free agency and trades stage 6.
 
 ## 14. Owner, money and fans
+- **The business screens (M5, roadmap 2026-12-12):** Business: Owner (standing, expectation, goals with progress,
+  the areas by label and trend, what moved his view, your asks and his answers), Finances (the budget's areas with
+  moves and asks, facilities, season tickets, what the money did) and Fans (fan lines, talk radio). A deal over his
+  comfort line needs his OK, which you can now ask for. A staff hire is checked against the Staff budget (it was
+  unchecked for you before). Reporters are not built (#55 has no bible rule yet).
 - **Owner (06 U3, U4, O1, O2; current design #15, refreshed 2026-11-30):** personality on 5 scales (patience,
   spending, time horizon, involvement, motive), stored 1–20, shown as words on #24's two-ended ladder. Goals tiered
   primary / secondary / stretch each season (scaled), culture goals, a multi-year vision; **standing in five areas**
@@ -796,6 +819,11 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   duration. Default owners in 08 I2. **You have the final say on everything for your own team unless you delegate
   it** (Rob 2026-11-26, dropping #66); the depth chart starts with you. **Delegation never does anything stupid**: ratings set how well, never whether it
   is sensible.
+- **The staff pop-up (Rob 2026-12-12; to review in the Calendar and Weekly Flow Bible's Rules):** before a staff
+  member does anything on your behalf in an area you haven't delegated, a pop-up says exactly what he would do and
+  offers a one-time staff fix, full delegation of the area, or leaving it to you. Nothing moves without you knowing,
+  legality deadlines included (cut-down, options, a staff seat at camp). "Leave it to me" is a hard wall where the game can't go on (too few at a
+  position, over 53): Continue holds until it's fixed, the one-time fix is taken, or the area is delegated.
 - **Why? and numbers (09 6e, 6g):** every explained number opens a Why? panel (definition, number and confidence,
   source, contributions, changes, history, suggestion). **Numbers for skill and quality scales; words for states,
   personality and categories.** Your own staff show numbers; other clubs' staff, free-agent coaches and candidates show words (Rob 2026-11-18).

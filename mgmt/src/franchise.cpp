@@ -249,6 +249,7 @@ void register_waiver_interest(World& w)
         if (p.status != Status::Waivers || w.files.at(p.id).waiverDay != w.today) continue;
         for (const auto& t : w.L.teams) {
             if (t.id == w.files.at(p.id).waivedBy) continue;
+            if (staff_hold(w, t.id, "waivers")) continue; // M3: your claims are yours (claim_waiver)
             auto ks = keepers(w, t.id, p.group);
             const int minN = w.policy.minimumByGroup.count(p.group) ? w.policy.minimumByGroup.at(p.group) : 1;
             const double worst = ks.size() > static_cast<std::size_t>(std::max(0, minN - 1)) && !ks.empty() ? w.value(*ks.back(), t.id) : 0;
@@ -364,6 +365,7 @@ std::string neediest_group(World& w, const std::string& team)
 
 void fill_active_roster(World& w, const std::string& team)
 {
+    if (staff_hold(w, team, "cover")) return; // M3: yours (roster cover to-dos)
     for (int guard = 0; guard < 10 && w.count(team, Status::Roster) < w.rules.roster.rosterSize; ++guard) {
         const std::string g = neediest_group(w, team);
         // promote the best practice-squad player at that group, else sign the best free agent
@@ -438,6 +440,7 @@ Player* cut_candidate(World& w, const std::string& team, const std::string& grou
 // above its own minimum when the roster is full. Game-day elevations cover injuries; this covers the roster itself.
 static void fill_group_minimums(World& w, const std::string& team)
 {
+    if (staff_hold(w, team, "cover")) return; // M3: yours (roster cover to-dos)
     for (const auto& [g, n] : w.policy.minimumByGroup)
         for (int guard = 0; guard < n && group_count(w, team, g, false) < n; ++guard) {
             Player* ps = nullptr;
@@ -531,7 +534,7 @@ Player* street_free_agent(World& w, const std::string& g)
 
 } // namespace
 
-void cover_game_day(World& w, const std::string& team, int week)
+void cover_game_day(World& w, const std::string& team, int week, bool elevate)
 {
     const InjuryReportWeek* rep = report_for(w, team, week);
     std::map<std::string, double> have;
@@ -546,7 +549,7 @@ void cover_game_day(World& w, const std::string& team, int week)
     TeamFile& tf = w.teams.at(team);
     const int limit = w.rules.roster.elevationsPerGame;
     auto lift = [&](Player* p) {
-        if (!p || !elevate_player(w, team, p->id).empty()) return false;
+        if (!elevate || !p || !elevate_player(w, team, p->id).empty()) return false;
         have[p->group] += 1;
         total += 1;
         ++w.coverElevations;
@@ -741,6 +744,10 @@ static void install_make_room(World& W)
     W.makeRoom = [](World& w, const std::string& team, const Player& incoming) {
         Player* c = cut_candidate(w, team, incoming.group);
         if (!c || w.value(*c, team) >= w.value(incoming, team)) return false;
+        if (staff_hold(w, team, "room")) { // the staff pop-up (Rob 2026-12-12): your cuts are yours
+            staff_ask(w, team, "room", "release " + c->position + " " + c->name() + " to make room for " + incoming.position + " " + incoming.name() + " (no spot for him otherwise)");
+            return false;
+        }
         return release_player(w, team, c->id, "made room for a claim").empty();
     };
 }
@@ -1073,6 +1080,38 @@ void begin_league_year(World& w, int season)
     }
 }
 
+namespace {
+
+// his best role in the new group, with proficiency at the cross-role floor ("" if none); `trial` is him there
+std::string position_trial(const World& w, const Player& p, const Json& m, Player& trial, double& bestG)
+{
+    const std::string to = m.at("to");
+    trial = p;
+    trial.group = to;
+    std::string best;
+    bestG = -1;
+    for (const auto& role : w.pd.graded_roles(to)) {
+        trial.proficiency[role] = std::max({trial.proficiency.count(role) ? trial.proficiency[role] : 0, w.pd.floor(p.position, role), m.value("proficiency", 0)});
+        const double g = role_overall(w.pd, trial, role);
+        const auto& main = w.pd.group(to).roles; // extra roles (returner, gunner) are not a position
+        if (g > bestG && std::find(main.begin(), main.end(), role) != main.end()) { bestG = g; best = role; }
+    }
+    return best;
+}
+
+void position_apply(World& w, Player& p, Player&& trial, const std::string& best, const Json& m)
+{
+    const std::string from = m.at("from"), to = m.at("to");
+    const std::string was = p.position;
+    trial.position = best;
+    trial.cliffAge += m.at("cliffGain").get<int>();
+    refresh(w.pd, trial);
+    p = std::move(trial);
+    w.log_tx(p.teamId, "position_change", p.id, from + " (" + was + ") to " + to + " (" + best + "): the staff moved him as his speed went");
+}
+
+} // namespace
+
 int ai_position_moves(World& w)
 {
     int moved = 0;
@@ -1083,29 +1122,38 @@ int ai_position_moves(World& w)
             if (p.group != from || p.teamId.empty() || p.age < m.at("minAge").get<int>() || p.age > m.at("maxAge").get<int>()) continue;
             const double phys = area_score(w.pd, p, Area::Physical);
             if (phys >= area_score(w.pd, p, Area::Technical) || phys >= area_score(w.pd, p, Area::Mental)) continue;
-            // his best role in the new group, with proficiency at the cross-role floor
-            Player trial = p;
-            trial.group = to;
-            std::string best;
+            Player trial;
             double bestG = -1;
-            for (const auto& role : w.pd.graded_roles(to)) {
-                trial.proficiency[role] = std::max({trial.proficiency.count(role) ? trial.proficiency[role] : 0, w.pd.floor(p.position, role), m.value("proficiency", 0)});
-                const double g = role_overall(w.pd, trial, role);
-                const auto& main = w.pd.group(to).roles; // extra roles (returner, gunner) are not a position
-                if (g > bestG && std::find(main.begin(), main.end(), role) != main.end()) { bestG = g; best = role; }
-            }
+            const std::string best = position_trial(w, p, m, trial, bestG);
             if (best.empty() || bestG < p.overall - m.at("maxOverallLoss").get<double>() || !r.chance(m.at("chance").get<double>())) continue;
-            const std::string was = p.position;
-            trial.position = best;
-            trial.cliffAge += m.at("cliffGain").get<int>();
-            refresh(w.pd, trial);
-            p = std::move(trial);
-            w.log_tx(p.teamId, "position_change", p.id, from + " (" + was + ") to " + to + " (" + best + "): the staff moved him as his speed went");
+            if (staff_hold(w, p.teamId, "positions")) { // the staff pop-up (Rob 2026-12-12): left alone, he stays where he is
+                staff_ask(w, p.teamId, "positions", "move " + p.position + " " + p.name() + " from " + from + " to " + to + " (" + best + "): his speed is going",
+                          "position|" + p.id + "|" + from + "|" + to);
+                continue;
+            }
+            position_apply(w, p, std::move(trial), best, m);
             ++moved;
         }
     }
     if (moved) w.reindex();
     return moved;
+}
+
+std::string position_move_now(World& w, const std::string& id, const std::string& from, const std::string& to)
+{
+    Player* p = w.player(id);
+    if (!p || p->group != from) return "he has moved on";
+    for (const auto& m : w.positionMoves.at("moves")) {
+        if (m.at("from").get<std::string>() != from || m.at("to").get<std::string>() != to) continue;
+        Player trial;
+        double bestG = -1;
+        const std::string best = position_trial(w, *p, m, trial, bestG);
+        if (best.empty()) return "no role for him there";
+        position_apply(w, *p, std::move(trial), best, m);
+        w.reindex();
+        return "";
+    }
+    return "no such move";
 }
 
 void ai_offseason_fill(World& w)
@@ -1147,6 +1195,7 @@ void ai_offseason_fill(World& w)
         bool any = false;
         for (const auto& team : w.lastDraftOrder) {
             if (w.count(team, Status::Roster) >= target) continue;
+            if (staff_hold(w, team, "udfa")) continue; // M3: yours (your bids went into the scramble)
             Player* best = nullptr;
             for (auto& p : w.st.players)
                 if (p.status == Status::DraftProspect && p.classYear <= w.year.season && (!best || ps_value_impl(w, p, team) > ps_value_impl(w, *best, team))) best = &p;
@@ -1193,10 +1242,23 @@ static std::string cutdown_detail(const World& w, const std::string& team, const
     return d;
 }
 
+static void cutdown_soak(World& w);
+
 void ai_cutdown(World& w)
 {
     for (const auto& t : w.L.teams) {
-        const std::string& team = t.id;
+        // M3 / the staff pop-up (Rob 2026-12-12): your cut-down is yours; Continue holds on cut-down day until you're at
+        // 53, take your staff's cuts once, or hand them the cut-down
+        if (staff_hold(w, t.id, "cutdown")) continue;
+        ai_cutdown_team(w, t.id);
+    }
+    register_waiver_interest(w);
+    cutdown_soak(w);
+}
+
+void ai_cutdown_team(World& w, const std::string& team)
+{
+    {
         ai_cutdown_reserve(w, team); // #82: camp lists (PUP / NFI), then IR, by the doctor's read
         std::vector<std::pair<double, std::string>> stashable; // #58 A2: cuts it hopes clear (the best few are stashed)
         for (int guard = 0; guard < 200 && w.count(team, Status::Roster) > w.rules.roster.rosterSize; ++guard) {
@@ -1220,8 +1282,11 @@ void ai_cutdown(World& w)
                 }
         }
     }
-    register_waiver_interest(w);
-    // #58 soak: claims at the cut-down, and how many come from the top half of the order with a need
+}
+
+// #58 soak: claims at the cut-down, and how many come from the top half of the order with a need
+static void cutdown_soak(World& w)
+{
     {
         const auto order = waiver_order(w);
         for (const auto& [id, teams] : w.waiverInterest) {
@@ -1246,6 +1311,7 @@ void ai_form_practice_squads(World& w)
     const int size = w.rules.roster.practiceSquadSize + w.rules.roster.practiceSquadInternationalSlot;
     for (int round = 0; round < size; ++round)
         for (const auto& team : waiver_order(w)) {
+            if (staff_hold(w, team, "practice_squad")) continue; // M3: yours
             Player* best = nullptr;
             double bestV = -1e9;
             for (Player* p : pool) {
@@ -1267,6 +1333,7 @@ void ai_form_practice_squads(World& w)
         }
     build_all_depth_charts(w);
     for (const auto& t : w.L.teams) {
+        if (staff_hold(w, t.id, "practice_squad")) continue; // M3: yours
         auto ps = w.on_team(t.id, Status::PracticeSquad);
         std::stable_sort(ps.begin(), ps.end(), [&](const Player* a, const Player* b) { return w.value(*a, t.id) > w.value(*b, t.id); });
         std::vector<std::string> prot;
@@ -1301,6 +1368,7 @@ void weekly_protections(World& w, int wk)
     const double others = static_cast<double>(std::max<std::size_t>(1, w.L.teams.size() - 1));
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
+        if (staff_hold(w, team, "practice_squad")) continue; // M3: your protections are yours
         auto ps = w.on_team(team, Status::PracticeSquad);
         int free = w.rules.roster.practiceSquadProtected;
         for (const Player* p : ps) free -= w.files.at(p->id).psProtected;
@@ -1347,7 +1415,8 @@ void game_day_morning(World& w)
         prof::mark("game:practice_week"); practice_week(w, team, wk); // Topic 4 B (MG25, #22): the practice week before the game
         // roster cover (Rob 2026-12-08): elevations on the doctor's report, before the readiness roll (the real deadline
         // is the day before, so a game-day scratch isn't replaced)
-        prof::mark("game:elevations"); if (w.policy.elevateWhenShort) cover_game_day(w, team, wk);
+        // the staff pop-up (Rob 2026-12-12): your 48 owned, the staff's elevations are only in their proposed 48
+        prof::mark("game:elevations"); if (w.policy.elevateWhenShort) cover_game_day(w, team, wk, !w.teams.at(team).activesOwned);
     }
 }
 
@@ -1537,7 +1606,7 @@ void ai_roster_daily(World& w)
     Rng r = w.rng("roster-ai");
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
-        if (cap_room(w, team, cap_season(w)) < 0) ai_make_cap_room(w, team, 0); // practice-squad pay accrues weekly
+        if (cap_room(w, team, cap_season(w)) < 0 && !staff_hold(w, team, "cap")) ai_make_cap_room(w, team, 0); // practice-squad pay accrues weekly (yours: the staff pop-up)
         // #81 verify fix: room for next week's practice-squad pay and call-ups (a team at the cap went over the day of its
         // first game and stayed over all season). Restructures first; else the squad's least valuable players go.
         if (team != w.userTeam) {
@@ -1601,7 +1670,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("camp_theme_camp_open"); camp_theme_camp_open(W);  // #127: every team's camp theme named; AI position battles
                 for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
-                for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
+                for (const auto& t : W.L.teams) // #28: the staff's duty layout for the season (the staff pop-up: yours stand unless you let them)
+                    if (!staff_hold(W, t.id, "duties")) reports_ai_layout(W, t.id);
                 // (the Preseason plan books in the offseason programme; a league that began after it books here)
                 prof::mark("preseason_plan_book"); if (W.preseasonBookedSeason != W.year.season) preseason_plan_book(W);
                 prof::mark("ai_core_extensions"); ai_core_extensions(W);
@@ -1776,7 +1846,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 int g = 0, won = 0;
                 for (const auto& r : W.season.results)
                     if (r.home == t.id || r.away == t.id) { ++g; won += (r.home == t.id ? r.homeScore > r.awayScore : r.awayScore > r.homeScore); }
-                if (g >= 6 && won * 10 >= g * 6) owner_talk(W, t.id, "a deadline addition");
+                if (g >= 6 && won * 10 >= g * 6 && !staff_hold(W, t.id, "owner_talk")) owner_talk(W, t.id, "a deadline addition"); // (the staff pop-up: left alone, no talk)
             }
             W.afterTradeDeadline = true;
             W.log_tx("", "event", "", "Trade deadline");

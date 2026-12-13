@@ -38,6 +38,69 @@ Cell player_cell(const World& w, const std::string& playerId, bool group, const 
     return c;
 }
 
+// Where a pop-up's area is worked on
+std::string staff_area_screen(const std::string& area)
+{
+    if (area == "cutdown" || area == "room" || area == "cover") return "go:Team/Roster";
+    if (area == "cap" || area == "contracts" || area == "tags") return "go:Transactions/Cap";
+    if (area == "hiring") return "go:Staff/Hiring";
+    if (area == "draft") return "go:Scouting/Draft room";
+    if (area == "waivers") return "go:Transactions/Waivers";
+    if (area == "practice_squad") return "go:Transactions/Practice squad";
+    if (area == "udfa") return "go:Transactions/Undrafted";
+    if (area == "free_agency" || area == "offer_sheets" || area == "tenders" || area == "tryouts") return "go:Transactions/Free agency";
+    if (area == "futures") return "go:Transactions/Practice squad";
+    if (area == "expiring") return "go:Transactions/Expiring contracts";
+    if (area == "hurt" || area == "injured_list") return "go:Team/Injuries";
+    if (area == "positions") return "go:Team/Roster";
+    if (area == "captains" || area == "mentoring" || area == "meetings" || area == "talks" || area == "code") return "go:Team/Locker room";
+    if (area == "training") return "go:Home/Training";
+    if (area == "duties") return "go:Staff/Duties";
+    if (area == "practice") return "go:Home/Practice";
+    if (area == "camp_theme" || area == "camp_programme") return "go:Home/Camp";
+    if (area == "offseason_plans") return "go:Home/Offseason plans";
+    if (area == "scouting") return "go:Scouting/Board";
+    if (area == "preseason") return "go:Home/Preseason plan";
+    if (area == "owner_talk") return "go:Business/Owner";
+    if (area == "sponsor" || area == "business" || area == "community") return "go:Business/Finances";
+    if (area == "agent_bundles") return "go:Transactions/Negotiation";
+    if (area == "staff_requests") return "go:Staff/Hiring";
+    return "go:Home/To-do";
+}
+
+void staff_popups(const GameSession& s, Page& p)
+{
+    p.popups = ui::staff_popups(s);
+}
+
+} // namespace pg
+
+std::vector<Popup> staff_popups(const GameSession& s)
+{
+    std::vector<Popup> out;
+    const auto open = s.staff_popups();
+    if (open.empty()) return out;
+    const TodoItem& t = *open.front();
+    Popup u;
+    u.title = t.text;
+    u.wall = t.wall;
+    u.more = static_cast<int>(open.size()) - 1;
+    u.lines.push_back({"Your staff would:", Tone::Muted});
+    for (std::size_t i = 0; i < t.options.size() && i < 12; ++i) u.lines.push_back({"  " + t.options[i]});
+    if (t.options.size() > 12) u.lines.push_back({"  and " + std::to_string(t.options.size() - 12) + " more", Tone::Muted});
+    u.lines.push_back({t.wall ? "Leave it to you and Continue holds until it's settled (the game can't go on without it). Where: " + pg::staff_area_screen(t.area).substr(3) + "."
+                              : "Leave it to you and nothing is done.",
+                       Tone::Muted});
+    const std::string id = std::to_string(t.id);
+    u.buttons.push_back({"Your staff's fix, this once", pg::act({"staffpop", id, "fix"}), false, true, true});
+    u.buttons.push_back({"Hand " + GameSession::staff_area_label(t.area) + " to your staff", pg::act({"staffpop", id, "delegate"})});
+    u.buttons.push_back({"Leave it to me", pg::act({"staffpop", id, "mine"})});
+    out.push_back(u);
+    return out;
+}
+
+namespace pg {
+
 void stop_banner(const GameSession& s, Page& p)
 {
     const Stop& st = s.stop();
@@ -54,7 +117,7 @@ void stop_banner(const GameSession& s, Page& p)
                         "Your staff bid for anyone you leave to them."
                       : "Free agency goes on: players decide at the end of each day. Raise, hold or pull your offers.";
         break;
-    case StopKind::Expiring: say = "Expiring contracts: decide re-sign, tag, tender or let walk for each player whose contract ends. Continue and your staff take their own word for the rest."; break;
+    case StopKind::Expiring: say = "Expiring contracts: decide re-sign, tag, tender or let walk for each player whose contract ends. Left undecided, a player walks into free agency unless you take your staff's word (the pop-up)."; break;
     case StopKind::Draft: say = "The draft is on: Next pick makes one pick at a time, Draft picks a player when you're on the clock, and Finish today lets every team (yours by your staff) make the rest of today's picks."; break;
     case StopKind::Cutdown: say = "Cut-down to 53 today. Release anyone yourself from the Roster first; your staff cut the rest."; break;
     case StopKind::TradeDeadline: say = "Trade deadline day: the last day for trades this season (Transactions > Trades)."; break;
@@ -64,7 +127,11 @@ void stop_banner(const GameSession& s, Page& p)
     case StopKind::DepthChart: say = "Continue is held: your depth chart has empty starting spots. Fill them, or hand the chart to the head coach."; break;
     case StopKind::CheckIn: say = "Game-day check-in: the doctor's report is in. Set your 48 for today's game (Team > Game-day 48), or take the staff's."; break;
     case StopKind::Career: say = "Your career: openings, interviews and offers wait for you (Home > Career)."; break;
-    case StopKind::Start: say = "Your league is ready. Continue sims to the next stop; your staff handle what isn't handed to you."; break;
+    case StopKind::Start:
+        say = "Your league is ready. Continue sims to the next stop. Every move for your club is yours: your staff act only in the areas you hand them, "
+              "and anywhere else they'd act, a pop-up asks you first (their fix this once, hand them the area, or leave it to you).";
+        break;
+    case StopKind::StaffMove: say = "Your staff would act for your club: the pop-up says what they'd do. Their fix this once, hand them the area, or leave it to you."; break;
     default: break;
     }
     if (!say.empty()) p.bannerText.push_back({say, Tone::Plain});
@@ -139,8 +206,9 @@ Page page(const GameSession& s, const std::string& section, const std::string& s
     p.section = section;
     p.screen = screen;
     const bool done = pg::week_page(s, p, args) || pg::team_page(s, p, args) || pg::moves_page(s, p, args) || pg::league_page(s, p, args) ||
-                      pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args);
+                      pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args) || pg::roster_page(s, p, args) || pg::running_page(s, p, args) || pg::people_page(s, p, args);
     if (!done) p.built = false;
+    pg::staff_popups(s, p);
     return p;
 }
 
@@ -150,8 +218,18 @@ std::string page_act(GameSession& s, const std::string& section, const std::stri
     const auto f = pg::fields(action);
     std::string msg;
     try {
+        if (f[0] == "staffpop" && f.size() >= 3) { // the staff pop-up: "staffpop	<todo>	fix|delegate|mine"
+            int id = -1;
+            try {
+                id = std::stoi(f[1]);
+            } catch (...) {
+            }
+            msg = s.staff_answer(id, f[2]);
+            if (msg.empty()) msg = f[2] == "fix" ? "Your staff made the moves" : f[2] == "delegate" ? "Handed to your staff" : "Left to you";
+            return msg;
+        }
         if (pg::week_act(s, screen, f, msg) || pg::team_act(s, screen, f, msg) || pg::moves_act(s, screen, f, msg) || pg::league_act(s, screen, f, msg) ||
-            pg::draft_act(s, screen, f, msg) || pg::home_act(s, screen, f, msg) || pg::you_act(s, screen, f, msg))
+            pg::draft_act(s, screen, f, msg) || pg::home_act(s, screen, f, msg) || pg::you_act(s, screen, f, msg) || pg::roster_act(s, screen, f, msg) || pg::running_act(s, screen, f, msg) || pg::people_act(s, screen, f, msg))
             return msg;
     } catch (const std::exception& e) {
         return e.what();
@@ -167,6 +245,10 @@ bool page_built(const std::string& section, const std::string& screen)
         "Transactions/Free agency", "Transactions/Trades", "Transactions/Expiring contracts", "Transactions/Negotiation", "Transactions/Transaction log",
         "League/Standings", "League/Schedule and results", "League/Stats", "League/Advanced", "League/News",
         "Scouting/Draft room", "Scouting/Draft results",
+        "Transactions/Cap", "Transactions/Waivers", "Transactions/Practice squad", "Transactions/Undrafted", // M3
+        "Scouting/Board", "Scouting/Combine", "Scouting/College", "Scouting/Pro", "Scouting/Shortlists",
+        "Home/Practice", "Home/Training", "Home/Camp", "Home/Offseason plans", "Team/Development", "Staff/Hiring", "Staff/Duties", // M4
+        "Team/Locker room", "Business/Owner", "Business/Finances", "Business/Fans", // M5
         "Home/To-do", "Home/Saves", "Home/Preseason plan", "Team/Game-day 48", "Home/Career", "Transactions/Contract", "People/Person",
     };
     return built.count(section + "/" + screen) > 0;

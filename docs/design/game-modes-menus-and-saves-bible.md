@@ -39,6 +39,13 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   overwritten each time, so one bad save can't lose a career. Built on mgmt/m1.
 - **Saves across builds** (Rob 2026-12-12, overnight Q9): until 1.0 a save from a build whose data structures differ
   is refused (M1's schema check); versioned migration forward comes later. 09 7c's "saves never break" applies from 1.0.
+- **The staff pop-up (Rob 2026-12-12, to review):** the rule lives in the
+  [Calendar and Weekly Flow Bible](calendar-and-weekly-flow-bible.md) (Rules: the staff pop-up). Before any staff move
+  for your club in an area you haven't delegated, a pop-up says what the staff would do and offers three choices: a
+  one-time staff fix, full delegation, or leave it to me. This bible owns how the pop-up looks and behaves on
+  screen: when it interrupts Continue, its three buttons, and how it ties to the to-do list. "Leave it to me" is a
+  hard wall where the game can't go on without the fix: Continue stays held until you fix it, take the one-time fix
+  or delegate.
 
 ### Measures
 
@@ -50,7 +57,7 @@ None Locked yet. Each Tunable, Calibration metric and Design target goes into [t
 
 ## Cross-references
 
-Points to: Calendar and Weekly Flow (the to-do list's catalog), Knowledge and Fog (what each screen may show), Visuals (the look), Offense and Defense (playbooks). Pointed to from: 3D Gameday, Difficulty and Settings.
+Points to: Calendar and Weekly Flow (the to-do list's catalog; the staff pop-up rule), Knowledge and Fog (what each screen may show), Visuals (the look), Offense and Defense (playbooks). Pointed to from: 3D Gameday, Difficulty and Settings.
 
 ## Code changes
 

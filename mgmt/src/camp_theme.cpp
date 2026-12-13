@@ -551,6 +551,13 @@ void camp_theme_camp_open(World& w)
         }
         std::string id, by = "staff";
         if (tf.campThemePickSeason == season && camp_theme_def(w, tf.campThemePick)) { id = tf.campThemePick; by = "you"; }
+        else if (t.id == w.userTeam && staff_hold(w, t.id, "camp_theme")) { // the staff pop-up (Rob 2026-12-12): left alone, no theme this camp
+            tf.campTheme.clear();
+            tf.campThemeSeason = season;
+            tf.campThemeBy = "you";
+            w.log_tx(t.id, "camp_theme", "", "camp opened with no theme named");
+            continue;
+        }
         else if (t.id == w.userTeam) id = tf.campThemeSuggest;
         else {
             Rng r = w.rng("camp-theme/" + t.id);

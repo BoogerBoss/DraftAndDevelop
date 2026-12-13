@@ -450,6 +450,70 @@ void college_injuries_at_camp(World& w)
     }
 }
 
+namespace {
+
+// the head coach's policy context: a winning record late in the season
+bool late_contender(const World& w, const std::string& team, int week)
+{
+    int wins = 0, games = 0;
+    for (const auto& g : w.season.results)
+        if (g.home == team || g.away == team) {
+            ++games;
+            wins += (g.home == team ? g.homeScore > g.awayScore : g.awayScore > g.homeScore);
+        }
+    return week >= H(w).at("playingHurt").value("mustWinWeek", 12) && games > 0 && wins * 2 >= games;
+}
+
+bool wants_to_play_hurt(const World& w, const Player& p, bool lateContender)
+{
+    const Json& PH = H(w).at("playingHurt");
+    double bar = PH.value("wantWill", 12.0);
+    if (lateContender) bar -= PH.value("lateBoost", 2.0); // a contender in December leans on its hurt players
+    return playing_hurt_will(w, p) >= bar;
+}
+
+// the head coach's play-hurt call for an eligible player: his policy, and (queue 20) a rest by chance once the doctor
+// notes it may keep nagging (not in a late playoff race)
+std::string head_coach_call(const World& w, const std::string& team, const Player& p, const PlayerFile& f, bool wants, bool lateContender, Rng& r)
+{
+    const std::string& pol = w.teams.at(team).hurtPolicy;
+    const bool starter = starter_of(w, team, p.id);
+    std::string call;
+    if (pol == "always_sit" || (pol == "never_moderate" && f.injuryTier == "Moderate") || (pol == "must_win" && !lateContender)) call = "sit";
+    else call = starter && wants ? (f.injuryTier == "Moderate" ? "limited" : "play") : "sit";
+    if (call != "sit" && f.injuryNagging && f.injuryNagExt > 0 && !lateContender &&
+        r.chance(H(w).contains("nagging") ? H(w).at("nagging").value("aiRestAfterNote", 0.5) : 0.0))
+        call = "sit";
+    return call;
+}
+
+} // namespace
+
+std::vector<std::pair<std::string, std::string>> head_coach_rests(const World& w, const std::string& team, int week)
+{
+    std::vector<std::pair<std::string, std::string>> out;
+    const bool lc = late_contender(w, team, week);
+    Rng r = w.rng("hurt-calls/" + team);
+    const TeamFile& tf = w.teams.at(team);
+    for (const Player* p : w.on_team(team, Status::Roster)) {
+        const PlayerFile& f = w.files.at(p->id);
+        if (tf.hurtCalls.count(p->id) || playing_hurt_eligibility(w, f).empty()) continue;
+        const bool wants = wants_to_play_hurt(w, *p, lc);
+        if (head_coach_call(w, team, *p, f, wants, lc, r) != "sit") continue;
+        const std::string why = tf.hurtPolicy == "always_sit" ? "his policy: hurt players sit" : !wants ? "he'd rather sit" : !starter_of(w, team, p->id) ? "not a starter" : "the injury";
+        out.push_back({p->id, why});
+    }
+    return out;
+}
+
+void rest_hurt_players(World& w, const std::string& team, int week)
+{
+    for (const auto& [id, why] : head_coach_rests(w, team, week)) {
+        w.teams.at(team).hurtCalls[id] = "sit";
+        w.log_tx(team, "hurt_rest", id, "rested this week (" + why + ")");
+    }
+}
+
 void health_week(World& w, const std::string& team, int week)
 {
     const Json& T = H(w).at("treatment");
@@ -521,24 +585,13 @@ void health_week(World& w, const std::string& team, int week)
         InjuryReportLine line;
         const std::string elig = playing_hurt_eligibility(w, f);
         if (!elig.empty()) {
-            const double will = playing_hurt_will(w, *p);
-            double bar = PH.value("wantWill", 12.0);
-            if (late && contending) bar -= PH.value("lateBoost", 2.0); // a contender in December leans on its hurt players
-            const bool wants = will >= bar;
+            const bool wants = wants_to_play_hurt(w, *p, late && contending);
             f.hurtWish = wants ? "wants_to_play" : "would_rather_sit";
             std::string call;
             if (auto c = tf.hurtCalls.find(p->id); c != tf.hurtCalls.end()) call = c->second;
-            else {
-                const std::string& pol = tf.hurtPolicy;
-                const bool starter = starter_of(w, team, p->id);
-                if (pol == "always_sit" || (pol == "never_moderate" && f.injuryTier == "Moderate") || (pol == "must_win" && !(late && contending))) call = "sit";
-                else call = starter && wants ? (f.injuryTier == "Moderate" ? "limited" : "play") : "sit";
-                // queue 20: once the doctor notes it may keep nagging, the head coach rests him with this chance (not in a
-                // late playoff race)
-                if (call != "sit" && f.injuryNagging && f.injuryNagExt > 0 && !(late && contending) &&
-                    r.chance(H(w).contains("nagging") ? H(w).at("nagging").value("aiRestAfterNote", 0.5) : 0.0))
-                    call = "sit";
-            }
+            // the staff pop-up (Rob 2026-12-12): yours, and no rest called the day before: he plays if he's able
+            else if (staff_hold(w, team, "hurt")) call = f.injuryTier == "Moderate" ? "limited" : "play";
+            else call = head_coach_call(w, team, *p, f, wants, late && contending, r);
             if (call == "play" || call == "limited") {
                 f.playingThrough = true;
                 f.hurtLimited = call == "limited";

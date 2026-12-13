@@ -26,6 +26,7 @@
 #include "footballmgmt/draft_ai.h"
 #include "footballmgmt/draft_grades.h"
 #include "footballmgmt/discipline.h"
+#include "footballmgmt/promises.h"
 #include "footballmgmt/expiring.h"
 #include "footballmgmt/scout_review.h"
 #include "footballmgmt/fog.h"
@@ -45,7 +46,7 @@ namespace fmgmt {
 // your chart has a hole (fill it or hand the chart to the head coach)
 // CheckIn (Rob 2026-12-08): your regular-season game day's morning: the doctor's report is in, set your 48 (held until set
 // or handed to the head coach)
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket, SeasonReview };
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket, SeasonReview, StaffMove };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -73,7 +74,17 @@ struct TodoItem {
     std::string outcome;         // what happened to it
     std::string key;             // roster cover: the move it holds (ir:<player>:<injury day> | sign:<group>)
     std::vector<std::string> options; // roster cover (cover_sign): the choices, the staff's pick first
+    // The staff pop-up (kind "staff_move"; Rob 2026-12-12): the area it asks about (delegate_roster's areas and the
+    // rest), and whether "leave it to me" holds Continue until it's fixed (the game can't go on without it).
+    // `options` holds what the staff would do, one move a line.
+    std::string area;
+    bool wall = false;
+    std::vector<std::string> fixes; // an ask's moves as data (run_staff_op): what its one-time fix makes
 };
+
+// The staff pop-up's one-time fix for an ask whose move the engine won't make again on its own ("kind|arg|arg", as
+// staff_ask's `fix`): the move for `team`, made now ("" or why not). Data, so a save and its replay keep it.
+std::string run_staff_op(World& w, const std::string& team, const std::string& op);
 
 struct TradeOffer {
     int id = 0;
@@ -160,7 +171,10 @@ public:
     std::string next_stop_line() const;                 // "Next stop: Sun Sep 12, game day vs Chicago · 6 days"
     std::vector<std::string> next_stop_detail() const;  // what will be simmed on the way
     Stop advance();                                     // Continue: sims to the next stop
-    Stop fast_forward(int day);                         // sims straight to `day` (or the first stop on / after it); staff decide everything
+    // Sims straight to `day`. staffDecide (tests, soaks and tools): the staff decide everything on the way, every pop-up
+    // their fix. Not (the game's Go to game day / Sim / Watch; Rob 2026-12-12): it stops at the game-day holds and at
+    // every staff pop-up, and leaves the to-dos yours.
+    Stop fast_forward(int day, bool staffDecide = true);
     // The stop a day would be (lookahead: a Saturday counts only if a decision is open now). None if no stop.
     Stop stop_on(int day, bool lookahead) const;
     Stop depth_gate(int day) const; // any game day of yours while your chart has holes (Rob 2026-12-07, every game day 2026-12-08)
@@ -232,6 +246,9 @@ public:
     std::string set_depth_at(const std::string& package, const std::string& slot, int rank, const std::string& playerId);
     std::string blank_depth(const std::string& package, const std::string& slot, int rank);
     std::string delegate_depth(bool toHeadCoach);
+    // The staff pop-up's one-time fix for the chart's holes (Rob 2026-12-12): the head coach covers them for today's
+    // game only (as every game day does from your order); the chart stays yours, holes and all. Journalled.
+    std::string depth_cover_once();
     std::vector<std::pair<std::string, std::string>> depth_holes() const;
     // Your game-day 48 (Rob 2026-12-08): on a regular-season game day the morning runs first (every team's practice
     // week, the doctor's report, the staff's elevations) and Continue holds at the check-in (StopKind::CheckIn) until
@@ -255,6 +272,68 @@ public:
     // Free-agent bidding (Rob 2026-12-12): your staff bid for your club only while free agency is delegated to them;
     // otherwise every offer from your club is one you made. A player you bid on or withdrew from stays yours either way.
     std::string delegate_free_agency(bool toStaff);
+    // M3 (Rob 2026-12-12, "every roster move yours"): your staff leave each area to you unless you hand it to them.
+    // Areas (World::rosterHold): contracts (tags, extensions, front-loads, dead-weight cuts, options), tags (the public
+    // player tags), waivers, practice_squad, udfa.
+    std::string delegate_roster(const std::string& area, bool toStaff);
+    // --- the staff pop-up (Rob 2026-12-12; Calendar and Weekly Flow Bible, Rules: the staff pop-up). Before your staff
+    // do anything for your club in an area you haven't delegated, a pop-up (an open "staff_move" to-do) says what they
+    // would do. Answers: "fix" (they do it this once, now), "delegate" (the area is theirs from now on, this one
+    // first) or "mine" (leave it to me: nothing is done; a wall holds Continue until it's fixed). Continue past an
+    // unanswered pop-up that isn't a wall leaves it to you. Journalled.
+    std::string staff_answer(int todoId, const std::string& choice);
+    std::vector<const TodoItem*> staff_popups() const; // the open pop-ups, oldest first
+    static std::string staff_area_label(const std::string& area); // "the cut-down to 53", for the delegate button
+    bool roster_delegated(const std::string& area) const { return delegated_.count("roster_" + area) > 0; }
+    std::string claim_waiver(const std::string& playerId, bool claim = true); // a claim, decided by the waiver order
+    std::string ps_sign(const std::string& playerId);              // a free agent to your practice squad
+    std::string reserve(const std::string& playerId, const std::string& list, bool designate); // ir | pup | nfi (designate: to return)
+    // --- M4 (roadmap 2026-12-12): run the team week to week, each journalled
+    // Practice: your standing week (a preset; "" hands every week back to the staff), one week's own preset ("" clears
+    // it), the rep plan ("" = the preset's), the camp programme (development | balanced | safe).
+    std::string set_practice(const std::string& preset);
+    std::string set_practice_week(int week, const std::string& preset);
+    std::string set_rep_plan(const std::string& repPlan);
+    std::string set_camp_programme(const std::string& programme);
+    // Staff: hire into an open seat of yours (or an added seat) at his asking price and the role's shortest deal; fire;
+    // a coaching duty's holders (empty = back to the staff's layout). Your open seats stay open until you hire, unless
+    // you hand hiring to your staff (delegate_roster("hiring")) or camp opens with a seat still open (the staff fill it).
+    std::string hire(const std::string& staffId, const std::string& role);
+    std::string fire(const std::string& staffId);
+    std::string set_duty(const std::string& duty, const std::vector<std::string>& staffIds);
+    std::vector<std::string> open_seats() const;                     // your seats whose holder is leaving (one entry a seat)
+    std::vector<const Staff*> hire_candidates(const std::string& role) const;
+    // --- M5 (roadmap 2026-12-12): the room and the owner, each journalled
+    // A one-on-one (approach as talks.h: the open talk he's waiting on, else one you start): land | nothing | backfire
+    // (*reply: his answer); a team meeting (tone rally | demand | calm | explain | praise): "N took it well, M badly";
+    // a promise (promises.h; "" or why not); a mentor for a young player ("" or why not; mentorId "" ends it); the
+    // owner's OK for a deal over his comfort line (yes | no; a yes lets that player's deal through).
+    std::string talk_to(const std::string& playerId, const std::string& approach, std::string* reply = nullptr);
+    std::string meeting(const std::string& tone, const std::string& why);
+    std::string promise(const std::string& playerId, const PromiseSpec& spec);
+    std::string mentor(const std::string& menteeId, const std::string& mentorId);
+    std::string name_captains(const std::vector<std::string>& ids); // the staff pop-up: yours (the head coach names none)
+    std::string owner_ok(const std::string& playerId, double guaranteedM, int years); // the pool (and other clubs' staff after the regular season, for a promotion)
+    std::string ps_promote(const std::string& playerId);           // practice squad -> your 53
+    std::string ps_protect(const std::string& playerId, int weeks); // weeks 0 = take the protection off
+    std::string udfa_bid(const std::string& playerId, Money bonus); // your bid in the undrafted scramble (0 withdraws)
+    std::string udfa_sign(const std::string& playerId);            // after the scramble: an undrafted free agent of this class
+    std::string fifth_year_option(const std::string& playerId, bool exercise);
+    std::string team_option(const std::string& playerId, bool exercise);
+    std::string set_player_tag(const std::string& playerId, const std::string& tag); // the public tags ("" removes)
+    // "What would make this work?": the other GM's counter to your proposal (false: nothing he'd take)
+    bool counter_proposal(TradeProposal& proposal) const;
+    // Three-team trades: your deal (the other two answer now; "" when made), and third-team ideas for a blocked deal
+    std::string propose_three(ThreeTeamDeal d);
+    std::vector<ThreeTeamDeal> third_team_ideas(TradeProposal proposal) const;
+    std::string three_team_answer(int offerId, bool accept);
+    // M3 scouting: a job for your scouts (the scout picked, or Auto-assign when job.scoutId is empty), the director's
+    // Auto-assign of the standing plan on or off, and your shortlists
+    std::string scout_job(ScoutJob job);
+    std::string scout_auto(bool on);
+    std::string shortlist_new(const std::string& name);
+    std::string shortlist_edit(const std::string& action, int listId, const std::string& playerId); // add | remove | pin | unpin
+    std::string shortlist_managed(int listId, const std::string& who);                              // me | staff
     bool fa_delegated() const { return delegated_.count("free_agency") > 0; }
 
     // --- team discipline (#107; discipline.h). The code: the head coach drafts it at the new league year; until it's
@@ -499,6 +578,26 @@ private:
     void add_todo(TodoItem item);
     std::string resolve_offer(TradeOffer& o, bool accept, const std::string& who);
     void note(const std::string& text);
+    // the staff pop-up (staff_moves.cpp)
+    struct StaffDeadline {
+        std::string area, title;
+        bool wall = false;
+        std::function<void(World&)> run;           // the staff's move for your club (on a copy: the preview; for real: the fix)
+        std::function<bool(const World&)> still;   // a wall: still needed (Continue holds while true)
+        bool viaEngine = false;                    // the fix lets today's engine run make the moves (run is the preview only)
+    };
+    std::vector<StaffDeadline> deadlines_on(int day) const; // the staff moves due on `day` for your club
+    std::vector<std::string> staff_preview(const std::string& area, const std::function<void(World&)>& run);
+    Stop staff_stop(int day) const;      // stop_on's part: a pop-up due that day, or a wall still held
+    Stop staff_check(bool continuing);   // raise today's pop-ups; Continue past the open ones (walls hold)
+    void staff_ask(const std::string& area, const std::string& line, const std::string& fix); // World::staffAsk: a held move the engine would make
+    std::string staff_fix(TodoItem& t, const std::string& who);
+    Stop fast_forward_staff(int day);
+    std::map<std::string, int> oneTime_; // area -> the day its one-time staff fix covers (the engine's held moves go through)
+    bool previewing_ = false;            // a pop-up's preview runs on a copy (the session's hooks do nothing)
+    mutable std::vector<std::string> proposal_; // actives_proposal's cache (a copy's elevations): the day and log it read
+    mutable int proposalDay_ = -1;
+    mutable std::size_t proposalLog_ = 0;
 
     SessionOptions opt_;
     DataDir dir_;
@@ -509,6 +608,11 @@ private:
     std::vector<TodoItem> todos_;
     std::vector<TradeOffer> offers_;
     std::vector<StaffNote> staffLog_;
+    // M3: the world log's ranges your commands wrote (not the staff log); the open one runs until the staff next act
+    std::vector<std::pair<std::size_t, std::size_t>> userLog_;
+    bool userOpen_ = false;
+    void staff_runs();
+    bool yours(std::size_t logIndex);
     std::set<std::string> delegated_;
     std::set<std::string> coverKept_;
     std::string seatTeam_;               // the club whose seat you held when last checked ("" out of work)
