@@ -7,6 +7,8 @@
 #include <string>
 
 #include "InputCoreTypes.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -85,6 +87,9 @@ void SFootballWatch::SkipToEnd()
 void SFootballWatch::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	// M8, for the automated checks: -FootballWatchEnd skips a watched game to its final (the scoring summary)
+	static const bool bCheckEnd = FParse::Param(FCommandLine::Get(), TEXT("FootballWatchEnd"));
+	if (bCheckEnd && R && !R->plays.empty() && !IsOver()) SkipToEnd();
 	if (!R || R->plays.empty() || IsOver())
 	{
 		if (bDirty) Rebuild();

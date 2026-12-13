@@ -68,6 +68,8 @@ everywhere, button prompts that follow the device, an action bar per screen, LB/
      `-FootballSaves=<dir>`; the start screen lists them too, with team and date). Closing the game mid-load stops the replay
      at the end of its day. Shots: `-FootballFrontSave=<name>`, `-FootballFrontLoad=<name>` (on the first tick), `-FootballFrontStart`
      (the start screen, no league), `-FootballFrontPress=<label>` (after `-FootballFrontGo`: presses the page's first button with that label).
+     M8: `-FootballFrontFix` (each pop-up gets its first button: the staff's fix, this once; a watch stopped by
+     one is pressed again), `-FootballWatchEnd` (a watched game skips to its final: the scoring summary).
    - *The way in (2026-12-05, Rob's mock-up):* the start screen (Continue = the newest save, New franchise, Load a save,
      Quit; your saves beside it: badge, name, team and where the season stood, date, league size, Load; while a save
      loads the menu shows the date the replay has reached), then New franchise's two steps: pick a league (a card per

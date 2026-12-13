@@ -62,6 +62,7 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballFrontGo="), GoTo);
 	FParse::Value(Cmd, TEXT("FootballFrontArgs="), GoArgs, false); // a built screen's own settings: "view=Scores;box=..."
 	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
+	bAutoFix = FParse::Param(Cmd, TEXT("FootballFrontFix"));
 	FParse::Value(Cmd, TEXT("FootballFrontSave="), SaveAs);
 	FParse::Value(Cmd, TEXT("FootballFrontPress="), Press, false);
 	bStartShot = FParse::Param(Cmd, TEXT("FootballFrontStart"));
@@ -303,8 +304,23 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		Front->choose_team(Id);
 		return;
 	}
+	// -FootballFrontFix: a pop-up over the screen gets its first button (at most 400 a run)
+	// (a staff pop-up: the staff's fix, this once; a hint: Got it), so the run gets to game day
+	if (bAutoFix && V.chosen && !V.busy && !V.popups.empty() && !V.popups.front().buttons.empty() && FixesDone < 400)
+	{
+		Front->page_act(V.popups.front().buttons.front().action);
+		++FixesDone;
+		SettledFor = 0.f;
+		return;
+	}
+	// -FootballFrontFix: a watch stopped on the way (a pop-up held the days to game day) is pressed again once the
+	// pop-up has its answer, until a game has been watched (a new replay) or 200 tries
+	if (bAutoFix && bAutoWatch && bWatched && V.chosen && V.popups.empty() && V.replayId == WatchReplay && WatchTries < 200)
+		bWatched = false;
 	if (bAutoWatch && !bWatched && V.chosen && !V.busy && V.home.game.hasGame && V.home.game.week >= 1)
 	{
+		WatchReplay = V.replayId;
+		++WatchTries;
 		for (const fmgmt::FrontTodo& T : V.todos)
 			if (T.decision) Front->todo_accept(T.id);
 		Front->watch_game(); // M2: then the shell shows it, and the shot catches it at 1x

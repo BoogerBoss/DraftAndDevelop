@@ -262,9 +262,9 @@ const FButtonStyle* GameButton(bool bFilled)
 	return bFilled ? &Filled : &Outline;
 }
 
-TSharedRef<SWidget> GameBtn(const std::string& S, bool bFilled, bool bEnabled, std::function<void()> Fn)
+TSharedRef<SWidget> GameBtn(const std::string& S, bool bFilled, bool bEnabled, std::function<void()> Fn, float Width = 220.f)
 {
-	return SNew(SBox).WidthOverride(220).HeightOverride(44)
+	return SNew(SBox).WidthOverride(Width).HeightOverride(44)
 		[
 			SNew(SButton).ButtonStyle(GameButton(bFilled)).IsEnabled(bEnabled).Cursor(EMouseCursor::Hand).HAlign(HAlign_Center).VAlign(VAlign_Center)
 				.OnClicked_Lambda([Fn]() { Fn(); return FReply::Handled(); })
@@ -384,6 +384,8 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 		if (!G.lastWeek.empty()) Mid->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0, 10, 0, 0)[Label(G.lastWeek, 13, EWeight::Regular, Muted)];
 
 		TSharedRef<SHorizontalBox> Btns = SNew(SHorizontalBox);
+		TSharedRef<SHorizontalBox> HoldBtns = SNew(SHorizontalBox); // M8 fix: the hold's two choices on their own row (four didn't fit)
+		bool bHoldRow = false;
 		const bool bFree = Fr && !V.busy;
 		if (bDay)
 		{
@@ -393,8 +395,9 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 				// Rob 2026-12-12: Play asks first when your depth chart has empty starting spots - fill them, or the head
 				// coach takes the chart (he fills them) and the game starts
 				auto Go = N.Go;
-				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Fill the depth chart  >", true, bFree, [Go] { if (Go) Go("Team", "Depth chart"); })];
-				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Head coach covers it this game, play  >", false, bFree, [Fr] { Fr->play_game(true); })];
+				HoldBtns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Fill the depth chart  >", true, bFree, [Go] { if (Go) Go("Team", "Depth chart"); })];
+				HoldBtns->AddSlot().AutoWidth()[GameBtn("Head coach covers it this game, play  >", false, bFree, [Fr] { Fr->play_game(true); }, 360.f)];
+				bHoldRow = true;
 			}
 			else if (b3D)
 				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
@@ -427,7 +430,12 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 						+ SHorizontalBox::Slot().AutoWidth()[Mid]
 						+ SHorizontalBox::Slot().FillWidth(1.f)[Side(G.them, false)]
 					]
-					+ SVerticalBox::Slot().FillHeight(1.f).VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 8, 0, 0)[Btns]
+					+ SVerticalBox::Slot().FillHeight(1.f).VAlign(VAlign_Bottom).HAlign(HAlign_Center).Padding(0, 8, 0, 0)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, bHoldRow ? 8 : 0)[bHoldRow ? StaticCastSharedRef<SWidget>(HoldBtns) : SNullWidget::NullWidget]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Btns]
+					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 10, 0, 0)[Label(Note, 13, EWeight::Regular, Muted)]
 				]
 			];

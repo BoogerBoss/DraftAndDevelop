@@ -13,7 +13,7 @@
 // (<project>/FootballData) by itself; otherwise the repo's data/.
 // -FootballFrontGo=<Section>/<Screen> opens that place before the shot (e.g. Team/Hub, League/Standings);
 // -FootballFrontContinue presses the shell's Continue after the N stops (a day at a time to the next stop) and shoots
-// once it has stopped.
+// once it has stopped. -FootballFrontFix (M8): each pop-up gets its first button (the staff's fix, this once; a hint: Got it).
 // -FootballFrontPlay: on game day the check plays the game instead (the AI watching itself for -FootballMatchTime
 // seconds, default 4, a shot <png>_match.png, then sim the rest); that counts as one of the N.
 
@@ -81,6 +81,8 @@ private:
 	FString GoTo;              // -FootballFrontGo
 	FString GoArgs;            // -FootballFrontArgs
 	bool bAutoContinue = false; // -FootballFrontContinue
+	int32 WatchReplay = -1, WatchTries = 0, FixesDone = 0; // M8: the replay before the check's watch, and its tries
+	bool bAutoFix = false;      // M8: -FootballFrontFix, the check answers each pop-up with its first button (the staff's fix)
 	FString SaveAs;             // -FootballFrontSave=<name>: save once the stops are done (then -FootballFrontLoad=<name>)
 	FString Press;              // -FootballFrontPress=<label>: press the page's first button with that label (after -FootballFrontGo)
 	FString LoadSave;           // -FootballFrontLoad=<name or path>: loaded on the first tick
