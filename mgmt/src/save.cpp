@@ -79,6 +79,16 @@ struct SessionSnapshot {
         w.tierTruthCache.clear();
     }
 
+    // M6: the World alone, hashed: a speed-up's check that the same seed makes the same league (the engine's box
+    // scores are left out: runs of one seed were seen to differ there while their Worlds matched field for field)
+    static std::uint64_t digest(GameSession& s)
+    {
+        cold(s.w());
+        saveio::SaveWriter wr;
+        saveio::io(wr, s.w());
+        return Rng::hash(wr.out);
+    }
+
     static std::string write(GameSession& s, const Json& header)
     {
         cold(s.w());
@@ -137,6 +147,7 @@ Json snapshot_header(const std::string& bytes)
 }
 
 std::string snapshot_write(GameSession& s, const Json& header) { return SessionSnapshot::write(s, header); }
+std::uint64_t world_digest(GameSession& s) { return SessionSnapshot::digest(s); }
 
 std::unique_ptr<GameSession> snapshot_read(const std::string& bytes, std::string& error, const DataDir& dir)
 {

@@ -674,6 +674,7 @@ void fa_late(World& w)
         double bestScore = 0;
         Money bestApy = 0;
         const Money room = cap_room(w, team, s) - reserve;
+        std::map<std::string, double> weakestAt; // M6 speed: each group's weakest overall, once per look (no one moves in it)
         for (const Player* p : pool) {
             if (p->status != Status::FreeAgent) continue;
             const Money apy = std::max(minimum_salary(w, w.file(p->id).credited, s), static_cast<Money>(static_cast<double>(market_apy(w, *p, s)) * share * gm_price_factor(w, team, p->group)));
@@ -682,9 +683,11 @@ void fa_late(World& w)
             const double gain = v - worst_starter(w, team, p->group);
             double score = gain + (holes.count(p->group) ? L.value("holeBonus", 6.0) : 0.0);
             if (score <= 0) { // a backup: better now (overall, not potential) than the weakest player at his position
-                double weakest = 1e9;
-                for (const Player* q : std::as_const(w).on_team(team, Status::Roster))
-                    if (q->group == p->group) weakest = std::min(weakest, static_cast<double>(q->overall));
+                auto wk = weakestAt.try_emplace(p->group, 1e9);
+                if (wk.second)
+                    for (const Player* q : std::as_const(w).on_team(team, Status::Roster))
+                        if (q->group == p->group) wk.first->second = std::min(wk.first->second, static_cast<double>(q->overall));
+                const double weakest = wk.first->second;
                 // an open roster spot takes a better player; one that costs someone his place must be clearly better
                 const double margin = roster_count(w, team) + 1 > roster_limit(w) ? L.value("backupMarginCut", 2.0) : L.value("backupMarginOpen", 0.0);
                 if (p->overall > weakest + margin) score = L.value("backupWeight", 0.3) * (p->overall - weakest);

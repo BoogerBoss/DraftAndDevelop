@@ -106,6 +106,22 @@ Likelihood leave_risk(const World& w, const std::string& team, const Player& p, 
     return finish(w, c, known_pct(w, team, p, TrCharacter) / 100.0, why);
 }
 
+double leave_chance(const World& w, const std::string& team, const Player& p)
+{
+    const Json& L = LK(w).at("leave");
+    const int yl = std::max(0, years_left(w, p));
+    const Ask a = player_ask(w, p.id, team, {});
+    double c;
+    if (!a.willing) c = L.value("unwilling", 0.9);
+    else {
+        const double ask = std::max<double>(1.0, static_cast<double>(a.apy));
+        const double ratio = static_cast<double>(market_apy(w, p, cap_season(w) + 1)) / ask;
+        c = sigmoid(L.value("atAsk", -2.0) + L.value("perShort", 13.0) * (1.0 - ratio));
+    }
+    if (yl > 0) c *= std::pow(L.value("fadePerYearLeft", 0.5), yl);
+    return std::clamp(c, 0.0, 1.0); // as finish() keeps it
+}
+
 Likelihood market_chance(const World& w, const std::string& viewer, const Player& p)
 {
     if (p.teamId.empty()) return {};

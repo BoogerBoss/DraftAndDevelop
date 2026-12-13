@@ -149,7 +149,7 @@ Projection build(const World& w, const std::string& team, const Player& p)
                 sp.control = "ufa";
                 if (ufaKeep < 0) {
                     // his own team reads its risk of leaving; any other team a base chance
-                    if (p.teamId == team) ufaKeep = 1.0 - leave_risk(w, team, p).chance;
+                    if (p.teamId == team) ufaKeep = 1.0 - leave_chance(w, team, p);
                     else ufaKeep = K.at("ufaBase").get<double>();
                     sp.keep = ufaKeep;
                 } else {

@@ -304,11 +304,12 @@ double horizon_overall(const World& w, const std::string& team, const Player& p)
     // team doesn't expect to have him counts at the position's replacement level (what it would play instead)
     const Json& K = w.valuationData.at("projection").at("keep");
     const double rep = replacement_level(w, p.group);
+    const double z = normal_quantile(std::clamp(q, 0.001, 0.999)); // SeasonProjection::at's quantile, once (M6 speed)
     double s = 0, k = 0;
     for (std::size_t y = 0; y < 4 && y < pr.seasons.size(); ++y) {
         const SeasonProjection& sp = pr.seasons[y];
         const double keep = sp.control != "none" ? sp.keep : y == 0 ? 1.0 : K.at("ufaBase").get<double>() * std::pow(K.at("ufaDecay").get<double>(), static_cast<double>(y) - 1.0);
-        s += wt[y] * (keep * sp.at(q) + (1.0 - keep) * rep);
+        s += wt[y] * (keep * (sp.median + sp.sd * z) + (1.0 - keep) * rep);
         k += wt[y];
     }
     return k > 0 ? s / k : pr.seasons.front().at(q);

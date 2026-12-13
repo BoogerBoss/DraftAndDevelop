@@ -27,6 +27,8 @@ struct Likelihood {
 // Your player: the chance he leaves when his deal ends. With an offer: the chance he turns it down and leaves (the
 // contract screen); without: at his market value, faded by the years left on his deal (the player page).
 Likelihood leave_risk(const World& w, const std::string& team, const Player& p, const Offer* offer = nullptr);
+// leave_risk's chance alone, no offer (M6 speed: the projection reads only the number, for every player every day)
+double leave_chance(const World& w, const std::string& team, const Player& p);
 // Another team's player: the chance he reaches free agency (his deal ends and his team doesn't keep him).
 Likelihood market_chance(const World& w, const std::string& viewer, const Player& p);
 // An underclassman: the chance he declares for the draft. `rank` is his place on the public board; personality counts

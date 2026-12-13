@@ -8,13 +8,17 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <iostream>
 #include <map>
 #include <string>
 #include <vector>
 
+#include "footballmgmt/almanac.h"
 #include "footballmgmt/franchise_soak.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/prof.h"
 #include "footballmgmt/roster.h"
+#include "footballmgmt/screen_pages.h"
 
 using namespace fmgmt;
 
@@ -47,7 +51,8 @@ int main(int argc, char** argv)
 {
     int seasons = 0, walk = 0;
     SessionOptions o;
-    std::string out;
+    std::string out, savePath, digestOf, diffOf;
+    bool profile = false, history = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto val = [&]() { return i + 1 < argc ? std::string(argv[++i]) : std::string(); };
@@ -59,10 +64,29 @@ int main(int argc, char** argv)
         else if (a == "--out") out = val();
         else if (a == "--threads") o.threads = std::atoi(val().c_str());
         else if (a == "--walk") walk = std::atoi(val().c_str());
+        else if (a == "--profile") profile = true; // M6: the day loop's step timer (prof.h), its table at the end
+        else if (a == "--save") savePath = val();  // M6: the World at the end, to check a speed-up changed nothing
+        else if (a == "--digest") digestOf = val(); // M6: load a save and print its league's digest (world_digest)
+        else if (a == "--history") history = true; // M6: the History screen after the soak (its checks, its tabs, the almanac)
+        else if (a == "--diff") diffOf = val();     // M6: with --digest: the World fields two saves differ in
         else {
-            std::printf("usage: proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--full] [--threads T] [--out file]\n");
+            std::printf("usage: proto_cli --soak N [--config default-32] [--seed S] [--placeholder] [--full] [--threads T] [--out file] [--profile] [--save file] [--history] [--digest save [--diff save]]\n");
             return 1;
         }
+    }
+    if (profile) prof::enable();
+    if (!digestOf.empty()) {
+        std::string err;
+        auto ls = GameSession::load(digestOf, err);
+        if (!ls) {
+            std::printf("load: %s\n", err.c_str());
+            return 2;
+        }
+        std::printf("digest %016llx\n", static_cast<unsigned long long>(world_digest(*ls)));
+        if (!diffOf.empty())
+            if (auto other = GameSession::load(diffOf, err))
+                for (const auto& f : snapshot_diff(ls->w(), other->w())) std::printf("differs: %s\n", f.c_str());
+        return 0;
     }
     if (walk > 0) {
         // A season through Continue, as the window plays it: every stop, the staff's word on every to-do
@@ -196,5 +220,61 @@ int main(int argc, char** argv)
             std::fclose(f);
         }
     }
+    if (history) {
+        // M6: does the history read like a real league? The checks, every History tab built, and the almanac itself
+        const World& w = s.w();
+        std::printf("\nHistory checks:\n");
+        for (const auto& c : history_sanity(w))
+            std::printf("  %-5s %s / %s: %.2f (target %s)\n", c.verdict.c_str(), c.group.c_str(), c.check.c_str(), c.value, c.target.c_str());
+        std::printf("History tabs (rows; rating pills):\n");
+        for (const char* tab : {"Season by season", "Record book", "Hall of Fame", "Clubs", "Set history"}) {
+            const ui::Page p = ui::page(s, "League", "History", {{"tab", tab}});
+            int rows = 0, pills = 0;
+            for (const auto& b : p.blocks) {
+                rows += static_cast<int>(b.rows.size());
+                for (const auto& r : b.rows)
+                    for (const auto& c : r) pills += c.rating != 0;
+            }
+            std::printf("  %-17s %4d rows, %d pills%s\n", tab, rows, pills, rows == 0 ? "  EMPTY" : "");
+        }
+        std::printf("Champions:\n");
+        for (const auto& x : almanac_seasons(w))
+            std::printf("  %d %s over %s %s; best record %s %s; All-League %zu, Pro Bowl %d, hall class %d%s\n", x.season, x.champion.c_str(), x.runnerUp.c_str(),
+                        x.finalScore.c_str(), x.bestTeam.c_str(), x.bestRecord.c_str(), x.allLeague.size(), x.proBowls, x.hallClass, x.review ? "" : ", no review");
+        std::printf("Record book (player, top 3 a stat):\n");
+        for (const char* scope : {"game", "season", "career"})
+            for (std::size_t k = 0; k < almanac_stats().size(); ++k) {
+                std::printf("  %-6s %-22s", scope, almanac_stats()[k].name);
+                for (const auto& m : almanac_player_marks(w, scope, static_cast<int>(k), "", 3))
+                    std::printf(" | %.0f %s (%s %d%s)", m.value, almanac_name(w, m.holder).c_str(), m.team.c_str(), m.season, m.seasons ? (", " + std::to_string(m.seasons) + " seasons").c_str() : "");
+                std::printf("\n");
+            }
+        std::printf("Record book (teams):\n");
+        for (const char* scope : {"game", "season", "all"})
+            for (const auto& m : almanac_team_marks(w, scope, ""))
+                std::printf("  %-6s %-30s %.0f %s %d%s\n", scope, m.stat.c_str(), m.value, m.team.c_str(), m.season, m.opp.empty() ? "" : (" v " + m.opp).c_str());
+        std::printf("Hall of Fame (elected in the save):\n");
+        for (const auto& h : w.hall.members) {
+            if (h.seeded) continue;
+            std::string line;
+            if (const auto f = w.files.find(h.person); f != w.files.end() && h.route == "player") {
+                int seasons = 0, starts = 0, pb = 0, ap = 0;
+                for (const auto& l : f->second.seasons) {
+                    ++seasons;
+                    starts += l.gamesStarted;
+                    pb += l.proBowl > 0;
+                    ap += l.allPro > 0;
+                }
+                line = " - " + std::to_string(seasons) + " seasons, " + std::to_string(starts) + " starts, " + std::to_string(pb) + " Pro Bowls, " + std::to_string(ap) + " All-League";
+            }
+            std::printf("  %d %-8s %-24s %-6s %-4s share %.2f%s\n", h.classYear, h.route.c_str(), h.name.c_str(), h.position.c_str(), h.team.c_str(), h.share, line.c_str());
+        }
+    }
+    if (!savePath.empty()) {
+        const std::string e = s.save(savePath);
+        if (!e.empty()) std::printf("save: %s\n", e.c_str());
+        std::printf("digest %016llx\n", static_cast<unsigned long long>(world_digest(s)));
+    }
+    if (profile) prof::report(std::cout, 60);
     return fails ? 3 : 0;
 }

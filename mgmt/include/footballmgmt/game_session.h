@@ -650,4 +650,8 @@ std::vector<std::pair<std::string, std::size_t>> snapshot_sizes(World& w);
 // The save schema this build writes and reads (a hash of every saved struct's fields)
 const char* save_schema();
 
+// M6: a hash of a session's World (save.cpp): the speed pass's check that a change leaves the same seed making the
+// same league.
+std::uint64_t world_digest(GameSession& s);
+
 } // namespace fmgmt

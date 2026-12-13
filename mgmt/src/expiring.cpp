@@ -154,9 +154,19 @@ void expiring_reminders(World& w)
 {
     const std::vector<int> days = expiring_reminder_days(w);
     if (std::find(days.begin(), days.end(), w.today) == days.end()) return;
+    const int s = cap_season(w);
     for (const auto& t : w.L.teams) {
+        // M6 speed: only the count of undecided deals is needed, so the deals aren't priced (expiring_contracts' rows,
+        // its tag and decision rules)
         int undecided = 0;
-        for (const auto& e : expiring_contracts(w, t.id)) undecided += e.decided.empty();
+        const TeamFile& tf = w.teams.at(t.id);
+        for (const auto& [id, c] : w.contracts) {
+            if (c.teamId != t.id || c.last_real_season() != s || c.kind == "practice_squad" || c.kind == "franchise" || c.kind == "transition") continue;
+            const Player* p = w.player(id);
+            if (!p || p->teamId != t.id) continue;
+            const auto d = tf.expiringDecisions.find(id);
+            undecided += !(tf.expiringSeason == s && d != tf.expiringDecisions.end() && !d->second.empty());
+        }
         if (undecided > 0)
             w.log_tx(t.id, "expiring_reminder", "", std::to_string(undecided) + " expiring contract" + (undecided == 1 ? "" : "s") + " to decide before " +
                                                        date_label(expiring_stop_day(w)) + ": re-sign, tag, tender or let walk");

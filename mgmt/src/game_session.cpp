@@ -9,6 +9,7 @@
 #include "footballmgmt/sponsors.h"
 #include "footballmgmt/stadium.h"
 #include "footballmgmt/game_session.h"
+#include "footballmgmt/prof.h"
 #include "footballmgmt/practice.h"
 #include "footballmgmt/offseason_plan.h"
 #include "footballmgmt/camp_theme.h"
@@ -657,14 +658,15 @@ Stop GameSession::fast_forward_staff(int day)
     const int target = day;
     if (replaying_ && replayEnd_ >= 0) day = std::min(day, replayEnd_);
     while (w().today < day && !cancelled() && (replaying_ || !stop_request.exchange(false))) {
-        staff_check(true);
-        staff_all();
+        prof::mark("session:staff_check"); staff_check(true);
+        prof::mark("session:staff_all"); staff_all();
         if (w().today >= day) break;
-        staff_runs();
+        prof::mark("session:staff_runs"); staff_runs();
         fr_->advance_day();
-        after_day();
-        new_year_if_due();
-        staff_all();
+        prof::mark("session:after_day"); after_day();
+        prof::mark("session:new_year_if_due"); new_year_if_due();
+        prof::mark("session:staff_all"); staff_all();
+        prof::mark("session:loop");
     }
     Stop s = stop_on(w().today, false);
     if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today)};
