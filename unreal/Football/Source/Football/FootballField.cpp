@@ -1122,9 +1122,18 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 					Box(SeatBacks[Which], FVector(At.X, At.Y, Z + 62.f) + Out * 24.f, Yaw, FVector(5.f, SeatStep * 0.84f, 42.f));
 				}
 				// A crowd short of full (bowl extras: attendance) leaves the upper deck emptiest: each deck's share of the
-				// shortfall, lower and club 0.4, upper 1.6 (about the same fans in all).
+				// shortfall, lower and club 0.4, upper 1.6 (about the same fans in all). (v2 step 6) As a real thin house: the ends
+				// emptier than the sidelines (x1.35 against x0.85), and whole sections (14 m of a few rows) emptier or fuller than
+				// their neighbours (x0.55 to x1.45), so a losing team's empty seats come in patches, not a sprinkle.
 				const float Short = FMath::Max(0.f, 0.88f - SeatFill);
-				if (Rng.FRand() > (Short > 0.f && !bOldBowl ? FMath::Max(0.03f, 0.88f - Short * (bUpper ? 1.6f : 0.4f)) : SeatFill)) return;
+				float Weight = bUpper ? 1.6f : 0.4f;
+				if (Short > 0.f && !bOldBowl)
+				{
+					Weight *= FMath::Abs(At.X) > Ax ? 1.35f : 0.85f;
+					const uint32 Cell = uint32(FMath::FloorToInt(Along / 1400.f) + 4096) * 73856093u ^ uint32(Row / 5 + int32(D.Kind) * 64) * 19349663u;
+					Weight *= 0.55f + 0.9f * float(Cell % 1009u) / 1008.f;
+				}
+				if (Rng.FRand() > (Short > 0.f && !bOldBowl ? FMath::Max(0.03f, 0.88f - Short * Weight) : SeatFill)) return;
 				if (Fans)
 				{
 					Fans->Seat(FVector(At.X, At.Y, Z), Yaw + 180.f, bUpper, IsAway(D, At), IsStanding(D, At));

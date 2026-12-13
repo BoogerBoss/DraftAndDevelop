@@ -2348,6 +2348,18 @@ void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Even
 				CrowdSwell = FMath::Max(CrowdSwell, 1.5f);
 				FanMoment(OffenseTeam ^ (bPlayTurnover ? 1 : 0), 3.5f);
 			}
+			else if (Play)
+			{
+				// (stadium v2 step 6) Every play gets its reaction: a turnover or a sack sets the defence's fans off (the other
+				// side's in dismay); a first down, or a stop on third or fourth down, gets its side's fans up and clapping.
+				const fsim::PassReport& R = Play->report();
+				const int32 Def = 1 - OffenseTeam;
+				const bool bCarried = R.outcome == fsim::PassOutcome::Complete || R.outcome == fsim::PassOutcome::Run;
+				if (bPlayTurnover) FanMoment(Def, 4.f);
+				else if (R.outcome == fsim::PassOutcome::Sack) FanMoment(Def, 3.f);
+				else if (bCarried && FMath::RoundToInt(float(R.yards)) >= SnapState.distance) { FanIntoSide = OffenseTeam; FanIntoHold = 2.5f; }
+				else if (SnapState.down >= 3) { FanIntoSide = Def; FanIntoHold = 2.5f; }
+			}
 			break;
 		default: break;
 		}
@@ -2359,13 +2371,16 @@ void AFootballGameDirector::EventSounds(const std::vector<fsim::PlayEvent>& Even
 void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 {
 	UFootballAudio* A = UFootballAudio::Get(this);
-	if (!A || !Game) return;
+	if (!Game) return; // (no audio, -nosound: the fans still react - v2 step 6 fix)
 	CrowdSwell = FMath::Max(0.f, CrowdSwell - DeltaSeconds * 0.35f);
 	float Level = 1.f + 0.06f * float(Game->momentum_level());
 	const fsim::GameState& S = Game->state();
 	if (Stage == EStage::PreSnap && S.down == 3) Level = S.offense == 1 ? 1.6f : 0.55f;
-	A->SetCrowd(FMath::Max(Level, CrowdSwell) * Ground.Loud); // (step 6: how loud the ground is)
-	A->Tick(DeltaSeconds);
+	if (A)
+	{
+		A->SetCrowd(FMath::Max(Level, CrowdSwell) * Ground.Loud); // (step 6: how loud the ground is)
+		A->Tick(DeltaSeconds);
+	}
 
 	// The fans (step 4): each side's mood. A big moment holds for a few seconds (the cheering side wild, the other in
 	// dismay); otherwise on third down before the snap the defence's fans are into it (up and clapping), and a side with
@@ -2376,6 +2391,8 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 	if (Mo >= 3) Mood[0] = EMood::Into;
 	if (Mo <= -3) Mood[1] = EMood::Into;
 	if (Stage == EStage::PreSnap && S.down == 3) Mood[1 - S.offense] = EMood::Into;
+	FanIntoHold = FMath::Max(0.f, FanIntoHold - DeltaSeconds);
+	if (FanIntoHold > 0.f && FanIntoSide >= 0 && int32(Mood[FanIntoSide]) < int32(EMood::Into)) Mood[FanIntoSide] = EMood::Into;
 	FanHold = FMath::Max(0.f, FanHold - DeltaSeconds);
 	if (FanHold > 0.f && FanCheering >= 0)
 	{
@@ -2384,7 +2401,7 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 	}
 	// Review: -FootballCrowdMood=H,A forces both sides' moods (-1 dismay, 0 calm, 1 into it, 2 wild); cycling through all
 	// four every 4 s with -FootballCrowdMood=cycle.
-	static const FString Forced = [] { FString V; FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdMood="), V); return V; }();
+	static const FString Forced = [] { FString V; FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdMood="), V, false); return V; }(); // (false: past the comma - v2 step 6 fix)
 	if (Forced == TEXT("cycle"))
 	{
 		const int32 K = int32(GetWorld()->GetTimeSeconds() / 4.f) % 4;
@@ -2401,6 +2418,28 @@ void AFootballGameDirector::CrowdTick(float DeltaSeconds)
 		}
 	}
 	FootballCrowd::SetMood(GetWorld(), Mood[0], Mood[1]);
+
+	// (stadium v2 step 6) A blowout empties the losing side's seats: from 17 points down, more the bigger the margin (half of
+	// them gone at 31) and the later it is (a fifth through the third quarter, then from a third to all of that by the end);
+	// visiting fans, who travelled, leave at 0.6 of the rate. -FootballCrowdLeave=H,A forces the shares.
+	{
+		const float Qs = FMath::Max(1.f, float(Game->rules().quarter_seconds));
+		const float Through = 1.f - FMath::Clamp(float(S.clock) / Qs, 0.f, 1.f);
+		const float When = S.quarter >= 4 ? 0.35f + 0.65f * Through : S.quarter == 3 ? 0.2f * Through : 0.f;
+		const int32 Margin = S.score[0] - S.score[1];
+		const float Share = 0.5f * FMath::Clamp((FMath::Abs(Margin) - 17.f) / 14.f, 0.f, 1.f) * When;
+		float Leave[2] = {Margin < 0 ? Share : 0.f, Margin > 0 ? Share * 0.6f : 0.f};
+		static const FString ForcedLeave = [] { FString V; FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdLeave="), V, false); return V; }(); // (false: past the comma)
+		FString Lh, La;
+		if (ForcedLeave.Split(TEXT(","), &Lh, &La)) { Leave[0] = FCString::Atof(*Lh); Leave[1] = FCString::Atof(*La); }
+		FootballCrowd::SetLeave(GetWorld(), Leave[0], Leave[1]);
+	}
+	// The phones' flashes at night: a trickle, a burst on a big moment.
+	{
+		const FootballLighting::EPreset Pre = FootballLighting::Preset();
+		const bool bDark = Pre == FootballLighting::EPreset::Night || Pre == FootballLighting::EPreset::Dusk || Pre == FootballLighting::EPreset::Indoor;
+		FootballCrowd::SetFlash(GetWorld(), bDark ? (FanHold > 0.f ? 1.f : 0.15f) : 0.f);
+	}
 }
 
 void AFootballGameDirector::FanMoment(int32 CheeringSide, float Seconds)

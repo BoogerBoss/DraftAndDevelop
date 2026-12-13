@@ -303,6 +303,8 @@ private:
 	void FanMoment(int32 CheeringSide, float Seconds);
 	int32 FanCheering = -1;
 	float FanHold = 0.f;
+	int32 FanIntoSide = -1;          // (stadium v2 step 6) a side's fans into it after a play (a first down, a stop), for FanIntoHold s
+	float FanIntoHold = 0.f;
 	bool bPlayTurnover = false; // this play's ball changed hands (an interception, the defence's fumble recovery)
 	// Step 6, presentation: each body's uniform (the disc, the jersey and trim, the number), and the instant replay - the
 	// last live play's snapshots, played again after a big play (BigPlay) or from the pause menu; A skips.

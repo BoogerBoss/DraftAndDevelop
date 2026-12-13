@@ -40,10 +40,23 @@ namespace FootballCrowd
 	private:
 		UInstancedStaticMeshComponent* Near[3] = {};
 		UInstancedStaticMeshComponent* Far = nullptr;
+		// (v2 step 6) Signs held up (white boards with a dark line of writing, or in the side's colour), flags on poles in the
+		// standing sections and here and there (M_Flag, waving), phones' flashes (M_Flash: busy at night, MPC Flash).
+		UInstancedStaticMeshComponent* Signs[3] = {};
+		UInstancedStaticMeshComponent* Ink = nullptr;
+		UInstancedStaticMeshComponent* Poles = nullptr;
+		UInstancedStaticMeshComponent* Flags = nullptr;
+		UInstancedStaticMeshComponent* Flashes = nullptr;
+		FRandomStream Extras;
+		void Extra(const FVector& At, float Yaw, bool bUpper, bool bAway, bool bStanding);
 		FLinearColor HomeCol, AwayCol;
 		FRandomStream Rng;
 	};
 
 	// Each side's mood now (writes MPC_Crowd only when one changes; Home and Away are each side's fans, not the field's).
 	void SetMood(UWorld* World, EMood Home, EMood Away);
+	// (v2 step 6) Each side's share of its fans gone home (0..1: a blowout), and how busy the phones' flashes are (0 none, 0.15
+	// a night's trickle, 1 a big moment's burst). Written to MPC_Crowd only when they change.
+	void SetLeave(UWorld* World, float Home, float Away);
+	void SetFlash(UWorld* World, float Busy);
 }
