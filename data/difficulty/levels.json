@@ -1,0 +1,10 @@
+{
+  // #51 difficulty (M7: one base level). The Difficulty and Settings Bible (docs/design/difficulty-and-settings-bible.md)
+  // is a stub, so nothing here changes the game yet: Standard is the game as built. Later levels are added here once
+  // the bible rules what each one moves (on-field AI, AI GM skill, fog strength, owner patience, negotiation
+  // toughness: 09-ui-flow 7a); the settings menu and new-league setup list every level, greyed out when "available"
+  // is false. A save keeps its level's id in its header and it locks when the save starts.
+  "levels": [
+    { "id": "standard", "name": "Standard", "description": "The game as built: no help and no handicaps either way.", "available": true }
+  ]
+}

@@ -4,6 +4,7 @@
 #include <map>
 
 #include "FootballFrontDirector.h"
+#include "FootballPages.h"
 
 #include "Framework/Application/SlateApplication.h"
 #include "HAL/PlatformMisc.h"
@@ -98,6 +99,7 @@ TSharedRef<SWidget> IconSquare(uint32 Icon, float Px, bool bOn)
 // The team badge: the primary colour with the secondary as a band along the bottom, the team's id in it.
 TSharedRef<SWidget> Badge(const fmgmt::FrontTeam* T, const std::string& Id, float Px, float FontPx)
 {
+	if (T && FootballPages::LogoBrush(T->logo, FMath::RoundToInt(Px * 2))) return FootballPages::Logo(T->logo, Px); // M7: the logo
 	const FLinearColor P = T && !T->primary.empty() ? Hex(T->primary) : Raised;
 	const FLinearColor S = T && !T->secondary.empty() ? Hex(T->secondary) : Edge;
 	const float R = Px * 0.24f;
@@ -168,9 +170,13 @@ void SFootballFront::Construct(const FArguments& InArgs)
 	{
 		if (StepArg == TEXT("league")) Step = EStep::League;
 		if (StepArg == TEXT("team")) Step = EStep::Team;
+		if (StepArg == TEXT("setup")) Step = EStep::Setup;
+		FString SetupStep; // -FootballFrontSetup=<step>: the setup's step for the shot
+		if (FParse::Value(Cmd, TEXT("FootballFrontSetup="), SetupStep)) SetupArgs["step"] = TCHAR_TO_UTF8(*SetupStep);
 		if (StepArg == TEXT("saves")) Zone = 1;
 	}
 	bPressOnce = FParse::Param(Cmd, TEXT("FootballFrontStepGo")); // the check presses A once (the step's choice)
+	CrashNote = AFootballFrontDirector::CrashNote();
 	ChildSlot
 	[
 		SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(Ground).Padding(0)
@@ -230,7 +236,8 @@ bool SFootballFront::Back()
 	if (Working()) return false;
 	Note.clear();
 	bDirty = true;
-	if (Step == EStep::Team && !(V.ready && !V.chosen && Leagues.size() < 2)) { Step = EStep::League; return true; }
+	if (Step == EStep::Team && !(V.ready && !V.chosen && Leagues.size() < 2)) { Step = EStep::Setup; return true; }
+	if (Step == EStep::Setup) { Step = EStep::League; return true; }
 	if (Step == EStep::League) { Step = EStep::Start; return true; }
 	if (Step == EStep::Start && Zone == 1) { Zone = 0; return true; }
 	return false;
@@ -303,6 +310,7 @@ void SFootballFront::Move(int Dx, int Dy)
 		if (Dx) LeagueSel = FMath::Clamp(LeagueSel + Dx, 0, static_cast<int>(Leagues.size()) - 1);
 		return;
 	}
+	if (Step == EStep::Setup) return; // the setup page's buttons (the mouse; a controller path is to do)
 	// the team grid: four division columns, the divisions in blocks of four down the screen
 	const fmgmt::FrontLeagueChoice* L = League();
 	if (!L || L->teams.empty()) return;
@@ -350,11 +358,13 @@ void SFootballFront::Choose()
 	{
 		if (League())
 		{
-			Step = EStep::Team;
+			Step = EStep::Setup; // M7: the setup between the league and the team
+			if (SetupArgs["config"] != League()->id) SetupArgs = {{"config", League()->id}, {"hints", V.app.hintsForNewSaves ? "on" : "off"}};
 			TeamSel = FMath::Clamp(TeamSel, 0, static_cast<int>(League()->teams.size()) - 1);
 		}
 		return;
 	}
+	if (Step == EStep::Setup) return;
 	StartWith(TeamSel);
 }
 
@@ -370,8 +380,16 @@ void SFootballFront::StartWith(int TeamIndex)
 		fmgmt::FrontOptions O;
 		O.config = L->id;
 		O.dataDir = AFootballFrontDirector::DataDir();
+		const fmgmt::ui::SetupChoice Ch = fmgmt::ui::setup_choice(SetupArgs, V.app.hintsForNewSaves); // M7
+		O.seed = Ch.seed;
+		O.rules = Ch.rules;
+		O.leaguePreset = Ch.leaguePreset;
+		O.difficulty = Ch.difficulty;
+		O.hints = Ch.hints;
+		if (!Ch.name.empty()) O.name = Ch.name;
 		Front->new_league(O);
 	}
+	CrashNote.clear();
 	Front->choose_team(L->teams[TeamIndex].id);
 	bDirty = true;
 }
@@ -396,7 +414,7 @@ void SFootballFront::Rebuild()
 	SaveSel = FMath::Clamp(SaveSel, 0, FMath::Max(0, static_cast<int>(V.saves.size()) - 1));
 	if (V.saves.empty()) Zone = 0;
 	SaveFocus.Reset();
-	TSharedRef<SWidget> Page = Step == EStep::Start ? BuildStart() : Step == EStep::League ? BuildLeague() : BuildTeam();
+	TSharedRef<SWidget> Page = Step == EStep::Start ? BuildStart() : Step == EStep::League ? BuildLeague() : Step == EStep::Setup ? BuildSetup() : BuildTeam();
 	Body->SetContent(Page);
 	if (Step == EStep::Start && Zone == 1 && SaveScroll.IsValid() && SaveFocus.IsValid())
 		SaveScroll->ScrollDescendantIntoView(SaveFocus, false, EDescendantScrollDestination::IntoView);
@@ -415,9 +433,9 @@ TSharedRef<SWidget> SFootballFront::BuildTop()
 		+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(SSpacer)];
 	if (Step != EStep::Start)
 	{
-		const int On = Step == EStep::League ? 0 : 1;
-		const char* Names[] = {"League", "Your team"};
-		for (int i = 0; i < 2; ++i)
+		const int On = Step == EStep::League ? 0 : Step == EStep::Setup ? 1 : 2;
+		const char* Names[] = {"League", "Setup", "Your team"};
+		for (int i = 0; i < 3; ++i)
 		{
 			if (i) Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(10, 0)[SNew(SBox).WidthOverride(36).HeightOverride(1)[SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(Edge)]];
 			const bool bDone = i < On, bNow = i == On;
@@ -534,6 +552,13 @@ TSharedRef<SWidget> SFootballFront::BuildStart()
 			];
 		}
 	}
+	if (!CrashNote.empty()) // M7: a crash last time; the report stayed on this computer
+		Left->AddSlot().AutoHeight().Padding(0, 8, 0, 0)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0, 2, 8, 0)[FootballUI::Icon(Ic::Warn, 14, Warn)]
+			+ SHorizontalBox::Slot().FillWidth(1.f)[Label(CrashNote, 14, EWeight::Regular, Warn, true)]
+		];
 	if (!V.error.empty() || !Note.empty() || !LeaguesError.empty())
 	{
 		const std::string E = !Note.empty() ? Note : !V.error.empty() ? V.error : "Leagues: " + LeaguesError;
@@ -702,6 +727,64 @@ TSharedRef<SWidget> SFootballFront::BuildLeague()
 		+ SVerticalBox::Slot().AutoHeight()[BuildTop()]
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(40, 68, 40, 24)[Mid]
 		+ SVerticalBox::Slot().AutoHeight()[BuildBar("", {{"A", "Choose"}, {"DPAD", "Move"}, {"B", "Back"}})];
+}
+
+// ---------------------------------------------------------------- new franchise: the setup (M7)
+
+void SFootballFront::SetupAct(const std::string& Action)
+{
+	if (Action.rfind("arg:", 0) == 0)
+	{
+		std::string Cur;
+		auto Flush = [&] {
+			if (const auto Eq = Cur.find('='); Eq != std::string::npos) SetupArgs[Cur.substr(0, Eq)] = Cur.substr(Eq + 1);
+			Cur.clear();
+		};
+		for (char Ch : Action.substr(4))
+		{
+			if (Ch == ';') Flush();
+			else Cur += Ch;
+		}
+		Flush();
+	}
+	else if (Action == "setup\tstart")
+	{
+		const fmgmt::ui::SetupChoice Ch = fmgmt::ui::setup_choice(SetupArgs, V.app.hintsForNewSaves);
+		if (Ch.start == "just_hired" && League())
+		{
+			// out of work: no team to pick; the AI plays the season to Black Monday (#99)
+			fmgmt::FrontOptions O;
+			O.config = League()->id;
+			O.dataDir = AFootballFrontDirector::DataDir();
+			O.seed = Ch.seed;
+			O.rules = Ch.rules;
+			O.leaguePreset = Ch.leaguePreset;
+			O.difficulty = Ch.difficulty;
+			O.hints = Ch.hints;
+			O.start = "just_hired";
+			if (!Ch.name.empty()) O.name = Ch.name;
+			Front->new_league(O);
+			CrashNote.clear();
+		}
+		else Step = EStep::Team;
+	}
+	bDirty = true;
+}
+
+TSharedRef<SWidget> SFootballFront::BuildSetup()
+{
+	const fmgmt::FrontLeagueChoice* L = League();
+	if (L) SetupArgs["config"] = L->id;
+	if (!SetupArgs.count("hints")) SetupArgs["hints"] = V.app.hintsForNewSaves ? "on" : "off";
+	const fmgmt::ui::Page P = fmgmt::ui::setup_page(SetupArgs, AFootballFrontDirector::DataDir(), {L ? L->id : std::string("default-32")});
+	FootballPages::Ctx C;
+	SFootballFront* Self = this;
+	C.Act = [Self](const std::string& A) { Self->SetupAct(A); };
+	C.Scroll = &SetupScroll;
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[BuildTop()]
+		+ SVerticalBox::Slot().FillHeight(1.f).Padding(56, 32, 56, 16)[SNew(SBox).MaxDesiredWidth(1200)[FootballPages::Build(P, C)]]
+		+ SVerticalBox::Slot().AutoHeight()[BuildBar(Working() ? V.busyText + "..." : "", {{"B", "Back"}})];
 }
 
 // ---------------------------------------------------------------- new franchise: your team

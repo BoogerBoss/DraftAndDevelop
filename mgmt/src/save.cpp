@@ -113,15 +113,7 @@ struct SessionSnapshot {
             return nullptr;
         }
         const Json header = Json::parse(h);
-        const Json& o = header.at("options");
-        SessionOptions so;
-        so.config = o.value("config", so.config);
-        so.seed = std::stoull(o.value("seed", std::string("2027")));
-        so.team = o.value("team", "");
-        so.simGames = o.value("simGames", true);
-        so.fast = o.value("fast", true);
-        so.offerDays = o.value("offerDays", so.offerDays);
-        so.build = o.value("build", Json());
+        const SessionOptions so = GameSession::options_from(header.at("options"));
         std::unique_ptr<GameSession> s(new GameSession(so, dir, GameSession::LoadTag{}));
         body(rd, *s);
         if (rd.pos != bytes.size()) {

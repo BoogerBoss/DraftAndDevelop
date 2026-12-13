@@ -27,6 +27,16 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 
 - Capsules: whether the trip and step-over numbers are sliders. proposals/player-capsules.md
 - Backlog (00-systems): #51 difficulty, #85 exploit and weakness pass.
+- What a difficulty level moves (management, on-field, both), and the knobs each level turns. M7 built one level,
+  Standard (today's game unchanged), as data (data/difficulty/levels.json) and a save field; no level has effects yet.
+  2026-12-13
+- Whether a difficulty level may change rules or only the AI's play (and so whether it sits beside the rules preset
+  or inside it). 2026-12-13
+- Whether difficulty locks at setup like the rules or may change mid-save (and whether that makes a Commissioner
+  save). 2026-12-13
+- Where the level lives once it has effects (today SessionOptions only; a World field then, so management and the
+  sim both read it). 2026-12-13
+- The league presets (Classic 16+4, Modern 17+3) and which formats they apply to (M7: 32-team only). 2026-12-13
 
 ### Measures
 

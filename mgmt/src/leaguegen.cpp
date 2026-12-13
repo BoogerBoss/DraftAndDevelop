@@ -1,5 +1,6 @@
 #include "footballmgmt/leaguegen.h"
 #include "footballmgmt/brand.h"
+#include "footballmgmt/settings.h"
 
 #include <algorithm>
 
@@ -38,7 +39,17 @@ Player* LeagueState::player(const std::string& id)
 LeagueState generate_league(const DataDir& dir, const LeagueGenOptions& opt, const PlayerDefs& defs, const GeneratorData& gen)
 {
     LeagueState st;
-    st.league = load_league(dir, opt.config);
+    if (opt.rules.empty() && opt.leaguePreset.empty()) st.league = load_league(dir, opt.config);
+    else { // M7 setup's presets: the configuration with its rules preset swapped and the season format laid on top
+        st.league = load_league(dir, opt.config); // checks the configuration exists
+        Json cfg = dir.load("league/configs/" + opt.config + ".json");
+        if (!opt.rules.empty()) cfg["rules"] = opt.rules;
+        Json over = cfg.value("rulesOverrides", Json::object());
+        if (const LeaguePreset* lp = league_preset(opt.leaguePreset))
+            over.merge_patch(Json{{"leagueAndCap", {{"seasonGames", lp->seasonGames}, {"preseasonGames", lp->preseasonGames}}}});
+        cfg["rulesOverrides"] = over;
+        st.league = load_league_config(dir, cfg);
+    }
     st.seed = opt.seed;
     st.season = st.league.firstSeason;
     apply_build(dir, st, opt.build); // #23: Build your own team dresses its slot before anything is generated

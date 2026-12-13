@@ -39,6 +39,9 @@ struct LeagueGenOptions {
     // #23 (group 10 M6): Build your own team (brand.h apply_build): {"slot", "city", "name", "primary", "secondary",
     // "logo", "stadiumName", "concept", "history": continue | relaunch, "fresh": bool}; null = none
     Json build = Json();
+    // M7 new-league setup (09-ui-flow 7b): the rules preset ("" = the configuration's own) and the league preset
+    // ("" = the configuration's season format; classic | modern, settings.h)
+    std::string rules, leaguePreset;
 };
 
 // Builds a full league: 32 (or 8) teams with 53-man rosters + practice squads, staff, and the draft

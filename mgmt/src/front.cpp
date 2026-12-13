@@ -1,6 +1,7 @@
 // The front (front.h): a worker thread owns the GameSession; callers queue commands and read snapshots.
 #include "footballmgmt/front.h"
 #include "footballmgmt/booth_feed.h"
+#include "footballmgmt/logo.h"
 #include "footballmgmt/watch.h"
 
 #include <footballcall/broadcast.h>
@@ -48,6 +49,8 @@ struct Front::Impl {
     std::string pageNote;
     int pageNoteId = 0;
     std::string savesDir, dataDir;           // set_saves_dir (worker thread only)
+    std::string settingsFile;                // M7: the App settings' file ("" = none: changes last the run)
+    AppSettings app;
     int loads = 0;                           // leagues loaded
     mutable std::map<std::string, std::pair<std::filesystem::file_time_type, SaveInfo>> peeks; // a save read once until it changes
     mutable std::mutex m;               // guards view, jobs, quit
@@ -307,6 +310,7 @@ struct Front::Impl {
         FrontView v;
         v.savesDir = savesDir;
         v.saves = list_saves();
+        v.app = app;
         v.loads = loads;
         v.pageNote = pageNote;
         v.pageNoteId = pageNoteId;
@@ -323,7 +327,10 @@ struct Front::Impl {
                 if (d.id == id) return d.name;
             return id;
         };
-        for (const auto& t : w.L.teams) v.teams.push_back({t.id, name(t.id), divName(t.divisionId)});
+        for (const auto& t : w.L.teams) {
+            v.teams.push_back({t.id, name(t.id), divName(t.divisionId)});
+            v.teams.back().logo = logo_key(t.logo, t.primary, t.secondary);
+        }
         const std::string me = s->team();
         v.chosen = chosen;
         v.date = date_label(w.today);
@@ -639,7 +646,11 @@ struct Front::Impl {
             v.league = ui::league_overview(*s);
             v.business = ui::business_overview(*s);
             if (!pageScreen.empty() && ui::page_built(pageSection, pageScreen)) v.page = ui::page(*s, pageSection, pageScreen, pageArgs);
-            if (pageSection == "Home" && pageScreen == "Saves") v.page = ui::saves_page(v.saves, true, default_save_name(), savesDir);
+            if (pageSection == "Home" && pageScreen == "Saves") v.page = ui::saves_page(v.saves, true, default_save_name(), savesDir, pageArgs);
+            if (pageSection == "Settings") { // M7: the App tab reads the settings file's values
+                v.page = ui::settings_page(s.get(), app, pageScreen, pageArgs);
+                v.page.popups = ui::staff_popups(*s);
+            }
             v.popups = ui::staff_popups(*s);
             v.pageNote = pageNote;
             v.pageNoteId = pageNoteId;
@@ -681,6 +692,11 @@ void Front::new_league(const FrontOptions& o)
         so.seed = o.seed;
         so.fast = o.fast;
         so.threads = o.threads;
+        so.rules = o.rules; // M7 setup
+        so.leaguePreset = o.leaguePreset;
+        so.difficulty = o.difficulty.empty() ? "standard" : o.difficulty;
+        so.hints = o.hints;
+        so.name = o.name == "You" ? "" : o.name;
         if (!o.dataDir.empty() && !std::filesystem::is_directory(o.dataDir + "/league"))
             throw std::runtime_error("no league data in " + o.dataDir);
         p_->s = o.dataDir.empty() ? std::make_unique<GameSession>(so) : std::make_unique<GameSession>(so, DataDir(o.dataDir));
@@ -926,6 +942,27 @@ void Front::page_act(const std::string& action)
         const std::string verb = action.substr(0, tab), rest = tab == std::string::npos ? "" : action.substr(tab + 1);
         if (verb == "save") return p_->save_to(rest);
         if (verb == "load") return p_->load_from(rest);
+        if (verb == "rename" || verb == "delete") { // M7 (7c): the saves page's own commands
+            const auto t2 = rest.find('\t');
+            const std::string path = rest.substr(0, t2), name = t2 == std::string::npos ? "" : rest.substr(t2 + 1);
+            const std::string why = verb == "rename" ? ui::save_rename(path, name) : ui::save_delete(path);
+            if (!why.empty()) throw std::runtime_error(why);
+            p_->pageArgs.erase("confirm");
+            p_->pageArgs.erase("rename");
+            p_->pageNote = verb == "rename" ? "Renamed to " + name : "Deleted";
+            ++p_->pageNoteId;
+            return;
+        }
+        if (verb == "app") { // M7: an App setting, then the file
+            const auto t2 = rest.find('\t');
+            const std::string why = apply_app_setting(p_->app, rest.substr(0, t2), t2 == std::string::npos ? "" : rest.substr(t2 + 1));
+            if (!why.empty()) throw std::runtime_error(why);
+            if (!p_->settingsFile.empty())
+                if (const std::string e = save_app_settings(p_->settingsFile, p_->app); !e.empty()) throw std::runtime_error("Settings not saved: " + e);
+            p_->pageNote = "Settings saved";
+            ++p_->pageNoteId;
+            return;
+        }
         p_->pageNote = ui::page_act(*p_->s, p_->pageSection, p_->pageScreen, action);
         ++p_->pageNoteId;
     });
@@ -956,6 +993,14 @@ void Front::set_saves_dir(const std::string& dir, const std::string& dataDir)
         std::filesystem::create_directories(dir, ec);
         p_->savesDir = dir;
         p_->dataDir = dataDir;
+    });
+}
+
+void Front::set_settings_file(const std::string& path)
+{
+    p_->push("Reading your settings", [this, path] {
+        p_->settingsFile = path;
+        p_->app = load_app_settings(path);
     });
 }
 
@@ -1262,6 +1307,7 @@ std::vector<FrontLeagueChoice> league_choices(const std::string& dataDir, std::s
                     f.conference = L.conference(t.conferenceId).name;
                     f.primary = t.primary;
                     f.secondary = t.secondary;
+                    f.logo = logo_key(t.logo, t.primary, t.secondary);
                     f.logoConcept = t.logoConcept;
                     f.identity = t.identity;
                     f.stadium = t.stadium.name;

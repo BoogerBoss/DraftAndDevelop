@@ -291,7 +291,7 @@ bool box_from(const Json& j, SimBoxScore& b)
 
 GameSession::GameSession(const SessionOptions& opt, const DataDir& dir) : opt_(opt), dir_(dir)
 {
-    fr_ = std::make_unique<Franchise>(dir_, LeagueGenOptions{opt.config, opt.seed, opt.build});
+    fr_ = std::make_unique<Franchise>(dir_, LeagueGenOptions{opt.config, opt.seed, opt.build, opt.rules, opt.leaguePreset});
     const std::string built = opt.build.is_object() ? opt.build.value("slot", "") : ""; // #23: a built team is yours
     team_ = !opt.team.empty() ? opt.team : !built.empty() ? built : w().L.teams.front().id;
     bool known = false;
@@ -2989,11 +2989,56 @@ std::uint64_t GameSession::fingerprint() const
     return h;
 }
 
+Json GameSession::options_json(const SessionOptions& o)
+{
+    Json seen = Json::array();
+    for (const auto& h : o.hintsSeen) seen.push_back(h);
+    return {{"config", o.config}, {"seed", std::to_string(o.seed)}, {"team", o.team}, {"simGames", o.simGames}, {"fast", o.fast},
+            {"offerDays", o.offerDays}, {"build", o.build}, {"rules", o.rules}, {"leaguePreset", o.leaguePreset},
+            {"difficulty", o.difficulty}, {"name", o.name}, {"hints", o.hints}, {"hintsSeen", seen}};
+}
+
+SessionOptions GameSession::options_from(const Json& o)
+{
+    SessionOptions so;
+    so.config = o.value("config", so.config);
+    so.seed = std::stoull(o.value("seed", std::string("2027")));
+    so.team = o.value("team", "");
+    so.simGames = o.value("simGames", true);
+    so.fast = o.value("fast", true);
+    so.offerDays = o.value("offerDays", so.offerDays);
+    so.build = o.value("build", Json());
+    so.rules = o.value("rules", "");
+    so.leaguePreset = o.value("leaguePreset", "");
+    so.difficulty = o.value("difficulty", so.difficulty);
+    so.name = o.value("name", "");
+    so.hints = o.value("hints", true);
+    for (const auto& h : o.value("hintsSeen", Json::array())) so.hintsSeen.insert(h.get<std::string>());
+    return so;
+}
+
+std::string GameSession::open_hint() const
+{
+    if (!opt_.hints || team_.empty() || out_of_work()) return "";
+    std::string id;
+    switch (stop_.kind) {
+    case StopKind::GameDay:
+    case StopKind::CheckIn: id = "game_day"; break;
+    case StopKind::TradeDeadline: id = "trade_deadline"; break;
+    case StopKind::Expiring: id = "expiring"; break;
+    case StopKind::FreeAgency: id = "free_agency"; break;
+    case StopKind::Draft: id = "draft"; break;
+    case StopKind::PreseasonPlan: id = "preseason_plan"; break;
+    case StopKind::Cutdown: id = "cutdown"; break;
+    default: return "";
+    }
+    return opt_.hintsSeen.count(id) ? "" : id;
+}
+
 std::string GameSession::save(const std::string& path) const
 {
     try {
-        Json opts = {{"config", opt_.config}, {"seed", std::to_string(opt_.seed)}, {"team", opt_.team}, {"simGames", opt_.simGames},
-                     {"fast", opt_.fast}, {"offerDays", opt_.offerDays}, {"build", opt_.build}};
+        const Json opts = options_json(opt_);
         Json check = {{"day", w().today}, {"date", date_label(w().today)}, {"team", team_}, {"teamName", w().L.team(team_).fullName},
                       {"log", w().log.size()}, {"fingerprint", std::to_string(fingerprint())}};
         if (!team_.empty()) {
@@ -3174,15 +3219,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
     }
     std::unique_ptr<GameSession> s;
     try {
-        const Json& o = j.at("options");
-        SessionOptions so;
-        so.config = o.value("config", so.config);
-        so.seed = std::stoull(o.value("seed", std::string("2027")));
-        so.team = o.value("team", "");
-        so.simGames = o.value("simGames", true);
-        so.fast = o.value("fast", true);
-        so.offerDays = o.value("offerDays", so.offerDays);
-        so.build = o.value("build", Json()); // #23: a built team (older saves have none)
+        const SessionOptions so = options_from(j.at("options")); // #23 a built team, M7 the setup (older saves: none)
         s = std::make_unique<GameSession>(so, dir);
         const Json& journal = j.at("journal");
         // games played outside the engine come back exactly as played

@@ -37,7 +37,7 @@ public:
 	bool Back();                      // B / Escape: a step back (false: on the start screen's menu already)
 
 private:
-	enum class EStep { Start, League, Team };
+	enum class EStep { Start, League, Setup, Team }; // M7: Setup, the new-league setup (09-ui-flow 7b)
 	struct MenuItem
 	{
 		uint32 Icon = 0;
@@ -60,6 +60,8 @@ private:
 	TSharedRef<SWidget> BuildStart();
 	TSharedRef<SWidget> BuildLeague();
 	TSharedRef<SWidget> BuildTeam();
+	TSharedRef<SWidget> BuildSetup();
+	void SetupAct(const std::string& Action);
 
 	fmgmt::Front* Front = nullptr;
 	fmgmt::FrontView V;
@@ -76,6 +78,9 @@ private:
 	int MenuSel = 0, SaveSel = 0, LeagueSel = 0, TeamSel = 0;
 	bool bPressOnce = false; // -FootballFrontStepGo
 	std::string Note;   // the last thing that couldn't be done ("No saves yet")
+	std::string CrashNote; // M7: a crash last time, and where its report is (until a new franchise or a load)
+	fmgmt::ui::PageArgs SetupArgs; // M7: the setup's choices (they lock when the save starts)
+	float SetupScroll = 0;
 	TSharedPtr<SScrollBox> SaveScroll;
 	TSharedPtr<SWidget> SaveFocus; // the chosen save's row (scrolled into view)
 };

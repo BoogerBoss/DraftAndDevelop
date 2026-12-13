@@ -9,6 +9,8 @@
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
+#include "Misc/CoreDelegates.h"
+#include "HAL/PlatformOutputDevices.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
@@ -18,6 +20,7 @@
 #include "FootballGameDirector.h"
 #include "FootballMgmtScreens.h"
 #include "FootballMgmtShell.h"
+#include "footballmgmt/crash_report.h"
 
 AFootballFrontDirector::AFootballFrontDirector()
 {
@@ -29,6 +32,22 @@ void AFootballFrontDirector::BeginPlay()
 	Super::BeginPlay();
 	Front = std::make_unique<fmgmt::Front>();
 	Front->set_saves_dir(SavesDir(), DataDir()); // the start screen's load list, the Saves page
+	// M7: the App settings beside the saves folder (a packaged game: Documents/Football/settings.json)
+	Front->set_settings_file(std::string(TCHAR_TO_UTF8(*FPaths::Combine(FPaths::GetPath(UTF8_TO_TCHAR(SavesDir().c_str())), TEXT("settings.json")))));
+	// M7 crash reports, local only: a minidump and the log into Documents/Football/Crashes; nothing is sent
+	static bool bHooked = false;
+	if (!bHooked)
+	{
+		bHooked = true;
+		FCoreDelegates::OnHandleSystemError.AddStatic([] {
+			const std::string Docs = fmgmt::game_documents_dir();
+			const FString Log = FPlatformOutputDevices::GetAbsoluteLogFilename();
+			fmgmt::crash_write(Docs.empty() ? std::string() : Docs + "/Crashes", std::string(TCHAR_TO_UTF8(*Log)), "Football", nullptr);
+		});
+	}
+	CrashNote(); // read (and marked as said) before anything else can crash
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballCrashTest"))) // the crash-report check: a deliberate crash
+		UE_LOG(LogTemp, Fatal, TEXT("FootballCrashTest: a deliberate crash (the M7 crash-report check)"));
 	// the UI comes on the first tick: Common UI's input routing for the local player isn't ready during start-up, and a
 	// screen activated before it can't register its Back action
 
@@ -118,6 +137,15 @@ std::string AFootballFrontDirector::SavesDir()
 #endif
 	}
 	return std::string(TCHAR_TO_UTF8(*FPaths::ConvertRelativePathToFull(Dir)));
+}
+
+std::string AFootballFrontDirector::CrashNote()
+{
+	static const std::string Note = [] {
+		const std::string Docs = fmgmt::game_documents_dir();
+		return Docs.empty() ? std::string() : fmgmt::crash_pending(Docs + "/Crashes");
+	}();
+	return Note;
 }
 
 std::string AFootballFrontDirector::DataDir()

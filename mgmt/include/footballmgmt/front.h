@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "footballcall/booth.h"
+#include "footballmgmt/logo.h"
 #include "footballmgmt/screen_pages.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/sim_tracker.h"
@@ -31,6 +32,7 @@ struct FrontTeam {
     // The team pick's detail (league_choices; the snapshot's teams leave them empty)
     std::string conference;     // "East"
     std::string primary, secondary; // "#A23B2C"
+    std::string logo;           // M7: its logo (logo.h's key: front_logo draws it; set in the snapshot's teams too)
     std::string logoConcept, identity;
     std::string stadium, surface, roof; // "Lakefront Stadium", "grass", "open"
     int capacity = 0, founded = 0;
@@ -299,6 +301,8 @@ struct FrontView {
     std::string savesDir;
     std::vector<ui::SaveRow> saves;
     int loads = 0;
+    // M7 the App settings (set_settings_file; every save), as last saved
+    AppSettings app;
     // #99 out of work (the just-hired start, or fired): the openings, your interviews and offers
     bool outOfWork = false;
     std::vector<std::string> jobOpenings;        // team names
@@ -341,6 +345,10 @@ struct FrontOptions {
     // Black Monday and the owners decide (no choose_team: the job market's commands below)
     std::string start;
     std::string name = "You";
+    // M7 new-league setup (09-ui-flow 7b; ui::setup_page / setup_choice): the rules preset ("" = the league's own), the
+    // league preset ("" | classic | modern), the difficulty and first-season guidance. All but the guidance lock.
+    std::string rules, leaguePreset, difficulty = "standard";
+    bool hints = true;
 };
 
 class Front {
@@ -382,6 +390,11 @@ public:
     // busy text follows it). On the Saves page ("Home/Saves") its buttons are page commands: "save\t<name>",
     // "load\t<path>".
     void set_saves_dir(const std::string& dir, const std::string& dataDir = "");
+    // M7: the App settings' file (Documents/Football/settings.json in a packaged game): read now, written on every App
+    // command. The Settings pages ("Settings/League|Game|App") open with open_page; the App tab's buttons
+    // ("app\t<key>\t<value>") and the saves' rename and delete ("rename\t<path>\t<name>", "delete\t<path>") are page
+    // commands the front runs itself.
+    void set_settings_file(const std::string& path);
     void save(const std::string& name);
     void load_game(const std::string& path);
     void set_social_line(const std::string& line);           // open | careful | locked (before the season)

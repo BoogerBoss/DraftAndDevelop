@@ -148,6 +148,13 @@ struct SessionOptions {
     int threads = 0;                   // 0 = every core
     int offerDays = 2;                 // days a trade offer waits for you before the staff decide
     Json build = Json();               // #23: Build your own team (LeagueGenOptions::build); its slot becomes your team
+    // M7 new-league setup (09-ui-flow 7b; settings.h), locked when the save starts: the rules preset ("" = the
+    // configuration's), the league preset ("" = the configuration's format | classic | modern), the difficulty level
+    std::string rules, leaguePreset, difficulty = "standard";
+    std::string name;                  // you, as President of Football Operations ("" = unnamed)
+    // M7 the Game tab (this save, any time): first-season guidance, and the hints already seen (each shows once)
+    bool hints = true;
+    std::set<std::string> hintsSeen;
 };
 
 class GameSession {
@@ -164,6 +171,13 @@ public:
     SimEngine& engine() { return engine_; }
     const SimEngine& engine() const { return engine_; }
     const SessionOptions& options() const { return opt_; }
+    // M7 the Game tab's settings (this save, any time; kept in the save's header, not journalled: they change nothing
+    // in the league). The hint due at this stop: the first time you reach a major stop, while hints are on ("" = none).
+    void set_hints(bool on) { opt_.hints = on; }
+    void hint_seen(const std::string& id) { opt_.hintsSeen.insert(id); }
+    std::string open_hint() const;
+    static Json options_json(const SessionOptions& o);   // the header's "options"
+    static SessionOptions options_from(const Json& o);    // and back (older saves: the defaults)
 
     // --- the flow
     const Stop& stop() const { return stop_; }          // where you are now (today is the stop's day, not yet played)
