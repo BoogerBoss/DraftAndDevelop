@@ -54,6 +54,7 @@ void cap_page(const GameSession& s, Page& p)
                             cell(money(y.rollover), Tone::Muted), cell(money(y.room), y.room < 0 ? Tone::Bad : Tone::Good, true)});
     }
     p.blocks.push_back(cap);
+    p.blocks.push_back(buttons_block({{"Why? cap space", "go:Why/Cap space"}})); // M7
 
     const int sNow = cap_season(w);
     struct Row { const Player* pl; const Contract* c; Money hit; };

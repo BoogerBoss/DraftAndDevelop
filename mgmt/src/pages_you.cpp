@@ -599,6 +599,11 @@ void person(const GameSession& s, Page& p, const PageArgs& a)
     if (h.contains("flags"))
         for (const auto& f : h.at("flags")) head.text.push_back(span(scalar(w, f), Tone::Warn, true));
     p.blocks.push_back(head);
+    if (const Player* pl = w.player(id)) { // M7: the Why? panel for his overall (and his morale, for your own players)
+        std::vector<Button> why{{"Why? overall", "go:Why/Overall?id=" + id}};
+        if (pl->teamId == s.team()) why.push_back({"Why? morale", "go:Why/Morale?id=" + id});
+        p.blocks.push_back(buttons_block(why));
+    }
     if (const Player* pl = w.player(id)) { // his contract options (yours), his analytics card (any player with a team)
         std::vector<Button> hb;
         if (pl->teamId == s.team()) hb.push_back({"Contract...", "go:Transactions/Contract?player=" + id});

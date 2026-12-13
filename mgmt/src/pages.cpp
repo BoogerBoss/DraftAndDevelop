@@ -3,6 +3,7 @@
 // pages_league.cpp, pages_draft.cpp), moved from the UI prototype's screens (tools/proto) with its wording.
 
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/logo.h"
 #include "footballmgmt/screen_pages.h"
 
 #include <algorithm>
@@ -21,6 +22,13 @@ namespace fmgmt::ui {
 namespace pg {
 
 const std::string& team_name(const World& w, const std::string& id) { return w.L.team(id).fullName; }
+
+Cell team_cell(const World& w, const std::string& id, const std::string& before, Tone tone, bool bold)
+{
+    Cell c = cell(before + team_name(w, id), tone, bold);
+    c.logo = logo_key(w, id);
+    return c;
+}
 
 Cell player_cell(const World& w, const std::string& playerId, bool group, const std::string& after)
 {
@@ -79,7 +87,10 @@ std::vector<Popup> staff_popups(const GameSession& s)
 {
     std::vector<Popup> out;
     const auto open = s.staff_popups();
-    if (open.empty()) return out;
+    if (open.empty()) {
+        pg::hint_popup(s, out); // M7: first-season guidance, behind any staff pop-up
+        return out;
+    }
     const TodoItem& t = *open.front();
     Popup u;
     u.title = t.text;
@@ -96,6 +107,8 @@ std::vector<Popup> staff_popups(const GameSession& s)
     u.buttons.push_back({"Hand " + GameSession::staff_area_label(t.area) + " to your staff", pg::act({"staffpop", id, "delegate"})});
     u.buttons.push_back({"Leave it to me", pg::act({"staffpop", id, "mine"})});
     out.push_back(u);
+    pg::hint_popup(s, out);
+    if (out.size() > 1) out.front().more = u.more + 1;
     return out;
 }
 
@@ -149,7 +162,7 @@ void box_score_blocks(const GameSession& s, const std::string& gameId, Page& p)
     const std::string title = team_name(w, b->away) + " at " + team_name(w, b->home) + (b->playoff ? "  (playoffs)" : fmt("  (week %d)", b->week));
     Block q = table_block(title, {col("", 0), col("1", 56, true), col("2", 56, true), col("3", 56, true), col("4", 56, true), col("OT", 56, true), col("Final", 70, true)});
     for (int side : {1, 0}) {
-        std::vector<Cell> r{cell(team_name(w, side ? b->away : b->home))};
+        std::vector<Cell> r{team_cell(w, side ? b->away : b->home)};
         for (int k = 0; k < 5; ++k) r.push_back(cell(std::to_string(b->quarters[static_cast<std::size_t>(side)][static_cast<std::size_t>(k)])));
         r.push_back(cell(std::to_string(b->score[static_cast<std::size_t>(side)]), Tone::Accent, true));
         q.rows.push_back(r);
@@ -207,7 +220,12 @@ Page page(const GameSession& s, const std::string& section, const std::string& s
     p.screen = screen;
     const bool done = pg::week_page(s, p, args) || pg::team_page(s, p, args) || pg::moves_page(s, p, args) || pg::league_page(s, p, args) ||
                       pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args) || pg::roster_page(s, p, args) || pg::running_page(s, p, args) || pg::people_page(s, p, args) ||
-                      pg::history_page(s, p, args);
+                      pg::history_page(s, p, args) || pg::handbook_page(s, p, args) || pg::why_page(s, p, args);
+    if (!done && section == "Settings") { // M7: the App tab's values are the front's (settings_page with its file)
+        Page sp = settings_page(&s, AppSettings{}, screen, args);
+        sp.popups = ui::staff_popups(s);
+        return sp;
+    }
     if (!done) p.built = false;
     pg::staff_popups(s, p);
     return p;
@@ -229,6 +247,7 @@ std::string page_act(GameSession& s, const std::string& section, const std::stri
             if (msg.empty()) msg = f[2] == "fix" ? "Your staff made the moves" : f[2] == "delegate" ? "Handed to your staff" : "Left to you";
             return msg;
         }
+        if (pg::settings_act(s, f, msg)) return msg;
         if (pg::week_act(s, screen, f, msg) || pg::team_act(s, screen, f, msg) || pg::moves_act(s, screen, f, msg) || pg::league_act(s, screen, f, msg) ||
             pg::draft_act(s, screen, f, msg) || pg::home_act(s, screen, f, msg) || pg::you_act(s, screen, f, msg) || pg::roster_act(s, screen, f, msg) || pg::running_act(s, screen, f, msg) || pg::people_act(s, screen, f, msg))
             return msg;
@@ -251,6 +270,9 @@ bool page_built(const std::string& section, const std::string& screen)
         "Home/Practice", "Home/Training", "Home/Camp", "Home/Offseason plans", "Team/Development", "Staff/Hiring", "Staff/Duties", // M4
         "Team/Locker room", "Business/Owner", "Business/Finances", "Business/Fans", // M5
         "League/History", // M6
+        "Settings/League", "Settings/Game", "Settings/App", // M7
+        "Handbook/Key dates", "Handbook/Rulebook", "Handbook/Concepts", "Handbook/Ratings", "Handbook/Contract helper", "Handbook/Systems",
+        "Why/Overall", "Why/Cap space", "Why/Morale",
         "Home/To-do", "Home/Saves", "Home/Preseason plan", "Team/Game-day 48", "Home/Career", "Transactions/Contract", "People/Person",
     };
     return built.count(section + "/" + screen) > 0;

@@ -9,11 +9,13 @@
 // A page is a read of the session as it stands for one screen, with the screen's own settings (PageArgs: the tab,
 // the month, the package, the sort ...). Pages are what the prototype's screens show (tools/proto), the same numbers.
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
 
 #include "footballmgmt/screen_views.h"
+#include "footballmgmt/settings.h"
 
 namespace fmgmt {
 
@@ -50,6 +52,7 @@ struct Cell {
     std::string action;   // a click on the cell (a player's name, a game's score)
     bool dim = false;     // a day gone by, a row that's out
     bool mark = false;    // today, your team: the cell is lit
+    std::string logo;     // M7: a team's logo before the text (logo.h's key: "<logo>|#primary|#secondary"; "" none)
 };
 
 struct Column {
@@ -69,7 +72,10 @@ struct Chart {
 };
 
 struct Block {
-    enum class Kind { Text, Table, Buttons, Chart, Kpis };
+    // Input (M7): a one-line text box (`input` is its starting text, `text` an optional label line) and its buttons;
+    // a button whose action ends in '=' or a tab gets the typed text added ("arg:seed=" + "2031", "rename\t<path>\t" +
+    // "My save"); any other button runs as it is.
+    enum class Kind { Text, Table, Buttons, Chart, Kpis, Input };
     Kind kind = Kind::Text;
     std::string title;          // a panel's title (small caps); "" = no panel of its own, it joins the panel above
     int lane = 0;               // 0 the main column, 1 the side column (Page::side)
@@ -82,12 +88,15 @@ struct Block {
     std::vector<Button> buttons;// Buttons: a row of them (tabs, filters, actions)
     Chart chart;
     std::vector<Kpi> kpis;
+    std::string input;          // Input: the box's starting text
+    std::string logo;           // M7: a team's logo beside the panel's title (logo.h's key)
 };
 
 // The staff pop-up (Rob 2026-12-12): before your staff act for your club in an area you haven't handed them, it
 // comes up over every page until answered: what they'd do, their fix this once, hand them the area, or leave it to
 // you (a wall: Continue holds until it's settled). Its buttons run through page_act like any other.
 struct Popup {
+    std::string kind = "staff"; // "staff" | "hint" (M7 first-season guidance: never a wall, "Got it" closes it)
     std::string title;
     std::vector<Span> lines;
     std::vector<Button> buttons;
@@ -109,7 +118,8 @@ struct Page {
 
 using PageArgs = std::map<std::string, std::string>;
 
-// The staff pop-ups waiting (the first is drawn over any screen, hubs too; its buttons go through page_act).
+// The staff pop-ups waiting (the first is drawn over any screen, hubs too; its buttons go through page_act), then the
+// first-season hint due at this stop (M7; kind "hint"), which waits behind any staff pop-up.
 std::vector<Popup> staff_popups(const GameSession& s);
 
 // The page for a screen (section and screen as the prototype names them).
@@ -131,7 +141,30 @@ struct SaveRow {
 // Save and load (the prototype's save / load popup) as a page: "Save as <name>" (canSave: a team is picked), the saves
 // newest first with Load and Overwrite. Commands: "save\t<name>" and "load\t<path>" (the front runs them: loading
 // swaps the whole league).
-Page saves_page(const std::vector<SaveRow>& saves, bool canSave, const std::string& defaultName, const std::string& dir);
+// M7 (09-ui-flow 7c): each save can be renamed ("rename\t<path>\t<new name>") and deleted, after an "are you sure?"
+// (arg:confirm=<path> asks; "delete\t<path>" deletes); the front runs those too (save_rename / save_delete below).
+Page saves_page(const std::vector<SaveRow>& saves, bool canSave, const std::string& defaultName, const std::string& dir,
+                const PageArgs& args = {});
+// The file side of 7c: "" or why not. A rename keeps the folder and the extension; a name already taken is refused.
+std::string save_rename(const std::string& path, const std::string& newName);
+std::string save_delete(const std::string& path);
+
+// ---- M7 settings (09-ui-flow 7a; settings.h): League (this save, locked) · Game (this save) · App (all saves). The
+// screen is "Settings/<tab>". Game commands go through page_act ("game\thints\ton|off"); the App tab's are the
+// front's ("app\t<key>\t<value>": apply_app_setting, then save the file). s may be null (before a league exists:
+// the App tab only).
+Page settings_page(const GameSession* s, const AppSettings& app, const std::string& tab, const PageArgs& args);
+
+// ---- M7 new league setup (09-ui-flow 7b) as one page with its steps as tabs: You · League · Rules · Your experience ·
+// Delegation · Summary (your team is picked once the league is built). Every choice is a page setting ("arg:..."), so
+// the setup is its PageArgs; "setup\tstart" builds the league (the front's command). dataDir "" = the default.
+Page setup_page(const PageArgs& args, const std::string& dataDir, const std::vector<std::string>& configs);
+struct SetupChoice {
+    std::string config = "default-32", name, rules, leaguePreset, difficulty = "standard", start;
+    std::uint64_t seed = 2027;
+    bool hints = true;
+};
+SetupChoice setup_choice(const PageArgs& args, bool hintsDefault = true);
 
 } // namespace ui
 } // namespace fmgmt

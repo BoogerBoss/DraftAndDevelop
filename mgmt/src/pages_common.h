@@ -102,6 +102,8 @@ inline Block tabs(const std::string& key, const std::vector<std::string>& labels
 }
 
 const std::string& team_name(const World& w, const std::string& id);
+// M7: a team's name cell with its logo (`before` goes ahead of the name: "at ")
+Cell team_cell(const World& w, const std::string& id, const std::string& before = "", Tone tone = Tone::Plain, bool bold = false);
 // A player's name cell: rating pill, name; position chip when `group`.
 Cell player_cell(const World& w, const std::string& playerId, bool group = false, const std::string& after = "");
 // The stop on top of the screens that show it (the prototype's stop banner).
@@ -120,6 +122,10 @@ bool roster_page(const GameSession& s, Page& p, const PageArgs& a); // pages_ros
 bool running_page(const GameSession& s, Page& p, const PageArgs& a); // pages_running.cpp: M4, practice, training, staff
 bool people_page(const GameSession& s, Page& p, const PageArgs& a); // pages_people.cpp: M5, the room and the business
 bool history_page(const GameSession& s, Page& p, const PageArgs& a); // pages_history.cpp: M6, the league's history
+bool handbook_page(const GameSession& s, Page& p, const PageArgs& a); // pages_handbook.cpp: M7, the Front Office Handbook
+bool why_page(const GameSession& s, Page& p, const PageArgs& a);      // pages_why.cpp: M7, the Why? panel
+bool settings_act(GameSession& s, const std::vector<std::string>& f, std::string& msg); // pages_settings.cpp: M7
+void hint_popup(const GameSession& s, std::vector<Popup>& out);                         // M7 first-season guidance
 std::string team_bar(const GameSession& s, Page& p, const PageArgs& a); // pages_league.cpp: the < team > picker
 // Their commands: true when it was theirs (msg says what happened).
 bool week_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);

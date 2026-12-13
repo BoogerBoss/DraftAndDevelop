@@ -25,6 +25,10 @@ struct Ctx
 };
 
 TSharedRef<SWidget> Build(const fmgmt::ui::Page& P, const Ctx& C);
+// M7: a team's logo (logo.h's key), drawn by management into a texture once per size; null / an empty box when the
+// key draws nothing
+const struct FSlateBrush* LogoBrush(const std::string& Key, int Px);
+TSharedRef<SWidget> Logo(const std::string& Key, float Px);
 // The staff pop-up (Rob 2026-12-12), drawn over the whole screen: what the staff would do and the three answers.
 TSharedRef<SWidget> Popup(const fmgmt::ui::Popup& U, const Ctx& C);
 } // namespace FootballPages

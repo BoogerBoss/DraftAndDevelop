@@ -50,6 +50,7 @@ const std::vector<SFootballShell::Pill>& SFootballShell::Pills(const std::string
 		{"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {"History"}}}},
 		{"Business", {{"Overview", {"Hub"}}, {"Owner", {"Owner"}}, {"Finances", {"Finances"}}, {"Fans and facilities", {"Fans"}}}},
 		{"People", {}}, // a person's page (opened from a name): no tabs of its own
+		{"Settings", {}}, {"Handbook", {}}, {"Why", {}}, // M7: their pages carry their own tabs
 	};
 	for (const auto& [Sec, P] : All)
 		if (Sec == Section) return P;
@@ -452,6 +453,21 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 				]
 		];
 
+	// M7: Settings and the Front Office Handbook
+	auto TopIcon = [this](uint32 Glyph, const char* Tip, const std::string& Sec, const std::string& Scr) {
+		return SNew(SBox).WidthOverride(44).HeightOverride(36)
+			[
+				SNew(SButton).ButtonStyle(RowButton()).HAlign(HAlign_Center).VAlign(VAlign_Center).Cursor(EMouseCursor::Hand)
+					.ToolTipText(FText::FromString(UTF8_TO_TCHAR(Tip)))
+					.OnClicked_Lambda([this, Sec, Scr]() { Go(Sec, Scr); return FReply::Handled(); })
+					[
+						Icon(Glyph, 17, Here.Section == Sec ? Accent : Muted)
+					]
+			];
+	};
+	TSharedRef<SWidget> SettingsIcon = TopIcon(Fa::Gear, "Settings", "Settings", "League");
+	TSharedRef<SWidget> HandbookIcon = TopIcon(Fa::BookOpen, "Front Office Handbook", "Handbook", "Key dates");
+
 	TSharedRef<SOverlay> Bell = SNew(SOverlay)
 		+ SOverlay::Slot()
 		[
@@ -504,10 +520,11 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 				[
 					SNew(SBox).WidthOverride(40).HeightOverride(40)
 					[
-						SNew(SBorder).BorderImage(Rounded(Hex(S.primary), 8)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+						FootballPages::LogoBrush(S.logo, 80) ? FootballPages::Logo(S.logo, 40) // M7: the club's logo
+						: StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(Rounded(Hex(S.primary), 8)).HAlign(HAlign_Center).VAlign(VAlign_Center)
 						[
 							Label(S.teamId, 15, EWeight::Bold, FLinearColor::White)
-						]
+						])
 					]
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12, 0, 28, 0)
@@ -518,6 +535,8 @@ TSharedRef<SWidget> SFootballShell::BuildTopBar()
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Fill)[Secs]
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12, 0)[When]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SettingsIcon]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[HandbookIcon]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SaveLoad]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Bell]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Go_]

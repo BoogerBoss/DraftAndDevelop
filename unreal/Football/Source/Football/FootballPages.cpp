@@ -1,6 +1,9 @@
 #include "FootballPages.h"
 
+#include "Engine/Texture2D.h"
 #include "Rendering/DrawElements.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -12,7 +15,9 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
+#include "FootballFrontDirector.h"
 #include "FootballUIStyle.h"
+#include "footballmgmt/logo.h"
 
 using namespace FootballUI;
 namespace ui = fmgmt::ui;
@@ -82,9 +87,10 @@ TSharedRef<SWidget> Lines(const std::vector<ui::Span>& L, float Px = 15)
 
 // ---------------------------------------------------------------- tables
 
-TSharedRef<SWidget> CellWidget(const ui::Cell& Cl, const FootballPages::Ctx& C, bool bGrid)
+TSharedRef<SWidget> CellWidget(const ui::Cell& Cl, const FootballPages::Ctx& C, bool bGrid, float LogoPx = 22)
 {
 	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	if (!Cl.logo.empty()) Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[FootballPages::Logo(Cl.logo, LogoPx)]; // M7
 	if (!Cl.group.empty()) Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[GroupChip(Cl.group)];
 	if (Cl.rating > 0) Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[RatingPill(Cl.rating)];
 	if (!Cl.lines.empty() || Cl.bar >= 0)
@@ -170,7 +176,7 @@ TSharedRef<SWidget> Table(const ui::Block& B, const FootballPages::Ctx& C)
 		for (std::size_t k = 0; k < B.cols.size() && k < Rw.size(); ++k)
 		{
 			const ui::Cell& Cl = Rw[k];
-			TSharedRef<SWidget> W = CellWidget(Cl, C, Grid);
+			TSharedRef<SWidget> W = CellWidget(Cl, C, Grid, B.rowHeight >= 36 && !Grid ? 36.f : 22.f);
 			if (Grid)
 				W = SNew(SBox).MinDesiredHeight(B.rowHeight)
 					[
@@ -271,6 +277,31 @@ TSharedRef<SWidget> BlockWidget(const ui::Block& B, const FootballPages::Ctx& C)
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Lines(B.text, 13)]
 			+ SVerticalBox::Slot().AutoHeight()[SNew(SPageChart).Chart(B.chart)];
+	case ui::Block::Kind::Input:
+	{
+		// M7: a text box; a button whose action ends in '=' or a tab gets the typed text appended
+		TSharedRef<SEditableTextBox> Box = SNew(SEditableTextBox).Text(FText::FromString(UTF8_TO_TCHAR(B.input.c_str()))).Font(Font(14, EWeight::Regular));
+		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(380).HeightOverride(32)[Box]];
+		for (const auto& Bt : B.buttons)
+		{
+			FootballPages::Ctx C2 = C;
+			if (!Bt.action.empty() && (Bt.action.back() == '=' || Bt.action.back() == '\t'))
+			{
+				const std::string A = Bt.action;
+				const TWeakPtr<SEditableTextBox> Weak = Box;
+				auto Act = C.Act;
+				C2.Act = [Act, Weak, A](const std::string&) {
+					std::string Typed;
+					if (const TSharedPtr<SEditableTextBox> P = Weak.Pin()) Typed = TCHAR_TO_UTF8(*P->GetText().ToString());
+					if (Act) Act(A + Typed);
+				};
+			}
+			Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)[PageButton(Bt, C2)];
+		}
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, B.text.empty() ? 0 : 6)[Lines(B.text, 13)]
+			+ SVerticalBox::Slot().AutoHeight()[Row];
+	}
 	case ui::Block::Kind::Kpis:
 	{
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
@@ -321,8 +352,10 @@ TSharedRef<SWidget> Lane(const ui::Page& P, int LaneId, const FootballPages::Ctx
 TSharedRef<SWidget> FootballPages::Popup(const fmgmt::ui::Popup& U, const Ctx& C)
 {
 	const FLinearColor EdgeTone = U.wall ? Bad : Accent;
+	const std::string Head = U.kind == "hint" ? "First-season guidance" // M7: a hint, never a wall
+		: U.wall ? "Your staff would act  \xc2\xb7  Continue holds until it's settled" : "Your staff would act";
 	TSharedRef<SVerticalBox> Card = SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Label(U.wall ? "Your staff would act  ·  Continue holds until it's settled" : "Your staff would act", 12, EWeight::Semi, EdgeTone)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Label(Head, 12, EWeight::Semi, EdgeTone)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[Label(U.title, 18, EWeight::Semi, Text, true)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 14)[Lines(U.lines, 14)]
 		+ SVerticalBox::Slot().AutoHeight()[ButtonRow(U.buttons, C)];
@@ -334,6 +367,40 @@ TSharedRef<SWidget> FootballPages::Popup(const fmgmt::ui::Popup& U, const Ctx& C
 				SNew(SBorder).BorderImage(Rounded(Tile, 8, EdgeTone, 2)).Padding(FMargin(24, 20))[Card]
 			]
 		];
+}
+
+const FSlateBrush* FootballPages::LogoBrush(const std::string& Key, int Px)
+{
+	// one texture per logo and size, kept for the run (rooted: a few dozen small squares)
+	static TMap<FString, TSharedPtr<FSlateBrush>> Cache;
+	if (Key.empty() || Px <= 0) return nullptr;
+	const FString K = UTF8_TO_TCHAR((Key + "@" + std::to_string(Px)).c_str());
+	if (const TSharedPtr<FSlateBrush>* Found = Cache.Find(K)) return Found->Get();
+	TSharedPtr<FSlateBrush> Brush;
+	const fmgmt::LogoImage Img = fmgmt::logo_image(AFootballFrontDirector::DataDir(), Key, Px);
+	if (!Img.rgba.empty())
+		if (UTexture2D* Tex = UTexture2D::CreateTransient(Img.size, Img.size, PF_R8G8B8A8))
+		{
+			Tex->SRGB = true;
+			Tex->Filter = TF_Bilinear;
+			void* Mip = Tex->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+			FMemory::Memcpy(Mip, Img.rgba.data(), Img.rgba.size());
+			Tex->GetPlatformData()->Mips[0].BulkData.Unlock();
+			Tex->UpdateResource();
+			Tex->AddToRoot();
+			Brush = MakeShared<FSlateBrush>();
+			Brush->SetResourceObject(Tex);
+			Brush->ImageSize = FVector2D(Px, Px);
+			Brush->DrawAs = ESlateBrushDrawType::Image;
+		}
+	Cache.Add(K, Brush);
+	return Brush.Get();
+}
+
+TSharedRef<SWidget> FootballPages::Logo(const std::string& Key, float Px)
+{
+	const FSlateBrush* B = LogoBrush(Key, FMath::RoundToInt(Px * 2)); // twice the size: a sharp edge when scaled down
+	return SNew(SBox).WidthOverride(Px).HeightOverride(Px)[B ? StaticCastSharedRef<SWidget>(SNew(SImage).Image(B)) : StaticCastSharedRef<SWidget>(SNew(SSpacer))];
 }
 
 TSharedRef<SWidget> FootballPages::Build(const fmgmt::ui::Page& P, const Ctx& C)
