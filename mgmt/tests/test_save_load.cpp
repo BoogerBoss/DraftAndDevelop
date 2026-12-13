@@ -510,6 +510,13 @@ TEST_CASE("free-agent bidding: a stop the day after opening day, your offer agai
     for (const auto& p : s.w().st.players) open0 += p.status == Status::FreeAgent && p.overall >= 70;
     CHECK(open0 > 0);
     s.advance();
+    // M8: the market's opening asks first (the staff pop-up, free agency not handed over): left to you, then the bidding day
+    for (const TodoItem* t : s.staff_popups())
+        if (t->area == "free_agency") {
+            s.staff_answer(t->id, "mine");
+            s.advance();
+            break;
+        }
     REQUIRE(s.fa_bidding_day() == 1);
     CHECK(s.stop().kind == StopKind::FreeAgency);
     // the best free agent you can afford at 130% of his ask, and a second one you bid on and withdraw

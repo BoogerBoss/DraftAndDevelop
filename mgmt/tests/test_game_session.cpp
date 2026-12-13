@@ -82,7 +82,7 @@ TEST_CASE("game session: a league year stops at every default and hard stop, and
     for (StopKind k : {StopKind::FreeAgency, StopKind::Draft, StopKind::Cutdown, StopKind::GameDay, StopKind::MondayRecap, StopKind::TradeDeadline, StopKind::Playoffs})
         CHECK_MESSAGE(kinds.count(k), "never stopped at " << std::string(to_string(k)));
     // a regular season is 3 stops a week or so, not one a day
-    CHECK(stops < 3 * static_cast<int>(w.year.weekGames.size()) + 16); // (+1: week 1's practice ask, six days before the opener)
+    CHECK(stops < 3 * static_cast<int>(w.year.weekGames.size()) + 17); // (+1: week 1's practice ask, six days before the opener; +1 M8: the negotiating window's free agency pop-up)
     CHECK(s.w().history.size() >= 1);
 }
 
