@@ -384,7 +384,7 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 				// coach takes the chart (he fills them) and the game starts
 				auto Go = N.Go;
 				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Fill the depth chart  >", true, bFree, [Go] { if (Go) Go("Team", "Depth chart"); })];
-				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Head coach fills it, play  >", false, bFree, [Fr] { Fr->play_game(true); })];
+				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Head coach covers it this game, play  >", false, bFree, [Fr] { Fr->play_game(true); })];
 			}
 			else if (b3D)
 				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];

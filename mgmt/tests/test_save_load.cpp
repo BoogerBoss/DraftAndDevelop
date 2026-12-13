@@ -73,7 +73,11 @@ TEST_CASE("save and load: a league comes back exactly as it was saved [slow]")
             if (t.open) s.todo_accept(t.id);
     }
     // a Continue stopped part-way (the window's Stop): it ends on the day it was stopped, and so does its replay
-    for (int i = 0; i < 20 && s.next_stop().day - s.w().today < 3; ++i) s.advance(); // a stretch of days to stop inside
+    for (int i = 0; i < 20 && s.next_stop().day - s.w().today < 3; ++i) { // a stretch of days to stop inside
+        s.advance();
+        for (const auto& t : std::vector<TodoItem>(s.todos()))
+            if (t.open) s.todo_accept(t.id);
+    }
     const int stopAt = s.next_stop().day - 1;
     REQUIRE(stopAt > s.w().today);
     s.w().dailyHooks.push_back({"test-stop", [&s, stopAt](World& w) {

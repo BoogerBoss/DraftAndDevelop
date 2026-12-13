@@ -73,6 +73,7 @@ const char* to_string(StopKind k)
     case StopKind::CheckIn: return "Game-day check-in";
     case StopKind::Career: return "Your career";
     case StopKind::JobMarket: return "Job market";
+    case StopKind::StaffMove: return "Your staff would act";
     }
     return "?";
 }
@@ -317,7 +318,12 @@ void GameSession::wire()
     w().faOfferHold = [this](const World&, const std::string& team, const std::string& id) { return team == team_ && in_seat() && (fa_held(id) || !delegated_.count("free_agency")); }; // Rob 2026-12-12: your staff bid for you only when free agency is delegated
     w().coverGate = [this](World&, const CoverMove& m) { return cover_gate(m); };
     // M3 (Rob 2026-12-12): every roster move yours unless you hand the area to your staff
-    w().rosterHold = [this](const World&, const std::string& team, const std::string& area) { return team == team_ && in_seat() && !delegated_.count("roster_" + area); }; // "cover": roster_cover (delegate_cover)
+    w().rosterHold = [this](const World&, const std::string& team, const std::string& area) {
+        return team == team_ && in_seat() && !delegated_.count("roster_" + area) && !oneTime_.count(area); // "cover": roster_cover (delegate_cover); a one-time fix lets it through
+    };
+    w().staffAsk = [this](const World&, const std::string& team, const std::string& area, const std::string& line) {
+        if (team == team_ && in_seat()) staff_ask(area, line);
+    };
     w().disciplineGate = [this](World&, const DisciplineCase& c) { return discipline_gate(c); };
 }
 
@@ -335,6 +341,7 @@ GameSession::~GameSession()
         w().planHook = nullptr;
         w().faOfferHold = nullptr;
         w().rosterHold = nullptr;
+        w().staffAsk = nullptr;
         w().coverGate = nullptr;
         w().disciplineGate = nullptr;
     }
@@ -369,6 +376,8 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     if (has_event(W, day, "draft_day2")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, rounds 2-3 (major event)"};
     if (has_event(W, day, "draft_day3")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, the last rounds (major event)"};
     if (has_event(W, day, "cutdown")) return {StopKind::Cutdown, day, true, day_name(day) + ": cut-down to 53 (major event)"};
+    // the staff pop-up (Rob 2026-12-12): after the major events (their stop shows the day's pop-ups too)
+    if (const Stop m = staff_stop(day); m.kind != StopKind::None) return m;
     if (day == W.year.tradeDeadline) return {StopKind::TradeDeadline, day, true, day_name(day) + ": trade deadline (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front()) return {StopKind::Playoffs, day, true, day_name(day) + ": the playoffs (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front() + 1) return {StopKind::SeasonOver, day, false, day_name(day) + ": season review"};
@@ -452,7 +461,7 @@ std::vector<std::string> GameSession::next_stop_detail() const
         if (events.size() > 6) line += " +" + std::to_string(events.size() - 6);
         out.push_back(line);
     }
-    out.push_back("Your staff handle practice, injuries, waivers, contracts and roster moves on the way");
+    out.push_back("Your staff act on the way only in the areas you've handed them; anything else they'd do stops here first and asks you");
     out.push_back("Next stop: " + s.label);
     return out;
 }
@@ -544,6 +553,10 @@ Stop GameSession::run_days(int endDay)
             if (const Stop g = depth_gate(w().today); g.kind != StopKind::None) { s = g; break; } // held until the holes are filled or delegated
             if (const Stop a = actives_gate(w().today); a.kind != StopKind::None) { s = a; break; } // held until your 48 are set
         }
+        { // the staff pop-up: today's moves asked first; a wall left to you holds (a replay runs the same check, never holds)
+            const Stop m = staff_check(true);
+            if (endDay < 0 && m.kind != StopKind::None) { s = m; break; }
+        }
         staff_runs();
         fr_->advance_day();
         after_day();
@@ -561,6 +574,7 @@ Stop GameSession::run_days(int endDay)
     }
     if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today) + ": stopped"};
     prepare_game_day(); // stopped on your game day: the check-in's report is in
+    staff_check(false); // the day's pop-ups are up at the stop
     stop_ = s;
     last_sim.push_back(std::to_string(w().today - from) + " days: " + date_label(from) + " to " + date_label(w().today));
     if (opt_.simGames && engine_.gamesPlayed > gamesBefore) last_sim.push_back(std::to_string(engine_.gamesPlayed - gamesBefore) + " games played by the sim");
@@ -569,26 +583,75 @@ Stop GameSession::run_days(int endDay)
     return s;
 }
 
-Stop GameSession::fast_forward(int day)
+Stop GameSession::fast_forward(int day, bool staffDecide)
 {
-    // Every decision goes to the staff on the way
-    for (auto& o : offers_)
-        if (o.open) resolve_offer(o, o.staffAccept, "staff (fast-forward)");
-    for (auto& t : todos_)
-        if (t.open) { t.open = false; t.outcome = "handled by staff (fast-forward)"; }
+    if (staffDecide) return fast_forward_staff(day);
+    // To a day (Go to game day, Sim the game, Watch): past the ordinary stops, but never past a decision. The game-day
+    // holds (your chart's holes, your 48) and the staff pop-up (Rob 2026-12-12) stop it as they stop Continue; open
+    // to-dos stay yours (an offer or a cover call nobody answers lapses on its own day, as on Continue).
     const int from = w().today;
     stop_request = false;
+    last_sim.clear();
     const int target = day;
-    if (replaying_ && replayEnd_ >= 0) day = std::min(day, replayEnd_); // a replay of one that was stopped early
-    while (w().today < day && !cancelled() && (replaying_ || !stop_request.exchange(false))) {
+    const bool replay = replaying_ && replayEnd_ >= 0;
+    if (replay) day = std::min(day, replayEnd_); // a replay of one that stopped early
+    Stop s;
+    while (w().today < day && !cancelled()) {
+        prepare_game_day();
+        if (!replay) {
+            if (const Stop g = depth_gate(w().today); g.kind != StopKind::None) { s = g; break; }
+            if (const Stop a = actives_gate(w().today); a.kind != StopKind::None) { s = a; break; }
+        }
+        {
+            const Stop m = staff_check(true);
+            if (!replay && m.kind != StopKind::None) { s = m; break; }
+        }
+        if (!replay && stop_request.exchange(false)) break;
         staff_runs();
         fr_->advance_day();
         after_day();
         new_year_if_due();
+        if (!replay && w().today < day) {
+            if (const Stop m = staff_stop(w().today); m.kind != StopKind::None) { s = stop_on(w().today, false); break; } // a pop-up: stop (the day's own stop shows it)
+        }
+    }
+    if (s.kind == StopKind::None) s = stop_on(w().today, false);
+    if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today)};
+    prepare_game_day();
+    staff_check(false);
+    stop_ = s;
+    last_sim.push_back(std::to_string(w().today - from) + " days: " + date_label(from) + " to " + date_label(w().today) +
+                       (w().today < target ? " (stopped: " + s.label + ")" : ""));
+    journal({{"op", "fast_forward"}, {"day", target}, {"end", w().today}, {"staff", false}});
+    return s;
+}
+
+Stop GameSession::fast_forward_staff(int day)
+{
+    // Every decision goes to the staff on the way (tests, soaks, tools): offers and to-dos as the staff would answer,
+    // each staff pop-up their fix, no hold
+    auto staff_all = [this] {
         for (auto& o : offers_)
             if (o.open) resolve_offer(o, o.staffAccept, "staff (fast-forward)");
         for (auto& t : todos_)
+            if (t.open && t.kind == "staff_move") staff_fix(t, "staff (fast-forward)");
+        for (auto& t : todos_)
             if (t.open && t.kind != "trade_offer") { t.open = false; t.outcome = "handled by staff (fast-forward)"; }
+    };
+    staff_all();
+    const int from = w().today;
+    stop_request = false;
+    const int target = day;
+    if (replaying_ && replayEnd_ >= 0) day = std::min(day, replayEnd_);
+    while (w().today < day && !cancelled() && (replaying_ || !stop_request.exchange(false))) {
+        staff_check(true);
+        staff_all();
+        if (w().today >= day) break;
+        staff_runs();
+        fr_->advance_day();
+        after_day();
+        new_year_if_due();
+        staff_all();
     }
     Stop s = stop_on(w().today, false);
     if (s.kind == StopKind::None) s = {StopKind::None, w().today, false, day_name(w().today)};
@@ -608,10 +671,14 @@ void GameSession::new_year_if_due()
     if (w().today >= w().year.nextStart) begin_league_year(w(), w().year.season + 1);
 }
 
-void GameSession::note(const std::string& text) { staffLog_.push_back({w().today, text}); }
+void GameSession::note(const std::string& text)
+{
+    if (!previewing_) staffLog_.push_back({w().today, text});
+}
 
 void GameSession::add_todo(TodoItem item)
 {
+    if (previewing_) return; // a staff pop-up's preview (on a copy) says nothing to you
     item.id = nextTodo_++;
     item.created = w().today;
     if (delegated_.count(item.kind) && item.kind != "trade_offer") { // a delegated offer closes when the staff answer it (after_day)
@@ -750,7 +817,7 @@ void GameSession::after_day()
                 t.kind = "depth_holes";
                 t.decision = true;
                 t.text = "Depth chart: " + std::to_string(n) + " empty starting spot" + (n == 1 ? "" : "s") + " (first: " + holes.front().first + "/" + holes.front().second + ")";
-                t.recommendation = "the head coach takes the chart (he fills the holes and follows every move); or fill them yourself";
+                t.recommendation = "the head coach covers them on game day (the chart stays yours); or hand him the chart, or fill them yourself";
                 add_todo(t);
             }
             if (n == 0)
@@ -853,17 +920,28 @@ void GameSession::after_day()
     }
     for (auto& t : todos_) // an injury FYI closes when he's back
         if (t.open && t.kind == "injury" && !now.count(t.playerId)) { t.open = false; t.outcome = "back from injury"; }
-    // Offers that waited too long: the staff decide
+    // The staff pop-up (Rob 2026-12-12): nothing your staff decide unless you hand it to them. An offer nobody answered
+    // lapses (declined); a cover call nobody answered lapses (nothing done); a discipline card holds game day
+    // (staff_check) until it's decided.
     for (auto& o : offers_)
         if (o.open && delegated_.count("trade_offer")) resolve_offer(o, o.staffAccept, "staff (delegated)");
-        else if (o.open && today - o.day >= opt_.offerDays) resolve_offer(o, o.staffAccept, "staff (no answer in " + std::to_string(opt_.offerDays) + " days)");
-    // Roster cover calls nobody answered: the staff's (or every one, once handed to them)
+        else if (o.open && today - o.day >= opt_.offerDays) resolve_offer(o, false, "nobody (no answer in " + std::to_string(opt_.offerDays) + " days: the offer lapsed)");
     for (auto& t : todos_)
-        if (t.open && (t.kind == "cover_ir" || t.kind == "cover_sign") && (delegated_.count("roster_cover") || today >= t.expires))
-            cover_apply(t, "", delegated_.count("roster_cover") ? "staff (delegated)" : "staff (no answer by game day)");
-    // #107 discipline cards nobody answered by game day: the code
-    for (auto& t : todos_)
-        if (t.open && t.kind == "discipline" && today >= t.expires) discipline_apply(t, "code", 0, 0, 0, "", "the code (no answer by game day)");
+        if (t.open && (t.kind == "cover_ir" || t.kind == "cover_sign")) {
+            if (delegated_.count("roster_cover")) cover_apply(t, "", "staff (delegated)");
+            else if (today > t.expires) {
+                t.open = false;
+                t.outcome = "lapsed: no answer by game day, nothing done";
+            }
+        }
+    for (auto it = oneTime_.begin(); it != oneTime_.end();) // a one-time fix covers its day only
+        if (it->second < today) it = oneTime_.erase(it);
+        else ++it;
+    for (auto& t : todos_) // a staff pop-up for a move the engine would make: left to you after its week
+        if (t.open && t.kind == "staff_move" && t.key.rfind("ask:", 0) == 0 && today > t.expires) {
+            t.open = false;
+            t.outcome = "left to you (no answer in a week)";
+        }
     // #101: alerts about the people and teams you follow (public news only), as FYIs linked to his page
     follow_scan(W);
     for (; followCursor_ < W.follow.alerts.size(); ++followCursor_) {
@@ -884,6 +962,7 @@ void GameSession::after_day()
 // puts together is noted as a staff idea and not made.
 bool GameSession::gate3(World& W, const ThreeTeamDeal& d)
 {
+    if (previewing_) return false; // no trades in a pop-up's preview
     if (userTrade_ || !in_seat()) return true; // out of work: the club's interim makes its deals
     if (std::find(d.teams.begin(), d.teams.end(), team_) == d.teams.end()) return true;
     std::string with;
@@ -895,6 +974,7 @@ bool GameSession::gate3(World& W, const ThreeTeamDeal& d)
 
 bool GameSession::gate(World& W, const TradeProposal& t)
 {
+    if (previewing_) return false; // no trades in a pop-up's preview
     if (userTrade_ || !in_seat()) return true; // out of work: the club's interim makes its deals
     if (t.to != team_ && t.from != team_) return true;
     if (t.from == team_) {
@@ -1094,6 +1174,7 @@ Stop GameSession::depth_gate(int day) const
         for (const auto& t : W.season.standings.teams)
             if (t.teamId == team_ && t.seed > 0) what = "the playoffs";
     if (what.empty()) return {};
+    if (oneTime_.count("depth")) return {}; // the head coach covers them for today's game (depth_cover_once)
     const auto holes = depth_holes();
     if (holes.empty()) return {};
     std::string where;
@@ -1101,7 +1182,20 @@ Stop GameSession::depth_gate(int day) const
     if (holes.size() > 4) where += " and " + std::to_string(holes.size() - 4) + " more";
     return {StopKind::DepthChart, day, true,
             day_name(day) + ": " + what + " - your depth chart has " + std::to_string(holes.size()) +
-                " empty starting spot" + (holes.size() == 1 ? "" : "s") + " (" + where + "): fill them or hand the chart to the head coach"};
+                " empty starting spot" + (holes.size() == 1 ? "" : "s") + " (" + where + "): fill them, have the head coach cover them this game, or hand him the chart"};
+}
+
+std::string GameSession::depth_cover_once()
+{
+    journal({{"op", "depth_cover_once"}});
+    oneTime_["depth"] = w().today;
+    for (auto& t : todos_)
+        if (t.open && t.kind == "depth_holes") {
+            t.open = false;
+            t.outcome = "the head coach covers them this game (the chart stays yours)";
+        }
+    after_check_in();
+    return "";
 }
 
 // ---------------------------------------------------------------- your game-day 48 (Rob 2026-12-08)
@@ -1145,6 +1239,23 @@ void GameSession::prepare_game_day()
     if (!in_seat() || !w().teams.count(team_)) return;
     World& W = w();
     TeamFile& tf = W.teams.at(team_);
+    // the chart's holes hold game day: their to-do is up (the staff pop-up's three answers: the head coach covers them
+    // this game, hand him the chart, or fill them yourself)
+    if (depth_gate(W.today).kind != StopKind::None) {
+        bool listed = false;
+        for (const auto& t : todos_) listed = listed || (t.kind == "depth_holes" && t.open);
+        if (!listed) {
+            const auto holes = depth_holes();
+            TodoItem t;
+            t.kind = "depth_holes";
+            t.decision = true;
+            t.text = "Depth chart: " + std::to_string(holes.size()) + " empty starting spot" + (holes.size() == 1 ? "" : "s") + " on game day (first: " + holes.front().first + "/" + holes.front().second + ")";
+            t.recommendation = "the head coach covers them for this game (the chart stays yours)";
+            t.wall = true;
+            t.expires = W.today;
+            add_todo(t);
+        }
+    }
     if (delegated_.count("actives")) tf.activesOwned = false;
     if (!tf.activesOwned || !your_game_today()) return;
     game_day_morning(W); // once a day: every team's practice week, the doctor's report and the staff's elevations
@@ -1252,6 +1363,7 @@ std::string GameSession::delegate_actives(bool toHeadCoach)
 
 bool GameSession::cover_gate(const CoverMove& m)
 {
+    if (previewing_) return false;
     if (m.team != team_ || !in_seat() || delegated_.count("roster_cover")) return false; // an AI club's, or yours handed to the staff
     World& W = w();
     const Player* p = W.player(m.playerId);
@@ -1686,6 +1798,7 @@ std::string GameSession::discipline_mode() const
 
 std::string GameSession::discipline_gate(const DisciplineCase& c)
 {
+    if (previewing_) return "";
     if (c.team != team_ || !in_seat()) return ""; // an AI club's (or yours while out of work): the head coach decides
     const std::string mode = discipline_mode();
     if (mode == "apply_code") return "code";
@@ -2197,12 +2310,12 @@ std::string GameSession::todo_accept(int itemId)
     for (auto& t : todos_) {
         if (t.id != itemId) continue;
         if (!t.open) return "already closed";
+        if (t.kind == "staff_move") return staff_fix(t, "your staff did it this once"); // a pop-up: the staff's fix
         if (t.kind == "trade_offer")
             for (auto& o : offers_)
                 if (o.id == t.offerId) return resolve_offer(o, o.staffAccept, "you (staff recommendation)");
-        if (t.kind == "depth_holes") { // the staff's word: the head coach takes the chart (and fills the holes)
-            depth_delegate(w(), team_, true);
-            holesSeen_ = 0;
+        if (t.kind == "depth_holes") { // the staff's fix this once: the head coach covers the holes for today's game
+            oneTime_["depth"] = w().today;
             after_check_in();
         }
         if (t.kind == "cover_ir" || t.kind == "cover_sign") return cover_apply(t, "", "you (staff recommendation)");
@@ -3052,7 +3165,7 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             if (op == "advance") s->run_days(e.at("end").get<int>());
             else if (op == "fast_forward") {
                 s->replayEnd_ = e.at("end").get<int>();
-                s->fast_forward(e.at("day").get<int>());
+                s->fast_forward(e.at("day").get<int>(), e.value("staff", true));
                 s->replayEnd_ = -1;
             } else if (op == "choose_team") s->choose_team(e.value("team", ""));
             else if (op == "start_just_hired") s->start_just_hired(e.value("name", std::string("You")));
@@ -3102,6 +3215,8 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "set_actives") s->set_actives(e.value("ids", std::vector<std::string>{}));
             else if (op == "delegate_actives") s->delegate_actives(e.value("toHeadCoach", true));
             else if (op == "cover_answer") s->cover_answer(e.value("id", -1), e.value("choice", ""));
+            else if (op == "staff_answer") s->staff_answer(e.value("id", -1), e.value("choice", ""));
+            else if (op == "depth_cover_once") s->depth_cover_once();
             else if (op == "delegate_cover") s->delegate_cover(e.value("toStaff", true));
             else if (replay_m3_m5(*s, op, e)) {}
             else if (op == "delegate_free_agency") s->delegate_free_agency(e.value("toStaff", true));

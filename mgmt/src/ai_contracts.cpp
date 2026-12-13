@@ -266,7 +266,8 @@ int ai_dead_weight_cuts(World& w)
 
 void ai_cap_compliance(World& w)
 {
-    for (const auto& t : w.L.teams) ai_make_cap_room(w, t.id, 0);
+    for (const auto& t : w.L.teams)
+        if (!staff_hold(w, t.id, "cap")) ai_make_cap_room(w, t.id, 0); // yours: the staff pop-up holds Continue while you're over
 }
 
 void ai_tags(World& w)
@@ -321,12 +322,17 @@ void ai_tags(World& w)
     }
 }
 
-void ai_fifth_year_options(World& w)
+void ai_fifth_year_options(World& w, const std::string& only)
 {
     const int s = cap_season(w);
     for (auto& [id, c] : w.contracts) {
         if (!c.fifthYearOption || c.optionDecided || s - c.first_season() != 3) continue;
-        if (staff_hold(w, c.teamId, "contracts")) w.log_tx(c.teamId, "staff_decided", id, "fifth-year option: no answer by the deadline, your staff decided");
+        if (!only.empty() && c.teamId != only) continue;
+        if (staff_hold(w, c.teamId, "contracts")) { // the staff pop-up (Rob 2026-12-12): left to you, an option not exercised lapses
+            exercise_fifth_year_option(w, c.teamId, id, false);
+            w.log_tx(c.teamId, "option_lapsed", id, "fifth-year option not exercised by the deadline: it lapsed");
+            continue;
+        }
         const Player* p = w.player(id);
         if (!p) continue;
         const Money amt = fifth_year_option_amount(w, id);

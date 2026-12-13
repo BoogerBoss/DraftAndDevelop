@@ -46,7 +46,7 @@ namespace fmgmt {
 // your chart has a hole (fill it or hand the chart to the head coach)
 // CheckIn (Rob 2026-12-08): your regular-season game day's morning: the doctor's report is in, set your 48 (held until set
 // or handed to the head coach)
-enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket, SeasonReview };
+enum class StopKind { None, Start, MondayRecap, Saturday, GameDay, FreeAgency, Draft, Cutdown, TradeDeadline, Playoffs, SeasonOver, Expiring, PreseasonPlan, DepthChart, CheckIn, Career, JobMarket, SeasonReview, StaffMove };
 const char* to_string(StopKind k);
 
 struct Stop {
@@ -74,6 +74,11 @@ struct TodoItem {
     std::string outcome;         // what happened to it
     std::string key;             // roster cover: the move it holds (ir:<player>:<injury day> | sign:<group>)
     std::vector<std::string> options; // roster cover (cover_sign): the choices, the staff's pick first
+    // The staff pop-up (kind "staff_move"; Rob 2026-12-12): the area it asks about (delegate_roster's areas and the
+    // rest), and whether "leave it to me" holds Continue until it's fixed (the game can't go on without it).
+    // `options` holds what the staff would do, one move a line.
+    std::string area;
+    bool wall = false;
 };
 
 struct TradeOffer {
@@ -161,7 +166,10 @@ public:
     std::string next_stop_line() const;                 // "Next stop: Sun Sep 12, game day vs Chicago · 6 days"
     std::vector<std::string> next_stop_detail() const;  // what will be simmed on the way
     Stop advance();                                     // Continue: sims to the next stop
-    Stop fast_forward(int day);                         // sims straight to `day` (or the first stop on / after it); staff decide everything
+    // Sims straight to `day`. staffDecide (tests, soaks and tools): the staff decide everything on the way, every pop-up
+    // their fix. Not (the game's Go to game day / Sim / Watch; Rob 2026-12-12): it stops at the game-day holds and at
+    // every staff pop-up, and leaves the to-dos yours.
+    Stop fast_forward(int day, bool staffDecide = true);
     // The stop a day would be (lookahead: a Saturday counts only if a decision is open now). None if no stop.
     Stop stop_on(int day, bool lookahead) const;
     Stop depth_gate(int day) const; // any game day of yours while your chart has holes (Rob 2026-12-07, every game day 2026-12-08)
@@ -233,6 +241,9 @@ public:
     std::string set_depth_at(const std::string& package, const std::string& slot, int rank, const std::string& playerId);
     std::string blank_depth(const std::string& package, const std::string& slot, int rank);
     std::string delegate_depth(bool toHeadCoach);
+    // The staff pop-up's one-time fix for the chart's holes (Rob 2026-12-12): the head coach covers them for today's
+    // game only (as every game day does from your order); the chart stays yours, holes and all. Journalled.
+    std::string depth_cover_once();
     std::vector<std::pair<std::string, std::string>> depth_holes() const;
     // Your game-day 48 (Rob 2026-12-08): on a regular-season game day the morning runs first (every team's practice
     // week, the doctor's report, the staff's elevations) and Continue holds at the check-in (StopKind::CheckIn) until
@@ -260,6 +271,14 @@ public:
     // Areas (World::rosterHold): contracts (tags, extensions, front-loads, dead-weight cuts, options), tags (the public
     // player tags), waivers, practice_squad, udfa.
     std::string delegate_roster(const std::string& area, bool toStaff);
+    // --- the staff pop-up (Rob 2026-12-12; Calendar and Weekly Flow Bible, Rules: the staff pop-up). Before your staff
+    // do anything for your club in an area you haven't delegated, a pop-up (an open "staff_move" to-do) says what they
+    // would do. Answers: "fix" (they do it this once, now), "delegate" (the area is theirs from now on, this one
+    // first) or "mine" (leave it to me: nothing is done; a wall holds Continue until it's fixed). Continue past an
+    // unanswered pop-up that isn't a wall leaves it to you. Journalled.
+    std::string staff_answer(int todoId, const std::string& choice);
+    std::vector<const TodoItem*> staff_popups() const; // the open pop-ups, oldest first
+    static std::string staff_area_label(const std::string& area); // "the cut-down to 53", for the delegate button
     bool roster_delegated(const std::string& area) const { return delegated_.count("roster_" + area) > 0; }
     std::string claim_waiver(const std::string& playerId, bool claim = true); // a claim, decided by the waiver order
     std::string ps_sign(const std::string& playerId);              // a free agent to your practice squad
@@ -553,6 +572,22 @@ private:
     void add_todo(TodoItem item);
     std::string resolve_offer(TradeOffer& o, bool accept, const std::string& who);
     void note(const std::string& text);
+    // the staff pop-up (staff_moves.cpp)
+    struct StaffDeadline {
+        std::string area, title;
+        bool wall = false;
+        std::function<void(World&)> run;           // the staff's move for your club (on a copy: the preview; for real: the fix)
+        std::function<bool(const World&)> still;   // a wall: still needed (Continue holds while true)
+    };
+    std::vector<StaffDeadline> deadlines_on(int day) const; // the staff moves due on `day` for your club
+    std::vector<std::string> staff_preview(const std::string& area, const std::function<void(World&)>& run);
+    Stop staff_stop(int day) const;      // stop_on's part: a pop-up due that day, or a wall still held
+    Stop staff_check(bool continuing);   // raise today's pop-ups; Continue past the open ones (walls hold)
+    void staff_ask(const std::string& area, const std::string& line); // World::staffAsk: a held move the engine would make
+    std::string staff_fix(TodoItem& t, const std::string& who);
+    Stop fast_forward_staff(int day);
+    std::map<std::string, int> oneTime_; // area -> the day its one-time staff fix covers (the engine's held moves go through)
+    bool previewing_ = false;            // a pop-up's preview runs on a copy (the session's hooks do nothing)
 
     SessionOptions opt_;
     DataDir dir_;

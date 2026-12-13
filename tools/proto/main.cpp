@@ -1368,6 +1368,18 @@ void App::page_screen(const std::string& sec, const std::string& scr)
         for (const auto& sp : p.bannerText) page_span(sp);
         ImGui::Separator();
     }
+    if (!p.popups.empty()) { // the staff pop-up (Rob 2026-12-12): first on the page until answered
+        const fmgmt::ui::Popup& u = p.popups.front();
+        page_span({u.wall ? "Your staff would act (Continue holds until it's settled)" : "Your staff would act", u.wall ? Tone::Bad : Tone::Accent, true});
+        page_span({u.title, Tone::Plain, true});
+        for (const auto& sp : u.lines) page_span(sp);
+        for (std::size_t k = 0; k < u.buttons.size(); ++k) {
+            if (k) ImGui::SameLine();
+            button(u.buttons[k], 9000 + static_cast<int>(k));
+        }
+        if (u.more > 0) page_span({std::to_string(u.more) + " more waiting after this one", Tone::Muted});
+        ImGui::Separator();
+    }
     auto draw_block = [&](const Block& b, int bi) {
         ImGui::PushID(bi);
         if (!b.title.empty()) {
@@ -7408,8 +7420,8 @@ void App::home_week()
         const bool gameDay = g.gameDay; // on the day: one button, the game itself
         if (gameDay) ImGui::SetCursorPos(ImVec2(wM * 0.5f - bw * 0.5f, by));
         if (gameDay) {
-            if (ImGui::Button("Play the game  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1); });
-        } else if (ImGui::Button("Go to game day  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("To game day", [this, day = g.day] { s->fast_forward(day); });
+            if (ImGui::Button("Play the game  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1, false); });
+        } else if (ImGui::Button("Go to game day  " ICON_FA_PLAY, ImVec2(bw, bh))) start_job("To game day", [this, day = g.day] { s->fast_forward(day, false); });
         pop_font();
         ImGui::PopStyleColor(4);
         if (gameDay) ImGui::PopStyleVar();
@@ -7419,7 +7431,7 @@ void App::home_week()
             ImGui::PushStyleColor(ImGuiCol_Border, look::edge);
             ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1);
             push_font(look::semi, 17);
-            if (ImGui::Button("Sim the game  " ICON_FA_FORWARD, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1); });
+            if (ImGui::Button("Sim the game  " ICON_FA_FORWARD, ImVec2(bw, bh))) start_job("Simming the game", [this, day = g.day] { s->fast_forward(day + 1, false); });
             pop_font();
             ImGui::PopStyleVar(2);
             ImGui::PopStyleColor(2);

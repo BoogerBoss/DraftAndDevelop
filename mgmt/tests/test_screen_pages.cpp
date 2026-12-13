@@ -382,7 +382,8 @@ TEST_CASE("screen pages: the League screens build, every tab, and their tables a
         check_tables(p);
         each_action(p, [&](const std::string& a) {
             if (a.empty() || a.rfind("go:", 0) == 0 || a.rfind("arg:", 0) == 0) return;
-            CHECK(a.substr(0, a.find('\t')) == "draft");
+            const std::string verb = a.substr(0, a.find('\t'));
+            CHECK((verb == "draft" || verb == "news")); // the draft board; the News filters (M3)
         });
     }
 }
@@ -504,7 +505,7 @@ TEST_CASE("pages: the to-do list (the bell) shows the open items; Accept and Del
     if (s.open_todos() == 0) return;
     std::string accept;
     for (const auto& x : t->rows.front()[3].buttons)
-        if (x.label == "Accept" || x.label == "OK") accept = x.action;
+        if (x.label == "Accept" || x.label == "OK" || x.label == "Staff's call, once" || x.label == "Staff's fix, once") accept = x.action;
     REQUIRE(!accept.empty());
     const int before = s.open_todos();
     CHECK_FALSE(ui::page_act(s, "Home", "To-do", accept).empty());

@@ -291,6 +291,8 @@ TEST_CASE("committee18: your to-dos - the ballot when the proposals are publishe
         s.advance();
         if (s.stop().kind == StopKind::DepthChart) s.delegate_depth(true); // game day's holds: the staff's word
         if (s.stop().kind == StopKind::CheckIn) s.confirm_actives();
+        for (const auto& t : std::vector<TodoItem>(s.todos())) // a staff pop-up or a discipline card: the staff's word
+            if (t.open && (t.kind == "staff_move" || t.kind == "discipline")) s.todo_accept(t.id);
     }
     bool ballot = false;
     for (const auto& t : s.todos()) ballot = ballot || t.kind == "committee_ballot";

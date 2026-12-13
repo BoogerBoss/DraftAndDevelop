@@ -427,9 +427,10 @@ void execute_pick(World& w, DraftPick& pk, const std::string& playerId, const st
     f.draftRound = pk.round;
     f.draftPick = pk.number;
     // room on the 90 if needed
-    if (w.count(pk.owner, Status::Roster) >= w.rules.roster.offseasonRosterSize)
+    // (yours: the staff pop-up makes room before the draft day, or you do)
+    if (w.count(pk.owner, Status::Roster) >= w.rules.roster.offseasonRosterSize && !staff_hold(w, pk.owner, "room"))
         if (Player* c = cut_candidate(w, pk.owner, p->group)) release_player(w, pk.owner, c->id, "room for a draft pick");
-    if (!sign_player(w, pk.owner, playerId, Status::Roster, "draft").empty()) {
+    if (!sign_player(w, pk.owner, playerId, Status::Roster, "draft").empty() && !staff_hold(w, pk.owner, "cap")) {
         // no cap room for the rookie deal: make some and try again
         const auto [total, bonus] = rookie_scale(w, rookie_scale_pick(w, pk.number), w.year.season);
         ai_make_cap_room(w, pk.owner, total / 4 + bonus);
@@ -588,6 +589,7 @@ void run_draft_rounds(World& w, int firstRound, int lastRound)
     for (DraftPick* pk : order) {
         if (pk->round < firstRound || pk->round > lastRound || !pk->usedOn.empty()) continue;
         if (w.draftStop && w.draftStop(w, *pk)) break; // ui-prototype: the live draft stops here
+        if (staff_hold(w, pk->owner, "draft")) break;  // the staff pop-up (Rob 2026-12-12): your pick is yours; the draft waits on it
         try_trade_up(w, *pk, order, gone);
         try_trade_up(w, *pk, order, gone, true); // MG24M: or the owner trades down
         // the owner's choice: best AI score among the available prospects on his board

@@ -66,13 +66,20 @@ void todo_list(const GameSession& s, Page& p, const PageArgs& a)
                 }
                 acts.buttons.push_back({"No move", act({"cover", "answer", id, "none"})});
                 acts.buttons.push_back({"Delegate", act({"cover", "delegate", "1"})});
+            } else if (x.kind == "staff_move") { // the staff pop-up (Rob 2026-12-12)
+                acts.buttons.push_back({"Staff's fix, once", act({"staffpop", id, "fix"}), false, true, true});
+                acts.buttons.push_back({"Hand to staff", act({"staffpop", id, "delegate"})});
+                acts.buttons.push_back({"Leave it to me", act({"staffpop", id, "mine"})});
+            } else if (x.decision) { // the same three choices as the staff pop-up
+                acts.buttons.push_back({"Staff's call, once", act({"todo", "accept", id})});
+                acts.buttons.push_back({"Hand to staff", act({"todo", "delegate", id})});
             } else {
-                acts.buttons.push_back({x.decision ? "Accept" : "OK", act({"todo", "accept", id})});
+                acts.buttons.push_back({"OK", act({"todo", "accept", id})});
                 acts.buttons.push_back({"Delegate", act({"todo", "delegate", id})});
             }
             if (const std::string go = todo_goto(x); !go.empty()) acts.buttons.push_back({"Go to", go});
         }
-        Cell status = x.open ? cell(x.expires > 0 ? "staff decide " + date_label(x.expires).substr(0, 6) : "open", Tone::Muted)
+        Cell status = x.open ? cell(x.expires > 0 ? (x.wall || x.kind == "discipline" ? "holds " : "lapses ") + date_label(x.expires).substr(0, 6) : "open", Tone::Muted)
                              : cell(x.outcome, Tone::Muted);
         if (!x.open)
             for (Cell* c : {&kind, &what, &rec, &status}) c->dim = true;

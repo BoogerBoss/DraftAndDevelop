@@ -286,6 +286,7 @@ struct FrontView {
     // The built screen on show (open_page): its page, filled for that screen only (screen_pages.h), and what the
     // last page command did (pageNote, worded for a toast; pageNoteId grows with each one).
     ui::Page page;
+    std::vector<ui::Popup> popups; // the staff pop-up (Rob 2026-12-12): drawn over any screen until answered
     std::string pageNote;
     int pageNoteId = 0;
 

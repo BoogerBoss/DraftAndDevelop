@@ -84,6 +84,17 @@ struct Block {
     std::vector<Kpi> kpis;
 };
 
+// The staff pop-up (Rob 2026-12-12): before your staff act for your club in an area you haven't handed them, it
+// comes up over every page until answered: what they'd do, their fix this once, hand them the area, or leave it to
+// you (a wall: Continue holds until it's settled). Its buttons run through page_act like any other.
+struct Popup {
+    std::string title;
+    std::vector<Span> lines;
+    std::vector<Button> buttons;
+    bool wall = false;
+    int more = 0;               // other pop-ups waiting behind this one
+};
+
 struct Page {
     std::string section, screen;
     std::string banner;         // the stop's line on top ("Sun Oct 10: game day vs New York")
@@ -93,9 +104,13 @@ struct Page {
     float side = 0;             // the side column's share of the width (0: one column)
     std::vector<Button> face;   // the controller's face buttons on this page: X then Y (label + action)
     bool built = true;          // false: the screen isn't one of the pages yet
+    std::vector<Popup> popups;  // the staff pop-up (the first one is drawn; the rest wait)
 };
 
 using PageArgs = std::map<std::string, std::string>;
+
+// The staff pop-ups waiting (the first is drawn over any screen, hubs too; its buttons go through page_act).
+std::vector<Popup> staff_popups(const GameSession& s);
 
 // The page for a screen (section and screen as the prototype names them).
 Page page(const GameSession& s, const std::string& section, const std::string& screen, const PageArgs& args);

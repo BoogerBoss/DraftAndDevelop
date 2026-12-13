@@ -100,7 +100,7 @@ TEST_CASE("M4: a season with practice and staff set by you; the player's page sa
         for (const auto& t : std::vector<TodoItem>(s.todos())) {
             if (!t.open) continue;
             if (t.kind == "trade_offer") s.reject_offer(t.offerId);
-            else if (t.kind == "actives") s.todo_accept(t.id);
+            else if (t.kind == "actives" || t.kind == "staff_move" || t.kind == "discipline") s.todo_accept(t.id); // the 48, a pop-up, a card
         }
         const Stop st = s.advance();
         if (st.kind == StopKind::DepthChart) s.delegate_depth(true);

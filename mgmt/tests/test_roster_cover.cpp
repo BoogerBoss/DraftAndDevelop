@@ -214,14 +214,14 @@ TEST_CASE("roster cover, your team: IR calls wait for you - keep, accept, no ans
     REQUIRE(ignoredTodo > 0);
     // kept: not asked again for the same injury, and still on the 53 while hurt
     int askedAgain = 0;
-    // no answer: the staff place him by his game day
+    // no answer: the call lapses by his game day, nothing done (the staff act only when handed it; Rob 2026-12-12)
     for (int i = 0; i < 20; ++i) {
         const TodoItem* t = nullptr;
         for (const auto& x : s.todos())
             if (x.id == ignoredTodo) t = &x;
         REQUIRE(t);
         if (!t->open) {
-            CHECK(t->outcome.rfind("staff (no answer by game day)", 0) == 0);
+            CHECK(t->outcome.rfind("lapsed: no answer by game day", 0) == 0);
             break;
         }
         s.advance();

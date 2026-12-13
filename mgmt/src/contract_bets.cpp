@@ -249,7 +249,7 @@ std::string decide_team_option(World& w, const std::string& id, bool yes)
     return "";
 }
 
-void team_options(World& w)
+void team_options(World& w, const std::string& only)
 {
     const int s = cap_season(w);
     const double margin = ST(w).at("options").value("exerciseMargin", 3.0);
@@ -258,7 +258,12 @@ void team_options(World& w)
         const Player* p = w.player(id);
         ContractYear* y = c.year(s + 1);
         if (!p || !y) continue;
-        if (staff_hold(w, c.teamId, "contracts")) w.log_tx(c.teamId, "staff_decided", id, "team option: no answer by the deadline, your staff decided");
+        if (!only.empty() && c.teamId != only) continue;
+        if (staff_hold(w, c.teamId, "contracts")) { // the staff pop-up (Rob 2026-12-12): left to you, an option not exercised is declined
+            decide_team_option(w, id, false);
+            w.log_tx(c.teamId, "option_lapsed", id, "team option not exercised by the deadline: declined");
+            continue;
+        }
         decide_team_option(w, id, price_deal(w, c.teamId, *p, y->base + c.optionBonus, 1, s + 1) >= -margin);
     }
 }

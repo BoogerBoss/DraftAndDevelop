@@ -192,14 +192,25 @@ void SFootballShell::Rebuild()
 	}
 	Ticker->SetLines(V.staffLog);
 	Focusables.clear();
-	Root->SetContent(
+	TSharedRef<SWidget> Content =
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[BuildTopBar()]
 		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(2)[SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(Edge)]]
 		+ SVerticalBox::Slot().AutoHeight().Padding(24, 12, 24, 0)[BuildTabs()]
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(24, 12, 24, 12)[BuildBody()]
 		+ SVerticalBox::Slot().AutoHeight()[BuildActionBar()]
-		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(30)[Ticker.ToSharedRef()]]);
+		+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(30)[Ticker.ToSharedRef()]];
+	if (V.chosen && !V.popups.empty())
+	{
+		// the staff pop-up (Rob 2026-12-12): over everything until answered; the controller's focus is on its buttons
+		Focusables.clear();
+		FootballPages::Ctx PC;
+		PC.Act = [this](const std::string& A) { PageAct(A); };
+		PC.Focusables = &Focusables;
+		Root->SetContent(SNew(SOverlay) + SOverlay::Slot()[Content] + SOverlay::Slot()[FootballPages::Popup(V.popups.front(), PC)]);
+	}
+	else
+		Root->SetContent(Content);
 	// the controller: focus back on the button it was on (or the page's first) once the page is drawn
 	if (bWasGamepad && !Focusables.empty())
 	{

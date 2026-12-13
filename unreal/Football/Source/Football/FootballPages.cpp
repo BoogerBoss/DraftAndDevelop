@@ -318,6 +318,24 @@ TSharedRef<SWidget> Lane(const ui::Page& P, int LaneId, const FootballPages::Ctx
 }
 } // namespace
 
+TSharedRef<SWidget> FootballPages::Popup(const fmgmt::ui::Popup& U, const Ctx& C)
+{
+	const FLinearColor EdgeTone = U.wall ? Bad : Accent;
+	TSharedRef<SVerticalBox> Card = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)[Label(U.wall ? "Your staff would act  ·  Continue holds until it's settled" : "Your staff would act", 12, EWeight::Semi, EdgeTone)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[Label(U.title, 18, EWeight::Semi, Text, true)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 14)[Lines(U.lines, 14)]
+		+ SVerticalBox::Slot().AutoHeight()[ButtonRow(U.buttons, C)];
+	if (U.more > 0) Card->AddSlot().AutoHeight().Padding(0, 10, 0, 0)[Label(std::to_string(U.more) + " more waiting after this one", 12, EWeight::Regular, Muted)];
+	return SNew(SBorder).BorderImage(Solid()).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SNew(SBox).WidthOverride(760)
+			[
+				SNew(SBorder).BorderImage(Rounded(Tile, 8, EdgeTone, 2)).Padding(FMargin(24, 20))[Card]
+			]
+		];
+}
+
 TSharedRef<SWidget> FootballPages::Build(const fmgmt::ui::Page& P, const Ctx& C)
 {
 	TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);

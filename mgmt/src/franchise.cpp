@@ -744,6 +744,10 @@ static void install_make_room(World& W)
     W.makeRoom = [](World& w, const std::string& team, const Player& incoming) {
         Player* c = cut_candidate(w, team, incoming.group);
         if (!c || w.value(*c, team) >= w.value(incoming, team)) return false;
+        if (staff_hold(w, team, "room")) { // the staff pop-up (Rob 2026-12-12): your cuts are yours
+            staff_ask(w, team, "room", "release " + c->position + " " + c->name() + " to make room for " + incoming.position + " " + incoming.name() + " (no spot for him otherwise)");
+            return false;
+        }
         return release_player(w, team, c->id, "made room for a claim").empty();
     };
 }
@@ -1197,12 +1201,24 @@ static std::string cutdown_detail(const World& w, const std::string& team, const
     return d;
 }
 
+static void cutdown_soak(World& w);
+
 void ai_cutdown(World& w)
 {
     for (const auto& t : w.L.teams) {
-        const std::string& team = t.id;
-        // M3: your cut-down is yours; still over the limit at the deadline, your staff cut the rest (the log says so)
-        if (!staff_hold(w, team, "cutdown")) ai_cutdown_reserve(w, team); // #82: camp lists (PUP / NFI), then IR, by the doctor's read
+        // M3 / the staff pop-up (Rob 2026-12-12): your cut-down is yours; Continue holds on cut-down day until you're at
+        // 53, take your staff's cuts once, or hand them the cut-down
+        if (staff_hold(w, t.id, "cutdown")) continue;
+        ai_cutdown_team(w, t.id);
+    }
+    register_waiver_interest(w);
+    cutdown_soak(w);
+}
+
+void ai_cutdown_team(World& w, const std::string& team)
+{
+    {
+        ai_cutdown_reserve(w, team); // #82: camp lists (PUP / NFI), then IR, by the doctor's read
         std::vector<std::pair<double, std::string>> stashable; // #58 A2: cuts it hopes clear (the best few are stashed)
         for (int guard = 0; guard < 200 && w.count(team, Status::Roster) > w.rules.roster.rosterSize; ++guard) {
             Player* c = cut_candidate(w, team);
@@ -1225,8 +1241,11 @@ void ai_cutdown(World& w)
                 }
         }
     }
-    register_waiver_interest(w);
-    // #58 soak: claims at the cut-down, and how many come from the top half of the order with a need
+}
+
+// #58 soak: claims at the cut-down, and how many come from the top half of the order with a need
+static void cutdown_soak(World& w)
+{
     {
         const auto order = waiver_order(w);
         for (const auto& [id, teams] : w.waiverInterest) {
@@ -1545,7 +1564,7 @@ void ai_roster_daily(World& w)
     Rng r = w.rng("roster-ai");
     for (const auto& t : w.L.teams) {
         const std::string& team = t.id;
-        if (cap_room(w, team, cap_season(w)) < 0) ai_make_cap_room(w, team, 0); // practice-squad pay accrues weekly
+        if (cap_room(w, team, cap_season(w)) < 0 && !staff_hold(w, team, "cap")) ai_make_cap_room(w, team, 0); // practice-squad pay accrues weekly (yours: the staff pop-up)
         // #81 verify fix: room for next week's practice-squad pay and call-ups (a team at the cap went over the day of its
         // first game and stayed over all season). Restructures first; else the squad's least valuable players go.
         if (team != w.userTeam) {

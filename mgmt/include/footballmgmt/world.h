@@ -1641,6 +1641,7 @@ public:
     // "waivers", "practice_squad", "udfa", "cutdown" (the reserve lists at the cut-down; the cuts only past the limit),
     // "cover" (in-season fills of the 53 and short groups; the session's roster-cover delegation). Read through staff_hold().
     std::function<bool(const World&, const std::string& team, const std::string& area)> rosterHold;
+    std::function<void(const World&, const std::string& team, const std::string& area, const std::string& line)> staffAsk; // staff_ask()
     // M3: the human's undrafted bids (prospect id -> signing bonus), entered into the scramble for his club
     std::map<std::string, Money> userUdfaBids;
 
@@ -1690,5 +1691,8 @@ struct RosterHold {
 
 // M3: true when the human runs this area of `team`'s roster moves (his staff leave it alone)
 inline bool staff_hold(const World& w, const std::string& team, const char* area) { return w.rosterHold && w.rosterHold(w, team, area); }
+// The staff pop-up (Rob 2026-12-12): a move the staff would make for a held club, described ("sign WR J. Smith"); the
+// session raises a pop-up (fix once, delegate, or leave it to you). Call it where the move is skipped.
+inline void staff_ask(const World& w, const std::string& team, const char* area, const std::string& line) { if (w.staffAsk) w.staffAsk(w, team, area, line); }
 
 } // namespace fmgmt

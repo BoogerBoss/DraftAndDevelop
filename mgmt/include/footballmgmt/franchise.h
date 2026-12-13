@@ -39,7 +39,8 @@ void begin_league_year(World& w, int season); // accrual, development, aging, re
 void play_game_day(World& w);                 // the regular-season games of today
 void play_playoffs_if_due(World& w);
 void ai_roster_daily(World& w);               // roster AI for every team (IR, holes, poaching, protections)
-void ai_cutdown(World& w);                    // to 53 on cut-down day
+void ai_cutdown(World& w);
+void ai_cutdown_team(World& w, const std::string& team); // one club's cut-down (the staff pop-up's fix; ai_cutdown skips a held club)                    // to 53 on cut-down day
 void ai_form_practice_squads(World& w);
 int ai_position_moves(World& w);              // MG22A: staff-suggested moves (CB to S) at the new league year; returns how many
 void ai_offseason_fill(World& w);             // after the draft: undrafted free agents to the 90
@@ -56,7 +57,7 @@ int udfa_scramble(World& w, int target);
 double ps_value(const World& w, const Player& p, const std::string& team); // MG24P: well under the cap before camp -> front-load multi-year deals
 Money front_load_contract(World& w, const std::string& id, Money budget); // later base salaries into this season; returns what moved
 void ai_tags(World& w);
-void ai_fifth_year_options(World& w);
+void ai_fifth_year_options(World& w, const std::string& only = ""); // only: one club (the staff pop-up's fix)
 void award_honours(World& w);
 // Players the AI would keep at a position, best first (healthy, active roster).
 std::vector<Player*> keepers(World& w, const std::string& team, const std::string& group);

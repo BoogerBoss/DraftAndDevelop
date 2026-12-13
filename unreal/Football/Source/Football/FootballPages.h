@@ -25,4 +25,6 @@ struct Ctx
 };
 
 TSharedRef<SWidget> Build(const fmgmt::ui::Page& P, const Ctx& C);
+// The staff pop-up (Rob 2026-12-12), drawn over the whole screen: what the staff would do and the three answers.
+TSharedRef<SWidget> Popup(const fmgmt::ui::Popup& U, const Ctx& C);
 } // namespace FootballPages
