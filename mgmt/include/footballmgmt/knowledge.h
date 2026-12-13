@@ -70,6 +70,9 @@ std::string range_text(std::pair<int, int> r);
 // The text a screen shows the user: the band for his own players, shown_overall / shown_potential for others.
 std::string shown_overall_text(const World& w, const Player& p);
 std::string shown_potential_text(const World& w, const Player& p);
+// M8 (fog): his development label as `team`'s staff read him: the room is their read of his potential less their read
+// of his overall (shown_potential - shown_overall for the user's club), never the true gap. Empty team = the truth.
+std::string read_development_label(const World& w, const std::string& team, const Player& p);
 // The public's read of a player's overall (fans, the press: Rob 2026-12-12, fans and owners react to a read, never the
 // truth): the truth plus an error at the public floor's football % read by an average judge, fixed for the league year.
 // A club's owner reads through his own staff instead: believed(w, team, p).

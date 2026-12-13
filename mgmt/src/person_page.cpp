@@ -533,7 +533,7 @@ OJson job_market_tab(const World& w)
 OJson player_dev_tab(const World& w, const Player& p, const std::string& viewer)
 {
     OJson d = OJson::object();
-    if (own_player(p, viewer)) d["development"] = development_label(w.pd, w.gen.prog, p);
+    if (own_player(p, viewer)) d["development"] = read_development_label(w, viewer, p);
     const auto f = w.files.find(p.id);
     if (f != w.files.end()) {
         const PlayerFile& pf = f->second;
@@ -648,7 +648,7 @@ OJson profile_tab(const World& w, const std::string& id, const std::string& view
     OJson t = OJson::object();
     if (kind == "player") {
         const Player& p = *w.player(id);
-        t["verdict"] = own_player(p, viewer) ? development_label(w.pd, w.gen.prog, p) : std::string();
+        t["verdict"] = own_player(p, viewer) ? read_development_label(w, viewer, p) : std::string();
         t["notes"] = player_notes(w, p, viewer);
         // #184 7, 18, 21, 23, 28, 33, 37, 43, 47, 91, 94: the body and the drills (workout readings; your own exact)
         const Measurables ms = measurables(w, p, viewer);

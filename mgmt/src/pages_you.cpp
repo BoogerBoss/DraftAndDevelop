@@ -14,6 +14,7 @@
 #include "footballmgmt/dates.h"
 #include "footballmgmt/person_page.h"
 #include "footballmgmt/staff_career.h"
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/progression.h"
 #include "pages_common.h"
 #include "pages_stats.h"
@@ -679,7 +680,7 @@ void person(const GameSession& s, Page& p, const PageArgs& a)
     }
     if (pl && tab == "growth") { // M4: this season's growth by source (#30, by sign), his training, his practice
         const PlayerFile& f = w.files.at(id);
-        Block g = text_block("Growth this season", {span(development_label(w.pd, w.gen.prog, *pl), Tone::Plain, true)});
+        Block g = text_block("Growth this season", {span(read_development_label(w, w.userTeam, *pl), Tone::Plain, true)});
         static const std::map<std::string, std::string> words = {{"natural", "his natural growth (age and ceiling)"}, {"practice", "practice"}, {"games", "game snaps"},
                                                                  {"study", "film and study"}, {"recovery", "getting back from injury"}, {"age", "age"}};
         for (const auto& [k, v] : f.devSources) {

@@ -238,7 +238,7 @@ void development_page(const GameSession& s, Page& p)
             else if (v < -0.05) down += (down.empty() ? "" : ", ") + k;
         }
         const Json tr = s.training(pl->id);
-        t.rows.push_back({player_cell(w, pl->id, true), cell(shown_overall_text(w, *pl)), cell(development_label(w.pd, w.gen.prog, *pl), Tone::Muted), cell(up.empty() ? "-" : up, up.empty() ? Tone::Muted : Tone::Good),
+        t.rows.push_back({player_cell(w, pl->id, true), cell(shown_overall_text(w, *pl)), cell(read_development_label(w, w.userTeam, *pl), Tone::Muted), cell(up.empty() ? "-" : up, up.empty() ? Tone::Muted : Tone::Good),
                           cell(down.empty() ? "-" : down, down.empty() ? Tone::Muted : Tone::Warn), cell(js(tr, "line"), Tone::Muted)});
     }
     p.blocks.push_back(t);

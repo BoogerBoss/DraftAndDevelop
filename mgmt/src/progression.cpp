@@ -436,6 +436,11 @@ void age_forward(const PlayerDefs& d, const ProgSettings& s, Player& p, int toAg
 }
 std::string development_label(const PlayerDefs& d, const ProgSettings& s, const Player& p)
 {
+    return development_label(d, s, p, static_cast<int>(p.overallPotential - p.overall));
+}
+
+std::string development_label(const PlayerDefs& d, const ProgSettings& s, const Player& p, int gap)
+{
     for (double m : p.mark)
         if (m >= 0) return "Recovering from injury";
     const RoleDef& role = d.role(role_of(p));
@@ -448,7 +453,6 @@ std::string development_label(const PlayerDefs& d, const ProgSettings& s, const 
         w += wt;
     }
     if (w > 0) { peak /= w; end /= w; }
-    const int gap = p.overallPotential - p.overall;
     if (p.age < peak) return gap >= s.labels.value("roomToGrow", 4) ? "Room to grow" : "Nearing his ceiling";
     if (p.age <= end) return gap >= s.labels.value("roomToGrow", 4) ? "Room to grow" : "In his prime";
     if (p.age <= end + 2) return "Starting to decline";

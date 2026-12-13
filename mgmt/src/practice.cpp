@@ -1705,7 +1705,7 @@ Json training_tab(const World& w, const std::string& team, const Player& p)
     t["suggestion"] = {{"option", s.option}, {"role", s.role}, {"coach", s.coach}, {"reason", s.reason}};
     // the real drivers: snaps played, his age curve and ceiling (the development label, fogged as his ratings are)
     const SeasonLine* l = f.line_of(w.year.season);
-    t["drivers"] = {{"snaps", l ? round1t(l->snaps) : 0.0}, {"age", p.age}, {"development", development_label(w.pd, w.gen.prog, p)}};
+    t["drivers"] = {{"snaps", l ? round1t(l->snaps) : 0.0}, {"age", p.age}, {"development", read_development_label(w, team, p)}};
     Json off = Json::array();
     for (const auto* x : training_offered(w, p)) {
         Json r = Json::array();

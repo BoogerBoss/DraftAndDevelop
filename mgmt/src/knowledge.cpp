@@ -6,6 +6,7 @@
 
 #include "footballmgmt/draft.h"
 #include "footballmgmt/health.h"
+#include "footballmgmt/progression.h"
 #include "footballmgmt/rng.h"
 #include "footballmgmt/reports.h"
 #include "footballmgmt/spring_league.h"
@@ -330,6 +331,14 @@ std::string shown_potential_text(const World& w, const Player& p)
 {
     if (!w.userTeam.empty() && p.teamId == w.userTeam) return range_text(own_potential_range(w, w.userTeam, p));
     return std::to_string(shown_potential(w, p));
+}
+
+std::string read_development_label(const World& w, const std::string& team, const Player& p)
+{
+    if (team.empty() || w.fogOff) return development_label(w.pd, w.gen.prog, p);
+    const Belief b = believed(w, team, p);
+    const int gap = static_cast<int>(std::lround(b.potential)) - static_cast<int>(std::lround(b.overall));
+    return development_label(w.pd, w.gen.prog, p, gap);
 }
 
 double public_overall(const World& w, const Player& p)

@@ -121,7 +121,7 @@ OJson development_rows(const World& w, const std::string& team)
         double owed = 0;
         for (std::size_t i = 0; i < p->mark.size(); ++i)
             if (p->mark[i] >= 0) owed += p->mark[i] - p->ratings[i];
-        rows.push_back(OJson::array({p->id, development_label(w.pd, w.gen.prog, *p), src, p->yearsPro >= 4 ? hindsight_words(w.pd, *p) : std::string(), round1(owed)}));
+        rows.push_back(OJson::array({p->id, read_development_label(w, team, *p), src, p->yearsPro >= 4 ? hindsight_words(w.pd, *p) : std::string(), round1(owed)}));
     }
     return rows;
 }

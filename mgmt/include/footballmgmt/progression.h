@@ -117,7 +117,9 @@ void develop_season_standard(const PlayerDefs& d, const ProgSettings& s, Player&
 
 
 // Development label (section 10): Room to grow · Nearing his ceiling · In his prime · Starting to decline ·
-// Declining · Recovering from injury.
+// Declining · Recovering from injury. `gap` = potential - overall as the reader sees them; the 3-argument form reads
+// the truth (the league's view, tests). Screens use knowledge.h read_development_label (the staff's read, M8).
+std::string development_label(const PlayerDefs& d, const ProgSettings& s, const Player& p, int gap);
 std::string development_label(const PlayerDefs& d, const ProgSettings& s, const Player& p);
 
 // Hindsight words after his fourth pro season (#2 section 9): his rolls as words ("late bloomer, long prime").
