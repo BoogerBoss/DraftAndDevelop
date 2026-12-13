@@ -603,7 +603,7 @@ void cap_floor_settle(World& w, int s)
         if (cash >= floor || caps <= 0) continue;
         const Money short_ = floor - cash;
         t.business.floorPaidM[s] += static_cast<double>(short_) / 1e6; // the owner pays it, outside the budget
-        w.log_tx(team, "cash_floor", "", "short of the " + std::to_string(from) + "-" + std::to_string(s - 1) + " cash floor: the owner paid the players the $" + std::to_string(short_ / 1000) + "K shortfall");
+        w.log_tx(team, "cash_floor", "", "short of the " + std::to_string(from) + "-" + std::to_string(s - 1) + " cash floor: the owner paid the players the " + money_text(short_) + " shortfall");
         const double points = 100.0 * static_cast<double>(short_) / static_cast<double>(caps);
         const double hit = std::min(F.value("moneyMax", 12.0), F.value("moneyPerPoint", 2.0) * std::max(0.5, points));
         owner_add_area(w, team, "money", -hit, "Short of the cash floor (he paid it)");

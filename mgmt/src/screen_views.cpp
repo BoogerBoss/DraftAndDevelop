@@ -314,6 +314,12 @@ HomeWeek home_week(const GameSession& s)
         d.game = toGame == 0;
         d.kind = d.game ? (ng.home ? "vs " : "@ ") + ng.opponent : toGame > 0 && toGame <= 6 ? kind[toGame] : "Recovery";
         d.focus = toGame >= 0 && toGame <= 6 ? focus[toGame] : "film of last week";
+        // before camp (and after the season) there's no game week: say so, with the day's event if it has one
+        if (const std::string part = w.year.part(d.day); !d.game && (part == "offseason" || part == "postseason")) {
+            const auto evs = w.year.on(d.day);
+            d.kind = "Offseason";
+            d.focus = evs.empty() ? "no team practice" : evs.front()->name;
+        }
         d.tradeDeadline = d.day == w.year.tradeDeadline;
         v.practice.push_back(d);
     }

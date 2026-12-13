@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdio>
 #include <map>
 #include <string>
 #include <vector>
@@ -11,6 +12,17 @@ namespace fmgmt {
 // Contract and cap data types (Topic 3 D, B1-B8; MG18). Kept apart so world.h can hold them;
 // contracts.h has the operations. Money is whole US dollars.
 using Money = long long;
+
+// Money for text lines: "$11.40M" from a million up, "$850K" below.
+inline std::string money_text(Money m)
+{
+    const char* sign = m < 0 ? "-" : "";
+    const Money a = m < 0 ? -m : m;
+    char buf[32];
+    if (a >= 1000000) std::snprintf(buf, sizeof buf, "%s$%.2fM", sign, static_cast<double>(a) / 1e6);
+    else std::snprintf(buf, sizeof buf, "%s$%lldK", sign, a / 1000);
+    return buf;
+}
 
 enum class Guarantee { None, Injury, Full }; // Full = skill + injury + cap
 const char* to_string(Guarantee g);

@@ -2086,7 +2086,7 @@ std::string GameSession::rework(const std::string& playerId, Money raise, Money 
     r.payCut = payCut;
     const std::string e = rework_contract(w(), team_, playerId, r);
     if (e.empty())
-        note(payCut > 0 ? p->name() + " took a pay cut of " + std::to_string(payCut / 1000) + "K a year"
+        note(payCut > 0 ? p->name() + " took a pay cut of " + money_text(payCut) + " a year"
                         : "You reworked " + p->name() + "'s deal");
     return e;
 }
@@ -2098,7 +2098,7 @@ std::string GameSession::restructure_deal(const std::string& playerId, Money amo
     const Player* p = w().player(playerId);
     if (!p || p->teamId != team_) return "he isn't on your team";
     const std::string e = fmgmt::restructure(w(), team_, playerId, amount, voidYears);
-    if (e.empty()) note("You restructured " + p->name() + "'s deal: " + std::to_string(amount / 1000) + "K of base into bonus");
+    if (e.empty()) note("You restructured " + p->name() + "'s deal: " + money_text(amount) + " of base into bonus");
     return e;
 }
 
@@ -2596,7 +2596,7 @@ NegotiationResult GameSession::offer_extension(const std::string& playerId, cons
     }
     NegotiationResult r = negotiate_extension(w(), team_, playerId, o);
     if (r.accepted) {
-        note("You signed " + p->name() + ": " + std::to_string(o.years) + " years at " + std::to_string(o.apy / 1000) + "K a year");
+        note("You signed " + p->name() + ": " + std::to_string(o.years) + " years at " + money_text(o.apy) + " a year");
         build_depth_chart(w(), team_);
     }
     return r;
@@ -2643,7 +2643,7 @@ std::string GameSession::fa_offer(const std::string& playerId, const Offer& o)
     W.faOffers.push_back({team_, playerId, o.years, o.apy, W.today, false, false, o.shape, o.voidYears, o.escalator, o.role});
     scouting_fa_talk(W, team_, playerId); // talks tell you what matters to him
     faBids_[playerId] = {cap_season(W), false};
-    note("Offer to " + p->position + " " + p->name() + ": " + std::to_string(o.years) + " years at " + std::to_string(o.apy / 1000) + "K a year");
+    note("Offer to " + p->position + " " + p->name() + ": " + std::to_string(o.years) + " years at " + money_text(o.apy) + " a year");
     return "";
 }
 
@@ -2676,7 +2676,7 @@ void GameSession::fa_check_bids()
         b.done = true;
         std::string line = p->position + " " + p->name();
         auto c = W.contracts.find(id);
-        const std::string deal = c != W.contracts.end() ? ": " + std::to_string(c->second.years.size()) + " years, " + std::to_string(c->second.apy() / 1000) + "K a year" : "";
+        const std::string deal = c != W.contracts.end() ? ": " + std::to_string(c->second.years.size()) + " years, " + money_text(c->second.apy()) + " a year" : "";
         if (p->teamId == team_) line = "Signed " + line + " (your offer)" + deal;
         else line += " signed with " + W.L.team(p->teamId).fullName + deal;
         faOutcomes_.push_back(day_name(W.today - 1) + ": " + line);

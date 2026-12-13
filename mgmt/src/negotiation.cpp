@@ -632,7 +632,7 @@ void holdouts_minicamp(World& w)
         for (Money m : w.figures.fineMinicamp) fine += m;
         if (fine <= 0) continue;
         w.teams[c.teamId].cap.cash[s] -= fine;
-        w.log_tx(c.teamId, "minicamp_absence", id, "skipped mandatory minicamp: fined $" + std::to_string(fine / 1000) + "K");
+        w.log_tx(c.teamId, "minicamp_absence", id, "skipped mandatory minicamp: fined " + money_text(fine));
     }
 }
 

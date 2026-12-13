@@ -426,7 +426,7 @@ void fa_tenders(World& w, const std::string& only)
         c.kind = kind == "erfa" ? "erfa_tender" : "rfa_tender";
         c.vetBenefit = false; // AV5 fix: the tender year counts in full
         c.tenderKind = kind;
-        w.log_tx(c.teamId, "tender", id, kind + ": $" + std::to_string(yv.base / 1000) + "K");
+        w.log_tx(c.teamId, "tender", id, kind + ": " + money_text(yv.base));
     }
 }
 
@@ -446,7 +446,7 @@ void fa_negotiating_window_offers(World& w, std::vector<std::string>& pool)
             }
         if (best && bestPull >= F(w).at("verbalBar").get<double>()) {
             best->verbal = true;
-            w.log_tx(best->team, "verbal_agreement", id, "agreed terms: $" + std::to_string(best->apy / 1000) + "K a year");
+            w.log_tx(best->team, "verbal_agreement", id, "agreed terms: " + money_text(best->apy) + " a year");
         }
     }
 }
@@ -733,7 +733,7 @@ std::string offer_sheet(World& w, const std::string& team, const std::string& id
         if (sh.playerId == id && !sh.decided) return "he already has a sheet to decide";
     if (apy > cap_room(w, team, cap_season(w)) - outstanding(w, team)) return team + " lacks the cap room";
     w.offerSheets.push_back({id, team, it->second.teamId, years, apy, w.today, it->second.tenderKind, false, false});
-    w.log_tx(team, "offer_sheet", id, "$" + std::to_string(apy / 1000) + "K a year for " + std::to_string(years) + " years", it->second.teamId);
+    w.log_tx(team, "offer_sheet", id, money_text(apy) + " a year for " + std::to_string(years) + " years", it->second.teamId);
     return "";
 }
 

@@ -151,7 +151,7 @@ std::string sign_player(World& w, const std::string& team, const std::string& id
     if (kind == "sign") record_cfa_signing(w, id, team); // compensatory-pick bookkeeping
     if (kind == "sign" || kind == "claim") rep_event(w, team, "churn");
     const Money apy = w.contracts.at(id).apy();
-    w.log_tx(team, kind, id, apy > 0 ? std::to_string(w.contracts.at(id).years.size()) + " yr, $" + std::to_string(apy / 1000) + "K a year" : "");
+    w.log_tx(team, kind, id, apy > 0 ? std::to_string(w.contracts.at(id).years.size()) + " yr, " + money_text(apy) + " a year" : "");
     return "";
 }
 

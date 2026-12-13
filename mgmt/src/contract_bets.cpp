@@ -169,7 +169,7 @@ void settle_incentives(World& w, int prev)
                 if (inc.earned)
                     if (ContractYear* y = c.year(s); y && !y->isVoid) {
                         y->base += inc.amount;
-                        w.log_tx(c.teamId, "escalator_earned", id, inc.type + ": next season's base +$" + std::to_string(inc.amount / 1000) + "K");
+                        w.log_tx(c.teamId, "escalator_earned", id, inc.type + ": next season's base +" + money_text(inc.amount));
                     }
                 continue;
             }
@@ -177,7 +177,7 @@ void settle_incentives(World& w, int prev)
             if (inc.likely && !inc.earned) adj -= inc.amount;
             if (!inc.likely && inc.earned) adj += inc.amount;
             if (adj != 0) w.teams[c.teamId].cap.adjustments[s] += adj;
-            if (inc.earned) w.log_tx(c.teamId, "incentive_earned", id, inc.type + ": $" + std::to_string(inc.amount / 1000) + "K");
+            if (inc.earned) w.log_tx(c.teamId, "incentive_earned", id, inc.type + ": " + money_text(inc.amount));
         }
 }
 
@@ -283,7 +283,7 @@ void apply_offset(World& w, const std::string& id, const std::string& newTeam)
     const Money relief = std::min(guaranteedDead, y->base);
     if (relief > 0) {
         tc.dead.push_back({s, w.today, id, "offset", -relief});
-        w.log_tx(f->second.offsetTeam, "offset", id, "his new team's pay offsets $" + std::to_string(relief / 1000) + "K of the guarantee");
+        w.log_tx(f->second.offsetTeam, "offset", id, "his new team's pay offsets " + money_text(relief) + " of the guarantee");
     }
     f->second.offsetTeam.clear();
 }

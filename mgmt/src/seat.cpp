@@ -1636,7 +1636,7 @@ std::string accept_offer(World& w, int id, long long salary)
             for (const auto& [k, v] : y.tags.at(s2)) pats.insert(k);
         for (const auto& k : pats) club[s2][k] = 0.5 * club[s2][k] + 0.5 * (y.tags.count(s2) && y.tags.at(s2).count(k) ? y.tags.at(s2).at(k) : 0.0);
     }
-    w.log_tx(team, "you_hired", "", "President of Football Operations (" + std::to_string(offer.years) + " years, $" + std::to_string(salary / 1000) + "K a year)");
+    w.log_tx(team, "you_hired", "", "President of Football Operations (" + std::to_string(offer.years) + " years, " + money_text(salary) + " a year)");
     return "";
 }
 

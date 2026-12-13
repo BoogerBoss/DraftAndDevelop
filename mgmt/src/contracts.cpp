@@ -639,7 +639,7 @@ std::string restructure(World& w, const std::string& team, const std::string& id
     n = std::min(n, w.figures.maxProration);
     c.bonuses.push_back({"restructure", amount, s, n});
     prorate(c, amount, s, n);
-    w.log_tx(team, "restructure", id, "converted $" + std::to_string(amount / 1000) + "K into a bonus over " + std::to_string(n) + " years");
+    w.log_tx(team, "restructure", id, "converted " + money_text(amount) + " into a bonus over " + std::to_string(n) + " years");
     record_deal(w, team, id, "restructure"); // #72
     return "";
 }
@@ -1237,7 +1237,7 @@ void contracts_new_league_year(World& w)
         if (amt > y->base) {
             y->base = amt;
             c.ppeLevel = lvl;
-            w.log_tx(c.teamId, "escalator", id, "proven performance escalator level " + std::to_string(lvl) + ": $" + std::to_string(amt / 1000) + "K");
+            w.log_tx(c.teamId, "escalator", id, "proven performance escalator level " + std::to_string(lvl) + ": " + money_text(amt));
         }
     }
     // cash floor (#17): settled at the start of a new block for the block that just ended; a short team's owner pays
@@ -1267,7 +1267,7 @@ std::vector<std::string> check_contracts(const World& w)
     if (w.rules.leagueAndCap.capEnabled)
         for (const auto& [team, t] : w.teams) {
             const Money used = team_cap_used(w, team, s), lim = cap_limit(w, team, s);
-            if (used > lim) out.push_back(when + team + " is over the cap: $" + std::to_string(used / 1000) + "K of $" + std::to_string(lim / 1000) + "K");
+            if (used > lim) out.push_back(when + team + " is over the cap: " + money_text(used) + " of " + money_text(lim));
         }
     return out;
 }
