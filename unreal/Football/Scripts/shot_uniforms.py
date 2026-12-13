@@ -90,7 +90,7 @@ floor.static_mesh_component.set_material(0, unreal.load_asset("/Engine/BasicShap
 # (slot, number): the QB, a WR, the RB, an LB, a lineman, a defensive tackle (2026-12-08)
 ROSTER = [(0, 12), (1, 88), (5, 22), (10, 54), (13, 72), (18, 94)]
 GROUPS = {"front": (0, 0), "back": (-3000, 180), "side": (-6000, 90), "close": (-12000, 0), "heads": (-15000, 0),
-          "ol": (-18000, 0)}   # x of the row, actor yaw (an actor faces +X; the camera is at +X)
+          "ol": (-18000, 0), "detail": (-21000, 0), "detail_back": (-24000, 180)}   # x of the row, actor yaw (an actor faces +X; the camera is at +X)
 for name, (x, yaw) in GROUPS.items():
     lineup = [(HOME, True, s, n) for s, n in ROSTER] + [(AWAY, False, s, n) for s, n in ROSTER]
     if name == "side":
@@ -100,6 +100,8 @@ for name, (x, yaw) in GROUPS.items():
     if name == "ol":      # the lineman close up: at home from the front, on the road from behind
         cs, cn = (int(x) for x in os.environ.get("CLOSE_SLOT", "13,72").split(","))   # another body: CLOSE_SLOT=0,12
         lineup = [(HOME, True, cs, cn), (AWAY, False, cs, cn)]
+    if name in ("detail", "detail_back"):   # (jersey v2) the cloth up close: the home LB's chest and the road WR's back
+        lineup = [(HOME, True, 10, 54)] if name == "detail" else [(AWAY, False, 1, 88)]
     if name == "close":   # three-quarter close-ups: the home LB from the front, the road WR from behind
         lineup = [(HOME, True, 10, 54), (AWAY, False, 1, 88)]
     for i, (team, home, slot, num) in enumerate(lineup):
@@ -129,7 +131,7 @@ for i, name in enumerate(("SM_FootballHelmet_Open", "SM_FootballHelmet", "SM_Foo
 
 cams = {}
 for name, (x, _) in GROUPS.items():
-    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "ol": (360, 150, 34), "heads": (330, 172, 30)}.get(name, (1100, 120, 50))
+    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "ol": (360, 150, 34), "heads": (330, 172, 30), "detail": (110, 135, 30), "detail_back": (110, 140, 30)}.get(name, (1100, 120, 50))
     cam = spawn(unreal.CameraActor, (x + dist, 4000 if name == "heads" else 0, z), (0, -4 if name not in ("side", "masks", "heads") else -2, 180))
     cam.camera_component.set_editor_property("field_of_view", fov)
     cams[name] = cam
