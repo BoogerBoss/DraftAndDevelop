@@ -368,6 +368,11 @@ void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinear
 			Mid->SetVectorParameterValue(TEXT("Secondary"), Trim);
 			Mid->SetScalarParameterValue(TEXT("Number"), bShow && bPrinted ? float(Number) : -1.f);
 			Mid->SetVectorParameterValue(TEXT("NumberInk"), Ink);
+			Mid->SetScalarParameterValue(TEXT("FitOn"), bFitOn ? 1.f : 0.f);
+			Mid->SetScalarParameterValue(TEXT("FabricOn"), bFitOn ? 1.f : 0.f);   // jersey v2 step 2 (add_jersey_fabric.py): with the fit, off with -FootballJerseyV1
+			Mid->SetVectorParameterValue(TEXT("FitShoulderL"), FitShoulderL);
+			Mid->SetVectorParameterValue(TEXT("FitShoulderR"), FitShoulderR);
+			Mid->SetVectorParameterValue(TEXT("FitBody"), FitBody);
 			for (int32 I = 0; I < 4; ++I)
 			{
 				Mid->SetVectorParameterValue(*FString::Printf(TEXT("NumC%d"), I), NumberAt[I]);
@@ -481,6 +486,43 @@ void AFootballPlayerVisual::SetBodyForSlot(int32 Slot, EBodyRole As)
 	EnableUpperBodyPhysics();
 	PlaceNumbers();
 	PlaceHelmet(Kind->HelmetScale, Kind->HelmetAt, Kind->HelmetTilt, Kind->HelmetSquash, Kind->Liner);
+	// The jersey's hem over the hip joints, as each body's masks were cut (art/player_meshy/make_blank_masks.py; uniform-plan.md):
+	// 7 in for the WR, RB and LB, 4.5 in for the OL and the QB, 0.4 in for the DL (his jersey hangs untucked in the model).
+	PlaceFit(Slot, uint8(As), Kind == &OL || Kind == &QB ? 4.5f : Kind == &DL ? 0.4f : 7.f);
+}
+
+void AFootballPlayerVisual::PlaceFit(int32 Slot, uint8 RoleIn, float HemIn)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	bFitOn = false;
+	const USkeletalMesh* Asset = Mesh->GetSkeletalMeshAsset();
+	if (bOld || !Asset) return;
+	const FReferenceSkeleton& Ref = Asset->GetRefSkeleton();
+	auto At = [&](const TCHAR* Name, FVector& Out) {
+		const int32 Bone = Ref.FindBoneIndex(Name);
+		if (Bone == INDEX_NONE) return false;
+		FTransform Cs = FTransform::Identity;
+		for (int32 B = Bone; B != INDEX_NONE; B = Ref.GetParentIndex(B)) Cs = Cs * Ref.GetRefBonePose()[B];
+		Out = Cs.GetLocation();
+		return true;
+	};
+	FVector L, R, Chest, Neck, Hip;
+	if (!At(TEXT("upperarm_l"), L) || !At(TEXT("upperarm_r"), R) || !At(TEXT("spine_05"), Chest) || !At(TEXT("neck_01"), Neck)
+		|| !At(TEXT("thigh_l"), Hip)) return;
+	// The cut and the pads by position (Rob 2026-12-13, jersey v2: linemen broad, receivers and DBs snug): the pads' size
+	// is how far the jersey stands off over the shoulder caps, the cut how far the torso and sleeves hang off (+) or cling (-), cm.
+	const EBodyRole As = EBodyRole(RoleIn);
+	float Pad = 1.6f, Cut = 0.f;                                                    // the QB: small pads, a plain cut
+	if (As == EBodyRole::TightEnd) { Pad = 2.6f; Cut = 0.4f; }
+	else if (As == EBodyRole::Fullback) { Pad = 2.4f; Cut = 0.2f; }
+	else if ((Slot >= 1 && Slot <= 4) || (Slot >= 6 && Slot <= 9)) { Pad = 1.1f; Cut = -0.6f; }   // receivers, corners, safeties
+	else if (Slot == 5) { Pad = 2.0f; Cut = -0.2f; }                               // the back
+	else if (Slot >= 10 && Slot <= 12) { Pad = 2.8f; Cut = 0.3f; }                 // linebackers: the biggest pads
+	else if (Slot >= 13) { Pad = 2.4f; Cut = 1.2f; }                               // the line, both sides: broad and loose
+	FitShoulderL = FLinearColor(float(L.X), float(L.Y), float(L.Z), Pad);
+	FitShoulderR = FLinearColor(float(R.X), float(R.Y), float(R.Z), Pad);
+	FitBody = FLinearColor(float(Hip.Z) + HemIn * 2.54f, float(Chest.Z), float(Neck.Z), Cut);
+	bFitOn = true;
 }
 
 void AFootballPlayerVisual::PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg, float Squash, const TCHAR* LinerPath)

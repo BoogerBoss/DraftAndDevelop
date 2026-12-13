@@ -11,8 +11,8 @@ import os
 import time
 import unreal
 
-REPO = "D:/football"
-SHOTS = REPO + "/art/player_meshy/shots/"
+REPO = os.environ.get("UNIFORM_REPO") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")).replace("\\", "/")  # this checkout
+SHOTS = os.environ.get("UNIFORM_OUT", REPO + "/art/player_meshy/shots").rstrip("/") + "/"   # (jersey_set.py: its own folder)
 
 
 def strip_comments(text):

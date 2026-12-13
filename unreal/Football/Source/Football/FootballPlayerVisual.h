@@ -282,6 +282,11 @@ private:
 	// (chest, back, left and right sleeve) its centre (cm, the mesh's own space) with its height in W, the way it faces
 	// with how deep it prints in W, and its up. Zero height: none. Set by PlaceNumbers, sent by SetUniform.
 	FLinearColor NumberAt[4], NumberFacing[4], NumberUp[4];
+	// Jersey v2 step 1 (Scripts/add_jersey_fit.py): the cut by position, the pads under the jersey and the tuck, from this
+	// body's landmarks in its reference pose (component space, cm) and this slot's position. Set on the material each SetUniform.
+	void PlaceFit(int32 Slot, uint8 RoleIn, float HemIn);
+	FLinearColor FitShoulderL = FLinearColor(0.f, 0.f, 0.f, 0.f), FitShoulderR = FLinearColor(0.f, 0.f, 0.f, 0.f), FitBody = FLinearColor(0.f, 0.f, 0.f, 0.f);
+	bool bFitOn = false;
 	// The Fab helmet on the head bone, for the bodies made bareheaded (Meshy's sizes; the first body has its own). Its
 	// place comes from art/player_meshy/fit_helmet.py (fbx/helmet_fit.json): scale, its spot and tilt in the mesh's
 	// component space, measured against that body's skull.

@@ -31,6 +31,7 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 - The uniform plan (docs/handoffs/uniform-plan.md, not this session's file). (2026-12-10)
 - The helmet is prepped in the 3D pipeline; the jersey is next (UE 5.8, MetaHuman, Blender). (2026-12-10)
 - Team identity sits with League and World's teams and Owner, Business and Fans' brand; ownership of the look is here (Rob 2026-12-10). (2026-12-10)
+- Jersey v2 (Rob 2026-12-13, built on jersey/v2; `-FootballJerseyV1` the old look): step 1, the cut by position - the pads' size (how far the jersey stands off over the shoulder caps) and the cut (how far the torso and sleeves hang off, + loose / - snug) by slot: receivers and DBs 1.1 / -0.6 cm, the back 2.0 / -0.2, the QB 1.6 / 0, linebackers 2.8 / +0.3, tight ends 2.6 / +0.4, the fullback 2.4 / +0.2, both lines 2.4 / +1.2; the jersey tucked into the pants at its hem (`AFootballPlayerVisual::PlaceFit`, `Scripts/add_jersey_fit.py`). Placeholder values, picked by eye. (2026-12-13)
 
 ### Measures
 
