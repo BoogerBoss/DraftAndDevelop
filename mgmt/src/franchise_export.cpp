@@ -1650,7 +1650,7 @@ std::map<std::string, OJson> export_franchise(const World& w, const FranchiseRun
             OJson seasons = OJson::object();
             for (const auto& [s, g] : d.seasons) seasons[std::to_string(s)] = g.first;
             return OJson{{"id", d.id}, {"date", iso_date(d.day)}, {"team", d.team}, {"gm", d.gm}, {"kind", d.kind}, {"playerId", d.playerId}, {"otherTeam", d.otherTeam},
-                         {"playersIn", d.playersIn}, {"playersOut", d.playersOut}, {"apy", d.apy}, {"apyRank", d.apyRank}, {"atSigning", at}, {"seasons", seasons},
+                         {"playersIn", d.playersIn}, {"playersOut", d.playersOut}, {"picksIn", d.picksIn}, {"picksOut", d.picksOut}, {"apy", d.apy}, {"apyRank", d.apyRank}, {"atSigning", at}, {"seasons", seasons},
                          {"wholeDeal", d.locked ? d.final_ : d.running}, {"final", d.locked}, {"note", d.note}};
         };
         const std::string me = w.L.teams.empty() ? std::string() : w.L.teams.front().id;

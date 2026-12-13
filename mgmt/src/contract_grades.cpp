@@ -216,7 +216,8 @@ void record_deal(World& w, const std::string& team, const std::string& playerId,
 }
 
 void record_trade_grades(World& w, const std::string& from, const std::string& to, const std::vector<std::string>& fromPlayers,
-                         const std::vector<std::string>& toPlayers, double fromValueIn, double fromValueOut)
+                         const std::vector<std::string>& toPlayers, double fromValueIn, double fromValueOut,
+                         const std::vector<std::string>& fromPicks, const std::vector<std::string>& toPicks)
 {
     const Json& J = GR(w);
     auto public_value = [&](const std::vector<std::string>& ids) {
@@ -239,6 +240,8 @@ void record_trade_grades(World& w, const std::string& from, const std::string& t
         d.kind = "trade";
         d.playersIn = side == 0 ? toPlayers : fromPlayers;
         d.playersOut = side == 0 ? fromPlayers : toPlayers;
+        d.picksIn = side == 0 ? toPicks : fromPicks;
+        d.picksOut = side == 0 ? fromPicks : toPicks;
         d.firstSeason = d.season;
         d.lastSeason = d.season + 2; // traded players are followed for three seasons
         const double in = side == 0 ? fromValueIn : fromValueOut, out = side == 0 ? fromValueOut : fromValueIn;
@@ -308,6 +311,16 @@ void grades_season_end(World& w)
             for (const auto& id : d.playersIn) if (const Player* p = w.player(id)) value += actual_value(w, *p, s, d.team, nullptr);
             for (const auto& id : d.playersOut)
                 if (const Player* p = w.player(id)) cost += actual_value(w, *p, s, p->teamId, nullptr);
+            // fix 2026-12-12: a traded pick counts as the player it was used on (an unused pick counts nothing yet);
+            // before, picks were left out, so every trade with picks in it read as lopsided
+            auto pickValue = [&](const std::string& pickId) {
+                for (const auto& pk : w.picks)
+                    if (pk.id == pickId && !pk.usedOn.empty())
+                        if (const Player* p = w.player(pk.usedOn)) return actual_value(w, *p, s, p->teamId, nullptr);
+                return 0.0;
+            };
+            for (const auto& id : d.picksIn) value += pickValue(id);
+            for (const auto& id : d.picksOut) cost += pickValue(id);
             // a trade's season: what came in against what went out (both at their actual seasons)
             if (value + cost > 0) {
                 const double x = J.value("tradeScale", 0.6) * (value - cost) / std::max(value, cost);

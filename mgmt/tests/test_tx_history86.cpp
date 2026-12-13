@@ -4,6 +4,7 @@
 #include <doctest/doctest.h>
 
 #include "footballmgmt/contract_grades.h"
+#include "footballmgmt/draft.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/trades.h"
 #include "footballmgmt/tx_history.h"
@@ -142,4 +143,41 @@ TEST_CASE("#86 a trade is one row with both sides; the summary and the trade scr
         CHECK(trade_history_margin(L.w, L.A, L.B) == 0);
         CHECK(trade_history_margin(L.w, L.B, L.C) == 0);
     }
+}
+
+TEST_CASE("#72/#86 a traded pick counts in the trade's hindsight as the player it was used on (fix 2026-12-12)")
+{
+    Lab L;
+    // A trades a player to B for B's pick
+    std::vector<DraftPick*> bp = picks_of(L.w, L.B);
+    REQUIRE(!bp.empty());
+    const std::string pickId = bp.front()->id;
+    TradeProposal t;
+    t.from = L.A;
+    t.to = L.B;
+    t.fromPlayers = {L.player_on(L.A, 5)->id};
+    t.toPicks = {pickId};
+    REQUIRE(execute_trade_leg(L.w, t).empty());
+    const DealRecord* a = nullptr;
+    for (const auto& d : L.w.deals)
+        if (d.kind == "trade" && d.team == L.A) a = &d;
+    REQUIRE(a);
+    CHECK(a->picksIn == std::vector<std::string>{pickId});
+    CHECK(a->picksOut.empty());
+    // the pick is used on a player who then plays a full season for the club that drafted him
+    Player* rookie = nullptr;
+    for (auto& p : L.w.st.players)
+        if (p.teamId == L.A && p.status == Status::Roster && p.id != t.fromPlayers.front()) { rookie = &p; break; }
+    REQUIRE(rookie);
+    for (auto& pk : L.w.picks)
+        if (pk.id == pickId) pk.usedOn = rookie->id;
+    const int s = L.w.year.season;
+    const int games = std::max(1, static_cast<int>(L.w.year.weekGames.size()));
+    SeasonLine& line = L.w.file(rookie->id).line(s, L.A);
+    line.gamesActive = line.gamesOnPay = games;
+    line.snaps = games;
+    grades_season_end(L.w);
+    for (const auto& d : L.w.deals)
+        if (d.kind == "trade" && d.team == L.A) a = &d;
+    CHECK(a->valueSum > 0); // before the fix the pick counted nothing: A's side read as all cost
 }
