@@ -79,6 +79,7 @@ void AFootballPassPlayDirector::BeginPlay()
 	bScriptTouch = FParse::Param(FCommandLine::Get(), TEXT("FootballTouch"));
 	bScriptLob = FParse::Param(FCommandLine::Get(), TEXT("FootballLob"));
 	bSideCam = FParse::Param(FCommandLine::Get(), TEXT("FootballSideCam"));
+	bCloseCam = FParse::Param(FCommandLine::Get(), TEXT("FootballCloseCam"));
 	if (ScriptThrowTo >= 0) bWatchAI = false;
 
 	FootballField::Spawn(GetWorld(), -10, 45, false);
@@ -306,6 +307,12 @@ void AFootballPassPlayDirector::Tick(float DeltaSeconds)
 	FootballMoveCue::Show(Play->contact(), Play->world(), Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(Play->world(), Visuals, NumBodies, Play->contact(), bPaths && !Play->over() ? &LookAhead.Down() : nullptr); // animation step 3: who knocked a man down
 	if (!Play->over() && int32(Play->qb()) < NumBodies) QbAnim.Tick(*Play, Visuals[int32(Play->qb())], DeltaSeconds); // the QB's drop and throw
+	if (bPaths && !Play->over())
+	{
+		// The catch (as the game): the look-ahead's catcher reaches for the ball before it gets there.
+		const FFootballCatchForecast& C = LookAhead.CatchAhead();
+		if (C.bValid && C.CatchIn >= 0 && C.Catcher >= 0 && C.Catcher < NumBodies) Visuals[C.Catcher]->ShowCatch(float(C.CatchIn) / 60.f);
+	}
 	// Hands on: tacklers wrapped around the carrier (and blockers on rushers) reach for the chest.
 	for (const fsim::Link& L : Play->world().links())
 	{
@@ -407,7 +414,21 @@ void AFootballPassPlayDirector::UpdateCamera(float DeltaSeconds)
 	FVector Focus = Curr.Body[0].Location;
 	if (Curr.BallState == fsim::BallState::InFlight) Focus = Curr.Ball;
 	else if (Curr.Holder > 0) Focus = Curr.Body[Curr.Holder].Location;
+	if (bCloseCam && Play && Play->phase() == fsim::PlayPhase::BallInAir)
+	{
+		// Where the ball comes down (the catch happens there), from the moment it leaves his hand.
+		const fsim::Vec3 T = Play->ball_target();
+		Focus = ToUE(fsim::Vec2{T.x, T.y});
+	}
 	Focus.Z = 0.f;
+	if (bCloseCam)
+	{
+		// Animation review: low and close from the near side, on the catcher once the ball is out, then the carrier.
+		CameraFocus = CameraFocus.IsZero() ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 5.f);
+		const FVector Loc = CameraFocus + FVector(-480.f, CameraFocus.Y > 0.f ? 600.f : -600.f, 260.f);
+		Camera->SetActorLocationAndRotation(Loc, (CameraFocus + FVector(0.f, 0.f, 90.f) - Loc).Rotation());
+		return;
+	}
 	CameraFocus = FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
 
 	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);
@@ -478,6 +499,7 @@ void AFootballPassPlayDirector::HandleCapture()
 		if (GifFramesTaken < GifFrames)
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::Combine(GifDir, FString::Printf(TEXT("frame_%04d.png"), GifFramesTaken)), true, false);
+			UE_LOG(LogTemp, Log, TEXT("Football gif frame %d at %llu"), GifFramesTaken, uint64(GFrameCounter));
 			++GifFramesTaken;
 		}
 		else

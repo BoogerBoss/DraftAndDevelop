@@ -82,10 +82,12 @@ public:
 						FLinearColor HelmetTrim, int32 Logo);
 	// Meshy's per-size bodies (2026-12-07; Scripts/import_meshy_bodies.py): the body for a play's body slot (0 QB, 1-4 A B X Y,
 	// 5 the back, 6-12 the back seven, 13-17 the line, 18-21 the rushers), scaled to the position's height. The
-	// receivers (A, X) and the defensive backs (6-9) wear the lean WR body, the back the compact RB body, the linebackers
-	// (10-12) the LB body; every other slot
-	// keeps the first Meshy body and its scale. Off with -FootballMannyPlayer, or when the body isn't imported.
-	void SetBodyForSlot(int32 Slot);
+	// receivers (1-4) and the defensive backs (6-9) wear the lean WR body, the back the compact RB body, the linebackers
+	// (10-12) the LB body, the QB, the line and the rushers their own. Off with -FootballMannyPlayer, or when the body isn't
+	// imported. Role: who this snap's personnel puts in a receiver's place (the director, each snap): a tight end wears the
+	// LB body at 6'5" (Rob 2026-12-08: until the TE's own body comes), the fullback the RB body. Only reloads on a change.
+	enum class EBodyRole : uint8 { BySlot, TightEnd, Fullback };
+	void SetBodyForSlot(int32 Slot, EBodyRole As = EBodyRole::BySlot);
 	// #184 Unreal items 1-4 (player capsules Part 6): the player drawn to his own size - his height (the drawn height
 	// matches his capsule), his build from his weight (wider and deeper for his height), his arms to his arm length and
 	// his hands to his hand size. From the sim's body each play (m, kg, m; hand in inches, <= 0 unsent: average).
@@ -102,6 +104,9 @@ public:
 	void SetPath(const FTransformTrajectory& Path, bool bValid);
 	// Hands on the opponent's chest while the sim says the hands are locked.
 	void ReachFor(const AFootballPlayerVisual* Opponent, float DeltaSeconds);
+	// A pass coming to him (the director, from the look-ahead, each frame while the ball is in the air): his hands go up
+	// from the waist up, timed to close on the ball SecondsToCatch from now (sim time), then pull it in.
+	void ShowCatch(float SecondsToCatch);
 	// A jolt to the upper body (a punch landing, a move hitting), world-space impulse in N*s.
 	void Jolt(const FVector& Impulse);
 	// The ball carrier's move as a procedural cue (until real animations): Move is fsim::CarrierMove
@@ -222,7 +227,7 @@ private:
 	bool bWasOver = false; // stepping over a body last frame (the review log's StepOver line)
 
 	// Step 3's actions (docs/handoffs/animation-review.md): a clip over the locomotion on a timeline kept here.
-	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair, Qb };
+	enum class EAction : uint8 { None, Fall, GetUp, Slide, Hurdle, Shove, Pair, Qb, Catch };
 	struct FAction
 	{
 		EAction Kind = EAction::None;
@@ -281,8 +286,13 @@ private:
 	// place comes from art/player_meshy/fit_helmet.py (fbx/helmet_fit.json): scale, its spot and tilt in the mesh's
 	// component space, measured against that body's skull.
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Helmet;
-	void PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg);
+	// The padding inside it, made for each body's head (art/player_meshy/make_helmet_liner.py): in the helmet's own frame.
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HelmetLiner;
+	// Squash: the shell's height, as a share of its width's scale (fit_helmet.py: these heads are flatter on top).
+	void PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg, float Squash = 1.f, const TCHAR* LinerPath = nullptr);
 	const TCHAR* FacemaskPath = TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet.SM_FootballHelmet");   // by slot (SetBodyForSlot)
+	int32 BodySlot = -1;   // what SetBodyForSlot last put on (a repeat call changes nothing)
+	EBodyRole BodyRole = EBodyRole::BySlot;
 	// Shell and facemask colours; the stripe takes the facemask's, Logo -1 shows none.
 	void ColourHelmet(const FLinearColor& Shell, const FLinearColor& Facemask, int32 Logo = -1);
 
@@ -305,6 +315,7 @@ private:
 	UPROPERTY() TObjectPtr<UAnimSequence> GetUpFaceDown;
 	UPROPERTY() TObjectPtr<UAnimSequence> GetUpFaceUp;
 	UPROPERTY() TObjectPtr<UAnimSequence> HurdleClip[2]; // off the left foot, the right
+	UPROPERTY() TObjectPtr<UAnimSequence> CatchClip;     // a running catch, played from the waist up (ShowCatch)
 	UPROPERTY() TObjectPtr<UAnimSequence> SlideClip;
 	// The QB's clips (Content/Animation/QB): the drops in QbDrops' order, the throw, the set's shuffle.
 	UPROPERTY() TObjectPtr<UAnimSequence> QbClips[QbClipShuffle + 1];
@@ -342,5 +353,6 @@ private:
 
 	UAnimSequence* CurrentAnim = nullptr;
 	FQuat LeanQuat = FQuat::Identity;
+	int32 PhysicsSettleFrames = 0; // frames left with the upper body off physics after a jump to a new spot (ApplyPose)
 	bool bRagdoll = false;
 };

@@ -24,6 +24,15 @@ HELMET = os.path.join(ROOT, "..", "..", "football-helmet", "ue_ready", "SM_Footb
 IN = 0.0254
 LIFT_MAX = 0.4 * 0.0254     # Direction C: how far the ear hole may sit above / below the ear (m)
 NOSE_MIN = 1.25             # in: the least the facemask may stand off the nose tip (Direction C)
+# Snug fit (Rob 2026-12-08: "helmets 1, 2, 3"): the helmets floated - the crown pads 0.3-0.85 in over the scalp. Real pads
+# press on the head: the skull must clear the SHELL by a compressed pad's thickness (the pads themselves may sink into
+# it), the shell's front rim sits RIM_IN above the brow, and the facemask NOSE_MIN..NOSE_MAX off the nose (guide: 1.5 in).
+PAD_MIN = 0.55              # in: the least room between skull and the shell's inside (a pad squashed to about half)
+RIM_IN = (0.5, 1.25)        # in: the shell's front rim above the brow (the fitting guide: about 1 in over the eyebrows)
+NOSE_MAX = 1.8              # in: the most the facemask may stand off the nose tip
+SQUASH = (1.0, 0.96, 0.92, 0.88)   # the shell's height may be squashed this much (these heads are flatter on top than
+                            # the helmet is tall inside: at full height the crown pads floated 0.5-1.1 in over the scalp)
+RIM_LOCAL = None            # the shell's front rim at the centre line, in the helmet's own frame (set in load_helmet)
 POKE_MAX = 0.005            # share of skull points allowed through the shell or pads (rounding at the mesh's facets)
 CROWN_GAP = None
                             # head (without it the LB's helmet rode 2.4 in up, clearing his ears instead)
@@ -37,6 +46,12 @@ def load_helmet():
     me = h.data
     V = [h.matrix_world @ v.co for v in me.vertices]
     polys = [tuple(p.vertices) for p in me.polygons if me.materials[p.material_index].name != "M_Helmet_Facemask"]
+    shell = [tuple(p.vertices) for p in me.polygons if me.materials[p.material_index].name == "M_Helmet_Shell"]
+    global RIM_LOCAL, SHELL
+    SV = np.array([tuple(V[i]) for f in shell for i in f])
+    fr = SV[(np.abs(SV[:, 0]) < 0.6 * IN) & (SV[:, 1] < -0.02)]     # the front (the helmet faces -y)
+    RIM_LOCAL = fr[np.argmin(fr[:, 2])]
+    SHELL = BVHTree.FromPolygons(V, shell)
     return h, BVHTree.FromPolygons(V, polys)
 
 
@@ -57,33 +72,47 @@ def head_points(arm, obj):
     return P, skull, c, np.array(head0), top
 
 
-def score(bvh, skull, c, s, dy, dz, tilt):
-    """Helmet placed at c + (0, dy, dz), scaled s, tilted about X by tilt deg. Return (share poking through, median gap
-    skull to pads where a ray meets them within 3 in)."""
+def to_local(P, t, R, s, sz):
+    """World points into the helmet's own frame (placed at t, tilted R, scaled s across and s * sz up)."""
+    return ((P - t) @ R) / np.array([s, s, s * sz])
+
+
+def to_world(Pl, t, R, s, sz):
+    return t + R @ (np.asarray(Pl) * np.array([s, s, s * sz]))
+
+
+def score(bvh, skull, c, s, dy, dz, tilt, sz=1.0):
+    """Helmet placed at c + (0, dy, dz), scaled s (s * sz up), tilted about X by tilt deg. Return (share poking through
+    - closer to the shell's inside than PAD_MIN -, median room skull to shell where a ray meets it within 3 in)."""
     R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
     t = c + np.array([0.0, dy, dz])
-    Pl = ((skull - t) @ R) / s                    # skull points in the helmet's own frame (R orthonormal: R^-1 = R^T)
-    Cl = ((c - t) @ R) / s
-    poke, gaps, crown = 0, [], []
-    ztop = Pl[:, 2].max()
-    for p in Pl:
+    Pl = to_local(skull, t, R, s, sz)
+    Cl = to_local(c, t, R, s, sz)
+    poke, gaps = 0, []
+    for p, pw in zip(Pl, skull):
         d = p - Cl
         n = np.linalg.norm(d)
         if n < 1e-6:
             continue
         d = d / n
-        hit = bvh.ray_cast(Vector(Cl), Vector(d), n)          # anything between the centre and the point: poking through
-        if hit[0] is not None:
+        hit = SHELL.ray_cast(Vector(Cl), Vector(d), 3 * n)
+        if hit[0] is None:                       # out by a hole (the ear hole, the open bottom): fine
+            gaps.append(3 * IN)
+            continue
+        room = np.linalg.norm(to_world(hit[0], t, R, s, sz) - c) - np.linalg.norm(pw - c)
+        if room < PAD_MIN * IN:
             poke += 1
             continue
-        out = bvh.ray_cast(Vector(p), Vector(d), 3 * IN / s)
-        # a ray that meets nothing within 3 in counts as a 3 in gap: a helmet riding high leaves the crown out in the
-        # open, and that must cost (ignoring those rays let the LB's helmet float 2.4 in up)
-        g = out[3] * s if out[0] is not None else 3 * IN
-        gaps.append(g)
-        if p[2] > ztop - 1.5 * IN / s:
-            crown.append(g)
-    return poke / len(Pl), float(np.median(gaps)) + float(np.median(crown))
+        gaps.append(min(room, 3 * IN))
+    return poke / len(Pl), float(np.median(gaps)) if gaps else 9.0
+
+
+def crown_room(scalp, t, R, s, sz):
+    """Room from the top of the scalp straight up to the shell's inside (m)."""
+    pl = to_local(scalp, t, R, s, sz)
+    up = (R.T @ np.array([0.0, 0.0, 1.0])) / np.array([s, s, s * sz])
+    hit = SHELL.ray_cast(Vector(pl), Vector(up / np.linalg.norm(up)), 1.0)
+    return np.linalg.norm(to_world(hit[0], t, R, s, sz) - scalp) if hit[0] is not None else 9.0
 
 
 def ear_hole(bvh):
@@ -99,30 +128,41 @@ def ear_hole(bvh):
     return np.median(np.array(pts), axis=0) if pts else None
 
 
-def fit(bvh, skull, c, ear, H, fm=None, nose=None):
-    """Ear hole over the ear (y, z), then the smallest size whose shell and pads clear the skull. Direction C (tight):
-    the hole may also sit up to LIFT_MAX above or below the ear's centre (an ear is about 2.5 in tall; the hole is
-    bigger), which lets a smaller shell ride down onto the crown; ties go to the tighter fit, then the hole nearer the ear."""
+def fit(bvh, skull, c, ear, H, fm=None, nose=None, brow=None):
+    """Ear hole over the ear (y, z), then the smallest size whose shell clears the skull by PAD_MIN, with the front rim
+    RIM_IN over the brow and the facemask NOSE_MIN..NOSE_MAX off the nose. The hole may sit up to LIFT_MAX above or below
+    the ear's centre and 1.2 in ahead or behind. Ties go to the tighter fit, then the least crown room (the top pads on
+    the scalp: a squashed shell), then the hole nearer the ear."""
     rng = np.random.default_rng(1)
     pts = skull[rng.choice(len(skull), min(400, len(skull)), replace=False)]
-    best = None
-    for tilt in (-9.0, -6.0, -3.0, 0.0, 3.0):
-        R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
-        for slide in np.arange(-1.2, 1.21, 0.4) * IN:      # the ear hole may sit a little ahead of or behind the ear
-            for lift in np.arange(-LIFT_MAX, LIFT_MAX + 1e-6, 0.2 * IN):
-                for s in np.arange(0.70, 1.11, 0.01):
-                    if best is not None and round(s, 2) > round(best[0], 2):
-                        break
-                    t = ear + [0, slide, lift] - s * (R @ np.array([0.0, H[0], H[1]]))
-                    poke, gap = score(bvh, pts, c, s, t[1] - c[1], t[2] - c[2], tilt)
-                    if poke <= POKE_MAX and fm is not None:
-                        g_ = nose_gap(fm, nose, t, s, tilt)        # the facemask must clear the nose (the guide: ~1.5 in)
-                        if g_ is not None and g_ < NOSE_MIN:
+    scalp = skull[np.argmax(skull[:, 2])]
+    best, bkey = None, None
+    for sz in SQUASH:
+        for tilt in (-9.0, -6.0, -3.0, 0.0, 3.0):
+            R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
+            for slide in np.arange(-1.2, 1.21, 0.4) * IN:
+                for lift in np.arange(-LIFT_MAX, LIFT_MAX + 1e-6, 0.2 * IN):
+                    for s in np.arange(0.62, 1.11, 0.01):
+                        if bkey is not None and round(s, 2) > bkey[0]:
+                            break
+                        t = ear + [0, slide, lift] - R @ (np.array([0.0, H[0], H[1]]) * np.array([s, s, s * sz]))
+                        poke, gap = score(bvh, pts, c, s, t[1] - c[1], t[2] - c[2], tilt, sz)
+                        if poke > POKE_MAX:
                             continue
-                    if poke <= POKE_MAX:
-                        key = (round(s, 2), round(gap / IN, 1), abs(slide) + abs(lift))
-                        if best is None or key < (round(best[0], 2), round(best[4] / IN, 1), abs(best[5]) + abs(best[6])):
-                            best = (float(s), t, 0.0, tilt, gap, slide, lift)
+                        if brow is not None:
+                            rim = to_world(RIM_LOCAL, t, R, s, sz)[2] - brow
+                            if not RIM_IN[0] * IN <= rim <= RIM_IN[1] * IN:
+                                continue
+                        if fm is not None:
+                            g_ = nose_gap(fm, nose, t, s, tilt, sz)
+                            if g_ is not None and not NOSE_MIN <= g_ <= NOSE_MAX:
+                                continue
+                        crown = crown_room(scalp, t, R, s, sz)
+                        if crown < PAD_MIN * IN:
+                            continue
+                        key = (round(s, 2), round(crown / IN, 1), round(gap / IN, 1), round((abs(slide) + abs(lift)) / IN, 1))
+                        if bkey is None or key < bkey:
+                            best, bkey = (float(s), t, sz, tilt, gap, slide, lift, crown), key
                         break
     return best
 
@@ -147,10 +187,10 @@ def facemask_front(path):
     return BVHTree.FromPolygons(V, polys)
 
 
-def nose_gap(fm, nose, t, s, tilt):
+def nose_gap(fm, nose, t, s, tilt, sz=1.0):
     """How far the facemask's bars stand in front of the nose tip (in), or None."""
     R = np.array(Matrix.Rotation(math.radians(tilt), 3, "X"))
-    nl = ((nose - t) @ R) / s
+    nl = to_local(nose, t, R, s, sz)
     hits = [fm.ray_cast(Vector(nl + np.array([dx, 0, dz])), Vector((0, -1, 0)), 0.3)
             for dx in (-0.02, 0, 0.02) for dz in np.arange(-0.04, 0.041, 0.005)]
     hits = [h[3] for h in hits if h[0] is not None]
@@ -187,30 +227,37 @@ for body in BODIES:
     print(f"HELMET {TAG}: head {w_in:.1f} in wide, {l_in:.1f} in front to back, {len(skull)} skull points")
     helmet, bvh = load_helmet()
     H = ear_hole(bvh)
-    side = P[(np.abs(P[:, 0]) > 0.75 * (P[:, 0].max() - P[:, 0].min()) / 2) & (P[:, 2] < top - 3.7 * IN)]
+    # the ears: the head's outermost sides between the nose tip and 2 in above it (an ear runs from about the nose's base to
+    # the brow; everything lower at the sides is jaw and neck, which pulled the old guess about 1 in down)
+    nose_z = face_landmarks(P, top)[0][2]
+    side = P[(np.abs(P[:, 0]) > 0.75 * (P[:, 0].max() - P[:, 0].min()) / 2)
+             & (P[:, 2] > nose_z - 0.5 * IN) & (P[:, 2] < nose_z + 2.0 * IN)]
     ear = np.array([0.0, np.median(side[:, 1]), np.median(side[:, 2])])
     print(f"HELMET {TAG}: ear hole {H / IN} in (helmet frame), ear {ear / IN} in")
     fm = facemask_front(HELMET)
-    best = fit(bvh, skull, c, ear, H, fm, face_landmarks(P, top)[0])
+    best = fit(bvh, skull, c, ear, H, fm, *face_landmarks(P, top))
     if best is None:
         print(f"HELMET {TAG}: no fit found"); continue
-    s, t, _, tilt, gap, slide, lift = best
+    s, t, sz, tilt, gap, slide, lift, crown = best
     print(f"HELMET {TAG}: ear hole {slide / IN:+.1f} in behind the ear, {lift / IN:+.1f} in above it")
     dy, dz = (t - c)[1], (t - c)[2]
     print(f"HELMET {TAG}: scale {s:.2f} (shell {11.8 * s:.1f} in wide), centre {dz / IN:+.2f} in up, {-dy / IN:+.2f} in forward,"
-          f" tilt {tilt:+.0f} deg, typical gap skull to pads {gap / IN:.2f} in")
+          f" tilt {tilt:+.0f} deg, height x{sz:.2f}, typical room skull to shell {gap / IN:.2f} in, crown room {crown / IN:.2f} in")
     # the facemask's gap to the nose tip (the fitting guide: about two finger-widths, 1.5 in) - reported
     nose, _ = face_landmarks(P, top)
-    gap_nose = nose_gap(fm, nose, t, s, tilt)
+    gap_nose = nose_gap(fm, nose, t, s, tilt, sz)
     print(f"HELMET {TAG}: facemask {gap_nose if gap_nose is None else round(gap_nose, 2)} in in front of the nose tip")
-    helmet.scale = (s, s, s)
+    helmet.scale = (s, s, s * sz)
     helmet.rotation_euler = (math.radians(tilt), 0, 0)
     helmet.location = Vector(t)
     render(arm, obj, helmet, body, {"c": t.tolist()})
     # Unreal component space (FBX import: X = x, Y = -y, Z = z, cm); a turn about X flips sign with the Y mirror.
     results[TAG] = {"scale": round(s, 3), "location_cm": [round(t[0] * 100, 2), round(-t[1] * 100, 2), round(t[2] * 100, 2)],
-                    "tilt_about_x_deg_unreal": -tilt, "pads_gap_in_median": round(gap / IN, 2),
+                    "tilt_about_x_deg_unreal": -tilt, "squash": sz, "shell_room_in_median": round(gap / IN, 2),
+                    "crown_room_in": round(crown / IN, 2),
                     "head_width_in": round(w_in, 2), "facemask_nose_gap_in": gap_nose and round(gap_nose, 2),
-                    "ear_hole_lift_in": round(lift / IN, 2)}
+                    "ear_hole_lift_in": round(lift / IN, 2),
+                    "rim_over_brow_in": round((to_world(RIM_LOCAL, t, np.array(Matrix.Rotation(math.radians(tilt), 3, "X")), s, sz)[2]
+                                               - face_landmarks(P, top)[1]) / IN, 2)}
     json.dump(results, open(OUT_JSON, "w"), indent=2)
 print("HELMET wrote", OUT_JSON)
