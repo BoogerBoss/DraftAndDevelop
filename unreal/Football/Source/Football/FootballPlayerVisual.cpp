@@ -282,6 +282,7 @@ void AFootballPlayerVisual::PlaceNumbers()
 	struct FBodyNumbers { const TCHAR* Body; float FrontOut, BackOut; FVector L, R; float FrontDown, BackDown, FrontH, BackH; };
 	static const FBodyNumbers Bodies[] = {
 		{TEXT("SKM_MeshyWR"), 12.93f, 17.18f, FVector(29.57f, -2.23f, 162.97f), FVector(-29.68f, -2.22f, 162.79f), 1.65f, 2.99f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyWR_v1"), 12.93f, 17.18f, FVector(29.57f, -2.23f, 162.97f), FVector(-29.68f, -2.22f, 162.79f), 1.65f, 2.99f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyRB"), 18.49f, 15.83f, FVector(32.92f, -4.21f, 150.25f), FVector(-32.98f, -4.20f, 150.14f), 3.06f, 5.6f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyLB"), 13.53f, 19.51f, FVector(33.01f, 0.71f, 150.33f), FVector(-33.94f, 0.95f, 147.91f), 5.9f, 8.27f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyOL"), 21.41f, 18.89f, FVector(35.75f, -5.53f, 151.15f), FVector(-34.35f, -5.41f, 147.63f), 8.19f, 10.35f, 20.32f, 25.4f},
@@ -588,7 +589,10 @@ void AFootballPlayerVisual::SetBodyForSlot(int32 Slot, EBodyRole As)
 #define HELMET_QB 0.75f, FVector(0.f, -0.98f, 168.75f), -3.f, 1.00f   // the QB (2026-12-08): facemask 1.79 in off the nose
 #define HELMET_DL 0.75f, FVector(0.f, 1.27f, 165.63f), 9.f, 0.96f   // the defensive tackle (2026-12-08): facemask 1.56 in off the nose, crown room 0.87 in
 #define LINER(B) TEXT("/Game/Art/Equipment/Helmet/SM_HelmetLiner_" #B ".SM_HelmetLiner_" #B)
-	static const FBodyKind WR = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR, LINER(WR)};
+	// The WR with its waist filled out (art/player_meshy/fix_wr_waist.py, Rob 2026-12-13); -FootballOldWR: Meshy's as it was.
+	static const bool bOldWR = FParse::Param(FCommandLine::Get(), TEXT("FootballOldWR"));
+	static const FBodyKind WR = {bOldWR ? TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR_v1.SKM_MeshyWR_v1")
+		: TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR, LINER(WR)};
 	static const FBodyKind RB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyRB.SKM_MeshyRB"), HELMET_RB, LINER(RB)};
 	static const FBodyKind LB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyLB.SKM_MeshyLB"), HELMET_LB, LINER(LB)};
 	static const FBodyKind OL = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyOL.SKM_MeshyOL"), HELMET_OL, LINER(OL)};

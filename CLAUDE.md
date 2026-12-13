@@ -120,7 +120,8 @@ Unreal (engine at `D:\UE_5.8`; close the editor first, Live Coding blocks builds
 - The game module compiles `sim/src/*.cpp` directly, one wrapper each in `Source/Football/Sim/` (add one per new sim file;
   a separate plugin module would need DLL exports on every sim symbol).
 - Players wear the Meshy football player (`art/player_meshy`, re-skinned onto the mannequin skeleton, so every mannequin
-  animation plays on it; team colours from `M_PlayerTeam`). `-FootballMannyPlayer`: the engine's mannequin instead.
+  animation plays on it; team colours from `M_PlayerTeam`). `-FootballMannyPlayer`: the engine's mannequin instead. The WR body has its waist filled out
+  (`art/player_meshy/fix_wr_waist.py`, from Meshy's `SKM_MeshyWR_v1`; Rob 2026-12-13); `-FootballOldWR` wears it as Meshy made it.
 - Any map runs a full game via `AFootballDrillGameMode` (global default game mode) and
   `AFootballGameDirector`: you play Home both ways - on offense pick the play and the QB's eyes
   pre-snap, then play QB / ball carrier; on defence the AI calls it and you play one defender
