@@ -1,4 +1,6 @@
 #include "FootballPlayerVisual.h"
+#include "FootballUniforms.h"
+#include "FootballField.h"
 
 #include "FootballAnimInstance.h"
 #include "FootballQbClips.h"
@@ -146,7 +148,20 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 	Helmet->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Helmet->SetGenerateOverlapEvents(false);
 	Helmet->SetVisibility(false);
+	HelmetLiner = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HelmetLiner"));
+	HelmetLiner->SetupAttachment(Helmet);
+	HelmetLiner->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	HelmetLiner->SetGenerateOverlapEvents(false);
+	HelmetLiner->SetVisibility(false);
 
+	Visor = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Visor"));
+	Visor->SetupAttachment(Helmet);
+	Visor->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Visor->SetGenerateOverlapEvents(false);
+	Visor->SetCastShadow(false);
+	Visor->SetVisibility(false);
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (Cube.Succeeded()) Visor->SetStaticMesh(Cube.Object);
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	if (Cylinder.Succeeded()) TeamDisc->SetStaticMesh(Cylinder.Object);
 
@@ -176,12 +191,26 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		TackledBy[i] = LoadClip(*FString::Printf(TEXT("M_relaxed_ragdoll_tackle_run_%s_Lfoot_V"), Dirs[i]));
 		ShovedBy[i] = LoadClip(*FString::Printf(TEXT("M_relaxed_ragdoll_shove_stand_%s_V"), Dirs[i]));
 	}
-	TackleDive = LoadClip(TEXT("M_relaxed_ragdoll_tackle_run_F_Lfoot_A"));
+	// The tackler diving in (Rob 2026-12-08): Meshy's diving tackle, retargeted (art/moves/retarget_meshy_clip.py), in place:
+	// the launch (0.8 s), flat out, the chest down (1.17), the slide. Before it, a contact clip's dive.
+	{
+		ConstructorHelpers::FObjectFinder<UAnimSequence> D(TEXT("/Game/Animation/Moves/Move_DiveTackle.Move_DiveTackle"));
+		TackleDive = D.Succeeded() ? D.Object.Get() : LoadClip(TEXT("M_relaxed_ragdoll_tackle_run_F_Lfoot_A"));
+		ConstructorHelpers::FObjectFinder<UAnimSequence> C(TEXT("/Game/Animation/Moves/Move_Catch.Move_Catch"));
+		CatchClip = C.Succeeded() ? C.Object : nullptr;
+	}
 	ShoveAt = LoadClip(TEXT("M_relaxed_ragdoll_shove_stand_F_A"));
 	GetUpFaceDown = LoadClip(TEXT("M_ragdoll_getup_stand_F"));
 	GetUpFaceUp = LoadClip(TEXT("M_ragdoll_getup_stand_B"));
-	HurdleClip[0] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot"));
-	HurdleClip[1] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Rfoot"));
+	// The hurdle (Rob 2026-12-08): Meshy's running leap over an obstacle, retargeted (art/moves/retarget_meshy_clip.py;
+	// Scripts/import_moves.py), in place, 0.87 s: off the left foot, and the same mirrored off the right. Before it, the
+	// engine's traversal hurdle (a vault, a hand down on the ground).
+	{
+		ConstructorHelpers::FObjectFinder<UAnimSequence> L(TEXT("/Game/Animation/Moves/Move_Hurdle_OffL.Move_Hurdle_OffL"));
+		ConstructorHelpers::FObjectFinder<UAnimSequence> R(TEXT("/Game/Animation/Moves/Move_Hurdle_OffR.Move_Hurdle_OffR"));
+		HurdleClip[0] = L.Succeeded() ? L.Object : nullptr;
+		HurdleClip[1] = R.Succeeded() ? R.Object : nullptr;
+	}
 	SlideClip = LoadClip(TEXT("M_Neutral_Slide_FootOut_Into_Lfoot"));
 	// The QB's drops and throw (art/qb/make_qb_anims.py, imported by Scripts/import_qb_anims.py).
 	for (int32 i = 0; i <= QbClipShuffle; ++i)
@@ -255,6 +284,9 @@ void AFootballPlayerVisual::PlaceNumbers()
 		{TEXT("SKM_MeshyWR"), 12.93f, 17.18f, FVector(29.57f, -2.23f, 162.97f), FVector(-29.68f, -2.22f, 162.79f), 1.65f, 2.99f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyRB"), 18.49f, 15.83f, FVector(32.92f, -4.21f, 150.25f), FVector(-32.98f, -4.20f, 150.14f), 3.06f, 5.6f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyLB"), 13.53f, 19.51f, FVector(33.01f, 0.71f, 150.33f), FVector(-33.94f, 0.95f, 147.91f), 5.9f, 8.27f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyOL"), 21.41f, 18.89f, FVector(35.75f, -5.53f, 151.15f), FVector(-34.35f, -5.41f, 147.63f), 8.19f, 10.35f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyQB"), 15.17f, 13.07f, FVector(26.97f, -4.58f, 144.74f), FVector(-27.62f, -4.60f, 145.29f), 8.45f, 11.96f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyDL"), 17.53f, 15.04f, FVector(30.73f, -3.96f, 142.71f), FVector(-32.11f, -3.94f, 142.31f), 2.53f, 5.75f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyPlayer"), 17.84f, 16.68f, FVector(33.78f, -4.98f, 150.53f), FVector(-33.62f, -5.04f, 151.66f), 14.f, 8.f, 20.3f, 25.4f},   // old body: its panel doesn't measure
 	};
 	const FBodyNumbers* Body = nullptr;
@@ -346,6 +378,11 @@ void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinear
 			Mid->SetVectorParameterValue(TEXT("Secondary"), Trim);
 			Mid->SetScalarParameterValue(TEXT("Number"), bShow && bPrinted ? float(Number) : -1.f);
 			Mid->SetVectorParameterValue(TEXT("NumberInk"), Ink);
+			Mid->SetScalarParameterValue(TEXT("FitOn"), bFitOn ? 1.f : 0.f);
+			Mid->SetScalarParameterValue(TEXT("FabricOn"), bFitOn ? 1.f : 0.f);   // jersey v2 step 2 (add_jersey_fabric.py): with the fit, off with -FootballJerseyV1
+			Mid->SetVectorParameterValue(TEXT("FitShoulderL"), FitShoulderL);
+			Mid->SetVectorParameterValue(TEXT("FitShoulderR"), FitShoulderR);
+			Mid->SetVectorParameterValue(TEXT("FitBody"), FitBody);
 			for (int32 I = 0; I < 4; ++I)
 			{
 				Mid->SetVectorParameterValue(*FString::Printf(TEXT("NumC%d"), I), NumberAt[I]);
@@ -371,6 +408,151 @@ void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinear
 		if (UniformMids[Slot]) UniformMids[Slot]->SetVectorParameterValue(TEXT("Paint Tint"), Slot == 0 ? Jersey : Trim);
 }
 
+void AFootballPlayerVisual::SetKit(const FUniformKit& Kit, int32 Logo)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	const bool bOn = Kit.bValid && !bOld && bFitOn;
+	Mid->SetScalarParameterValue(TEXT("KitOn"), bOn ? 1.f : 0.f);
+	if (!bOn) return;
+	auto Styled = [](const FLinearColor& C, float Style) { return FLinearColor(C.R, C.G, C.B, Style); };
+	Mid->SetVectorParameterValue(TEXT("KitPants"), Kit.Pants);
+	Mid->SetVectorParameterValue(TEXT("KitSocks"), Kit.Socks);
+	Mid->SetVectorParameterValue(TEXT("KitCollar"), Kit.Collar);
+	Mid->SetVectorParameterValue(TEXT("KitSleeve"), Styled(Kit.Sleeve, float(Kit.SleeveStyle)));
+	Mid->SetVectorParameterValue(TEXT("KitSleeve2"), Kit.Sleeve2);
+	Mid->SetVectorParameterValue(TEXT("KitPantsStripe"), Styled(Kit.PantsStripe, Kit.bPantsStripe ? 1.f : 0.f));
+	Mid->SetVectorParameterValue(TEXT("KitSockStripe"), Styled(Kit.SockStripe, Kit.bSockStripe ? 1.f : 0.f));
+	Mid->SetVectorParameterValue(TEXT("KitGlove"), Styled(Kit.Jersey, 1.f));
+	Mid->SetVectorParameterValue(TEXT("KitLeg"), KitLeg);
+	Mid->SetVectorParameterValue(TEXT("KitArm"), KitArm);
+	Mid->SetVectorParameterValue(TEXT("NumberInk"), Kit.Numbers);
+	// The helmet: the shell, the facemask, the stripe in its own colour and width, the logo, the shine.
+	ColourHelmet(Kit.Shell, Kit.Facemask, Kit.bLogo ? Logo : -1);
+	const int32 ShellSlot = Helmet->GetStaticMesh() ? Helmet->GetMaterialIndex(TEXT("M_Helmet_Shell")) : INDEX_NONE;
+	if (UMaterialInstanceDynamic* Shell = ShellSlot != INDEX_NONE ? Cast<UMaterialInstanceDynamic>(Helmet->GetMaterial(ShellSlot)) : nullptr)
+	{
+		static const float Half[4] = {0.f, 2.4f, 1.2f, 4.5f};   // none, single, double (thin for now), wide: cm either side
+		Shell->SetVectorParameterValue(TEXT("StripeColour"), Kit.HelmetStripe);
+		Shell->SetScalarParameterValue(TEXT("StripeHalf"), Half[FMath::Clamp(Kit.HelmetStripeStyle, 0, 3)]);
+		static const float Rough[3] = {0.22f, 0.62f, 0.08f};    // gloss, matte, chrome
+		Shell->SetScalarParameterValue(TEXT("Roughness"), Rough[FMath::Clamp(Kit.Finish, 0, 2)]);
+	}
+}
+
+void AFootballPlayerVisual::SetGear(int32 Key, const FUniformKit& Kit)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	Visor->SetVisibility(false);
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	if (bOld || !Kit.bValid || !bFitOn)
+	{
+		Mid->SetVectorParameterValue(TEXT("GearSleeve"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		Mid->SetVectorParameterValue(TEXT("GearCleat"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		Mid->SetVectorParameterValue(TEXT("GearTowel"), FLinearColor(0.f, 0.f, 0.f, 0.f));
+		return;
+	}
+	FRandomStream R(Key * 7919 + 101);
+	const FLinearColor Black(0.015f, 0.015f, 0.017f), White = FootballTeams::RoadWhite;
+	const bool bQB = BodySlot == 0, bSkill = BodySlot >= 1 && BodySlot <= 9, bLine = BodySlot >= 13;
+	auto Pick = [&](std::initializer_list<TPair<float, FLinearColor>> Options) {
+		float Total = 0.f;
+		for (const auto& O : Options) Total += O.Key;
+		float X = R.FRand() * Total;
+		for (const auto& O : Options) { if ((X -= O.Key) <= 0.f) return O.Value; }
+		return Options.begin()->Value;
+	};
+	// The gloves: his jersey's colour, the numbers', white or black.
+	const FLinearColor Glove = Pick({{0.4f, Kit.Jersey}, {0.25f, Kit.Numbers}, {0.2f, White}, {0.15f, Black}});
+	Mid->SetVectorParameterValue(TEXT("KitGlove"), FLinearColor(Glove.R, Glove.G, Glove.B, 1.f));
+	// Arm sleeves: skill players often, linemen seldom; both arms, one, or the forearms.
+	const float SleeveOdds = bSkill ? 0.55f : bLine ? 0.2f : 0.35f;
+	float Style = 0.f;
+	if (R.FRand() < SleeveOdds) Style = float(R.RandRange(0, 9) < 5 ? 1 : R.RandRange(0, 9) < 6 ? 4 : R.RandRange(2, 3));
+	const FLinearColor Sleeve = Pick({{0.45f, Kit.Jersey}, {0.3f, Black}, {0.25f, White}});
+	Mid->SetVectorParameterValue(TEXT("GearSleeve"), FLinearColor(Sleeve.R, Sleeve.G, Sleeve.B, Style));
+	// The cleats: black, white, or a team colour.
+	const FLinearColor Cleat = Pick({{0.5f, Black}, {0.3f, White}, {0.2f, Kit.Numbers}});
+	Mid->SetVectorParameterValue(TEXT("GearCleat"), FLinearColor(Cleat.R, Cleat.G, Cleat.B, 1.f));
+	// A towel tucked in at the front of the waist on his right (drawn on the pants): white, now and then his jersey's colour.
+	const float TowelOdds = bQB ? 0.8f : bSkill ? 0.35f : 0.1f;
+	const FLinearColor TowelC = R.FRand() < 0.8f ? FLinearColor(0.8f, 0.8f, 0.78f) : Kit.Jersey;
+	Mid->SetVectorParameterValue(TEXT("GearTowel"), FLinearColor(TowelC.R, TowelC.G, TowelC.B, R.FRand() < TowelOdds ? 1.f : 0.f));
+	// A smoked visor inside the facemask (helmet space: +Y forward, cm), over the eyes.
+	static const bool bAllVisors = FParse::Param(FCommandLine::Get(), TEXT("FootballVisorAll"));
+	if (Helmet->IsVisible() && (R.FRand() < (bLine ? 0.1f : 0.25f) || bAllVisors))
+	{
+		Visor->AttachToComponent(Helmet, FAttachmentTransformRules::KeepRelativeTransform);
+		Visor->SetRelativeTransform(FTransform(FRotator(-10.f, 0.f, 0.f), FVector(0.f, 15.5f, 1.4f), FVector(0.2f, 0.004f, 0.048f)));
+		// The facemask's own glossy paint, near black: a smoked shield with the sky in it.
+		const int32 MaskSlot = Helmet->GetMaterialIndex(TEXT("M_Helmet_Facemask"));
+		UMaterialInterface* Paint = MaskSlot != INDEX_NONE ? Helmet->GetMaterial(MaskSlot) : nullptr;
+		if (UMaterialInstanceDynamic* PaintMid = Cast<UMaterialInstanceDynamic>(Paint)) Paint = PaintMid->Parent;
+		UMaterialInstanceDynamic* VM = Paint ? Visor->CreateDynamicMaterialInstance(0, Paint) : nullptr;
+		if (VM)
+		{
+			// plain maps (no scuffs or stamped detail from the facemask's atlas): smooth, non-metal, glossy
+			static UTexture* WhiteTex = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
+			static UTexture* BlackTex = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineResources/Black.Black"));
+			static UTexture* Flat = LoadObject<UTexture>(nullptr, TEXT("/Engine/EngineMaterials/FlatNormal.FlatNormal"));
+			if (WhiteTex) VM->SetTextureParameterValue(TEXT("AOTex"), WhiteTex);
+			if (BlackTex) { VM->SetTextureParameterValue(TEXT("MetallicTex"), BlackTex); VM->SetTextureParameterValue(TEXT("BaseColorTex"), BlackTex); }
+			if (Flat) VM->SetTextureParameterValue(TEXT("NormalTex"), Flat);
+			VM->SetVectorParameterValue(TEXT("TeamColour"), FLinearColor(0.006f, 0.007f, 0.01f));
+			VM->SetScalarParameterValue(TEXT("Roughness"), 0.06f);
+		}
+		Visor->SetVisibility(true);
+	}
+}
+
+bool AFootballPlayerVisual::PreviewTeamKit(const FString& TeamId, int32 Set, int32 Number, const FString& Name)
+{
+	for (const FFootballTeamInfo& T : FootballTeams::All())
+	{
+		if (T.Id != TeamId) continue;
+		const FUniformKit K = FootballUniforms::Set(T, Set);
+		if (!K.bValid) return false;
+		SetUniform(K.Jersey, K.Pants, Number, K.Shell, K.HelmetStripe, K.bLogo ? T.Logo : -1);
+		SetKit(K, T.Logo);
+		SetLettering(K.Font, K.Outline, K.Outline, K.bOutline ? 1 : 0, Name, FLinearColor(K.Nameplate.R, K.Nameplate.G, K.Nameplate.B, K.bNameplate ? 1.f : 0.f));
+		SetGear((Set == 1 ? 1000 : 0) + Number, K);
+		return true;
+	}
+	return false;
+}
+
+void AFootballPlayerVisual::SetLettering(int32 Font, FLinearColor Outline, FLinearColor Outline2, int32 Outlines, const FString& Name,
+										 FLinearColor Plate)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	if (bOld) { Font = 0; Outlines = 0; Plate.A = 0.f; }
+	Mid->SetScalarParameterValue(TEXT("Font"), float(FMath::Clamp(Font, 0, 3)));
+	Mid->SetVectorParameterValue(TEXT("NumOutline"), FLinearColor(Outline.R, Outline.G, Outline.B, float(FMath::Clamp(Outlines, 0, 2))));
+	Mid->SetVectorParameterValue(TEXT("NumOutline2"), Outline2);
+	// The letters as atlas cells: A-Z 0-25, ' 26, . 27, - 28; a space is a blank cell (-2: skipped but keeps its width)
+	float Codes[12];
+	for (float& C : Codes) C = -1.f;
+	const FString Up = bOld ? FString() : Name.ToUpper();
+	int32 N = 0;
+	for (int32 I = 0; I < Up.Len() && N < 12; ++I)
+	{
+		const TCHAR Ch = Up[I];
+		if (Ch >= 'A' && Ch <= 'Z') Codes[N++] = float(Ch - 'A');
+		else if (Ch == TEXT('\'')) Codes[N++] = 26.f;
+		else if (Ch == '.') Codes[N++] = 27.f;
+		else if (Ch == '-') Codes[N++] = 28.f;
+		else if (Ch == ' ' && N > 0) Codes[N++] = 99.f;   // past the atlas: an empty cell
+	}
+	Mid->SetVectorParameterValue(TEXT("NameA"), FLinearColor(Codes[0], Codes[1], Codes[2], Codes[3]));
+	Mid->SetVectorParameterValue(TEXT("NameB"), FLinearColor(Codes[4], Codes[5], Codes[6], Codes[7]));
+	Mid->SetVectorParameterValue(TEXT("NameC"), FLinearColor(Codes[8], Codes[9], Codes[10], Codes[11]));
+	Mid->SetVectorParameterValue(TEXT("NamePlate"), Plate);
+}
+
 void AFootballPlayerVisual::PreviewUniform(int32 Slot, bool bHome, FLinearColor Jersey, FLinearColor Trim, int32 Number,
 										   FLinearColor HelmetShell, FLinearColor HelmetTrim, int32 Logo)
 {
@@ -387,39 +569,63 @@ void AFootballPlayerVisual::SetBodyScale(float Scale)
 	Mesh->SetRelativeScale3D(FVector(Scale));
 }
 
-void AFootballPlayerVisual::SetBodyForSlot(int32 Slot)
+void AFootballPlayerVisual::SetBodyForSlot(int32 Slot, EBodyRole As)
 {
 	if (!MeshyLook()) return;
 	// Each body and where its helmet sits (art/player_meshy/fit_helmet.py -> fbx/helmet_fit.json; component space, cm).
-	struct FBodyKind { const TCHAR* Path; float HelmetScale; FVector HelmetAt; float HelmetTilt; };
+	struct FBodyKind { const TCHAR* Path; float HelmetScale; FVector HelmetAt; float HelmetTilt; float HelmetSquash; const TCHAR* Liner; };
 	// Scale, place, tilt about X (deg). Fitted 2026-12-07: the ear hole over the ear, then the smallest helmet that clears the skull.
 	// Direction C (tight): the ear hole may sit 0.4 in above or below the ear, and the facemask must stand 1.25 in or more off the
 	// nose (fit_helmet.py): RB and LB come out smaller and snugger, facemasks 1.53 / 1.45 in off the nose; the WR is unchanged (2.14 in).
-#define HELMET_WR 0.78f, FVector(0.f, 0.27f, 187.18f), 6.f
-#define HELMET_RB 0.80f, FVector(0.f, -0.02f, 174.80f), 3.f
-#define HELMET_LB 0.74f, FVector(0.f, 1.37f, 170.90f), 9.f
-	static const FBodyKind WR = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR};
-	static const FBodyKind RB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyRB.SKM_MeshyRB"), HELMET_RB};
-	static const FBodyKind LB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyLB.SKM_MeshyLB"), HELMET_LB};
+// Snug (2026-12-08, Rob's helmet items 1-3): the shell clears the skull by a squashed pad (0.55 in) instead of floating on
+	// it, the front rim 0.5-1.25 in over the brow, the facemask 1.25-1.8 in off the nose, and the shell's height squashed
+	// (these heads are flatter on top than the helmet is tall inside) where that still clears. Facemasks 1.66 / 1.54 / 1.34 /
+	// 1.3 in off the nose (WR / RB / LB / OL), rims 0.5-0.8 in over the brow; the padding (about 1 in) fills the rest.
+#define HELMET_WR 0.78f, FVector(0.f, -0.78f, 187.75f), 0.f, 1.00f
+#define HELMET_RB 0.79f, FVector(0.f, 0.05f, 175.57f), 6.f, 1.00f
+#define HELMET_LB 0.74f, FVector(0.f, 1.06f, 171.83f), 6.f, 1.00f
+#define HELMET_OL 0.78f, FVector(0.f, -2.05f, 172.46f), 0.f, 0.96f
+#define HELMET_QB 0.75f, FVector(0.f, -0.98f, 168.75f), -3.f, 1.00f   // the QB (2026-12-08): facemask 1.79 in off the nose
+#define HELMET_DL 0.75f, FVector(0.f, 1.27f, 165.63f), 9.f, 0.96f   // the defensive tackle (2026-12-08): facemask 1.56 in off the nose, crown room 0.87 in
+#define LINER(B) TEXT("/Game/Art/Equipment/Helmet/SM_HelmetLiner_" #B ".SM_HelmetLiner_" #B)
+	static const FBodyKind WR = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR, LINER(WR)};
+	static const FBodyKind RB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyRB.SKM_MeshyRB"), HELMET_RB, LINER(RB)};
+	static const FBodyKind LB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyLB.SKM_MeshyLB"), HELMET_LB, LINER(LB)};
+	static const FBodyKind OL = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyOL.SKM_MeshyOL"), HELMET_OL, LINER(OL)};
+	static const FBodyKind QB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyQB.SKM_MeshyQB"), HELMET_QB, LINER(QB)};
+	static const FBodyKind DL = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyDL.SKM_MeshyDL"), HELMET_DL, LINER(DL)};
+#undef LINER
 #undef HELMET_WR
 #undef HELMET_RB
 #undef HELMET_LB
+#undef HELMET_OL
+#undef HELMET_QB
+#undef HELMET_DL
 	// Heights from the bodies' Meshy prompts (Rob 2026-12-07): the WR 6'1", the RB 5'10", the LB 6'3"; corners and safeties 6'0".
 	const FBodyKind* Kind = nullptr;
 	float HeightIn = 0.f;
-	if (Slot == 1 || Slot == 3) { Kind = &WR; HeightIn = 73.f; }
+	if (Slot == 0) { Kind = &QB; HeightIn = 75.f; }   // the QB (Meshy's, 2026-12-08) at 6'3"
+	else if (As == EBodyRole::TightEnd) { Kind = &LB; HeightIn = 77.f; }   // a tight end: the LB body at 6'5" until the TE's comes
+	else if (As == EBodyRole::Fullback) { Kind = &RB; HeightIn = 72.f; }   // the fullback: the RB body at 6'0"
+	else if (Slot >= 1 && Slot <= 4) { Kind = &WR; HeightIn = 73.f; }
 	else if (Slot >= 6 && Slot <= 9) { Kind = &WR; HeightIn = 72.f; }
 	else if (Slot == 5) { Kind = &RB; HeightIn = 70.f; }
 	else if (Slot >= 10 && Slot <= 12) { Kind = &LB; HeightIn = 75.f; }
+	// The offensive line (Meshy's lineman, 2026-12-08) at 6'5"; the defensive line (Meshy's defensive tackle, 2026-12-08) at 6'4".
+	else if (Slot >= 13 && Slot <= 17) { Kind = &OL; HeightIn = 77.f; }
+	else if (Slot >= 18 && Slot <= 21) { Kind = &DL; HeightIn = 76.f; }
 	// The facemask by position (football-helmet/tools/make_facemasks.py): open for the QB, receivers and DBs, the
 	// lineman's cage for the linemen, the standard one (two short verticals) for the backs, tight ends and linebackers.
-	FacemaskPath = Slot == 0 || Slot == 1 || Slot == 3 || (Slot >= 6 && Slot <= 9)
+	FacemaskPath = As == EBodyRole::BySlot && (Slot <= 4 || (Slot >= 6 && Slot <= 9))
 		? TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet_Open.SM_FootballHelmet_Open")
 		: Slot >= 13 ? TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet_Cage.SM_FootballHelmet_Cage")
 		: TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet.SM_FootballHelmet");
 	if (!Kind) return;
 	USkeletalMesh* Body = LoadObject<USkeletalMesh>(nullptr, Kind->Path);
 	if (!Body) return;
+	if (Mesh->GetSkeletalMeshAsset() == Body && BodySlot == Slot && BodyRole == As) return;   // already on
+	BodySlot = Slot;
+	BodyRole = As;
 	Mesh->SetSkeletalMeshAsset(Body);
 	// The asset stands as tall as its bounds (feet on the ground, A-pose: the head is the top).
 	const float AssetIn = float(Body->GetBounds().BoxExtent.Z) * 2.f / 2.54f;
@@ -427,15 +633,62 @@ void AFootballPlayerVisual::SetBodyForSlot(int32 Slot)
 	AssetHeightCm = AssetIn * 2.54f;
 	// The build each body was made at (its Meshy prompt's height and a weight for it: the WR 6'1" 200 lb, the RB 5'10"
 	// 210 lb, the LB 6'3" 240 lb), as body mass index.
-	AssetBmi = Kind == &WR ? 26.4f : Kind == &RB ? 30.1f : 30.0f;
+	// The QB, line and rushers (2026-12-08) at typical builds for their prompts: the QB 6'3" 225 lb, the lineman 6'5" 315 lb,
+	// the defensive tackle 6'4" 305 lb.
+	AssetBmi = Kind == &WR ? 26.4f : Kind == &RB ? 30.1f : Kind == &QB ? 28.1f : Kind == &OL ? 37.4f : Kind == &DL ? 37.1f : 30.0f;
 	// A new mesh means new physics bodies and a new reference pose: the springs and the numbers again.
 	PhysicalAnimation->SetSkeletalMeshComponent(Mesh);
 	EnableUpperBodyPhysics();
 	PlaceNumbers();
-	PlaceHelmet(Kind->HelmetScale, Kind->HelmetAt, Kind->HelmetTilt);
+	PlaceHelmet(Kind->HelmetScale, Kind->HelmetAt, Kind->HelmetTilt, Kind->HelmetSquash, Kind->Liner);
+	// The jersey's hem over the hip joints, as each body's masks were cut (art/player_meshy/make_blank_masks.py; uniform-plan.md):
+	// 7 in for the WR, RB and LB, 4.5 in for the OL and the QB, 0.4 in for the DL (his jersey hangs untucked in the model).
+	PlaceFit(Slot, uint8(As), Kind == &OL || Kind == &QB ? 4.5f : Kind == &DL ? 0.4f : 7.f);
 }
 
-void AFootballPlayerVisual::PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg)
+void AFootballPlayerVisual::PlaceFit(int32 Slot, uint8 RoleIn, float HemIn)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	bFitOn = false;
+	const USkeletalMesh* Asset = Mesh->GetSkeletalMeshAsset();
+	if (bOld || !Asset) return;
+	const FReferenceSkeleton& Ref = Asset->GetRefSkeleton();
+	auto At = [&](const TCHAR* Name, FVector& Out) {
+		const int32 Bone = Ref.FindBoneIndex(Name);
+		if (Bone == INDEX_NONE) return false;
+		FTransform Cs = FTransform::Identity;
+		for (int32 B = Bone; B != INDEX_NONE; B = Ref.GetParentIndex(B)) Cs = Cs * Ref.GetRefBonePose()[B];
+		Out = Cs.GetLocation();
+		return true;
+	};
+	FVector L, R, Chest, Neck, Hip;
+	if (!At(TEXT("upperarm_l"), L) || !At(TEXT("upperarm_r"), R) || !At(TEXT("spine_05"), Chest) || !At(TEXT("neck_01"), Neck)
+		|| !At(TEXT("thigh_l"), Hip)) return;
+	// The cut and the pads by position (Rob 2026-12-13, jersey v2: linemen broad, receivers and DBs snug): the pads' size
+	// is how far the jersey stands off over the shoulder caps, the cut how far the torso and sleeves hang off (+) or cling (-), cm.
+	const EBodyRole As = EBodyRole(RoleIn);
+	float Pad = 1.6f, Cut = 0.f;                                                    // the QB: small pads, a plain cut
+	if (As == EBodyRole::TightEnd) { Pad = 2.6f; Cut = 0.4f; }
+	else if (As == EBodyRole::Fullback) { Pad = 2.4f; Cut = 0.2f; }
+	else if ((Slot >= 1 && Slot <= 4) || (Slot >= 6 && Slot <= 9)) { Pad = 1.1f; Cut = -0.6f; }   // receivers, corners, safeties
+	else if (Slot == 5) { Pad = 2.0f; Cut = -0.2f; }                               // the back
+	else if (Slot >= 10 && Slot <= 12) { Pad = 2.8f; Cut = 0.3f; }                 // linebackers: the biggest pads
+	else if (Slot >= 13) { Pad = 2.4f; Cut = 1.2f; }                               // the line, both sides: broad and loose
+	bLineman = Slot >= 13;
+	FitShoulderL = FLinearColor(float(L.X), float(L.Y), float(L.Z), Pad);
+	FitShoulderR = FLinearColor(float(R.X), float(R.Y), float(R.Z), Pad);
+	FitBody = FLinearColor(float(Hip.Z) + HemIn * 2.54f, float(Chest.Z), float(Neck.Z), Cut);
+	// The kit's landmarks (step 4): the leg's line, the knee and ankle; the elbow and the sleeve's cuff (cm out along the arm).
+	FVector Knee, Ankle, Elbow;
+	if (At(TEXT("calf_l"), Knee) && At(TEXT("foot_l"), Ankle) && At(TEXT("lowerarm_l"), Elbow))
+	{
+		KitLeg = FLinearColor(FMath::Abs(float(Hip.X)), float(Hip.Y), float(Knee.Z), float(Ankle.Z));
+		KitArm = FLinearColor(float(Elbow.X), float(Elbow.Y), float(Elbow.Z), 0.45f * float(FVector::Dist(Elbow, L)));
+	}
+	bFitOn = true;
+}
+
+void AFootballPlayerVisual::PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg, float Squash, const TCHAR* LinerPath)
 {
 	UStaticMesh* Shell = LoadObject<UStaticMesh>(nullptr, FacemaskPath);
 	if (!Shell) Shell = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet.SM_FootballHelmet"));
@@ -446,11 +699,17 @@ void AFootballPlayerVisual::PlaceHelmet(float Scale, const FVector& LocationCm, 
 	if (Bone == INDEX_NONE) return;
 	FTransform BoneCs = FTransform::Identity;
 	for (int32 B = Bone; B != INDEX_NONE; B = Ref.GetParentIndex(B)) BoneCs = BoneCs * Ref.GetRefBonePose()[B];
-	const FTransform HelmetCs(FQuat(FVector::XAxisVector, FMath::DegreesToRadians(TiltDeg)), LocationCm, FVector(Scale));
+	const FTransform HelmetCs(FQuat(FVector::XAxisVector, FMath::DegreesToRadians(TiltDeg)), LocationCm, FVector(Scale, Scale, Scale * Squash));
 	Helmet->SetStaticMesh(Shell);
 	Helmet->AttachToComponent(Mesh, FAttachmentTransformRules::KeepRelativeTransform, TEXT("head"));
 	Helmet->SetRelativeTransform(HelmetCs.GetRelativeTransform(BoneCs));
 	Helmet->SetVisibility(true);
+	// The padding, in the helmet's own frame (no offset); none for a body without one.
+	UStaticMesh* Liner = LinerPath ? LoadObject<UStaticMesh>(nullptr, LinerPath) : nullptr;
+	HelmetLiner->SetStaticMesh(Liner);
+	HelmetLiner->AttachToComponent(Helmet, FAttachmentTransformRules::KeepRelativeTransform);
+	HelmetLiner->SetRelativeTransform(FTransform::Identity);
+	HelmetLiner->SetVisibility(Liner != nullptr);
 	// The number low on the back of the shell (trim.json, the helmet's own space: cm, before its scale), facing back.
 	NumberHelmet->AttachToComponent(Helmet, FAttachmentTransformRules::KeepRelativeTransform);
 	NumberHelmet->SetRelativeTransform(FTransform(FRotationMatrix::MakeFromXZ(FVector(0.1133f, -0.9898f, 0.0861f), FVector::ZAxisVector).ToQuat(),
@@ -610,13 +869,105 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 	Mesh->SetAllBodiesBelowPhysicsBlendWeight(UpperBodyRoot, UpperBodyPhysicsWeight, false, false);
 }
 
+// Jersey v2 step 5: how far each arm is raised, how far he's bent over and each knee bent (0..1), from the pose drawn
+// last frame, into WrinkleA / WrinkleB on the jersey's material. An arm hanging as in the rest pose reads 0, straight up 1;
+// the chest tipped 60 degrees off the pelvis's up reads 1; a knee bent 100 degrees reads 1.
+void AFootballPlayerVisual::UpdateWrinkles()
+{
+	if (!bFitOn || !MeshyLook() || !Mesh->GetSkeletalMeshAsset()) return;
+	UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0));
+	if (!Mid) return;
+	auto Loc = [&](const TCHAR* Bone) { return Mesh->GetBoneLocation(Bone, EBoneSpaces::ComponentSpace); };
+	const FQuat Chest = Mesh->GetBoneQuaternion(TEXT("spine_05"), EBoneSpaces::ComponentSpace);
+	const FQuat Pelvis = Mesh->GetBoneQuaternion(TEXT("pelvis"), EBoneSpaces::ComponentSpace);
+	// "Up" for the chest: the component's up carried by the chest's turn from its rest pose (the rest chest is upright).
+	static const FName ChestName(TEXT("spine_05")), PelvisName(TEXT("pelvis"));
+	const FReferenceSkeleton& Ref = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+	auto RestQ = [&](FName Bone) {
+		FTransform Cs = FTransform::Identity;
+		for (int32 B = Ref.FindBoneIndex(Bone); B != INDEX_NONE; B = Ref.GetParentIndex(B)) Cs = Cs * Ref.GetRefBonePose()[B];
+		return Cs.GetRotation();
+	};
+	static TMap<const USkeletalMesh*, TPair<FQuat, FQuat>> RestCache;
+	const TPair<FQuat, FQuat>* Rest = RestCache.Find(Mesh->GetSkeletalMeshAsset());
+	if (!Rest) Rest = &RestCache.Add(Mesh->GetSkeletalMeshAsset(), TPair<FQuat, FQuat>(RestQ(ChestName), RestQ(PelvisName)));
+	const FVector ChestUp = (Chest * Rest->Key.Inverse()).RotateVector(FVector::UpVector);
+	const FVector PelvisUp = (Pelvis * Rest->Value.Inverse()).RotateVector(FVector::UpVector);
+	auto Raise = [&](const TCHAR* Upper, const TCHAR* Lower) {
+		const FVector Dir = (Loc(Lower) - Loc(Upper)).GetSafeNormal();
+		return FMath::Clamp((FVector::DotProduct(Dir, ChestUp) + 0.6f) / 1.5f, 0.f, 1.f);
+	};
+	auto Bend = [&](const TCHAR* A, const TCHAR* B, const TCHAR* C) {
+		const FVector U = (Loc(B) - Loc(A)).GetSafeNormal(), V = (Loc(C) - Loc(B)).GetSafeNormal();
+		return FMath::Clamp(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(U, V), -1.f, 1.f))) / 100.f, 0.f, 1.f);
+	};
+	const float Over = FMath::Clamp(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(ChestUp, PelvisUp), -1.f, 1.f))) / 60.f, 0.f, 1.f);
+	WrinkleA = FLinearColor(Raise(TEXT("upperarm_l"), TEXT("lowerarm_l")), Raise(TEXT("upperarm_r"), TEXT("lowerarm_r")), Over, 0.f);
+	WrinkleB = FLinearColor(Bend(TEXT("thigh_l"), TEXT("calf_l"), TEXT("foot_l")), Bend(TEXT("thigh_r"), TEXT("calf_r"), TEXT("foot_r")), 0.f, 0.f);
+	Mid->SetVectorParameterValue(TEXT("WrinkleA"), WrinkleA);
+	Mid->SetVectorParameterValue(TEXT("WrinkleB"), WrinkleB);
+}
+
+// Jersey v2 step 6: on the ground (fallen, or a rag doll) the side he lies on picks up grass or mud - face down his front,
+// on his back his back, either way his knees, a little all over; linemen's knees and everyone's whole kit dirty a little more
+// as the game goes on (in the shader, from the progress).
+void AFootballPlayerVisual::TickDirt(bool bDown, float DeltaSeconds)
+{
+	if (!bDown || !Mesh->GetSkeletalMeshAsset()) return;
+	const FVector Front = Mesh->GetBoneQuaternion(TEXT("spine_05")).RotateVector(ChestFrontLocal);
+	const float Down = float(-Front.Z);   // 1 face down, -1 on his back
+	const float Rate = 0.5f * DeltaSeconds;
+	Dirt.R = FMath::Min(1.f, Dirt.R + Rate * FMath::Clamp((Down + 0.2f) * 1.5f, 0.f, 1.f));
+	Dirt.G = FMath::Min(1.f, Dirt.G + Rate * FMath::Clamp((-Down + 0.2f) * 1.5f, 0.f, 1.f));
+	Dirt.B = FMath::Min(1.f, Dirt.B + Rate * 0.8f);
+	Dirt.A = FMath::Min(1.f, Dirt.A + Rate * 0.12f);
+}
+
+void AFootballPlayerVisual::PushWear(float Wet, bool bGrass, bool bArtificial)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	const bool bOn = bFitOn && !bOld;
+	Mid->SetScalarParameterValue(TEXT("WearOn"), bOn ? 1.f : 0.f);
+	if (!bOn) return;
+	// The soil: grass stains (green going brown), mud as the field soaks, the black crumb of artificial turf.
+	const FLinearColor Grass(0.055f, 0.085f, 0.022f), Mud(0.075f, 0.050f, 0.028f), Crumb(0.018f, 0.018f, 0.020f);
+	const FLinearColor Soil = bArtificial ? Crumb : bGrass ? FMath::Lerp(Grass, Mud, FMath::Clamp(Wet * 1.2f, 0.f, 1.f)) : Mud;
+	// The game's own share: everyone's kit a touch dirtier as it goes, linemen's knees and fronts most (they live down there).
+	const float T = FootballField::GameProgress();
+	FLinearColor D = Dirt;
+	D.A = FMath::Max(D.A, 0.18f * T);
+	if (bLineman) { D.B = FMath::Max(D.B, 0.6f * T); D.R = FMath::Max(D.R, 0.3f * T); }
+	Mid->SetVectorParameterValue(TEXT("WearDirt"), D);
+	Mid->SetVectorParameterValue(TEXT("WearSoil"), FLinearColor(Soil.R, Soil.G, Soil.B, Wet));
+}
+
+void AFootballPlayerVisual::PreviewWear(FLinearColor InDirt, float Wet, bool bGrass)
+{
+	Dirt = InDirt;
+	PushWear(Wet, bGrass, false);
+}
+
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
+	UpdateWrinkles();
+	TickDirt(Pose.Posture == PostureFallen || bRagdoll, DeltaSeconds);
+	PushWear(FootballField::PlayersWet(), !FootballField::Style().bArtificial, FootballField::Style().bArtificial);
 	PrevYaw = float(GetActorRotation().Yaw);
-	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f));
+	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
+	// A jump to a new spot (a new play) moves the physics bodies with him, and the simulated upper body comes off
+	// physics for two frames so it restarts from the new pose; otherwise the springs drag the skin across the field.
+	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f), false, nullptr,
+		bTeleported ? ETeleportType::ResetPhysics : ETeleportType::None);
+	if (bTeleported && !bRagdoll)
+	{
+		Mesh->SetAllBodiesBelowSimulatePhysics(UpperBodyRoot, false, true);
+		PhysicsSettleFrames = 2;
+	}
+	else if (PhysicsSettleFrames > 0 && --PhysicsSettleFrames == 0 && !bRagdoll) EnableUpperBodyPhysics();
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	const bool bActions = A && !OldLook();
-	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
 	// How fast the sim moved him this frame (flat; the drawn speed the carry starts from).
 	FVector SimVel = bTeleported || DeltaSeconds <= 0.f ? FVector::ZeroVector : (Pose.Location - LastLocation) / DeltaSeconds;
 	SimVel.Z = 0.f;
@@ -766,6 +1117,7 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	PlayLocomotion(Pose);
 	if (Act.Kind == EAction::GetUp) TickGetUp(DeltaSeconds, false);
 	else if (Act.Kind == EAction::Shove && !TickAction(DeltaSeconds)) StopAction(0.2f);
+	else if (Act.Kind == EAction::Catch && !TickAction(DeltaSeconds)) StopAction(0.3f); // caught: the pull-in plays out
 	else if (Act.Kind == EAction::Pair)
 	{
 		// On his feet in the sim: his half plays to just past the hit (PlayPair set the end), then blends out.
@@ -823,7 +1175,7 @@ void AFootballPlayerVisual::StartAction(EAction Kind, UAnimSequence* Clip, float
 	Act.Blend = Blend;
 	Act.bUpper = bUpper;
 	Act.RootZ = RootZ;
-	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove"), TEXT("pair"), TEXT("qb")};
+	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove"), TEXT("pair"), TEXT("qb"), TEXT("catch")};
 	UE_LOG(LogTemp, Verbose, TEXT("Football action: frame %llu %s %s %s"), uint64(GFrameCounter), *GetName(), Names[uint8(Act.Kind)], Clip ? *Clip->GetName() : TEXT("-"));
 }
 
@@ -911,7 +1263,7 @@ void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
 	}
 	else if (Pose.Role == 2)
 	{
-		StartAction(EAction::Fall, TackleDive, 0.75f, 1.5f, 1.4f, 0.08f); // the launch and the dive
+		StartAction(EAction::Fall, TackleDive, 0.7f, 1.35f, 1.4f, 0.08f); // the launch, the dive, the chest down
 	}
 	else
 	{
@@ -1206,6 +1558,25 @@ void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, floa
 	}
 }
 
+// The running catch (art/moves/source/meshy_catch.fbx): his hands up and together by 1.65 s, on the ball at 2.2 (at his
+// head), pulled in to his chest by 2.6. Fed from 0.55 s out, the clip's catch held on the sim's.
+namespace
+{
+constexpr float CatchFrom = 1.65f, CatchAt = 2.2f, CatchTo = 2.6f;
+}
+
+void AFootballPlayerVisual::ShowCatch(float SecondsToCatch)
+{
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	if (!A || OldLook() || bRagdoll || !CatchClip || SecondsToCatch > CatchAt - CatchFrom) return;
+	if (Act.Kind != EAction::None && Act.Kind != EAction::Catch) return; // a fall, a hurdle, a grip... wins
+	const float T = FMath::Clamp(CatchAt - FMath::Max(0.f, SecondsToCatch), CatchFrom, CatchTo);
+	if (Act.Kind != EAction::Catch) StartAction(EAction::Catch, CatchClip, T, CatchTo, 1.f, 0.25f, true, 0.f);
+	Act.T = FMath::Max(Act.T, T); // never backwards
+	Act.bFed = true;
+	A->SetAction(Act.Clip, Act.T, Act.Blend, true, 0.f);
+}
+
 void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds, uint8 JukeKind)
 {
 	if (bRagdoll || Move == 0) return;
@@ -1213,12 +1584,13 @@ void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, con
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	if (A) A->SetFeetLocking(false);
 	const float P = FMath::Clamp(Progress, 0.f, 1.f);
-	// Step 3: the hurdle (a juke over a tackler going low) is the jump, timed on the move: the clip from the last strides
-	// in (0.45 s) through take-off (0.6), over (0.8) and down (1.0) to running on (1.2), most of its height kept.
+	// Step 3: the hurdle (a juke over a tackler going low) is the jump, timed on the move's first 80%: the clip (in place,
+	// the leap in the pelvis) held at its gather a moment, then take-off (0.07 s), over (0.33), down (0.57), running on
+	// (0.87): take-off near 18% of the way, the top 45%, the landing 69% - where the old clip had them.
 	if (Move == 1 && JukeKind == 2 && A && !OldLook() && HurdleClip[0] && HurdleClip[1])
 	{
-		if (Act.Kind != EAction::Hurdle) StartAction(EAction::Hurdle, HurdleClip[Side > 0 ? 0 : 1], 0.45f, 1.2f, 1.f, 0.1f, false, 0.8f);
-		Act.T = FMath::Lerp(0.45f, 1.2f, FMath::Clamp(P / 0.8f, 0.f, 1.f));
+		if (Act.Kind != EAction::Hurdle) StartAction(EAction::Hurdle, HurdleClip[Side > 0 ? 0 : 1], 0.f, 0.87f, 1.f, 0.1f, false, 0.8f);
+		Act.T = FMath::Max(0.f, FMath::Lerp(-0.1f, 0.87f, FMath::Clamp(P / 0.8f, 0.f, 1.f)));
 		Act.bFed = true;
 		A->SetAction(Act.Clip, Act.T, Act.Blend, false, Act.RootZ);
 		return;

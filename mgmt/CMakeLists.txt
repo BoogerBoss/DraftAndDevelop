@@ -149,7 +149,21 @@ target_compile_definitions(footballmgmt PUBLIC FMGMT_DATA_DIR="${CMAKE_CURRENT_S
 # (stops, to-dos, commands), the front, and the commentary booth's feed (#110). Its own library so the
 # management library stays free of the sim.
 if(TARGET footballsim)
-    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp src/analytics_ingest.cpp src/hub_play.cpp src/screen_views.cpp src/pages.cpp src/pages_week.cpp src/pages_team.cpp src/pages_moves.cpp src/pages_league.cpp src/pages_draft.cpp src/pages_home.cpp src/pages_you.cpp)
+    add_library(footballmgmt_play src/sim_bridge.cpp src/game_session.cpp src/front.cpp src/booth_feed.cpp src/analytics_ingest.cpp src/hub_play.cpp src/screen_views.cpp src/pages.cpp src/pages_week.cpp src/pages_team.cpp src/pages_moves.cpp src/pages_league.cpp src/pages_draft.cpp src/pages_home.cpp src/pages_you.cpp src/save.cpp src/watch.cpp)
+    # M1 saves: save_io_gen.inc lists every struct's fields; regenerated from the headers when Python is here (the
+    # checked-in copy otherwise), so a new field is saved without anyone remembering to.
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        file(GLOB FMGMT_SAVE_HEADERS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/include/footballmgmt/*.h)
+        add_custom_command(OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/src/save_io_gen.inc ${CMAKE_CURRENT_SOURCE_DIR}/src/save_io_headers.inc
+            COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/../tools/gen_save_io.py
+            DEPENDS ${FMGMT_SAVE_HEADERS} ${CMAKE_CURRENT_SOURCE_DIR}/../tools/gen_save_io.py
+            COMMENT "save_io_gen.inc from the mgmt headers")
+        target_sources(footballmgmt_play PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/save_io_gen.inc)
+    endif()
+    if(MSVC)
+        set_source_files_properties(src/save.cpp PROPERTIES COMPILE_OPTIONS /bigobj)
+    endif()
     target_link_libraries(footballmgmt_play PUBLIC footballmgmt footballsim footballcall)
     if(MSVC)
         target_compile_options(footballmgmt_play PRIVATE /W4 /permissive- /utf-8 /fp:precise)

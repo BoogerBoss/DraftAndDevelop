@@ -1,0 +1,45 @@
+{
+  // The MUN uniforms (jersey v2 step 4, invented): black and gold, a monk's habit plain front.
+  // Format: data/uniforms/README.md.
+  "slot": "MUN",
+  "font": "condensed",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "none",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "black",
+    "outline": "secondary",
+    "pants": "black",
+    "pantsStripe": "secondary",
+    "socks": "black",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "black",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "secondary",
+    "numbers": "black",
+    "outline": "none",
+    "pants": "black",
+    "pantsStripe": "none",
+    "socks": "secondary",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "black", "colour2": "black"},
+    "collar": "black",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "black", "stripe": "none", "stripeColour": "black", "logo": true, "finish": "gloss"}
+  }
+}

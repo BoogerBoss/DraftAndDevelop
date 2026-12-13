@@ -37,7 +37,8 @@ bool AFootballShell::WantsMenu()
 										   TEXT("FootballOldField"), TEXT("FootballCollegeHashes"), TEXT("FootballTurf"), TEXT("FootballWear"),
 										   TEXT("FootballWet"), TEXT("FootballStripes"), TEXT("FootballLight"), TEXT("FootballMegaLights"),
 										   TEXT("FootballFrameStats"), TEXT("FootballOldCrowd"), TEXT("FootballCrowdSeat"), TEXT("FootballCrowdFill"),
-										   TEXT("FootballCrowdStill"), TEXT("FootballCrowdCam"), TEXT("FootballCrowdMood"), TEXT("FootballOldBowl")};
+										   TEXT("FootballCrowdStill"), TEXT("FootballCrowdCam"), TEXT("FootballCrowdMood"), TEXT("FootballOldBowl"),
+										   TEXT("FootballStadium"), TEXT("FootballRoof")};
 	TArray<FString> Tokens, Switches;
 	FCommandLine::Parse(Cmd, Tokens, Switches);
 	for (const FString& S : Switches)
@@ -103,16 +104,25 @@ void AFootballShell::ShowBackdrop(bool bShow)
 	const TArray<FFootballTeamInfo>& Teams = FootballTeams::All();
 	const FFootballTeamInfo H = Teams.IsValidIndex(HomeIndex) ? Teams[HomeIndex] : FootballTeams::DefaultHome();
 	const FFootballTeamInfo A = Teams.IsValidIndex(AwayIndex) ? Teams[AwayIndex] : FootballTeams::DefaultAway();
-	for (AActor* Act : FootballField::SpawnGame(GetWorld(), 50, 10, H.Primary, H.Primary, false)) Backdrop.Add(Act);
+	const FFootballStadium Ground = FootballStadiums::For(H); // (step 6) the home team's ground
+	if (Ground.bSurfaceSet) FootballField::SetSurface(Ground.bArtificial);
+	const FLinearColor Zone = Ground.bEndZonesTeams ? H.Primary : Ground.EndZoneColour;
+	for (AActor* Act : FootballField::SpawnGame(GetWorld(), 50, 10, Zone, Zone, false)) Backdrop.Add(Act);
 	FootballField::FFieldPaint Paint;
 	Paint.OwnEndZone = H.Name;
 	Paint.TheirEndZone = H.Name;
 	Paint.Midfield = H.Name;
 	Paint.MidfieldColour = H.Primary;
+	if (Ground.Midfield == FFootballStadium::EMidfield::Logo && H.Logo >= 0)
+	{
+		Paint.MidfieldLogo = H.Logo;
+		Paint.LogoPrimary = H.Primary;
+		Paint.LogoSecondary = H.Secondary;
+	}
 	TArray<AActor*> Painted;
 	FootballField::PaintGame(GetWorld(), 50, Paint, Painted);
 	Backdrop.Append(Painted);
-	if (AActor* S = FootballField::SpawnStadium(GetWorld(), H.Primary, A.Primary))
+	if (AActor* S = FootballField::SpawnStadium(GetWorld(), H.Primary, A.Primary, &Ground))
 	{
 		FootballField::PlaceStadium(S, 50, true);
 		Backdrop.Add(S);

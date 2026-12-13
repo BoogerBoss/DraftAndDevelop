@@ -1,0 +1,45 @@
+{
+  // The CHI uniforms (jersey v2 step 4, invented): steel blue and white, a whiteout swirl on the sleeve.
+  // Format: data/uniforms/README.md.
+  "slot": "CHI",
+  "font": "block",
+  "home": {
+    "jersey": "primary",
+    "numbers": "white",
+    "outline": "#14213D",
+    "pants": "white",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "white",
+    "sleeves": {"style": "triple", "colour": "white", "colour2": "#14213D"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "white", "facemask": "primary", "stripe": "wide", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "#14213D",
+    "pants": "primary",
+    "pantsStripe": "white",
+    "socks": "primary",
+    "sockStripe": "white",
+    "sleeves": {"style": "triple", "colour": "primary", "colour2": "#14213D"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "white", "facemask": "primary", "stripe": "wide", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#14213D",
+    "numbers": "white",
+    "outline": "primary",
+    "pants": "white",
+    "pantsStripe": "none",
+    "socks": "#14213D",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "white", "colour2": "white"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "#14213D", "facemask": "white", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  }
+}

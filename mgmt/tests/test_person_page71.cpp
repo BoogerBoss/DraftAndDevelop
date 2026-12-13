@@ -2,6 +2,7 @@
 // (the shared header, four shared tabs, job tabs from his current jobs), the fog (your own people numbers, everyone
 // else words), your tie in #5's words, two jobs at once, retired people keep the shared tabs, a quick card for all.
 #include <doctest/doctest.h>
+#include <cctype>
 
 #include <set>
 
@@ -104,8 +105,16 @@ TEST_CASE("#71 the fog: your own people show numbers, everyone else words; your 
     REQUIRE(mine);
     REQUIRE(theirs);
     const OJson g1 = person_page(L.w, mine->id, L.A).at("header").at("grade");
-    CHECK(g1.at("exact") == true);
-    CHECK(g1.at("overall").is_number());
+    // #25 (Rob 2026-12-12): your own players by their season band in numbers ("72-78"), one number once exact
+    if (g1.at("overall").is_number()) CHECK(g1.at("exact") == true);
+    else {
+        REQUIRE(g1.at("overall").is_string());
+        const std::string band = g1.at("overall").get<std::string>();
+        CHECK(g1.at("exact") == false);
+        CHECK(band.find('-') != std::string::npos);
+        CHECK(std::isdigit(static_cast<unsigned char>(band.front())));
+        CHECK(std::isdigit(static_cast<unsigned char>(band.back())));
+    }
     const OJson g2 = person_page(L.w, theirs->id, L.A).at("header").at("grade");
     CHECK(g2.at("exact") == false);
     CHECK(g2.at("overall").is_string()); // a letter range ("B to A-")

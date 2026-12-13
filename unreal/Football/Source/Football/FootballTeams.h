@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 
+class FJsonObject;
+
 // The league's teams for the 3D game's menus and look (3D roadmap steps 2 and 6): the default league's names and colours,
 // read from data/league/teams.json (the data folder the module found: the repo's data/, or a packaged game's
 // FootballData). Play Now plays them with the sim's even default rosters; only the names and colours come from here.
@@ -32,4 +34,6 @@ FLinearColor UniformJersey(const FFootballTeamInfo& Team, const FFootballTeamInf
 // The road whites' white (linear).
 inline const FLinearColor RoadWhite(0.85f, 0.85f, 0.85f);
 FLinearColor FromHex(const FString& Hex, const FLinearColor& Fallback);
+// A data file (path under the data folder, e.g. "stadiums/NY.json"; // comments allowed); null if missing or unreadable.
+TSharedPtr<FJsonObject> ReadData(const FString& RelPath);
 }

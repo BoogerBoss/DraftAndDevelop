@@ -459,7 +459,7 @@ void game_plan(const GameSession& s, Page& p)
     auto rate = [&](const char* label, const char* part, const char* what, const std::optional<double>& v, double st) {
         calls.rows.push_back({cell(label, Tone::Plain, true), valueCell(part, v.has_value(), v ? pct(*v) : ""), last ? cell(pct(st)) : cell("-", Tone::Muted), cell(what, Tone::Muted)});
     };
-    rate("Pass rate", "passRate", "management: your offence's identity and how opponents read you (the sim calls its own plays)", pc.passRate, staff.passRate);
+    rate("Pass rate", "passRate", "the game's run/pass balance, with the play-caller's own lean on top (he can fight it or add to it); also your offence's identity and how opponents read you", pc.passRate, staff.passRate);
     rate("Play action", "playAction", "management: how opponents read you", pc.playAction, staff.playAction);
     rate("Blitz rate", "blitzRate", "the sim: your defence's aggression (Cover 0, fire zones, Cover 1 robber)", pc.blitzRate, staff.blitzRate);
     rate("Man coverage", "manRate", "the sim: man calls (Cover 1, 2-Man, Cover 0) against zone", pc.manRate, staff.manRate);

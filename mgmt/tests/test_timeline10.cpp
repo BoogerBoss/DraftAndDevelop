@@ -172,7 +172,7 @@ TEST_CASE("timeline10: the calendar's league days are on the timeline in order (
     for (std::size_t i = 1; i < all.size(); ++i) CHECK(all[i - 1]->day <= all[i]->day);
 }
 
-TEST_CASE("timeline10: saves are versioned - an older save migrates forward, a newer one is refused")
+TEST_CASE("timeline10: saves are versioned - a save from a build whose league data differs is refused")
 {
     SessionOptions o;
     o.config = "stage4-8";
@@ -181,22 +181,25 @@ TEST_CASE("timeline10: saves are versioned - an older save migrates forward, a n
     s.advance();
     const std::string path = temp_file("fsim_save_v1.json");
     REQUIRE(s.save(path).empty());
-    auto rewrite = [&](int version) {
+    // M1: a whole-World save carries its build's schema (every saved struct's fields); another schema is refused
+    std::string err;
+    CHECK(GameSession::load(path, err));
+    CHECK(err.empty());
+    std::string bytes;
+    {
         std::ifstream in(path, std::ios::binary);
         std::stringstream ss;
         ss << in.rdbuf();
-        in.close();
-        Json j = Json::parse(ss.str());
-        j["version"] = version;
+        bytes = ss.str();
+    }
+    const auto at = bytes.find(save_schema());
+    REQUIRE(at != std::string::npos);
+    bytes[at] = bytes[at] == '0' ? '1' : '0';
+    {
         std::ofstream out(path, std::ios::binary | std::ios::trunc);
-        out << j.dump(1);
-    };
-    std::string err;
-    rewrite(1);
-    CHECK(GameSession::load(path, err));
-    CHECK(err.empty());
-    rewrite(99);
+        out << bytes;
+    }
     CHECK_FALSE(GameSession::load(path, err));
-    CHECK(err.find("newer") != std::string::npos);
+    CHECK(err.find("another version") != std::string::npos);
     std::remove(path.c_str());
 }

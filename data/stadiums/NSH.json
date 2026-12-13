@@ -1,0 +1,20 @@
+{
+  // Music Row Stadium, Nashville (Nashville Troubadours). Its roof (open), surface (hybrid) and capacity
+  // (69,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // Mixed seats, one big board.
+  "slot": "NSH",
+  "climate": "mild",
+  "decks": 2,
+  "suites": true,
+  "seats": ["primary", "black"],
+  "facade": "#2F3540",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "one-end", "width": 44},
+  "lights": "rim",
+  "skyline": {"tallest": 190, "density": 0.9, "downtown": 20, "distance": 800},
+  "around": "city",
+  "seatPattern": "sections",
+  "ringOfHonour": [{"name": "Fairbanks", "number": 53}, {"name": "Zielinski", "number": 58}, {"name": "Kincheloe", "number": 68}, {"name": "Fenwick", "number": 77}, {"name": "Fontaine", "number": 76}],
+  "crowd": {"away": 0.08, "loud": 1.0, "standing": "home-end"}
+}

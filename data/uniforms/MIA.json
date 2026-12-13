@@ -1,0 +1,45 @@
+{
+  // The MIA uniforms (jersey v2 step 4, invented): teal at home (the dark set), sun-gold trim.
+  // Format: data/uniforms/README.md.
+  "slot": "MIA",
+  "font": "modern",
+  "home": {
+    "jersey": "secondary",
+    "numbers": "white",
+    "outline": "primary",
+    "pants": "white",
+    "pantsStripe": "secondary",
+    "socks": "secondary",
+    "sockStripe": "primary",
+    "sleeves": {"style": "tv", "colour": "primary", "colour2": "white"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "white", "facemask": "secondary", "stripe": "double", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "secondary",
+    "outline": "primary",
+    "pants": "white",
+    "pantsStripe": "secondary",
+    "socks": "secondary",
+    "sockStripe": "primary",
+    "sleeves": {"style": "tv", "colour": "secondary", "colour2": "primary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "white", "facemask": "secondary", "stripe": "double", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "secondary",
+    "pantsStripe": "none",
+    "socks": "primary",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  }
+}

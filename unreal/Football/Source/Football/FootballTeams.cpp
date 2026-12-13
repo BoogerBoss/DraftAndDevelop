@@ -45,6 +45,16 @@ FLinearColor FootballTeams::FromHex(const FString& Hex, const FLinearColor& Fall
 	return FLinearColor(FColor::FromHex(Hex));
 }
 
+TSharedPtr<FJsonObject> FootballTeams::ReadData(const FString& RelPath)
+{
+	const FString Path = FPaths::Combine(UTF8_TO_TCHAR(fsim::play_data_dir().c_str()), RelPath);
+	FString Text;
+	TSharedPtr<FJsonObject> Root;
+	if (!FFileHelper::LoadFileToString(Text, *Path)) return nullptr;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(StripComments(Text)), Root) || !Root.IsValid()) return nullptr;
+	return Root;
+}
+
 const TArray<FFootballTeamInfo>& FootballTeams::All()
 {
 	static TArray<FFootballTeamInfo> Teams;

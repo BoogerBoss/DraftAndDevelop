@@ -2762,10 +2762,14 @@ void Game::apply_play(const PassReport& rep)
         }
         return;
     }
+    // A carry that reached the goal line without a touchdown is spotted at the 1, and the yards that count for the
+    // down stop there too: in goal to go only a touchdown makes the line to gain (week 10 review, 2026-12-12: a 6-yard
+    // run on second and goal at the 6 was given a first down at the 1).
+    const int moved = std::min(new_yl, 99) - state_.yardline;
     state_.yardline = std::min(new_yl, 99);
 
     // Downs.
-    if (g >= state_.distance) {
+    if (moved >= state_.distance) {
         plays_[ri].first_down = true;
         ++st.first_downs;
         if (start_down == 3) ++st.third_conv;
@@ -2774,7 +2778,7 @@ void Game::apply_play(const PassReport& rep)
         state_.distance = std::min(r.first_down_yards, 100 - state_.yardline);
     } else {
         state_.down++;
-        state_.distance -= g;
+        state_.distance -= moved;
     }
     if (start_down == 3) ++st.third_att;
     if (start_down == 4) ++st.fourth_att;

@@ -1,0 +1,23 @@
+{
+  // Phoenix Dome, Atlanta (Atlanta Firebirds). Its roof (retractable), surface (turf) and capacity
+  // (71,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
+  // The roof shut; a centre-hung board.
+  "slot": "ATL",
+  "climate": "warm",
+  "decks": 3,
+  "suites": true,
+  "seats": ["black", "primary"],
+  "facade": "#2C2C30",
+  "endZones": {"colour": "primary", "text": "city-name"},
+  "midfield": "logo",
+  "board": {"place": "centre", "width": 36},
+  "lights": "rim",
+  "skyline": {"tallest": 300, "density": 1.0, "downtown": 15, "distance": 700},
+  "around": "city",
+  "seatPattern": "fade",
+  "roofStyle": "white",
+  "banners": [2013],
+  "ringOfHonour": [{"name": "Yost", "number": 53}, {"name": "Thibodeaux", "number": 94}, {"name": "Yancey", "number": 75}, {"name": "Lusk", "number": 12}, {"name": "Hargrove", "number": 64}, {"name": "Holcomb", "number": 91}, {"name": "Mercer", "number": 42}, {"name": "Kincheloe", "number": 44}],
+  "crowd": {"away": 0.07, "loud": 1.05, "standing": "home-end"},
+  "roofClosed": true
+}

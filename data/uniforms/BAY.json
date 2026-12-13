@@ -1,0 +1,45 @@
+{
+  // The BAY uniforms (jersey v2 step 4, invented): fog grey and bridge orange; orange is the dark set.
+  // Format: data/uniforms/README.md.
+  "slot": "BAY",
+  "font": "condensed",
+  "home": {
+    "jersey": "secondary",
+    "numbers": "white",
+    "outline": "#3A3D40",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "secondary",
+    "sockStripe": "white",
+    "sleeves": {"style": "double", "colour": "white", "colour2": "#3A3D40"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "wide", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "secondary",
+    "outline": "#3A3D40",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "secondary",
+    "sockStripe": "white",
+    "sleeves": {"style": "double", "colour": "secondary", "colour2": "#3A3D40"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "wide", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#3A3D40",
+    "numbers": "secondary",
+    "outline": "primary",
+    "pants": "primary",
+    "pantsStripe": "none",
+    "socks": "#3A3D40",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "#3A3D40", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  }
+}

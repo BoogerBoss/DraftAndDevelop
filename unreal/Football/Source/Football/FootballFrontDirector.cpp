@@ -1,4 +1,5 @@
 #include "FootballFrontDirector.h"
+#include "FootballCrowd.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -38,6 +39,7 @@ void AFootballFrontDirector::BeginPlay()
 	FParse::Value(Cmd, TEXT("FootballTeam="), AutoTeam);
 	FParse::Value(Cmd, TEXT("FootballMatchTime="), MatchTime);
 	bAutoPlay = FParse::Param(Cmd, TEXT("FootballFrontPlay"));
+	bAutoWatch = FParse::Param(Cmd, TEXT("FootballFrontWatch"));
 	FParse::Value(Cmd, TEXT("FootballFrontGo="), GoTo);
 	FParse::Value(Cmd, TEXT("FootballFrontArgs="), GoArgs, false); // a built screen's own settings: "view=Scores;box=..."
 	bAutoContinue = FParse::Param(Cmd, TEXT("FootballFrontContinue"));
@@ -49,7 +51,13 @@ void AFootballFrontDirector::BeginPlay()
 	{
 		// a save by name (in the saves folder) or by path: loaded instead of a new league (on the first tick, once the
 		// engine is up, as a player's load would be)
-		if (!LoadSave.EndsWith(TEXT(".json"))) LoadSave = FPaths::Combine(UTF8_TO_TCHAR(SavesDir().c_str()), LoadSave + TEXT(".json"));
+		// (M1: whole-World saves are .sav; an older replay save keeps its .json)
+		if (!LoadSave.EndsWith(TEXT(".sav")) && !LoadSave.EndsWith(TEXT(".json")))
+		{
+			const FString Dir = UTF8_TO_TCHAR(SavesDir().c_str());
+			const FString Sav = FPaths::Combine(Dir, LoadSave + TEXT(".sav"));
+			LoadSave = FPaths::FileExists(Sav) ? Sav : FPaths::Combine(Dir, LoadSave + TEXT(".json"));
+		}
 		AutoStops = FMath::Max(AutoStops, 0);
 	}
 	else if (!bStartShot && (AutoStops >= 0 || !ShotPath.IsEmpty()))
@@ -85,11 +93,30 @@ void AFootballFrontDirector::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
+bool AFootballFrontDirector::Match3D()
+{
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballNo3D"))) return false;
+	if (FParse::Param(FCommandLine::Get(), TEXT("FootballMatch3D"))) return true;
+#if WITH_EDITOR
+	return true;
+#else
+	return false;
+#endif
+}
+
 std::string AFootballFrontDirector::SavesDir()
 {
-	// -FootballSaves=<dir>, else <project>/Saved/FootballSaves
+	// -FootballSaves=<dir>; else, in the editor, <project>/Saved/FootballSaves, and in a packaged game the player's
+	// documents folder (M1: Documents/Football/Saves, kept when the game is reinstalled)
 	FString Dir;
-	if (!FParse::Value(FCommandLine::Get(), TEXT("FootballSaves="), Dir)) Dir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("FootballSaves"));
+	if (!FParse::Value(FCommandLine::Get(), TEXT("FootballSaves="), Dir))
+	{
+#if WITH_EDITOR
+		Dir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("FootballSaves")); // the editor and its -game runs
+#else
+		Dir = FPaths::Combine(FPlatformProcess::UserDir(), TEXT("Football"), TEXT("Saves"));
+#endif
+	}
 	return std::string(TCHAR_TO_UTF8(*FPaths::ConvertRelativePathToFull(Dir)));
 }
 
@@ -157,6 +184,9 @@ void AFootballFrontDirector::ShowScreen(bool bShow)
 void AFootballFrontDirector::StartMatch(std::shared_ptr<const fmgmt::FrontMatch> M)
 {
 	const FTransform At = FTransform::Identity;
+	// The stands (bowl extras): this game's gate from management's business model.
+	FootballCrowd::SetSold(float(M->fill));
+	UE_LOG(LogTemp, Log, TEXT("Football match: %s - seats sold %.0f%%"), UTF8_TO_TCHAR(M->title.c_str()), M->fill >= 0 ? 100.0 * M->fill : 100.0);
 	AFootballGameDirector* D = GetWorld()->SpawnActorDeferred<AFootballGameDirector>(AFootballGameDirector::StaticClass(), At, this);
 	if (!D)
 	{
@@ -191,6 +221,7 @@ void AFootballFrontDirector::HandBack(AFootballGameDirector* D)
 void AFootballFrontDirector::EndMatch(bool bFinished)
 {
 	if (!Match) return;
+	FootballCrowd::SetSold(-1.f); // (the stands back to the ground's own crowd)
 	(void)bFinished; // finished or left early, the game goes back as played (F8)
 	HandBack(Match);
 	Match->Destroy();
@@ -244,6 +275,16 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		Front->choose_team(Id);
 		return;
 	}
+	if (bAutoWatch && !bWatched && V.chosen && !V.busy && V.home.game.hasGame && V.home.game.week >= 1)
+	{
+		for (const fmgmt::FrontTodo& T : V.todos)
+			if (T.decision) Front->todo_accept(T.id);
+		Front->watch_game(); // M2: then the shell shows it, and the shot catches it at 1x
+		bWatched = true;
+		AutoDone = AutoStops;
+		SettledFor = 0.f;
+		return;
+	}
 	if (V.chosen && AutoDone < AutoStops)
 	{
 		++AutoDone;
@@ -251,7 +292,7 @@ void AFootballFrontDirector::TickAuto(float DeltaSeconds)
 		// depth chart - is cleared by its to-do, which hands the chart to the head coach).
 		for (const fmgmt::FrontTodo& T : V.todos)
 			if (T.decision) Front->todo_accept(T.id);
-		if (bAutoPlay && V.canPlay) Front->play_game();
+		if (bAutoPlay && V.canPlay && Match3D()) Front->play_game();
 		else Front->advance();
 		return;
 	}

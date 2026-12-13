@@ -44,6 +44,15 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
     **Tight ends and fullbacks: 3-4 in total** (Rob 2026-12-12; #114's "TE and FB 3-4"). Today's minimums are TE 3
     plus FB 1 = 4, already the top of that range: settle with the table. A group at its minimum is an odd move, except
     fullbacks and specialists (Rob 2026-12-12: correct).
+  - **The depth chart, defined in full here** (Rob 2026-12-12: "we will fully define depth chart there"). Start with
+    this bug: on a game day the head coach is meant to cover your injured starters "from your order" (depth.h; Rob
+    2026-12-07), but the code doesn't move your #2 up. In `build_depth_chart` (mgmt/src/depth.cpp) your order becomes
+    pins at their old ranks, the hurt starter is left out, and a pin is only placed once the list reaches its rank, so
+    the #2's rank-1 pin waits while the spot is empty. The spot is then filled as an Auto pick (the staff's best grade,
+    with the incumbent margin, the young-player bonus and the rookie wait), and only then does your #2 go in behind.
+    Usually the pick is your #2, but not always. The same holds for AI clubs' pins. Home's starters panel (Q7, mgmt/m2
+    3af3b0a) shows your #2 starting, so the two can differ. Not fixed: settle the rule here first (does the next man in
+    your order start, or does the head coach pick?), then fix the code to match.
   - #114 cut-down keeps 3 special teamers in total, not one each of K, P and LS (week-1 teams short a long snapper, punter or kicker): fixed by #114 point 2, position ranges.
 - **Draft grades** (#76) (Rob 2026-12-12): define fully here. The hindsight slot curve (what each pick slot is expected to
   produce) reads #72 measured value today; should it read #69 league worth? (M12.)
@@ -153,3 +162,4 @@ None yet; this bible's code list starts with its first Locked branch.
 
 - 2026-12-09: created as a stub (00-systems #197).
 - 2026-12-10: reshaped to the bible layout (Rob).
+- 2026-12-12: the depth chart to be defined in full here, starting with the game-day cover bug (Rob).

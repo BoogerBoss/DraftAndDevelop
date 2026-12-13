@@ -39,6 +39,14 @@ fsim::Team build_sim_team(const World& w, const std::string& team, SimLineup& li
         const GamePlan& gp = plans.back();
         t.dc.aggression = std::clamp(static_cast<int>(std::lround(50 * gp.blitzRate / 0.25)), 0, 100);
         t.dc.man_lean = std::clamp(static_cast<int>(std::lround(50 * gp.manRate / 0.30)), 0, 100);
+        // M2: the plan's pass rate and the play-caller's own run <-> pass lean call the offence together (Rob
+        // 2026-12-12: "in combination so it can fight it or add to it"). The plan's distance from its neutral (0.55)
+        // moves his tendency on the sim's own scale: the sim moves its neutral pass share 0.08 per 10 points above 10
+        // and per 9 below (rulebook 28), so a plan rate r adds (r - 0.55) / 0.08 x 10 (or x 9) points to his lean.
+        // (The staff's plan no longer holds his lean, schemes.cpp, so it counts once.)
+        const double d = gp.passRate - kPlanNeutralPassRate;
+        int& pf = (t.coaching.hc_calls_offence ? t.hc.tend : t.oc.tend).pass_first;
+        pf = std::clamp(static_cast<int>(std::lround(pf + d / 0.08 * (d >= 0 ? 10 : 9))), 1, 20);
     }
     return t;
 }

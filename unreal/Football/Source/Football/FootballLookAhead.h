@@ -24,6 +24,15 @@ struct FFootballDownForecast
 	float Speed = 0.f;     // m/s as he goes down
 };
 
+// A pass in the air (Rob 2026-12-08, the catch clip): who catches it and when, from the same copy run on. Presentation
+// only: the catcher's hands go up to meet it.
+struct FFootballCatchForecast
+{
+	bool bValid = false;   // the ball is in the air now and this was looked at this frame
+	int32 Catcher = -1;    // the body that catches it (a receiver, or a defender picking it off); -1: nobody within the look
+	int32 CatchIn = -1;    // sim ticks until he has it
+};
+
 class FFootballLookAhead
 {
 public:
@@ -32,6 +41,7 @@ public:
 	static constexpr int32 AheadTicks = 36;      // 0.6 s run ahead; to 1 s by the last velocity
 	static constexpr float SampleStep = 0.1f;    // trajectory samples every 0.1 s, -1 s .. +1 s
 	static constexpr int32 ForecastTicks = 90;   // the carrier held: run on to 1.5 s to see him go down
+	static constexpr int32 CatchTicks = 40;      // a pass in the air: run on to 0.67 s to see it caught
 
 	void Reset()
 	{
@@ -39,9 +49,12 @@ public:
 		Head = 0;
 		for (FBodyFuture& F : Future) F = FBodyFuture();
 		Forecast = FFootballDownForecast();
+		Catch = FFootballCatchForecast();
 	}
 	// The carrier's fall as last looked ahead (bValid false: not held, or no look-ahead this frame).
 	const FFootballDownForecast& Down() const { return Forecast; }
+	// The pass in the air as last looked ahead.
+	const FFootballCatchForecast& CatchAhead() const { return Catch; }
 
 	// After each sim tick: where every body is now (UE units: cm, yaw in degrees).
 	void RecordTick(const fsim::World& W, int32 NumBodies);
@@ -74,4 +87,5 @@ private:
 	int32 Count = 0, Head = 0;
 	FBodyFuture Future[MaxBodies];
 	FFootballDownForecast Forecast;
+	FFootballCatchForecast Catch;
 };

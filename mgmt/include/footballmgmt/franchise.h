@@ -13,6 +13,9 @@ namespace fmgmt {
 class Franchise {
 public:
     Franchise(const DataDir& dir, const LeagueGenOptions& opt);
+    // M1 saves: the definitions and an empty World, for a load to fill (no league is generated)
+    struct Empty {};
+    Franchise(const DataDir& dir, Empty);
     Franchise(const Franchise&) = delete;
     Franchise& operator=(const Franchise&) = delete;
 

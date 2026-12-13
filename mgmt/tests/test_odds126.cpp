@@ -3,11 +3,14 @@
 // the result, futures, records against the spread, live moneylines, a league setting, and no effect on anything.
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <set>
 
 #include "footballmgmt/depth.h"
 #include "footballmgmt/franchise.h"
+#include "footballmgmt/game_session.h"
 #include "footballmgmt/odds.h"
 
 using namespace fmgmt;
@@ -222,4 +225,70 @@ TEST_CASE("#126 no effect on anything: the same league with lines on and off pla
     int graded = 0;
     for (const auto& [k, l] : on.w.odds.lines) graded += l.graded;
     CHECK(graded > 0);
+}
+
+// M2 (#126): the book's closing lines against the sim's results over a 32-team season, scored on what is published
+// about real closing lines (no line data ships with the game): the result misses the closing spread by 10-11 points
+// on average with a standard deviation of about 13.5-14 (Stern 1991, "On the probability of winning a football
+// game": 13.86), favourites win about two games in three, and the line's own win chance is honest - each band's
+// favourites win about as often as the line says. Out of range is reported (a tuning proposal), not tuned here.
+TEST_CASE("M2 #126 the closing lines against a season's results: miss, spread of the miss, favourites, calibration [slow]")
+{
+    SessionOptions o;
+    o.config = "default-32";
+    o.seed = 12627;
+    GameSession s(o);
+    const int end = s.w().year.day_of("season_end");
+    s.fast_forward(end);
+    int n = 0, fav = 0, favWins = 0;
+    double missSum = 0, missAbs = 0, missSq = 0, totSum = 0, totSq = 0;
+    // calibration bands by the favourite's own chance: 50-60, 60-70, 70-80, 80+
+    std::array<double, 4> said{}, won{};
+    std::array<int, 4> count{};
+    for (const auto& [key, L] : s.w().odds.lines) {
+        if (!L.graded || L.season != s.w().year.season || L.week <= 0) continue;
+        ++n;
+        const int margin = L.homeScore - L.awayScore;
+        const double miss = margin + L.spread; // the spread is home's number: -3.5 = home by 3.5
+        missSum += miss;
+        missAbs += std::fabs(miss);
+        missSq += miss * miss;
+        const double tmiss = (L.homeScore + L.awayScore) - L.total;
+        totSum += tmiss;
+        totSq += tmiss * tmiss;
+        if (L.spread != 0 && margin != 0) {
+            ++fav;
+            favWins += (L.spread < 0) == (margin > 0);
+        }
+        const double fc = std::max(L.homeChance, 1 - L.homeChance);
+        const bool favWon = (L.homeChance >= 0.5) == (margin > 0);
+        if (margin == 0) continue;
+        const int b = std::min(3, static_cast<int>((fc - 0.5) * 10));
+        said[size_t(b)] += fc;
+        won[size_t(b)] += favWon ? 1 : 0;
+        ++count[size_t(b)];
+    }
+    REQUIRE(n >= 200);
+    const double mean = missSum / n, sd = std::sqrt(std::max(0.0, missSq / n - mean * mean));
+    const double tmean = totSum / n, tsd = std::sqrt(std::max(0.0, totSq / n - tmean * tmean));
+    MESSAGE(n << " games: average miss " << missAbs / n << " (published 10-11), sd " << sd << " (13.5-14), bias " << mean << "; favourites win "
+              << 100.0 * favWins / std::max(1, fav) << " % (about 66); totals: bias " << tmean << ", sd " << tsd);
+    for (int b = 0; b < 4; ++b)
+        if (count[size_t(b)] > 0)
+            MESSAGE("band " << 50 + 10 * b << "%+: " << count[size_t(b)] << " games, the line said " << 100.0 * said[size_t(b)] / count[size_t(b)] << " %, favourites won "
+                            << 100.0 * won[size_t(b)] / count[size_t(b)] << " %");
+    // the published ranges (#126's own soak targets), with room for one season's luck: a WARN, since a miss here is
+    // the sim's game-to-game spread (its scoring and mismatches), a calibration item, not the book's pricing
+    WARN(missAbs / n >= 9.0);
+    WARN(missAbs / n <= 12.5);
+    WARN(sd >= 11.5);
+    WARN(sd <= 16.0);
+    CHECK(std::fabs(mean) <= 2.5);
+    WARN(100.0 * favWins / std::max(1, fav) >= 58);
+    WARN(100.0 * favWins / std::max(1, fav) <= 75);
+    // honest: over every band, favourites win within 8 points of what the line said
+    double s1 = 0, w1 = 0;
+    int c1 = 0;
+    for (int b = 0; b < 4; ++b) s1 += said[size_t(b)], w1 += won[size_t(b)], c1 += count[size_t(b)];
+    CHECK(std::fabs(100.0 * (w1 - s1) / std::max(1, c1)) <= 8.0);
 }

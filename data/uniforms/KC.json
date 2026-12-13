@@ -1,0 +1,45 @@
+{
+  // The KC uniforms (jersey v2 step 4, invented): storm slate and sky blue, a funnel stripe on the sleeve.
+  // Format: data/uniforms/README.md.
+  "slot": "KC",
+  "font": "condensed",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "white",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "fade", "colour": "secondary", "colour2": "white"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "fade", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "secondary",
+    "numbers": "primary",
+    "outline": "white",
+    "pants": "primary",
+    "pantsStripe": "none",
+    "socks": "secondary",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "primary", "colour2": "primary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "primary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  }
+}

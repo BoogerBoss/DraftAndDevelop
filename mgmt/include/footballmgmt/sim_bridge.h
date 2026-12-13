@@ -72,6 +72,9 @@ struct SimSeasonStats {
 // a += b, field by field (the longest field goal, punt: the longer of the two).
 void add_stat_line(fsim::StatLine& a, const fsim::StatLine& b);
 
+// M2: the plan pass rate that calls neither way (the schemes' default; GamePlan::passRate)
+constexpr double kPlanNeutralPassRate = 0.55;
+
 // Plays one game. The bridge's core, used by SimEngine and the tests.
 SimBoxScore play_sim_game(const World& w, const GameRequest& g, bool fast);
 

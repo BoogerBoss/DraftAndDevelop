@@ -40,6 +40,9 @@ struct GateQuote {
     double price = 1, demand = 0, attendance = 0, revenueM = 0, fill = 0;
 };
 GateQuote ticket_quote(const World& w, const std::string& team, const std::string& opponent, double priceIndex);
+// A home game's gate before it is played: this game's price (season price moved within its band, or the playoff price)
+// and the demand at it - what business_home_game books. The 3D match fills its stands from `fill`.
+GateQuote home_game_quote(const World& w, const std::string& home, const std::string& away, bool playoff);
 // This season's operating result so far ($M): revenue less player cash and operations.
 double operating_result(const World& w, const std::string& team);
 // #16 (M3): the season's result as the books will close it (TV money, the season's cash and the operations

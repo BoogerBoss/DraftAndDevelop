@@ -10,6 +10,11 @@ namespace
 const fsim::ContactSystem* ContactOf(const fsim::PassPlay& P) { return P.contact(); }
 const fsim::ContactSystem* ContactOf(const fsim::KickPlay& K) { return K.contact(); }
 const fsim::ContactSystem* ContactOf(const fsim::TackleDrill& D) { return &D.contact(); }
+// Passes only: the ball in the air, and who has it once it's caught (kicks and the drill: never).
+bool BallInAir(const fsim::PassPlay& P) { return P.phase() == fsim::PlayPhase::BallInAir; }
+int32 CaughtBy(const fsim::PassPlay& P) { return P.phase() == fsim::PlayPhase::AfterCatch ? int32(P.carrier()) : -1; }
+template <class T> bool BallInAir(const T&) { return false; }
+template <class T> int32 CaughtBy(const T&) { return -1; }
 } // namespace
 
 void FFootballLookAhead::RecordTick(const fsim::World& W, int32 NumBodies)
@@ -53,8 +58,12 @@ void FFootballLookAhead::PredictImpl(const PlayT& Play, StepFn&& Step, int32 Num
 			if ((L.a == Car || L.b == Car) && Play.world().body(L.a).side != Play.world().body(L.b).side) Forecast.bValid = true;
 		Forecast.Carrier = int32(Car);
 	}
+	Catch = FFootballCatchForecast();
+	Catch.bValid = BallInAir(Play);
+	bool bLanded = false;   // the copy's ball came down uncaught
 	int32 Slot = 0;
-	const int32 Ticks = Forecast.bValid ? FMath::Max(AheadTicks, ForecastTicks) : AheadTicks;
+	int32 Ticks = Forecast.bValid ? FMath::Max(AheadTicks, ForecastTicks) : AheadTicks;
+	if (Catch.bValid) Ticks = FMath::Max(Ticks, CatchTicks);
 	for (int32 t = 1; t <= Ticks; ++t)
 	{
 		if (!Ahead->over()) Step(*Ahead);
@@ -70,7 +79,14 @@ void FFootballLookAhead::PredictImpl(const PlayT& Play, StepFn&& Step, int32 Num
 				Forecast.Speed = float(fsim::length(Ahead->world().body(C->carrier()).vel));
 			}
 		}
-		if (t >= AheadTicks && (!Forecast.bValid || Forecast.DownIn >= 0 || Ahead->over())) break;
+		if (Catch.bValid && Catch.CatchIn < 0 && !bLanded)
+		{
+			const int32 By = CaughtBy(*Ahead);
+			if (By >= 0) { Catch.Catcher = By; Catch.CatchIn = t; }
+			else if (!BallInAir(*Ahead)) bLanded = true;
+		}
+		const bool bCatchSeen = !Catch.bValid || Catch.CatchIn >= 0 || bLanded || t >= CatchTicks;
+		if (t >= AheadTicks && bCatchSeen && (!Forecast.bValid || Forecast.DownIn >= 0 || Ahead->over())) break;
 	}
 }
 

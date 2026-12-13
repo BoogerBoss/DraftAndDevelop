@@ -6,6 +6,7 @@
 #include <cmath>
 #include <map>
 
+#include "footballmgmt/knowledge.h"
 #include "footballmgmt/contracts.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/hub.h"
@@ -86,9 +87,12 @@ void roster(const GameSession& s, Page& p, const PageArgs& a)
         name.group = pl->position.size() <= 3 ? pl->position : pl->group;
         name.lines = {{pl->name(), Tone::Plain, true}, {pl->archetype, Tone::Muted}};
         name.action = "go:People/Person?id=" + pl->id;
+        // #25 (Rob 2026-12-12): your own players by their season bands, never the truth
+        const std::string ovText = shown_overall_text(w, *pl);
         Cell ov;
-        ov.rating = pl->overall;
-        Cell pot = cell(std::to_string(pl->overallPotential), Tone::Muted);
+        if (ovText.find('-') == std::string::npos) ov.rating = shown_overall(w, *pl); // exact: the rating chip
+        else ov = cell(ovText);
+        Cell pot = cell(shown_potential_text(w, *pl), Tone::Muted);
         const PlayerFile& f = w.files.at(pl->id);
         Cell health = f.injuryGames > 0 ? cell(fmt("Out %.0f-%.0f games", f.injuryLo, f.injuryHi), Tone::Bad)
                       : f.playingThrough ? cell("Playing hurt", Tone::Warn)

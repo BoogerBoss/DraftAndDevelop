@@ -2,7 +2,9 @@
 #include <doctest/doctest.h>
 
 #include <chrono>
+#include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <optional>
 #include <thread>
 
@@ -330,11 +332,14 @@ TEST_CASE("front: save and load - the save lists, the Saves page loads it, the l
         v = settle(f);
         CHECK(v.error.empty());
         CHECK(v.pageNote.rfind("Saved: ", 0) == 0);
-        REQUIRE(v.saves.size() == 1);
-        CHECK(v.saves[0].ok);
-        CHECK(v.saves[0].team == v.teamName);
-        CHECK(!v.saves[0].teamId.empty());
-        CHECK(v.saves[0].summary.find(" in the ") != std::string::npos); // "Preseason · 0-0, 1st in the Capital"
+        // M1: yours and the autosave Continue left at the stop
+        REQUIRE(v.saves.size() == 2);
+        const ui::SaveRow& mine = v.saves[0].name.rfind("Autosave", 0) == 0 ? v.saves[1] : v.saves[0];
+        CHECK(mine.name.rfind("Autosave", 0) != 0);
+        CHECK(mine.ok);
+        CHECK(mine.team == v.teamName);
+        CHECK(!mine.teamId.empty());
+        CHECK(mine.summary.find(" in the ") != std::string::npos); // "Preseason · 0-0, 1st in the Capital"
         date = v.date;
         team = v.teamName;
     }
@@ -342,8 +347,8 @@ TEST_CASE("front: save and load - the save lists, the Saves page loads it, the l
     f.set_saves_dir(dir.generic_string());
     FrontView v = settle(f);
     CHECK_FALSE(v.ready);
-    REQUIRE(v.saves.size() == 1); // the start screen's load list
-    f.load_game(v.saves[0].path);
+    REQUIRE(v.saves.size() == 2); // the start screen's load list: yours and the autosave
+    f.load_game(v.saves[0].name.rfind("Autosave", 0) == 0 ? v.saves[1].path : v.saves[0].path);
     v = settle(f);
     CHECK(v.error.empty());
     CHECK(v.ready);
@@ -359,7 +364,7 @@ TEST_CASE("front: save and load - the save lists, the Saves page loads it, the l
     fs::remove_all(dir, ec);
 }
 
-TEST_CASE("front: closing while a save loads returns soon (the replay stops)")
+TEST_CASE("front: closing while a save loads returns soon")
 {
     namespace fs = std::filesystem;
     const fs::path dir = fs::temp_directory_path() / "fmgmt_front_quitload_test";
@@ -382,13 +387,19 @@ TEST_CASE("front: closing while a save loads returns soon (the replay stops)")
         }
         f.save("Long");
         v = settle(f);
-        REQUIRE(v.saves.size() == 1);
+        // and the autosaves: three slots in rotation (Rob 2026-12-12), six stops filled all three
+        int autos = 0;
+        for (const auto& r : v.saves) autos += r.name.rfind("Autosave", 0) == 0;
+        CHECK(autos == 3);
+        REQUIRE(v.saves.size() == 4);
     }
     std::string path;
     {
         Front f;
         f.set_saves_dir(dir.generic_string());
-        path = settle(f).saves.at(0).path;
+        for (const auto& r : settle(f).saves)
+            if (r.name == "Long") path = r.path;
+        REQUIRE(!path.empty());
     }
     const auto t0 = std::chrono::steady_clock::now();
     double closed = 0;
@@ -396,8 +407,7 @@ TEST_CASE("front: closing while a save loads returns soon (the replay stops)")
         std::optional<Front> f;
         f.emplace();
         f->load_game(path);
-        std::this_thread::sleep_for(std::chrono::milliseconds(300));
-        CHECK(f->snapshot().busy);
+        std::this_thread::sleep_for(std::chrono::milliseconds(300)); // (M1: a whole-World load may be done by now)
         const auto c0 = std::chrono::steady_clock::now();
         f.reset(); // the game closing
         closed = std::chrono::duration<double>(std::chrono::steady_clock::now() - c0).count();
@@ -442,4 +452,80 @@ TEST_CASE("front: the leagues to start, every team's detail, read without buildi
     std::string bad;
     CHECK(league_choices("Z:/no/such/folder", bad).empty());
     CHECK(!bad.empty());
+}
+
+TEST_CASE("M2 watch: your game through the sim, played back - the scoreboard, drives, play-by-play and the booth agree with the box score [slow]")
+{
+    Front f;
+    FrontOptions o;
+    o.config = "stage4-8";
+    o.seed = 7333;
+    f.new_league(o);
+    FrontView v = settle(f);
+    REQUIRE(v.ready);
+    f.choose_team(v.teams[0].id);
+    v = settle(f);
+    int guard = 0;
+    while (v.lastGame.empty() && v.replayId == 0 && guard++ < 80) {
+        if (v.home.game.hasGame && v.home.game.week >= 1) {
+            f.watch_game();
+            v = settle(f);
+            REQUIRE(v.error.empty());
+            break;
+        }
+        f.advance();
+        v = settle(f);
+    }
+    REQUIRE(v.replayId == 1);
+    REQUIRE(v.replay);
+    const GameReplay& r = *v.replay;
+    MESSAGE(r.title << ": " << r.abbr[1] << " " << r.final[1] << " at " << r.abbr[0] << " " << r.final[0] << ", " << r.plays.size() << " plays, "
+                    << r.drives.size() << " drives, " << r.lines.size() << " booth lines; last game: " << v.lastGame);
+    CHECK(r.plays.size() > 100);
+    CHECK(r.drives.size() >= 16);
+    CHECK(r.lines.size() > 100);
+    CHECK(r.plays.back().score == r.final);
+    CHECK(v.lastGame.find(std::to_string(r.final[0])) != std::string::npos);
+    CHECK(v.lastGame.find(std::to_string(r.final[1])) != std::string::npos);
+    // scores only go up, and only on a scoring play
+    for (size_t i = 1; i < r.plays.size(); ++i) {
+        CHECK(r.plays[i].score[0] >= r.plays[i - 1].score[0]);
+        CHECK(r.plays[i].score[1] >= r.plays[i - 1].score[1]);
+        CHECK((r.plays[i].score != r.plays[i - 1].score) == r.plays[i].scoring);
+    }
+    int tds = 0;
+    for (const auto& d : r.drives) {
+        CHECK(!d.result.empty());
+        CHECK(d.lastPlay >= d.firstPlay);
+        tds += d.result == "Touchdown";
+    }
+    // the scoring summary at the final: its points add up to the final score, in order, each with its words
+    std::array<int, 2> summed{};
+    int lastPlay = -1;
+    for (const auto& sc : scoring_summary(r)) {
+        CHECK(sc.points > 0);
+        CHECK(sc.play > lastPlay - 1);
+        CHECK(!sc.text.empty());
+        lastPlay = sc.play;
+        summed[static_cast<std::size_t>(sc.team)] += sc.points;
+        CHECK(sc.score == summed);
+    }
+    CHECK(summed == r.final);
+    MESSAGE("scoring summary: " << scoring_summary(r).size() << " scores");
+    // every play has words; booth lines point at real plays
+    for (const auto& p : r.plays) CHECK(!p.text.empty());
+    for (const auto& l : r.lines) CHECK(l.play < int(r.plays.size()));
+    // a sample, for reading
+    if (const char* out = std::getenv("FMGMT_REPLAY_DUMP")) {
+        std::ofstream f2(out);
+        for (const auto& d : r.drives)
+            f2 << "DRIVE " << r.abbr[size_t(d.team)] << " Q" << d.quarter << " from " << d.start << ": " << d.plays << " plays, " << d.yards << " yds, "
+               << d.seconds / 60 << ":" << d.seconds % 60 << " - " << d.result << "\n";
+        for (size_t i = 0; i < r.plays.size(); ++i) {
+            const auto& p = r.plays[i];
+            f2 << "Q" << p.quarter << " " << int(p.clock) / 60 << ":" << int(p.clock) % 60 << " [" << p.score[1] << "-" << p.score[0] << "] " << p.situation << " | " << p.text << "\n";
+            for (int k = p.boothFirst; k < p.boothEnd; ++k) f2 << "      " << r.lines[size_t(k)].who << ": " << r.lines[size_t(k)].text << "\n";
+        }
+    }
+    (void)tds;
 }

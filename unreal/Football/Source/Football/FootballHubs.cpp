@@ -1,4 +1,5 @@
 #include "FootballHubs.h"
+#include "FootballFrontDirector.h"
 
 #include <set>
 
@@ -375,13 +376,31 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 		TSharedRef<SHorizontalBox> Btns = SNew(SHorizontalBox);
 		const bool bFree = Fr && !V.busy;
 		if (bDay)
-			Btns->AddSlot().AutoWidth()[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
+		{
+			const bool b3D = AFootballFrontDirector::Match3D();
+			if (b3D && V.canPlay && !V.playHold.empty())
+			{
+				// Rob 2026-12-12: Play asks first when your depth chart has empty starting spots - fill them, or the head
+				// coach takes the chart (he fills them) and the game starts
+				auto Go = N.Go;
+				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Fill the depth chart  >", true, bFree, [Go] { if (Go) Go("Team", "Depth chart"); })];
+				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Head coach fills it, play  >", false, bFree, [Fr] { Fr->play_game(true); })];
+			}
+			else if (b3D)
+				Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Play the game  >", true, bFree && V.canPlay, [Fr] { Fr->play_game(); })];
+			// M2: watch it (the sim plays it; the replay at your speed) or the result now; M1: with the 3D match off
+			// (a packaged game) your game is simmed like the rest
+			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Watch the game  >", !b3D, bFree, [Fr] { Fr->watch_game(); })];
+			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", false, bFree, [Fr] { Fr->sim_game(); })];
+		}
 		else
 		{
 			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Go to game day  >", true, bFree, [Fr] { Fr->go_to_game_day(); })];
+			Btns->AddSlot().AutoWidth().Padding(0, 0, 12, 0)[GameBtn("Watch the game  >", false, bFree, [Fr] { Fr->watch_game(); })];
 			Btns->AddSlot().AutoWidth()[GameBtn("Sim the game  >>", false, bFree, [Fr] { Fr->sim_game(); })];
 		}
-		const std::string Note = bDay ? "You play it in 3D; back here when it's over"
+		const std::string Note = bDay && AFootballFrontDirector::Match3D() && V.canPlay && !V.playHold.empty() ? V.playHold
+							   : bDay ? (AFootballFrontDirector::Match3D() ? "You play it in 3D; back here when it's over" : "Your staff coach it; the result and the box score come back here")
 									  : "Practice runs as planned; your staff handle anything that comes up on the way";
 		Hero = SNew(SBorder).BorderImage(Rounded(FootballUI::Tile, 6, Edge, 1)).Padding(0)
 			[
@@ -473,16 +492,21 @@ TSharedRef<SWidget> Home(const fmgmt::FrontView& V, const FootballHubs::Nav& N)
 	TSharedRef<SWidget> Week = SNew(SFootballTile).Padding(13)[Days];
 
 	// --- the depth chart: who starts Sunday, and who's in for the hurt
-	static const std::set<std::string> Offence = {"QB", "RB", "FB", "WR", "TE", "OL", "OT", "OG", "C"};
+	// Rob 2026-12-12: the starters are your depth chart's spots (base packages, K and P): the lineup the game plays
 	TSharedRef<SFitBox> Side[2] = {SNew(SFitBox), SNew(SFitBox)};
 	for (const ui::Starter& S : W.starters)
 	{
 		TSharedRef<SHorizontalBox> R = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[GroupChip(S.group)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[RatingPill(S.plays.overall)]
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(S.plays.name)];
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[Chip(S.slot, GroupColour(S.group), Text, 46, 11)];
+		if (S.open)
+			R->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(S.plays.name, 15, EWeight::Regular, Warn)];
+		else
+		{
+			R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)[RatingPill(S.plays.overall)];
+			R->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(S.plays.name)];
+		}
 		if (!S.forHurt.empty()) R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)[Chip("for " + S.forHurt, Mix(FootballUI::Tile, Bad, 0.35f), Text, 0, 11)];
-		Side[Offence.count(S.group) ? 0 : 1]->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(27)[R]];
+		Side[S.side == "offence" ? 0 : 1]->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(27)[R]];
 	}
 	TSharedRef<SWidget> Depth = Panel("Depth chart: Sunday's starters", {"Depth chart  >", To(N, "Team", "Depth chart")},
 		SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.f).Padding(0, 0, 12, 0)[Side[0]] + SHorizontalBox::Slot().FillWidth(1.f)[Side[1]]);

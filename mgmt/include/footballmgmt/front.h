@@ -20,6 +20,7 @@
 #include "footballmgmt/screen_pages.h"
 #include "footballmgmt/screen_views.h"
 #include "footballmgmt/sim_tracker.h"
+#include "footballmgmt/watch.h"
 #include "footballsim/game.h"
 
 namespace fmgmt {
@@ -259,10 +260,16 @@ struct FrontView {
 
     // Game day (the handoff to the 3D match)
     bool canPlay = false;       // today is your game day: play_game() hands it to the engine
+    // Rob 2026-12-12: the game is today but your depth chart has empty starting spots: Play asks first (fill them, or
+    // hand the chart to the head coach and play: play_game(true)). "" when nothing holds it.
+    std::string playHold;
     std::string matchup;        // today's game: "Week 3: Chicago Bears at Dallas Cowboys"
     std::string matchupLine;    // #126: its line ("" with lines off), and where it opened ("opened Skyline -2.5")
     std::string matchupOpen;
     bool playing = false;       // your game is out in the engine (take_match); the rest of the day waits for it
+    // M2: your last watched game (watch_game), to play back at the speed you pick; replayId moves with each new one
+    std::shared_ptr<const GameReplay> replay;
+    int replayId = 0;
 
     // The management screens (docs/design/ui-spec.md), filled once you've picked your team (screens = true): the top
     // bar, Home's This week and the six section overviews. Links name screens as the prototype does ("Team",
@@ -307,6 +314,7 @@ struct FrontMatch {
     int you = 0;                // 0 home, 1 away
     std::string home, away;     // full names
     std::string title;          // "Week 3: Chicago Bears at Dallas Cowboys"
+    double fill = -1;           // the home gate's share of seats sold (0..1; the business model's quote for this game), -1 unknown
     // The commentary booth's knowledge of this game (#110): names, backgrounds, season memory - a snapshot, safe to use
     // on the game's thread; what it marks as said goes back to the league when the game is handed back.
     fcall::BoothInfo booth;
@@ -352,7 +360,10 @@ public:
     void sim_game();                      // Home's "Sim the game": sims past your next game
     // Game day: Continue, but your game comes out to the engine (take_match) instead of the sim playing it. The other
     // games are simmed meanwhile; once your game is finished the day ends and the Continue goes on to the recap.
-    void play_game();
+    void play_game(bool handChartToHeadCoach = false); // true: your chart's empty spots go to the head coach first
+    // M2: game day, watched: the sim plays your game (as Sim the game would), and the view's replay carries it - the
+    // scoreboard, drives, play-by-play and the booth - for the game-day page to play back. Watch only.
+    void watch_game();
     std::shared_ptr<const FrontMatch> take_match(); // the match waiting for the engine (once), else null
     // The engine's finished game (any thread; the game must be over). The box score is built here and the day goes on.
     void finish_match(const fsim::Game& game, const SimGameTracker& tracker);

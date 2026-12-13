@@ -38,17 +38,28 @@ built in, recoloured by `M_PlayerTeam` (mask: R jersey, G pants and trim, B skin
   verticals out), standard (RB, TE, LB), the lineman's cage (a centre bar and the verticals run up to the brow bar;
   slots 13+). Check: `Scripts/shot_uniforms.py` -> `shots/uniforms_masks.png`.
 
+- Helmets snug (Rob 2026-12-08, items 1-3): `fit_helmet.py` now clears the skull by a squashed pad (0.55 in) against the
+  shell instead of floating the pads over it, keeps the front rim 0.5-1.25 in over the brow and the facemask 1.25-1.8 in
+  off the nose (WR 1.66, RB 1.54, LB 1.34, OL 1.3; the WR was 2.14), may squash the shell's height to 0.88 (only the OL
+  takes it, 0.96), and finds the ear between the nose tip and 2 in above it (it was averaging in the jaw). Padding:
+  `make_helmet_liner.py` pushes the shell's inside onto each body's head (about 1 in of dark foam,
+  `SM_HelmetLiner_<BODY>`, `Scripts/import_helmet_liners.py`, `AFootballPlayerVisual::HelmetLiner`). The crown still has
+  1.1-1.6 in from scalp to shell (real: about 1 in): the shell can't drop further without covering the brow.
+
 ## Next (in order)
-1. **The rest of the bodies:** QB, TE, OL, DL from Meshy (Rob: generate and download each Auto-Rigged so it has fingers,
-   with a higher-poly export to end the faceting). The LB is in (2026-12-07). No offensive line download has reached
-   this machine yet (checked Downloads and Temp, 2026-12-07). Claude: re-skin, mask, trim, helmet, import - and the
-   linemen get the cage.
+1. **The rest of the bodies:** the TE from Meshy (until then a tight end wears the LB body at 6'5", the fullback the RB
+   body: the director sets each snap's TEs and FB by personnel, Rob 2026-12-08). The DL is in, 2026-12-08: `source/meshy_dl_rigged.fbx`, a defensive
+   tackle made with the no-crease prompt - clean; his jersey hangs untucked, so the split is 0.4 in over the hips; slots
+   18-21 at 6'4", helmet 0.75 squashed to 0.96 tall, the cage 1.56 in off the nose, crown room 0.87 in, padding 1.0 in.
+   The QB is in, 2026-12-08: `source/meshy_qb_rigged.fbx`, made with the
+   no-crease prompt - a clean white jersey in game, no dark streaks; the split 4.5 in over the hips, at his belt's top;
+   slot 0 at 6'3", helmet 0.75, facemask 1.79 in off the nose, padding 1.3 in) (Rob: generate and download each Auto-Rigged so it has fingers,
+   with a higher-poly export to end the faceting). The LB is in (2026-12-07). The OL is in (2026-12-08,
+   `source/meshy_ol_rigged.fbx`: re-skinned, masks with the hem 4.5 in over the hips (his belly), subdivided, trim, helmet
+   fit 0.80 with the cage, 1.76 in off the nose; slots 13-17 at 6'5"). Claude: re-skin, mask, trim, helmet, import.
 2. **Roster numbers:** each player's number from management instead of the slot's (the roster passed into the 3D game).
 
 ## Known gaps
-- The first Meshy body (every slot without a new body: QB, TE, OL, DL) wears its own built-in helmet: no team logo,
-  stripe, helmet number or facemask style (so the lineman's cage isn't seen in a game yet), and its colour comes from
-  the jersey (white on the road). Goes away with the new bodies.
 - Watch mode and the drills use the plain Home / Away colours; league teams come through Play Now and game day.
 - Gloves are flat colour (the hands' own shading is the skin's, so it is not used); no glove texture or palm.
 
