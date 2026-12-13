@@ -297,6 +297,13 @@ void FootballLighting::DressStadium(AActor* Stadium, const FStadiumRig& Rig)
 	auto Box = [](UInstancedStaticMeshComponent* C, const FVector& At, float Yaw, const FVector& Size) {
 		C->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), At, Size / 100.f), false);
 	};
+	UInstancedStaticMeshComponent* Steel = MakeIsm(FootballField::MakeColour(Stadium, FLinearColor(0.16f, 0.165f, 0.175f)));
+	Steel->SetCastShadow(false);
+	// A steel bar From -> To, Thick square.
+	auto Bar = [](UInstancedStaticMeshComponent* C, const FVector& From, const FVector& To, float Thick) {
+		const FVector D = To - From;
+		C->AddInstance(FTransform(D.Rotation(), (From + To) * 0.5f, FVector(D.Size() / 100.f, Thick / 100.f, Thick / 100.f)), false);
+	};
 	for (const float S : {-1.f, 1.f})
 	{
 		if (Rig.bUnderRoof)
@@ -309,6 +316,24 @@ void FootballLighting::DressStadium(AActor* Stadium, const FStadiumRig& Rig)
 		}
 		if (!Rig.bRimFixtures) continue;
 		Box(Canopy, FVector(0.f, S * (Rig.BackY + 480.f), Rig.BackZ + 1200.f), 0.f, FVector(12500.f, 300.f, 800.f));
+		// (stadium v2 step 2) What holds it up: it stands just outside the back wall, so six steel columns from the ground to its
+		// underside, a lattice of braces between them over the wall's top storey, and struts back to the wall's top.
+		{
+			const float Yc = S * (Rig.BackY + 480.f), Zt = Rig.BackZ + 800.f, Zl = FMath::Max(0.f, Rig.BackZ - 1400.f);
+			for (int32 k = 0; k < 6; ++k)
+			{
+				const float X = -6250.f + k * 2500.f;
+				Bar(Steel, FVector(X, Yc, -60.f), FVector(X, Yc, Zt), 70.f);
+				Bar(Steel, FVector(X, Yc, Rig.BackZ), FVector(X, S * (Rig.BackY + 20.f), Rig.BackZ), 40.f);
+				Bar(Steel, FVector(X, Yc, Rig.BackZ + 600.f), FVector(X, S * (Rig.BackY + 20.f), Rig.BackZ), 30.f);
+				if (k == 5) continue;
+				const float X1 = X + 2500.f;
+				Bar(Steel, FVector(X, Yc, Zl), FVector(X1, Yc, Zt), 28.f);
+				Bar(Steel, FVector(X1, Yc, Zl), FVector(X, Yc, Zt), 28.f);
+				Bar(Steel, FVector(X, Yc, Zl), FVector(X1, Yc, Zl), 30.f);
+				Bar(Steel, FVector(X, Yc, Rig.BackZ), FVector(X1, Yc, Rig.BackZ), 30.f);
+			}
+		}
 		for (int32 Row = 0; Row < 2; ++Row)
 			for (int32 k = 0; k < 30; ++k)
 				Box(Fixtures, FVector(-5800.f + k * 400.f, S * (Rig.BackY + 320.f), Rig.BackZ + 1050.f + Row * 300.f), 0.f, FVector(220.f, 30.f, 200.f));

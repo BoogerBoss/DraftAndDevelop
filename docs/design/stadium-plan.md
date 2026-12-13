@@ -204,7 +204,12 @@ the same 14 stills and frame times again at the end as the after). Shader Model 
    `data/stadiums/<slot>.json`: tallest tower, density, downtown's bearing and distance), downtowns near enough (700-1,100 m)
    to show over the rim. Two old bugs fixed on the way: the land under a city was 8 km and a single box (made 8 km plus a
    frame of tiles to 30 km: one 60 km box ruins the depth near the camera), and a waterfront's water lay under the land.
-2. Stadium structure: an outside wall, rim and trusses for the light banks.
+2. **Stadium structure (done).** The outside: a skin of concourse glass from the ground to the rim (the building material's
+   curtain wall: dark glass by day, softly lit at dusk and night), piers every 9 m and a floor band at each concourse level
+   standing proud of it, a spiral ramp at each corner up to the main concourse with a bridge across; open grounds get a lip
+   over the top rows and a fascia. The rim light banks (which stood 3-6 m outside the back wall with nothing under them) on six
+   steel columns from the ground, a lattice of braces and struts back to the wall's top. `-FootballCrowdCam=outside` looks
+   at it from 300 m off. (A dome's outside stays dark: under its roof the game uses the indoor light, no sun.)
 3. Live video boards.
 4. Sideline life.
 5. Weather and sky.

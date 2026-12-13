@@ -1224,6 +1224,90 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 	Rig.BoardPlace = G.Board == FS::EBoard::OneEnd ? 1 : 0;
 	Rig.BoardX = Rig.EndX + 200.f;
 	Rig.BoardZ = Rig.BackZ + 200.f + G.BoardWidth * 0.375f * 0.5f; // its bottom 2 m over the deck's back wall (48 m: as step 5)
+	// (stadium v2 step 2) The outside: what you see of the bowl from the city. Under the upper deck the stand was open to the sky
+	// and the rest a blank wall; now a skin of concourse windows (glass by day, lit at dusk and night) from the ground to the rim,
+	// piers every 9 m and a floor band at each level standing proud of it, and a spiral ramp at each corner up to the main
+	// concourse. Open grounds get a rim along the top: a lip over the top rows and a fascia outside.
+	if (!bOldBowl)
+	{
+		const FDeck& Lower = Decks[0];
+		const float WallO = U.Back() + 40.f, Top = U.Base - 200.f;
+		// The skin: the building material (M_Building) on a band round the whole outside from the ground to the rim, just outside
+		// the back wall: one seed for all of it (0.2: its curtain wall, a glass band each storey with thin mullions), most of it lit
+		// softly at dusk and night.
+		UInstancedStaticMeshComponent* Skin = MakeIsm(G.Facade, false);
+		Skin->SetNumCustomDataFloats(9);
+		if (UMaterialInterface* BuildingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Art/Stadium/M_Building.M_Building")))
+		{
+			const FootballLighting::EPreset Pre = FootballLighting::Preset();
+			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(BuildingMat, Root);
+			M->SetScalarParameterValue(TEXT("Glow"), Pre == FootballLighting::EPreset::Night ? 1.1f : Pre == FootballLighting::EPreset::Dusk ? 0.5f : 0.f);
+			Skin->SetMaterial(0, M);
+		}
+		auto SkinBox = [&](const FVector& At, float Yaw, const FVector& Size) {
+			const int32 I = Skin->AddInstance(FTransform(FRotator(0.f, Yaw, 0.f), At, Size / 100.f), false);
+			Skin->SetCustomData(I, {G.Facade.R, G.Facade.G, G.Facade.B, 0.2f, 1.f, float(Size.X), float(Size.Y), float(Size.Z), 0.85f}, false);
+		};
+		{
+			const float O = WallO + 45.f, Thick = 30.f, H = Rig.BackZ + 60.f, Zc = Rig.BackZ * 0.5f - 30.f, Rr = R + O;
+			SkinBox(FVector(0.f, Ay + Rr, Zc), 0.f, FVector(2.f * Ax, Thick, H));
+			SkinBox(FVector(0.f, -(Ay + Rr), Zc), 0.f, FVector(2.f * Ax, Thick, H));
+			SkinBox(FVector(Ax + Rr, 0.f, Zc), 0.f, FVector(Thick, 2.f * Ay, H));
+			SkinBox(FVector(-(Ax + Rr), 0.f, Zc), 0.f, FVector(Thick, 2.f * Ay, H));
+			for (int32 Cx = -1; Cx <= 1; Cx += 2)
+				for (int32 Cy = -1; Cy <= 1; Cy += 2)
+					for (int32 k = 0; k < 12; ++k)
+					{
+						const float A = FMath::DegreesToRadians(7.5f * (k + 0.5f));
+						const FVector Dir(Cx * FMath::Cos(A), Cy * FMath::Sin(A), 0.f);
+						const FVector At = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * Rr;
+						SkinBox(FVector(At.X, At.Y, Zc), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)), FVector(Thick, Rr * FMath::DegreesToRadians(7.5f) + 10.f, H));
+					}
+			Skin->MarkRenderStateDirty();
+		}
+		// The levels: the ground, the main concourse (the lower deck's back wall's top), one between it and the upper deck when
+		// that is more than two storeys, the upper deck's underside: a floor band at each standing proud of the skin.
+		TArray<float> Levels = {-60.f, Lower.Edge + 350.f};
+		if (Top - Levels.Last() > 1300.f) Levels.Add((Levels.Last() + Top) * 0.5f);
+		Levels.Add(Top);
+		for (int32 i = 1; i < Levels.Num(); ++i)
+			Ring(Facade, WallO + 40.f, 120.f, Levels[i] - 40.f, Levels[i] + 60.f);
+		// Piers every 9 m from the ground to the rim, proud of the skin.
+		Walk(WallO + 80.f, 900.f, [&](const FVector& At, float Yaw, float, bool) {
+			Box(Facade, FVector(At.X, At.Y, (Rig.BackZ - 60.f) * 0.5f), Yaw, FVector(80.f, 110.f, Rig.BackZ + 60.f));
+		});
+		// The ramps: a drum at each corner, a helix of 18 slabs a turn rising 6 m a turn round a core, a parapet, and a bridge
+		// from its top to the concourse.
+		UStaticMesh* Cyl = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+		UInstancedStaticMeshComponent* Core = Cyl ? MakeIsm(G.Facade, false) : nullptr;
+		if (Core) Core->SetStaticMesh(Cyl);
+		const float Rise = Levels[1] + 60.f, Rad = 650.f, Seg = 18.f;
+		const int32 Steps = FMath::Max(18, FMath::CeilToInt(Rise / 600.f * Seg));
+		for (int32 Cx = -1; Cx <= 1; Cx += 2)
+			for (int32 Cy = -1; Cy <= 1; Cy += 2)
+			{
+				const FVector Dir = FVector(Cx, Cy, 0.f).GetSafeNormal();
+				const FVector C = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * (R + WallO + 300.f + Rad);
+				if (Core) Core->AddInstance(FTransform(FRotator::ZeroRotator, FVector(C.X, C.Y, Rise * 0.5f - 60.f), FVector(4.f, 4.f, (Rise + 160.f) / 100.f)), false);
+				const float Len = 2.f * PI * Rad / Seg + 30.f, Pitch = FMath::RadiansToDegrees(FMath::Atan2(Rise / Steps, Len - 30.f));
+				for (int32 k = 0; k < Steps; ++k)
+				{
+					const float A = 2.f * PI * k / Seg, Z = Rise * (k + 0.5f) / Steps - 60.f;
+					const FVector Out(FMath::Cos(A), FMath::Sin(A), 0.f);
+					const float Yaw = FMath::RadiansToDegrees(A) + 90.f; // along the turn
+					Concrete->AddInstance(FTransform(FRotator(Pitch, Yaw, 0.f), C + Out * Rad + FVector(0.f, 0.f, Z), FVector(Len / 100.f, 2.6f, 0.4f)), false);
+					Facade->AddInstance(FTransform(FRotator(Pitch, Yaw, 0.f), C + Out * (Rad + 140.f) + FVector(0.f, 0.f, Z + 70.f), FVector(Len / 100.f, 0.2f, 1.1f)), false);
+				}
+				const FVector From = C - Dir * Rad, To = FVector(Cx * Ax, Cy * Ay, 0.f) + Dir * (R + WallO);
+				Box(Concrete, FVector((From.X + To.X) * 0.5f, (From.Y + To.Y) * 0.5f, Levels[1] - 20.f), FMath::RadiansToDegrees(FMath::Atan2(Dir.Y, Dir.X)),
+					FVector((From - To).Size2D() + 40.f, 300.f, 40.f));
+			}
+		if (!G.HasRoof())
+		{
+			Ring(Facade, U.Back() - 190.f, 460.f, Rig.BackZ, Rig.BackZ + 70.f);   // the lip over the top rows
+			Ring(Facade, WallO + 90.f, 60.f, Rig.BackZ - 150.f, Rig.BackZ + 160.f); // the fascia outside
+		}
+	}
 	if (!bOldBowl)
 	{
 		const FDeck& Lower = Decks[0];

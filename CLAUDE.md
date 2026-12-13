@@ -147,7 +147,7 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   Crowd (step 4, `FootballCrowd.cpp`; fans by Blender `art/stadium/crowd/make_fans.py`, then headless `Scripts/make_crowd_assets.py`):
   `-FootballOldCrowd` the box fans, `-FootballCrowdSeat=<cm>` (default 55; 43 = about 60k fans), `-FootballCrowdFill=<0..1>`,
   `-FootballCrowdStill` (no animation), `-FootballCrowdMood=H,A|cycle` (force each side's mood: -1 dismay .. 2 wild),
-  `-FootballCrowdCam=side|away|end|press|tunnel|sky|skyend` (close on the lower deck, the press box, the tunnel; sky / skyend: high over a rim, out at the skyline).
+  `-FootballCrowdCam=side|away|end|press|tunnel|sky|skyend|outside` (close on the lower deck, the press box, the tunnel; sky / skyend: high over a rim, out at the skyline; outside: the bowl from 300 m off).
   Bowl (step 5, in `FootballField.cpp`): three decks, curved rake, seats, suites, ribbon boards, press box, tunnel;
   `-FootballOldBowl` the two straight decks as before; portals and aisle rails. Each team's ground (step 6): `data/stadiums/<slot>.json`
   (README there) with roof, surface and capacity from `league/teams.json`; `-FootballHome=<slot> -FootballAway=<slot>` in watch

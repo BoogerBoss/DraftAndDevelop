@@ -29,6 +29,9 @@ SHOTS = [
     ("sky_BOS_night", 6, BOS + ["-FootballLight=night", "-FootballCrowdCam=sky"]),
     ("sky_NY_dusk", 6, NY + ["-FootballLight=dusk", "-FootballCrowdCam=sky"]),
     ("skyend_CHI_night", 6, CHI + ["-FootballLight=night", "-FootballCrowdCam=skyend"]),
+    # (added in v2 step 2: not in the before set, the camera came with it)
+    ("out_NY_day", 6, NY + ["-FootballCrowdCam=outside"]),
+    ("out_BOS_night", 6, BOS + ["-FootballLight=night", "-FootballCrowdCam=outside"]),
 ]
 STATS = [
     ("plain_day", []),
