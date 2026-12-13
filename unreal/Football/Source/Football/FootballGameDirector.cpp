@@ -171,6 +171,7 @@ void AFootballGameDirector::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("FootballGifEvery="), GifEvery); // a frame every <s> (a drive's strip), not every frame
 		// -FootballGifCarries: only the runs (and the carries after catches) to their tackles, for reviewing contact.
 		bGifCarries = FParse::Param(FCommandLine::Get(), TEXT("FootballGifCarries"));
+		bCloseCam = FParse::Param(FCommandLine::Get(), TEXT("FootballCloseCam"));
 		bStadiumCam = FParse::Param(FCommandLine::Get(), TEXT("FootballStadiumCam"));
 		FParse::Value(FCommandLine::Get(), TEXT("FootballCrowdCam="), CrowdCam);
 		FString Around;
@@ -602,9 +603,29 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 void AFootballGameDirector::ShowPlay()
 {
 	NumBodies = int32(Play->world().bodies().size());
+	// This snap's personnel: the tight ends (in-line, flexed, the wing) and the fullback stand in receivers' places; each
+	// wears his own body there (SetBodyForSlot only reloads a body that changed).
+	using ERole = AFootballPlayerVisual::EBodyRole;
+	TArray<ERole> Roles;
+	Roles.Init(ERole::BySlot, MaxBodies);
+	auto Mark = [&](int32 Receiver, ERole As) {
+		if (Receiver < 0) return;
+		const int32 Body = int32(Play->receiver(Receiver));
+		if (Body >= 0 && Body < MaxBodies) Roles[Body] = As;
+	};
+	Mark(Play->tight_end(), ERole::TightEnd);
+	Mark(Play->second_tight_end(), ERole::TightEnd);
+	Mark(Play->flexed_tight_end(), ERole::TightEnd);
+	Mark(Play->wing(), ERole::TightEnd);
+	Mark(Play->fullback(), ERole::Fullback);
+	FString RoleLog;
+	for (int32 i = 0; i < NumBodies && i < MaxBodies; ++i)
+		if (Roles[i] != ERole::BySlot) RoleLog += FString::Printf(TEXT(" %d=%s"), i, Roles[i] == ERole::TightEnd ? TEXT("TE") : TEXT("FB"));
+	UE_LOG(LogTemp, Log, TEXT("Football bodies: personnel %d,%s"), Play->setup().personnel, RoleLog.IsEmpty() ? TEXT(" no TE/FB") : *RoleLog);
 	for (int32 i = 0; i < MaxBodies; ++i)
 	{
 		AFootballPlayerVisual* V = Visuals[i];
+		if (i < NumBodies) V->SetBodyForSlot(i, Roles[i]);
 		V->SetActorHiddenInGame(i >= NumBodies);
 		const bool bOffenseBody = i < 6 || (i >= 13 && i < 18);
 		const bool bHomeBody = bOffenseBody == (SnapState.offense == 0);
@@ -1137,6 +1158,12 @@ void AFootballGameDirector::DrawPlayers(float Alpha, float DeltaSeconds)
 	const fsim::World& W = Kick ? Kick->world() : Play->world();
 	FootballMoveCue::Show(Kick ? Kick->contact() : Play->contact(), W, Visuals, NumBodies, DeltaSeconds); // the carrier's juke, spin, stiff-arm...
 	FootballMoveCue::Shoves(W, Visuals, NumBodies, Kick ? Kick->contact() : Play->contact(), bLooked ? &LookAhead.Down() : nullptr, SimSpeed); // animation step 3: who knocked a man down
+	// A pass on its way: the man who'll catch it gets his hands up to meet it (the look-ahead's copy saw the catch).
+	if (!Kick && bLooked && Stage == EStage::Live)
+	{
+		const FFootballCatchForecast& C = LookAhead.CatchAhead();
+		if (C.bValid && C.CatchIn >= 0 && C.Catcher >= 0 && C.Catcher < NumBodies) Visuals[C.Catcher]->ShowCatch(float(C.CatchIn) / 60.f);
+	}
 	if (!Kick && Stage == EStage::Live && int32(Play->qb()) < NumBodies) QbAnim.Tick(*Play, Visuals[int32(Play->qb())], DeltaSeconds * SimSpeed); // the QB's drop and throw
 	for (const fsim::Link& L : W.links())
 	{
@@ -1492,6 +1519,17 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 	if (Stage == EStage::Result || Curr.BallState == fsim::BallState::Dead) Focus = Curr.Ball;
 	Focus.Z = 0.f;
 	const bool bJump = Stage == EStage::PreSnap && StageTime < 0.05f;
+	if (bCloseCam && Stage != EStage::PreSnap)
+	{
+		// Animation review: once the ball is thrown, frame its catcher (the look-ahead's forecast) before it gets there.
+		const FFootballCatchForecast& C = LookAhead.CatchAhead();
+		if (Curr.BallState == fsim::BallState::InFlight && C.bValid && C.Catcher >= 0 && C.Catcher < NumBodies)
+			Focus = FVector(Curr.Body[C.Catcher].Location.X, Curr.Body[C.Catcher].Location.Y, 0.f);
+		CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 3.f);
+		const FVector Loc = CameraFocus + FVector(-650.f, CameraFocus.Y > 0.f ? 820.f : -820.f, 330.f);
+		Camera->SetActorLocationAndRotation(Loc, (CameraFocus + FVector(0.f, 0.f, 90.f) - Loc).Rotation());
+		return;
+	}
 	CameraFocus = bJump ? Focus : FMath::VInterpTo(CameraFocus, Focus, DeltaSeconds, 2.5f);
 	// Offense and defence alike (Rob 2026-12-02): behind the QB, looking up the field.
 	const FVector Loc(CameraFocus.X - 1650.f, CameraFocus.Y * 0.5f, 950.f);

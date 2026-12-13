@@ -27,7 +27,7 @@ mel = unreal.MaterialEditingLibrary
 MP = unreal.MaterialProperty
 TC = unreal.TextureCompressionSettings
 TRIM = json.load(open(f"{ART}/fbx/trim.json"))
-BODIES = ["WR", "RB", "LB", "Player"]
+BODIES = ["WR", "RB", "LB", "OL", "QB", "DL", "Player"]
 
 
 def log(*a):
@@ -119,7 +119,7 @@ else:
     mel.recompile_material(mat)
     eal.save_loaded_asset(mat)
     log("M_PlayerTeam: stripes added")
-for b in ("WR", "RB", "LB"):
+for b in ("WR", "RB", "LB", "OL", "QB", "DL"):
     mi = unreal.load_asset(f"/Game/Art/MeshyPlayer/Materials/MI_Player_{b}")
     if mi:
         mel.set_material_instance_texture_parameter_value(mi, "TrimTex", trims[b])

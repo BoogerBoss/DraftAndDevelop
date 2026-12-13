@@ -146,6 +146,11 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 	Helmet->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Helmet->SetGenerateOverlapEvents(false);
 	Helmet->SetVisibility(false);
+	HelmetLiner = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HelmetLiner"));
+	HelmetLiner->SetupAttachment(Helmet);
+	HelmetLiner->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	HelmetLiner->SetGenerateOverlapEvents(false);
+	HelmetLiner->SetVisibility(false);
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	if (Cylinder.Succeeded()) TeamDisc->SetStaticMesh(Cylinder.Object);
@@ -176,12 +181,26 @@ AFootballPlayerVisual::AFootballPlayerVisual()
 		TackledBy[i] = LoadClip(*FString::Printf(TEXT("M_relaxed_ragdoll_tackle_run_%s_Lfoot_V"), Dirs[i]));
 		ShovedBy[i] = LoadClip(*FString::Printf(TEXT("M_relaxed_ragdoll_shove_stand_%s_V"), Dirs[i]));
 	}
-	TackleDive = LoadClip(TEXT("M_relaxed_ragdoll_tackle_run_F_Lfoot_A"));
+	// The tackler diving in (Rob 2026-12-08): Meshy's diving tackle, retargeted (art/moves/retarget_meshy_clip.py), in place:
+	// the launch (0.8 s), flat out, the chest down (1.17), the slide. Before it, a contact clip's dive.
+	{
+		ConstructorHelpers::FObjectFinder<UAnimSequence> D(TEXT("/Game/Animation/Moves/Move_DiveTackle.Move_DiveTackle"));
+		TackleDive = D.Succeeded() ? D.Object.Get() : LoadClip(TEXT("M_relaxed_ragdoll_tackle_run_F_Lfoot_A"));
+		ConstructorHelpers::FObjectFinder<UAnimSequence> C(TEXT("/Game/Animation/Moves/Move_Catch.Move_Catch"));
+		CatchClip = C.Succeeded() ? C.Object : nullptr;
+	}
 	ShoveAt = LoadClip(TEXT("M_relaxed_ragdoll_shove_stand_F_A"));
 	GetUpFaceDown = LoadClip(TEXT("M_ragdoll_getup_stand_F"));
 	GetUpFaceUp = LoadClip(TEXT("M_ragdoll_getup_stand_B"));
-	HurdleClip[0] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot"));
-	HurdleClip[1] = LoadClip(TEXT("M_Neutral_Traversal_Hurdle_1_0_run_F_Rfoot"));
+	// The hurdle (Rob 2026-12-08): Meshy's running leap over an obstacle, retargeted (art/moves/retarget_meshy_clip.py;
+	// Scripts/import_moves.py), in place, 0.87 s: off the left foot, and the same mirrored off the right. Before it, the
+	// engine's traversal hurdle (a vault, a hand down on the ground).
+	{
+		ConstructorHelpers::FObjectFinder<UAnimSequence> L(TEXT("/Game/Animation/Moves/Move_Hurdle_OffL.Move_Hurdle_OffL"));
+		ConstructorHelpers::FObjectFinder<UAnimSequence> R(TEXT("/Game/Animation/Moves/Move_Hurdle_OffR.Move_Hurdle_OffR"));
+		HurdleClip[0] = L.Succeeded() ? L.Object : nullptr;
+		HurdleClip[1] = R.Succeeded() ? R.Object : nullptr;
+	}
 	SlideClip = LoadClip(TEXT("M_Neutral_Slide_FootOut_Into_Lfoot"));
 	// The QB's drops and throw (art/qb/make_qb_anims.py, imported by Scripts/import_qb_anims.py).
 	for (int32 i = 0; i <= QbClipShuffle; ++i)
@@ -255,6 +274,9 @@ void AFootballPlayerVisual::PlaceNumbers()
 		{TEXT("SKM_MeshyWR"), 12.93f, 17.18f, FVector(29.57f, -2.23f, 162.97f), FVector(-29.68f, -2.22f, 162.79f), 1.65f, 2.99f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyRB"), 18.49f, 15.83f, FVector(32.92f, -4.21f, 150.25f), FVector(-32.98f, -4.20f, 150.14f), 3.06f, 5.6f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyLB"), 13.53f, 19.51f, FVector(33.01f, 0.71f, 150.33f), FVector(-33.94f, 0.95f, 147.91f), 5.9f, 8.27f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyOL"), 21.41f, 18.89f, FVector(35.75f, -5.53f, 151.15f), FVector(-34.35f, -5.41f, 147.63f), 8.19f, 10.35f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyQB"), 15.17f, 13.07f, FVector(26.97f, -4.58f, 144.74f), FVector(-27.62f, -4.60f, 145.29f), 8.45f, 11.96f, 20.32f, 25.4f},
+		{TEXT("SKM_MeshyDL"), 17.53f, 15.04f, FVector(30.73f, -3.96f, 142.71f), FVector(-32.11f, -3.94f, 142.31f), 2.53f, 5.75f, 20.32f, 25.4f},
 		{TEXT("SKM_MeshyPlayer"), 17.84f, 16.68f, FVector(33.78f, -4.98f, 150.53f), FVector(-33.62f, -5.04f, 151.66f), 14.f, 8.f, 20.3f, 25.4f},   // old body: its panel doesn't measure
 	};
 	const FBodyNumbers* Body = nullptr;
@@ -387,39 +409,63 @@ void AFootballPlayerVisual::SetBodyScale(float Scale)
 	Mesh->SetRelativeScale3D(FVector(Scale));
 }
 
-void AFootballPlayerVisual::SetBodyForSlot(int32 Slot)
+void AFootballPlayerVisual::SetBodyForSlot(int32 Slot, EBodyRole As)
 {
 	if (!MeshyLook()) return;
 	// Each body and where its helmet sits (art/player_meshy/fit_helmet.py -> fbx/helmet_fit.json; component space, cm).
-	struct FBodyKind { const TCHAR* Path; float HelmetScale; FVector HelmetAt; float HelmetTilt; };
+	struct FBodyKind { const TCHAR* Path; float HelmetScale; FVector HelmetAt; float HelmetTilt; float HelmetSquash; const TCHAR* Liner; };
 	// Scale, place, tilt about X (deg). Fitted 2026-12-07: the ear hole over the ear, then the smallest helmet that clears the skull.
 	// Direction C (tight): the ear hole may sit 0.4 in above or below the ear, and the facemask must stand 1.25 in or more off the
 	// nose (fit_helmet.py): RB and LB come out smaller and snugger, facemasks 1.53 / 1.45 in off the nose; the WR is unchanged (2.14 in).
-#define HELMET_WR 0.78f, FVector(0.f, 0.27f, 187.18f), 6.f
-#define HELMET_RB 0.80f, FVector(0.f, -0.02f, 174.80f), 3.f
-#define HELMET_LB 0.74f, FVector(0.f, 1.37f, 170.90f), 9.f
-	static const FBodyKind WR = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR};
-	static const FBodyKind RB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyRB.SKM_MeshyRB"), HELMET_RB};
-	static const FBodyKind LB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyLB.SKM_MeshyLB"), HELMET_LB};
+// Snug (2026-12-08, Rob's helmet items 1-3): the shell clears the skull by a squashed pad (0.55 in) instead of floating on
+	// it, the front rim 0.5-1.25 in over the brow, the facemask 1.25-1.8 in off the nose, and the shell's height squashed
+	// (these heads are flatter on top than the helmet is tall inside) where that still clears. Facemasks 1.66 / 1.54 / 1.34 /
+	// 1.3 in off the nose (WR / RB / LB / OL), rims 0.5-0.8 in over the brow; the padding (about 1 in) fills the rest.
+#define HELMET_WR 0.78f, FVector(0.f, -0.78f, 187.75f), 0.f, 1.00f
+#define HELMET_RB 0.79f, FVector(0.f, 0.05f, 175.57f), 6.f, 1.00f
+#define HELMET_LB 0.74f, FVector(0.f, 1.06f, 171.83f), 6.f, 1.00f
+#define HELMET_OL 0.78f, FVector(0.f, -2.05f, 172.46f), 0.f, 0.96f
+#define HELMET_QB 0.75f, FVector(0.f, -0.98f, 168.75f), -3.f, 1.00f   // the QB (2026-12-08): facemask 1.79 in off the nose
+#define HELMET_DL 0.75f, FVector(0.f, 1.27f, 165.63f), 9.f, 0.96f   // the defensive tackle (2026-12-08): facemask 1.56 in off the nose, crown room 0.87 in
+#define LINER(B) TEXT("/Game/Art/Equipment/Helmet/SM_HelmetLiner_" #B ".SM_HelmetLiner_" #B)
+	static const FBodyKind WR = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyWR.SKM_MeshyWR"), HELMET_WR, LINER(WR)};
+	static const FBodyKind RB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyRB.SKM_MeshyRB"), HELMET_RB, LINER(RB)};
+	static const FBodyKind LB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyLB.SKM_MeshyLB"), HELMET_LB, LINER(LB)};
+	static const FBodyKind OL = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyOL.SKM_MeshyOL"), HELMET_OL, LINER(OL)};
+	static const FBodyKind QB = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyQB.SKM_MeshyQB"), HELMET_QB, LINER(QB)};
+	static const FBodyKind DL = {TEXT("/Game/Art/MeshyPlayer/SKM_MeshyDL.SKM_MeshyDL"), HELMET_DL, LINER(DL)};
+#undef LINER
 #undef HELMET_WR
 #undef HELMET_RB
 #undef HELMET_LB
+#undef HELMET_OL
+#undef HELMET_QB
+#undef HELMET_DL
 	// Heights from the bodies' Meshy prompts (Rob 2026-12-07): the WR 6'1", the RB 5'10", the LB 6'3"; corners and safeties 6'0".
 	const FBodyKind* Kind = nullptr;
 	float HeightIn = 0.f;
-	if (Slot == 1 || Slot == 3) { Kind = &WR; HeightIn = 73.f; }
+	if (Slot == 0) { Kind = &QB; HeightIn = 75.f; }   // the QB (Meshy's, 2026-12-08) at 6'3"
+	else if (As == EBodyRole::TightEnd) { Kind = &LB; HeightIn = 77.f; }   // a tight end: the LB body at 6'5" until the TE's comes
+	else if (As == EBodyRole::Fullback) { Kind = &RB; HeightIn = 72.f; }   // the fullback: the RB body at 6'0"
+	else if (Slot >= 1 && Slot <= 4) { Kind = &WR; HeightIn = 73.f; }
 	else if (Slot >= 6 && Slot <= 9) { Kind = &WR; HeightIn = 72.f; }
 	else if (Slot == 5) { Kind = &RB; HeightIn = 70.f; }
 	else if (Slot >= 10 && Slot <= 12) { Kind = &LB; HeightIn = 75.f; }
+	// The offensive line (Meshy's lineman, 2026-12-08) at 6'5"; the defensive line (Meshy's defensive tackle, 2026-12-08) at 6'4".
+	else if (Slot >= 13 && Slot <= 17) { Kind = &OL; HeightIn = 77.f; }
+	else if (Slot >= 18 && Slot <= 21) { Kind = &DL; HeightIn = 76.f; }
 	// The facemask by position (football-helmet/tools/make_facemasks.py): open for the QB, receivers and DBs, the
 	// lineman's cage for the linemen, the standard one (two short verticals) for the backs, tight ends and linebackers.
-	FacemaskPath = Slot == 0 || Slot == 1 || Slot == 3 || (Slot >= 6 && Slot <= 9)
+	FacemaskPath = As == EBodyRole::BySlot && (Slot <= 4 || (Slot >= 6 && Slot <= 9))
 		? TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet_Open.SM_FootballHelmet_Open")
 		: Slot >= 13 ? TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet_Cage.SM_FootballHelmet_Cage")
 		: TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet.SM_FootballHelmet");
 	if (!Kind) return;
 	USkeletalMesh* Body = LoadObject<USkeletalMesh>(nullptr, Kind->Path);
 	if (!Body) return;
+	if (Mesh->GetSkeletalMeshAsset() == Body && BodySlot == Slot && BodyRole == As) return;   // already on
+	BodySlot = Slot;
+	BodyRole = As;
 	Mesh->SetSkeletalMeshAsset(Body);
 	// The asset stands as tall as its bounds (feet on the ground, A-pose: the head is the top).
 	const float AssetIn = float(Body->GetBounds().BoxExtent.Z) * 2.f / 2.54f;
@@ -428,10 +474,10 @@ void AFootballPlayerVisual::SetBodyForSlot(int32 Slot)
 	PhysicalAnimation->SetSkeletalMeshComponent(Mesh);
 	EnableUpperBodyPhysics();
 	PlaceNumbers();
-	PlaceHelmet(Kind->HelmetScale, Kind->HelmetAt, Kind->HelmetTilt);
+	PlaceHelmet(Kind->HelmetScale, Kind->HelmetAt, Kind->HelmetTilt, Kind->HelmetSquash, Kind->Liner);
 }
 
-void AFootballPlayerVisual::PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg)
+void AFootballPlayerVisual::PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg, float Squash, const TCHAR* LinerPath)
 {
 	UStaticMesh* Shell = LoadObject<UStaticMesh>(nullptr, FacemaskPath);
 	if (!Shell) Shell = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet.SM_FootballHelmet"));
@@ -442,11 +488,17 @@ void AFootballPlayerVisual::PlaceHelmet(float Scale, const FVector& LocationCm, 
 	if (Bone == INDEX_NONE) return;
 	FTransform BoneCs = FTransform::Identity;
 	for (int32 B = Bone; B != INDEX_NONE; B = Ref.GetParentIndex(B)) BoneCs = BoneCs * Ref.GetRefBonePose()[B];
-	const FTransform HelmetCs(FQuat(FVector::XAxisVector, FMath::DegreesToRadians(TiltDeg)), LocationCm, FVector(Scale));
+	const FTransform HelmetCs(FQuat(FVector::XAxisVector, FMath::DegreesToRadians(TiltDeg)), LocationCm, FVector(Scale, Scale, Scale * Squash));
 	Helmet->SetStaticMesh(Shell);
 	Helmet->AttachToComponent(Mesh, FAttachmentTransformRules::KeepRelativeTransform, TEXT("head"));
 	Helmet->SetRelativeTransform(HelmetCs.GetRelativeTransform(BoneCs));
 	Helmet->SetVisibility(true);
+	// The padding, in the helmet's own frame (no offset); none for a body without one.
+	UStaticMesh* Liner = LinerPath ? LoadObject<UStaticMesh>(nullptr, LinerPath) : nullptr;
+	HelmetLiner->SetStaticMesh(Liner);
+	HelmetLiner->AttachToComponent(Helmet, FAttachmentTransformRules::KeepRelativeTransform);
+	HelmetLiner->SetRelativeTransform(FTransform::Identity);
+	HelmetLiner->SetVisibility(Liner != nullptr);
 	// The number low on the back of the shell (trim.json, the helmet's own space: cm, before its scale), facing back.
 	NumberHelmet->AttachToComponent(Helmet, FAttachmentTransformRules::KeepRelativeTransform);
 	NumberHelmet->SetRelativeTransform(FTransform(FRotationMatrix::MakeFromXZ(FVector(0.1133f, -0.9898f, 0.0861f), FVector::ZAxisVector).ToQuat(),
@@ -570,10 +622,19 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
 	PrevYaw = float(GetActorRotation().Yaw);
-	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f));
+	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
+	// A jump to a new spot (a new play) moves the physics bodies with him, and the simulated upper body comes off
+	// physics for two frames so it restarts from the new pose; otherwise the springs drag the skin across the field.
+	SetActorLocationAndRotation(Pose.Location, FRotator(0.f, Pose.Yaw, 0.f), false, nullptr,
+		bTeleported ? ETeleportType::ResetPhysics : ETeleportType::None);
+	if (bTeleported && !bRagdoll)
+	{
+		Mesh->SetAllBodiesBelowSimulatePhysics(UpperBodyRoot, false, true);
+		PhysicsSettleFrames = 2;
+	}
+	else if (PhysicsSettleFrames > 0 && --PhysicsSettleFrames == 0 && !bRagdoll) EnableUpperBodyPhysics();
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	const bool bActions = A && !OldLook();
-	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
 	// How fast the sim moved him this frame (flat; the drawn speed the carry starts from).
 	FVector SimVel = bTeleported || DeltaSeconds <= 0.f ? FVector::ZeroVector : (Pose.Location - LastLocation) / DeltaSeconds;
 	SimVel.Z = 0.f;
@@ -707,6 +768,7 @@ void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float Delta
 	PlayLocomotion(Pose);
 	if (Act.Kind == EAction::GetUp) TickGetUp(DeltaSeconds, false);
 	else if (Act.Kind == EAction::Shove && !TickAction(DeltaSeconds)) StopAction(0.2f);
+	else if (Act.Kind == EAction::Catch && !TickAction(DeltaSeconds)) StopAction(0.3f); // caught: the pull-in plays out
 	else if (Act.Kind == EAction::Pair)
 	{
 		// On his feet in the sim: his half plays to just past the hit (PlayPair set the end), then blends out.
@@ -764,7 +826,7 @@ void AFootballPlayerVisual::StartAction(EAction Kind, UAnimSequence* Clip, float
 	Act.Blend = Blend;
 	Act.bUpper = bUpper;
 	Act.RootZ = RootZ;
-	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove"), TEXT("pair"), TEXT("qb")};
+	static const TCHAR* const Names[] = {TEXT("none"), TEXT("fall"), TEXT("get-up"), TEXT("slide"), TEXT("hurdle"), TEXT("shove"), TEXT("pair"), TEXT("qb"), TEXT("catch")};
 	UE_LOG(LogTemp, Verbose, TEXT("Football action: frame %llu %s %s %s"), uint64(GFrameCounter), *GetName(), Names[uint8(Act.Kind)], Clip ? *Clip->GetName() : TEXT("-"));
 }
 
@@ -852,7 +914,7 @@ void AFootballPlayerVisual::BeginFall(const FFootballBodyPose& Pose)
 	}
 	else if (Pose.Role == 2)
 	{
-		StartAction(EAction::Fall, TackleDive, 0.75f, 1.5f, 1.4f, 0.08f); // the launch and the dive
+		StartAction(EAction::Fall, TackleDive, 0.7f, 1.35f, 1.4f, 0.08f); // the launch, the dive, the chest down
 	}
 	else
 	{
@@ -1147,6 +1209,25 @@ void AFootballPlayerVisual::ReachFor(const AFootballPlayerVisual* Opponent, floa
 	}
 }
 
+// The running catch (art/moves/source/meshy_catch.fbx): his hands up and together by 1.65 s, on the ball at 2.2 (at his
+// head), pulled in to his chest by 2.6. Fed from 0.55 s out, the clip's catch held on the sim's.
+namespace
+{
+constexpr float CatchFrom = 1.65f, CatchAt = 2.2f, CatchTo = 2.6f;
+}
+
+void AFootballPlayerVisual::ShowCatch(float SecondsToCatch)
+{
+	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
+	if (!A || OldLook() || bRagdoll || !CatchClip || SecondsToCatch > CatchAt - CatchFrom) return;
+	if (Act.Kind != EAction::None && Act.Kind != EAction::Catch) return; // a fall, a hurdle, a grip... wins
+	const float T = FMath::Clamp(CatchAt - FMath::Max(0.f, SecondsToCatch), CatchFrom, CatchTo);
+	if (Act.Kind != EAction::Catch) StartAction(EAction::Catch, CatchClip, T, CatchTo, 1.f, 0.25f, true, 0.f);
+	Act.T = FMath::Max(Act.T, T); // never backwards
+	Act.bFed = true;
+	A->SetAction(Act.Clip, Act.T, Act.Blend, true, 0.f);
+}
+
 void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, const FVector& ToTackler, float DeltaSeconds, uint8 JukeKind)
 {
 	if (bRagdoll || Move == 0) return;
@@ -1154,12 +1235,13 @@ void AFootballPlayerVisual::ShowMove(uint8 Move, float Progress, int32 Side, con
 	UFootballAnimInstance* A = Cast<UFootballAnimInstance>(Mesh->GetAnimInstance());
 	if (A) A->SetFeetLocking(false);
 	const float P = FMath::Clamp(Progress, 0.f, 1.f);
-	// Step 3: the hurdle (a juke over a tackler going low) is the jump, timed on the move: the clip from the last strides
-	// in (0.45 s) through take-off (0.6), over (0.8) and down (1.0) to running on (1.2), most of its height kept.
+	// Step 3: the hurdle (a juke over a tackler going low) is the jump, timed on the move's first 80%: the clip (in place,
+	// the leap in the pelvis) held at its gather a moment, then take-off (0.07 s), over (0.33), down (0.57), running on
+	// (0.87): take-off near 18% of the way, the top 45%, the landing 69% - where the old clip had them.
 	if (Move == 1 && JukeKind == 2 && A && !OldLook() && HurdleClip[0] && HurdleClip[1])
 	{
-		if (Act.Kind != EAction::Hurdle) StartAction(EAction::Hurdle, HurdleClip[Side > 0 ? 0 : 1], 0.45f, 1.2f, 1.f, 0.1f, false, 0.8f);
-		Act.T = FMath::Lerp(0.45f, 1.2f, FMath::Clamp(P / 0.8f, 0.f, 1.f));
+		if (Act.Kind != EAction::Hurdle) StartAction(EAction::Hurdle, HurdleClip[Side > 0 ? 0 : 1], 0.f, 0.87f, 1.f, 0.1f, false, 0.8f);
+		Act.T = FMath::Max(0.f, FMath::Lerp(-0.1f, 0.87f, FMath::Clamp(P / 0.8f, 0.f, 1.f)));
 		Act.bFed = true;
 		A->SetAction(Act.Clip, Act.T, Act.Blend, false, Act.RootZ);
 		return;

@@ -104,9 +104,9 @@ clones of raylib stalled here). Debug view checks without a human:
 `debugview.exe --scenario N --frames N [--replay] [--coverage C] --shot file.png` (exit code 2 = replay mismatch;
 `--coverage C` plays every pass rep against coverage call C, e.g. 8 = Cover 0).
 
-Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding blocks builds):
+Unreal (engine at `D:\UE_5.8`; close the editor first, Live Coding blocks builds):
 ```
-"E:\Unreal Engine\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development -Project="E:\football\unreal\Football\Football.uproject" -WaitMutex
+"D:\UE_5.8\Engine\Build\BatchFiles\Build.bat" FootballEditor Win64 Development -Project="D:\football\unreal\Football\Football.uproject" -WaitMutex
 ```
 - The game module compiles `sim/src/*.cpp` directly, one wrapper each in `Source/Football/Sim/` (add one per new sim file;
   a separate plugin module would need DLL exports on every sim symbol).
@@ -137,6 +137,16 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
   engine frames, from the log's "tackle facts at <frame>" lines), `-FootballPairOnly=<text>` (tackles play only clips
   whose name holds it: BigHit, _Mirror_, relaxed = the originals). Variants: `art/tackle/make_tackle_variants.py` (Blender)
   then `Scripts/import_tackle_variants.py`.
+- **Clips (the standard way to film movement, animation or camera for Rob):** `py unreal/Football/Scripts/film.py <out dir>
+  [--frames N] [--around Move_Catch] [--slow 2] [--fps 60] [--remake] -- <game args>` - one game at a time (refuses if
+  another UnrealEditor runs, kills only its own), a fixed 30 fps step, motion blur off; prints every action logged with
+  the saved frame it starts on, and writes `sheet.png` and `film.gif` (the clip, real speed or `--slow`) around the
+  `--around` moment. Film a drill, not a game: a catch `-FootballMode=pass -FootballEleven -FootballWatch -FootballCloseCam`,
+  tackles `-FootballMode=tackle -FootballWatch`; rare moments (dives) from a game: find the frame with one `--fps 60` film,
+  then `--fps 60 -- -FootballWatch -FootballCloseCam -FootballGifAround=<frame>`. Single stills stay `-FootballShot`.
+  **To iterate on (Rob 2026-12-08):** GIFs are large and 256-colour (MP4 needs ffmpeg); rare moments still take a
+  search run (a drill that forces them would be better); the game renders flat out while filming (fine for a minute,
+  not for long runs); the game's close camera is looser than the pass drill's; the drill director doesn't log its frames.
 - The game's field (stadium plan steps 1-2, `docs/design/stadium-plan.md`): the turf material `M_Turf` paints every NFL Rule 1
   mark from one mask (`py art/stadium/make_field_marks.py`, then headless `Scripts/make_turf_material.py`). `-FootballOldField` the
   old boxes; `-FootballCollegeHashes`, `-FootballTurf=artificial`, `-FootballWear=<0..1.5>`, `-FootballWet=<0..1>`, `-FootballStripes=<0..0.3>`.
@@ -162,7 +172,7 @@ Unreal (engine at `E:\Unreal Engine\UE_5.8`; close the editor first, Live Coding
 ## Tools on this machine
 
 Git + LFS, CMake 4.4, Visual Studio 2022 (MSVC), Python 3.14 (`py`), Blender 5.3 at
-`E:\Blender\blender.exe` (driven headless via Python).
+`D:\Blender-5.3.1\blender.exe` (driven headless via Python).
 
 ## Git
 

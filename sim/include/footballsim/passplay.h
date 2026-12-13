@@ -956,6 +956,7 @@ public:
     int second_tight_end() const { return te2_; } // 12 personnel: the other in-line tight end
     int fullback() const { return fb_; }          // 21 / 22 personnel: the fullback's receiver index
     int wing() const { return wing_; }            // 13 / 22 personnel: the wing tight end's receiver index
+    int flexed_tight_end() const { return flex_; } // 11 personnel, flexed: the tight end's receiver index in the slot
     bool stays_in(int i) const { return stay_in_[static_cast<std::size_t>(i)]; } // blocking on a pass
     // Not a target: the back picking up a blitzer, or a tight end / fullback staying in.
     bool blocking(int i) const { return (i == 4 && back_blocking_) || (i >= 0 && i < 5 && stay_in_[static_cast<std::size_t>(i)]); }

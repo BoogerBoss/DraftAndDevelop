@@ -87,24 +87,28 @@ floor.static_mesh_component.set_static_mesh(unreal.load_asset("/Engine/BasicShap
 floor.set_actor_scale3d(unreal.Vector(200, 200, 1))
 floor.static_mesh_component.set_material(0, unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"))
 
-# (slot, number): the QB (the first Meshy body), a WR, the RB, an LB
-ROSTER = [(0, 12), (1, 88), (5, 22), (10, 54)]
-GROUPS = {"front": (0, 0), "back": (-3000, 180), "side": (-6000, 90), "close": (-12000, 0), "heads": (-15000, 0)}   # x of the row, actor yaw (an actor faces +X; the camera is at +X)
+# (slot, number): the QB, a WR, the RB, an LB, a lineman, a defensive tackle (2026-12-08)
+ROSTER = [(0, 12), (1, 88), (5, 22), (10, 54), (13, 72), (18, 94)]
+GROUPS = {"front": (0, 0), "back": (-3000, 180), "side": (-6000, 90), "close": (-12000, 0), "heads": (-15000, 0),
+          "ol": (-18000, 0)}   # x of the row, actor yaw (an actor faces +X; the camera is at +X)
 for name, (x, yaw) in GROUPS.items():
     lineup = [(HOME, True, s, n) for s, n in ROSTER] + [(AWAY, False, s, n) for s, n in ROSTER]
     if name == "side":
         lineup = [(HOME, True, 10, 54), (AWAY, False, 1, 88)]
     if name == "heads":   # the helmets' fit: WR, RB, LB at home, faces three-quarter
-        lineup = [(HOME, True, 1, 88), (HOME, True, 5, 22), (HOME, True, 10, 54)]
+        lineup = [(HOME, True, 1, 88), (HOME, True, 5, 22), (HOME, True, 10, 54), (HOME, True, 13, 72), (HOME, True, 18, 94)]
+    if name == "ol":      # the lineman close up: at home from the front, on the road from behind
+        cs, cn = (int(x) for x in os.environ.get("CLOSE_SLOT", "13,72").split(","))   # another body: CLOSE_SLOT=0,12
+        lineup = [(HOME, True, cs, cn), (AWAY, False, cs, cn)]
     if name == "close":   # three-quarter close-ups: the home LB from the front, the road WR from behind
         lineup = [(HOME, True, 10, 54), (AWAY, False, 1, 88)]
     for i, (team, home, slot, num) in enumerate(lineup):
         y = (i - (len(lineup) - 1) / 2) * (95 if name != "side" else 70)
-        if name == "close":
+        if name in ("close", "ol"):
             y = -40 if i == 0 else 40
             yaw = 30 if i == 0 else 150
         if name == "heads":
-            y, yaw = 4000 + (i - 1) * 55, 25   # off to the side: out of the other cameras' view
+            y, yaw = 4000 + (i - 2) * 55, 25   # off to the side: out of the other cameras' view
         a = spawn(unreal.FootballPlayerVisual, (x, y, 0), (0, 0, yaw))
         jersey, trim, p, s, logo = dress(team, home)
         a.preview_uniform(slot, home, jersey, trim, num, p, s, logo)
@@ -125,7 +129,7 @@ for i, name in enumerate(("SM_FootballHelmet_Open", "SM_FootballHelmet", "SM_Foo
 
 cams = {}
 for name, (x, _) in GROUPS.items():
-    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "heads": (260, 172, 30)}.get(name, (900, 120, 50))
+    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "ol": (360, 150, 34), "heads": (330, 172, 30)}.get(name, (1100, 120, 50))
     cam = spawn(unreal.CameraActor, (x + dist, 4000 if name == "heads" else 0, z), (0, -4 if name not in ("side", "masks", "heads") else -2, 180))
     cam.camera_component.set_editor_property("field_of_view", fov)
     cams[name] = cam
