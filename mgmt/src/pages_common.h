@@ -119,6 +119,8 @@ bool you_page(const GameSession& s, Page& p, const PageArgs& a);
 bool roster_page(const GameSession& s, Page& p, const PageArgs& a); // pages_roster.cpp: M3, every roster move yours
 bool running_page(const GameSession& s, Page& p, const PageArgs& a); // pages_running.cpp: M4, practice, training, staff
 bool people_page(const GameSession& s, Page& p, const PageArgs& a); // pages_people.cpp: M5, the room and the business
+bool history_page(const GameSession& s, Page& p, const PageArgs& a); // pages_history.cpp: M6, the league's history
+std::string team_bar(const GameSession& s, Page& p, const PageArgs& a); // pages_league.cpp: the < team > picker
 // Their commands: true when it was theirs (msg says what happened).
 bool week_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);
 bool team_act(GameSession& s, const std::string& screen, const std::vector<std::string>& f, std::string& msg);

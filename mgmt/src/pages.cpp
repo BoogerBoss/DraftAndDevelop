@@ -206,7 +206,8 @@ Page page(const GameSession& s, const std::string& section, const std::string& s
     p.section = section;
     p.screen = screen;
     const bool done = pg::week_page(s, p, args) || pg::team_page(s, p, args) || pg::moves_page(s, p, args) || pg::league_page(s, p, args) ||
-                      pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args) || pg::roster_page(s, p, args) || pg::running_page(s, p, args) || pg::people_page(s, p, args);
+                      pg::draft_page(s, p, args) || pg::home_page(s, p, args) || pg::you_page(s, p, args) || pg::roster_page(s, p, args) || pg::running_page(s, p, args) || pg::people_page(s, p, args) ||
+                      pg::history_page(s, p, args);
     if (!done) p.built = false;
     pg::staff_popups(s, p);
     return p;
@@ -249,6 +250,7 @@ bool page_built(const std::string& section, const std::string& screen)
         "Scouting/Board", "Scouting/Combine", "Scouting/College", "Scouting/Pro", "Scouting/Shortlists",
         "Home/Practice", "Home/Training", "Home/Camp", "Home/Offseason plans", "Team/Development", "Staff/Hiring", "Staff/Duties", // M4
         "Team/Locker room", "Business/Owner", "Business/Finances", "Business/Fans", // M5
+        "League/History", // M6
         "Home/To-do", "Home/Saves", "Home/Preseason plan", "Team/Game-day 48", "Home/Career", "Transactions/Contract", "People/Person",
     };
     return built.count(section + "/" + screen) > 0;

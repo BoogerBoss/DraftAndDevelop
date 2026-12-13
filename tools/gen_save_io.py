@@ -18,7 +18,7 @@ WALK_CLASSES = {'World'}
 # Classes whose private members are saved too (they befriend saveio::Io; save_fwd.h).
 PRIVATE_OK = {'League'}
 # Internal views (sim_team.h's Reader clashes with reports.h's) and the profiler: nothing saved lives there.
-EXCLUDE_HEADERS = {'sim_team.h', 'prof.h'}
+EXCLUDE_HEADERS = {'sim_team.h', 'prof.h', 'almanac.h'}  # almanac.h: the history screen's views (nothing saved)
 # World members that are static data (reloaded from data/), references, hooks or rebuilt; never saved.
 SKIP = {
     'World': {'dir', 'pd', 'gen', 'L', 'rules', 'policy', 'sd', 'depthData', 'schemes', 'figures', 'market', 'draftData',

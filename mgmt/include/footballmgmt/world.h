@@ -529,6 +529,13 @@ struct Facility {
     double costM = 0, paidM = 0; // the project's price and what's paid of it
 };
 
+// M6 (almanac.h): one of the league's best single games, kept after the game logs are pruned (the record book).
+struct GameMark {
+    std::string stat, playerId, team, opp; // stat: an AlmanacStat name
+    int season = 0, week = 0;
+    double value = 0;
+};
+
 // MG23: a retirement, for the soak's career and retirement-age figures.
 struct RetirementRecord {
     int season = 0, age = 0, careerSeasons = 0, peakAge = 0, peakOverall = 0, overall = 0;
@@ -1232,6 +1239,8 @@ public:
     LeagueCommittee committee;                             // group 10 M4 (#18): proposals, votes, trends
     std::map<std::string, int> erasKnown;                  // #123 (eras.h): "key@from" -> its end season (0 running), as the timeline has told it
     std::map<int, OJson> seasonReviews;                    // #124 (season_review.h): season -> its review, built the day after the awards (the almanac keeps it)
+    std::vector<GameMark> gameMarks;                       // M6 (almanac.h): the best single games of finished seasons (game logs are pruned)
+    int gameMarksThrough = -1;                             // M6: the last season folded into gameMarks
     SpringLeague spring;                                   // group 10 M5 (#84): the spring league
     BrandState brand;                                      // group 10 M6 (#23): identities by season, rebrands
     StadiumLeague stadiums;                                // #104-#106: new stadiums, relocations, the news caps

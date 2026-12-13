@@ -868,6 +868,17 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   (#122): built 2026-12-11 (`posts.h`, `fan_voice.h`).
 - **Records (08 8.7, 8.8; 02 #27):** stats, records, history and a transaction log; the league almanac with everything
   cross-linked; career stats, awards and the Hall of Fame. The set history (§1) seeds all of it.
+  **Built 2026-12-13 (M6, `almanac.h`, `pages_history.cpp`):** League > History, records and almanac as one page with
+  tabs: Season by season (champion, the final, the final table, All-League, Executive of the Year, the hall's class,
+  the #124 review), Record book (single game, season, career; players from the sim's box-score counts, clubs from the
+  results; a finished season's best single games kept in the save on its review day, since game logs last two
+  seasons), Hall of Fame (classes, each vote's finalists and shares, the next ballot's cases), Clubs (09 6c's History
+  tab: seasons, titles and playoff runs, head coaches and GMs, members, club records, draft picks and how they went)
+  and Set history (the clubs' founding, the seeded hall classes and eras). No ratings anywhere (history is public).
+  The honours (Pro Bowl, All-League) and the hall's peak read the sim's WAR in any season it played (the placeholder
+  production line only for seasons without it). Not built: the shipped set history's champions, records and
+  legends per slot (§1 ⚠ C9), season awards beyond All-League and Executive of the Year, retired numbers and rings of
+  honour.
 - **League moves and news (#10, approved 2026-11-20; proposals/10-league-moves-news.md):** one AI decision loop for
   every AI team and your delegated GM: a weekly roster audit builds one needs list (its own view); every open channel
   competes on #9 value minus cost; no volume cap; #10 decides whether, when and why, #40's engine how. Every move

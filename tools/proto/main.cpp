@@ -292,7 +292,7 @@ const std::map<std::string, std::vector<HubPill>> kRegroup = {
     {"Staff", {{"Overview", {"Hub"}}, {"Staff chart", {"Staff chart"}}, {"People", {"Staff log"}}, {"Hiring", {"Hiring", "Duties"}}}},
     {"Scouting", {{"Overview", {"Hub"}}, {"Draft", {"Draft room", "Board", "Combine", "Draft results"}}, {"College", {"College"}}, {"Pro", {"Pro"}}, {"Shortlists", {"Shortlists"}}}},
     {"Transactions", {{"Overview", {"Hub"}}, {"Trades", {"Trades"}}, {"Free agents and waivers", {"Free agency", "Waivers", "Undrafted"}}, {"Practice squad", {"Practice squad"}}, {"Cap and contracts", {"Cap", "Expiring contracts", "Negotiation", "Contract"}}, {"Log", {"Transaction log"}}}},
-    {"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {}}}},
+    {"League", {{"Overview", {"Hub"}}, {"Standings", {"Standings"}}, {"Schedule and scores", {"Schedule and results"}}, {"Stats", {"Stats", "Advanced"}}, {"News", {"News"}}, {"History", {"History"}}}},
     {"Business", {{"Overview", {"Hub"}}, {"Owner", {"Owner"}}, {"Finances", {"Finances"}}, {"Fans and facilities", {"Fans"}}}},
 };
 
@@ -329,7 +329,7 @@ const std::vector<Section> kSections = {
     {"Staff", {"Staff chart", "Staff log", "Hiring", "Duties"}},
     {"Scouting", {"Draft room", "Board", "Combine", "Draft results", "College", "Pro", "Shortlists"}},
     {"Transactions", {"Expiring contracts", "Negotiation", "Contract", "Cap", "Free agency", "Waivers", "Undrafted", "Practice squad", "Trades", "Transaction log"}},
-    {"League", {"Standings", "Schedule and results", "Futures", "News", "Voices", "Season review", "Following"}},
+    {"League", {"Standings", "Schedule and results", "Futures", "News", "Voices", "Season review", "History", "Following"}},
     {"Data hub", {"Stats", "Advanced"}}, // #14 Part C: Stats (traditional) and Advanced (the catalogue)
 };
 
@@ -1531,6 +1531,7 @@ void App::dispatch()
     else if (screen == "News") news();
     else if (screen == "Voices") voices();
     else if (screen == "Season review") season_review_screen();
+    else if (screen == "History") page_screen("League", "History"); // M6: History, records and almanac
     else if (screen == "Following") following_screen();
 }
 
@@ -8464,7 +8465,8 @@ int main(int argc, char** argv)
             if (app.screen.empty()) app.screen = "Calendar";
         }
         if (!a.view.empty()) {
-            if (a.view.rfind("tidbits:", 0) == 0) {
+            if (a.view.rfind("arg:", 0) == 0) app.page_action(app.section, app.screen, a.view); // a built page's args, e.g. arg:tab=Hall of Fame (M6)
+            else if (a.view.rfind("tidbits:", 0) == 0) {
                 // the best-rated player your director has tidbits on (the C5 page check)
                 const Player* best = nullptr;
                 for (const auto& p : app.w().st.players)

@@ -106,7 +106,9 @@ int season_bar(const GameSession& s, Page& p, const PageArgs& a, bool careerOpti
     return season;
 }
 
-// The team picker: < name > through the league (arg team; yours by default).
+} // namespace
+
+// The team picker: < name > through the league (arg team; yours by default). Shared with the History page (M6).
 std::string team_bar(const GameSession& s, Page& p, const PageArgs& a)
 {
     const World& w = s.w();
@@ -125,6 +127,8 @@ std::string team_bar(const GameSession& s, Page& p, const PageArgs& a)
     p.face = {{"Previous team", "arg:team=" + prev}, {"Next team", "arg:team=" + next}};
     return team;
 }
+
+namespace {
 
 Button toggle(const std::string& label, const PageArgs& a, const std::string& key)
 {

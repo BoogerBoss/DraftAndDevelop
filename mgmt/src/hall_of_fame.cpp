@@ -59,6 +59,16 @@ struct Ctx {
     std::map<std::pair<std::string, int>, std::pair<double, int>> norm; // (group, season) -> production sum, count
 };
 
+// A season's measured value (#119: "the measured value of his peak"). M6 fix: a season the sim played reads his WAR
+// (analytics.h, B6); the production line is a placeholder, kept for a season without the sim's numbers.
+double season_value(const World& w, const std::string& id, const SeasonLine& l)
+{
+    const auto s = w.analytics.war.find(l.season);
+    if (s == w.analytics.war.end() || s->second.empty()) return l.production;
+    const auto it = s->second.find(id);
+    return it == s->second.end() ? 0.0 : static_cast<double>(it->second);
+}
+
 Ctx build_ctx(const World& w)
 {
     Ctx c;
@@ -82,7 +92,7 @@ Ctx build_ctx(const World& w)
         for (const auto& l : f.seasons)
             if (l.gamesStarted >= starts) {
                 auto& n = c.norm[{g->second, l.season}];
-                n.first += l.production;
+                n.first += season_value(w, id, l);
                 n.second++;
             }
     }
@@ -119,7 +129,7 @@ bool player_case(const World& w, const Ctx& c, const std::string& id, HofCase& o
         if (!l.teamId.empty()) teamSeasons[l.teamId]++;
         if (l.gamesStarted >= P.value("peakStarts", 8)) {
             const auto n = c.norm.find({g->second, l.season});
-            if (n != c.norm.end() && n->second.second > 0 && n->second.first > 0) peaks.push_back(l.production / (n->second.first / n->second.second));
+            if (n != c.norm.end() && n->second.second > 0 && n->second.first > 0) peaks.push_back(season_value(w, id, l) / (n->second.first / n->second.second));
         }
     }
     std::sort(peaks.rbegin(), peaks.rend());

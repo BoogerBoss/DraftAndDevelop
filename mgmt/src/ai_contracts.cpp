@@ -346,9 +346,18 @@ void award_honours(World& w)
 {
     const Json j = w.dir.load("league/honours.json");
     const int season = w.year.season, minGames = j.value("minGames", 8);
+    // M6 fix: a season the sim played is honoured by its measured WAR (analytics.h, B6), as honours.json says once the
+    // sim keeps real stats; the production line is a placeholder, read only for a season without the sim's numbers or
+    // a position WAR doesn't measure. Under minGames: out of the running.
+    const auto warSeason = w.analytics.war.find(season);
+    const std::map<std::string, float>* war = warSeason != w.analytics.war.end() && !warSeason->second.empty() ? &warSeason->second : nullptr;
+    bool byWar = false; // set per group by top()
     auto score = [&](const std::string& id) {
         const SeasonLine* l = w.files.at(id).line_of(season);
-        return l && l->gamesActive >= minGames ? l->production : -1e9;
+        if (!l || l->gamesActive < minGames) return -1e9;
+        if (!byWar) return l->production;
+        const auto it = war->find(id);
+        return it == war->end() ? -1e8 : static_cast<double>(it->second); // too few snaps to be measured: behind those who were
     };
     std::map<std::string, std::vector<std::string>> byKey, byKeyConf;
     for (const auto& p : w.st.players) {
@@ -357,6 +366,7 @@ void award_honours(World& w)
         byKeyConf[w.L.team(p.teamId).conferenceId + "/" + pos_key(p)].push_back(p.id);
     }
     auto top = [&](std::vector<std::string> v, int n) {
+        byWar = war && std::any_of(v.begin(), v.end(), [&](const std::string& id) { return war->count(id) > 0; });
         std::stable_sort(v.begin(), v.end(), [&](const std::string& a, const std::string& b) { return score(a) > score(b); });
         if (static_cast<int>(v.size()) > n) v.resize(static_cast<std::size_t>(n));
         return v;

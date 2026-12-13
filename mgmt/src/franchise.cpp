@@ -79,6 +79,7 @@
 #include "footballmgmt/spring_league.h"
 #include "footballmgmt/stadium.h"
 #include "footballmgmt/league_timeline.h"
+#include "footballmgmt/almanac.h"
 
 namespace fmgmt {
 
@@ -1699,7 +1700,10 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
             else if (e->id == "minicamp") holdouts_minicamp(W); // #40 A9
             else if (e->id == "tag_deadline") ai_tag_extensions(W); // tuning (2026-11-21): tags into long deals
             else if (e->id == "awards") { award_honours(W); committee_report(W); eras_season_end(W); } // #18: the State of the League report; #123 eras
-            else if (e->id == "season_review") season_review_day(W); // #124: the season in review, the day after the awards
+            else if (e->id == "season_review") {
+                season_review_day(W); // #124: the season in review, the day after the awards
+                if (!W.history.empty()) almanac_fold_season(W, W.history.back().season); // M6: its best games, before the logs are pruned
+            }
             else if (e->id == "combine") committee_publish(W); // #18: the committee's proposals published
             else if (e->id == "udfa") {
                 prof::mark("ai_offseason_fill"); ai_offseason_fill(W);
