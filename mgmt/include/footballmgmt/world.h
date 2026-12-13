@@ -400,6 +400,7 @@ struct DealRecord {
     int id = 0, day = 0, season = 0;
     std::string team, gm, kind, playerId, contractId, otherTeam; // kind: the contract's or "trade"
     std::vector<std::string> playersIn, playersOut;              // trades
+    std::vector<std::string> picksIn, picksOut;                  // trades: pick ids; the player each is used on counts (fix 2026-12-12)
     int firstSeason = 0, lastSeason = 0;
     Money apy = 0;
     int apyRank = 0;                 // his deal's rank at his position when signed

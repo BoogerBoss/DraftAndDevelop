@@ -49,6 +49,9 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
   produce) reads #72 measured value today; should it read #69 league worth? (M12.)
 - **Cap style** (#115) (Rob 2026-12-12): #115's target "cap styles stay stable per team (about 3x apart)" names no measure.
   To be decided here: what a team's cap style is, then its target.
+- **Pro scouts' hit window** (#111 M26) (Rob 2026-12-12): a pro scout's read counts as a hit when the player's
+  measured value lands within .35 on the log ratio of what was expected (about 0.7x to 1.4x). Decide here whether that
+  window is right, tighter or looser.
 
 ### Measures
 

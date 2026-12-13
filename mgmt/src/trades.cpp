@@ -606,7 +606,7 @@ std::string execute_trade_leg(World& w, const TradeProposal& t)
                 if (pk.id == id) pv.emplace_back(id, pick_trade_value_in(w, t.from, pk, &t), pick_trade_value_in(w, t.to, pk, &t));
     move(t.from, t.to, t.fromPlayers);
     move(t.to, t.from, t.toPlayers);
-    record_trade_grades(w, t.from, t.to, t.fromPlayers, t.toPlayers, vf.get, vf.give); // #72: graded for both sides
+    record_trade_grades(w, t.from, t.to, t.fromPlayers, t.toPlayers, vf.get, vf.give, t.fromPicks, t.toPicks); // #72: graded for both sides
     if (!t.fromPicks.empty()) trade_picks(w, t.from, t.to, t.fromPicks);
     if (!t.toPicks.empty()) trade_picks(w, t.to, t.from, t.toPicks);
     for (const auto& [id, c] : t.conditions) set_pick_condition(w, id, c);

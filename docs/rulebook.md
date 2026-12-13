@@ -4713,6 +4713,9 @@ decides only the game: management (#33) still decides what it was and how long h
   pointer: speed, acceleration; ribs: strength. The old "contusion / minor knock" (no body part, 16 of the 101 shares)
   is split into a thigh bruise (7; speed, acceleration), a shoulder bruise (5; strength) and a forearm bruise (4;
   catching, ball security), so the sim's hits on those areas find them. Measured at batch end.
+- **No playing through a concussion** (fix 2026-12-12): between games a concussed player is never eligible to play
+  hurt, whatever its tier (a 1-game concussion is Minor, which other injuries play through freely). He plays again
+  once healed, as the game already sends every concussion out for the game.
 
 ## 43. Momentum (#90)
 
@@ -6363,7 +6366,9 @@ Settings: `data/league/transactions.json`.
   three signing grades (staff, media, fans) and the hindsight whole-deal grade (running until the deal is over: #72
   follows traded players for three seasons). The winner is picked out when the two sides' grades are more than 1 step
   apart (A+ = 0 .. F = 10); within 1 step it's even.
-- **Two clubs:** "6 trades: Harbor ahead in 3, Ridgeport in 2, 1 even. 4 trades with Dale Ruiz: he's won 3" (the record
+  **Picks count** (fix 2026-12-12): a traded pick counts in the hindsight grade as the player it is used on (his
+  seasons, at the club that drafted him); a pick not yet used counts nothing. Before, picks were left out, so a trade
+  with picks in it read as one side all gain and the other all loss (the soak's 80 % lopsided).- **Two clubs:** "6 trades: Harbor ahead in 3, Ridgeport in 2, 1 even. 4 trades with Dale Ruiz: he's won 3" (the record
   against the other club's current head of football), and on the trade screen one line under their name: "3 trades
   with this GM, you won 1, he won 2".
 - **It feeds the GMs' ties (#5 / #63), by odds,** once a trade is settled (both sides' grades final), judged once at

@@ -200,6 +200,16 @@ TEST_CASE("health: playing hurt - Minor freely, Moderate once cleared, Serious n
     hurt(starters[0], "hamstring_strain", "Minor", 1);
     health_week(L.w, L.A, 3);
     CHECK_FALSE(L.w.files.at(starters[0]->id).playingThrough);
+    // fix 2026-12-12: a concussion is never played through, even a Minor one with a willing starter and a "play" call
+    PlayerFile probe;
+    probe.injuryType = "concussion";
+    probe.injuryTier = "Minor";
+    probe.injuryPart = "head";
+    probe.injuryGames = 1;
+    CHECK(playing_hurt_eligibility(L.w, probe).empty());
+    probe.injuryType = "hamstring_strain";
+    probe.injuryPart = "hamstring";
+    CHECK(playing_hurt_eligibility(L.w, probe) == "free");
 }
 
 TEST_CASE("health: injured prospects - a share of each class, joining hurt at camp (#33 section 9)")
