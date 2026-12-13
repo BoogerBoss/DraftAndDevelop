@@ -1756,6 +1756,21 @@ void AFootballGameDirector::HandleCapture()
 // ---------------------------------------------------------------------------------------------
 // The HUD, the pause menu, halftime and the final (3D roadmap step 2; FootballUI).
 
+// The video boards' moment for a play (stadium v2 step 3): its word and the side it's for; empty for an ordinary play.
+static FString BoardMomentOf(const fsim::PassReport& R, const fsim::GameState& S, int32& Team)
+{
+	const int32 Off = S.offense, Def = 1 - S.offense;
+	const bool bTurnover = (R.fumbled && R.defense_recovered) || R.outcome == fsim::PassOutcome::Interception;
+	const bool bCarried = R.outcome == fsim::PassOutcome::Complete || R.outcome == fsim::PassOutcome::Run;
+	if (R.touchdown) { Team = bTurnover ? Def : Off; return TEXT("TOUCHDOWN"); }
+	if (R.outcome == fsim::PassOutcome::Interception) { Team = Def; return TEXT("INTERCEPTION"); }
+	if (R.fumbled && R.defense_recovered) { Team = Def; return TEXT("FUMBLE"); }
+	if (R.outcome == fsim::PassOutcome::Sack) { Team = Def; return TEXT("SACK"); }
+	if (bCarried && FMath::RoundToInt(float(R.yards)) >= S.distance) { Team = Off; return TEXT("FIRST DOWN"); }
+	Team = -1;
+	return FString();
+}
+
 void AFootballGameDirector::FillHud(FFootballHudState& H)
 {
 	const fsim::GameState& G = Game->state();
@@ -1855,10 +1870,20 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 		FString Def = FString::Printf(TEXT("Defence in %s"), ANSI_TO_TCHAR(fsim::to_string(Call.coverage)));
 		if (Call.blitz) Def += TEXT(", robber blitz");
 		H.BannerSub = Def;
+		H.BoardMoment = BoardMomentOf(R, S, H.BoardTeam);
 		break;
 	}
 	case EStage::Replay:
 		H.Banner = TEXT("REPLAY");
+		H.bBoardReplay = true;
+		if (SnapReport)
+		{
+			int32 Team = -1;
+			H.BoardLine = BoardMomentOf(*SnapReport, S, Team);
+			const int32 Yds = FMath::RoundToInt(float(SnapReport->yards));
+			if (H.BoardLine.IsEmpty() || H.BoardLine == TEXT("FIRST DOWN")) H.BoardLine = FString::Printf(TEXT("%s  %+d YARDS"), *Abbrev[S.offense], Yds);
+			H.BoardTeam = Team >= 0 ? Team : S.offense;
+		}
 		H.BannerColour = FLinearColor::White;
 		H.Prompts = TEXT("A: skip");
 		break;
@@ -1881,8 +1906,9 @@ void AFootballGameDirector::FillHud(FFootballHudState& H)
 			{
 				H.Banner = bNoGood ? TEXT("NO GOOD") : TEXT("GOOD");
 				H.BannerColour = FLinearColor::White;
+				if (!bNoGood) { H.BoardMoment = K.field_goal ? TEXT("FIELD GOAL") : TEXT("EXTRA POINT"); H.BoardTeam = K.kicking; }
 			}
-			else if (Line.Contains(TEXT("TOUCHDOWN"))) H.Banner = TEXT("TOUCHDOWN");
+			else if (Line.Contains(TEXT("TOUCHDOWN"))) { H.Banner = TEXT("TOUCHDOWN"); H.BoardMoment = TEXT("TOUCHDOWN"); H.BoardTeam = 1 - K.kicking; }
 			else if (Line.Contains(TEXT("MUFF"))) H.Banner = TEXT("MUFFED");
 			H.BannerSub = Line;
 		}

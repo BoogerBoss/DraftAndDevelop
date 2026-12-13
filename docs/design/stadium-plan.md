@@ -210,7 +210,13 @@ the same 14 stills and frame times again at the end as the after). Shader Model 
    over the top rows and a fascia. The rim light banks (which stood 3-6 m outside the back wall with nothing under them) on six
    steel columns from the ground, a lattice of braces and struts back to the wall's top. `-FootballCrowdCam=outside` looks
    at it from 300 m off. (A dome's outside stays dark: under its roof the game uses the indoor light, no sun.)
-3. Live video boards.
+3. **Live video boards (done).** The main board between plays: both teams in their colours with scores, timeouts left and the
+   ball; the period and clock, the down and distance on a bar in the offense's colour, and where the ball is. A home moment
+   (touchdown, field goal, extra point, interception, fumble, sack, first down) takes the main board and the ribbons over: the
+   team's colour, bars sweeping across, a strobe for the first second and a half, chase lights round the edge, the word
+   sliding in, then the new score. The away team's score gets a plain card (the home boards don't cheer for them); its other
+   moments none. A replay shows the replay card: a blinking red dot, the moment or the gain, a running tape bar. The cards
+   animate at 15 frames a second; the scoreboard redraws only when it changes. `-FootballBoardCard=<WORD>[,away|replay]`.
 4. Sideline life.
 5. Weather and sky.
 6. Crowd v3 (no student section: this is the pros).

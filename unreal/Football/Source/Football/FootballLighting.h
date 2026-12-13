@@ -67,8 +67,9 @@ void DressRibbons(AActor* Stadium, const TArray<FTransform>& Panels);
 // nullptr with the old lighting. Floor: the least emission, for a light that must still read by day (the press box).
 UMaterialInterface* WindowGlow(UObject* Outer, float Floor = 0.f);
 
-// The boards show the score bug: the two teams in their colours with their scores, the period and clock, the down. Redrawn
-// only when what they show changes.
+// The boards show the score bug: the two teams in their colours with their scores, the timeouts, the period and clock, the
+// down and the spot; a home moment's animated card, an away score's plain card, the replay card (stadium v2 step 3). Redrawn
+// only when what they show changes (15 times a second while a card animates).
 void UpdateBoards(AActor* Stadium, const FFootballHudState& H);
 
 // -FootballFrameStats: started once by the game director.

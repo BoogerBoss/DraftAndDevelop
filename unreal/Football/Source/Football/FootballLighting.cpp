@@ -448,45 +448,115 @@ UTextureRenderTarget2D* ScreenOf(UPrimitiveComponent* Sc)
 	return Cast<UTextureRenderTarget2D>(Tex);
 }
 
-// The ribbon's panel: home's colour and score, away's, the clock - one panel, repeated round the bowl.
-void DrawRibbon(AActor* Stadium, UTextureRenderTarget2D* RT, const FFootballHudState& H)
+// What a screen shows (stadium v2 step 3): the scoreboard, a home moment (the boards celebrate: the team's colour, sweeping
+// bars, a strobe, the word sliding in), an away team's score (a plain card: a home crowd's boards don't cheer for them), the
+// replay card. T: seconds since the moment began.
+enum class EScreen : uint8 { Score, Cheer, AwayCard, Replay };
+
+struct FScreenPainter
 {
 	UCanvas* Canvas = nullptr;
 	FVector2D Size;
-	FDrawToRenderTargetContext Ctx;
-	UKismetRenderingLibrary::BeginDrawCanvasToRenderTarget(Stadium, RT, Canvas, Size, Ctx);
-	if (!Canvas || !GEngine) return;
-	UFont* Font = GEngine->GetLargeFont();
-	auto Tile = [&](float X, float Y, float W, float Hh, const FLinearColor& C) {
+	UFont* Font = nullptr;
+	void Tile(float X, float Y, float W, float Hh, const FLinearColor& C) const
+	{
 		FCanvasTileItem T(FVector2D(X, Y), GWhiteTexture, FVector2D(W, Hh), C);
-		T.BlendMode = SE_BLEND_Opaque;
+		T.BlendMode = C.A < 1.f ? SE_BLEND_Translucent : SE_BLEND_Opaque;
 		Canvas->DrawItem(T);
-	};
-	auto Text = [&](const FString& S, float X, float Y, float Scale, const FLinearColor& C) {
+	}
+	void Text(const FString& S, float X, float Y, float Scale, const FLinearColor& C, bool bShadow = false) const
+	{
 		FCanvasTextItem T(FVector2D(X, Y), FText::FromString(S), Font, C);
 		T.Scale = FVector2D(Scale, Scale);
 		T.bCentreX = true;
 		T.bCentreY = true;
+		if (bShadow) T.EnableShadow(FLinearColor(0.f, 0.f, 0.f, 0.6f), FVector2D(Scale * 1.2f, Scale * 1.2f));
 		Canvas->DrawItem(T);
-	};
-	Tile(0.f, 0.f, Size.X, Size.Y, FLinearColor(0.01f, 0.01f, 0.015f));
+	}
+};
+
+FLinearColor InkOn(const FLinearColor& C)
+{
+	return C.R * 0.3f + C.G * 0.59f + C.B * 0.11f > 0.45f ? FLinearColor(0.02f, 0.02f, 0.02f) : FLinearColor::White;
+}
+
+const FLinearColor kBoardYellow(1.f, 0.85f, 0.1f);
+const FLinearColor kBoardBlack(0.01f, 0.01f, 0.015f);
+
+// A home moment's background: the team's colour, bars sweeping across in a darker shade, a white strobe for the first
+// second and a half; the edges' chase lights.
+void PaintCheer(const FScreenPainter& P, const FLinearColor& C, float T)
+{
+	P.Tile(0.f, 0.f, P.Size.X, P.Size.Y, C);
+	const FLinearColor Dark = C * 0.62f;
+	const float Pitch = 128.f, Off = FMath::Fmod(T * 420.f, Pitch);
+	for (float X = -Pitch + Off; X < P.Size.X; X += Pitch) P.Tile(X, 0.f, Pitch * 0.5f, P.Size.Y, FLinearColor(Dark.R, Dark.G, Dark.B, 1.f));
+	const float Lamp = P.Size.Y * 0.06f;
+	const int32 Step = FMath::FloorToInt(T * 10.f);
+	for (int32 i = 0; i * Lamp * 2.f < P.Size.X; ++i)
+	{
+		const FLinearColor L = (i + Step) % 3 == 0 ? FLinearColor::White : kBoardYellow * 0.6f;
+		P.Tile(i * Lamp * 2.f, 0.f, Lamp, Lamp, L);
+		P.Tile(i * Lamp * 2.f, P.Size.Y - Lamp, Lamp, Lamp, L);
+	}
+	if (T < 1.5f && FMath::Fmod(T, 0.3f) < 0.08f) P.Tile(0.f, 0.f, P.Size.X, P.Size.Y, FLinearColor(1.f, 1.f, 1.f, 0.7f));
+}
+
+// The word sliding in from the right and settling, with a beat.
+void PaintWord(const FScreenPainter& P, const FString& Word, float Y, float Scale, const FLinearColor& Ink, float T)
+{
+	const float In = FMath::Clamp(T / 0.35f, 0.f, 1.f), Ease = 1.f - FMath::Square(1.f - In);
+	const float X = FMath::Lerp(P.Size.X * 1.6f, P.Size.X * 0.5f, Ease);
+	const float Beat = 1.f + 0.05f * FMath::Max(0.f, FMath::Sin(T * 7.f));
+	P.Text(Word, X, Y, Scale * Beat, Ink, true);
+}
+
+// The ribbon's panel: home's colour and score, away's, the clock - one panel, repeated round the bowl; in a home moment,
+// the word in the team's colour with the chase lights.
+void DrawRibbon(AActor* Stadium, UTextureRenderTarget2D* RT, const FFootballHudState& H, EScreen Mode, float T)
+{
+	FScreenPainter P;
+	FDrawToRenderTargetContext Ctx;
+	UKismetRenderingLibrary::BeginDrawCanvasToRenderTarget(Stadium, RT, P.Canvas, P.Size, Ctx);
+	if (!P.Canvas || !GEngine) return;
+	P.Font = GEngine->GetLargeFont();
+	if (Mode == EScreen::Cheer)
+	{
+		const FLinearColor C = H.Colour[0];
+		PaintCheer(P, C, T);
+		P.Text(H.Abbrev[0], 110.f, P.Size.Y * 0.5f, 3.4f, InkOn(C), true);
+		P.Text(H.Abbrev[0], P.Size.X - 110.f, P.Size.Y * 0.5f, 3.4f, InkOn(C), true);
+		PaintWord(P, H.BoardMoment, P.Size.Y * 0.5f, 4.6f, InkOn(C), T);
+		UKismetRenderingLibrary::EndDrawCanvasToRenderTarget(Stadium, Ctx);
+		return;
+	}
+	P.Tile(0.f, 0.f, P.Size.X, P.Size.Y, kBoardBlack);
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
 		const float X0 = 8.f + Side * 344.f;
-		Tile(X0, 10.f, 336.f, Size.Y - 20.f, H.Colour[Side]);
-		const FLinearColor C = H.Colour[Side];
-		const FLinearColor Ink = C.R * 0.3f + C.G * 0.59f + C.B * 0.11f > 0.45f ? FLinearColor(0.02f, 0.02f, 0.02f) : FLinearColor::White;
-		Text(H.Abbrev[Side], X0 + 110.f, Size.Y * 0.5f, 4.f, Ink);
-		Text(FString::FromInt(H.Score[Side]), X0 + 260.f, Size.Y * 0.5f, 5.f, Ink);
+		P.Tile(X0, 10.f, 336.f, P.Size.Y - 20.f, H.Colour[Side]);
+		const FLinearColor Ink = InkOn(H.Colour[Side]);
+		P.Text(H.Abbrev[Side], X0 + 110.f, P.Size.Y * 0.5f, 4.f, Ink);
+		P.Text(FString::FromInt(H.Score[Side]), X0 + 260.f, P.Size.Y * 0.5f, 5.f, Ink);
+		if (H.Possession == Side) P.Tile(X0 + 30.f, P.Size.Y - 34.f, 160.f, 10.f, kBoardYellow);
 	}
-	Text(FString::Printf(TEXT("%s  %s"), *H.Period, *H.Clock), 860.f, Size.Y * 0.5f, 3.2f, FLinearColor(1.f, 0.85f, 0.1f));
+	// The clock and, between plays, the down under it.
+	if (H.Down.IsEmpty())
+		P.Text(FString::Printf(TEXT("%s  %s"), *H.Period, *H.Clock), 860.f, P.Size.Y * 0.5f, 3.2f, kBoardYellow);
+	else
+	{
+		P.Text(FString::Printf(TEXT("%s  %s"), *H.Period, *H.Clock), 860.f, P.Size.Y * 0.31f, 2.6f, kBoardYellow);
+		P.Text(H.Down, 860.f, P.Size.Y * 0.71f, 2.6f, FLinearColor::White);
+	}
 	UKismetRenderingLibrary::EndDrawCanvasToRenderTarget(Stadium, Ctx);
 }
 }
 
+static void DrawBoards(AActor* Stadium, UTextureRenderTarget2D* RT, const FFootballHudState& H);
+
 void FootballLighting::UpdateBoards(AActor* Stadium, const FFootballHudState& H)
 {
-	if (!IsValid(Stadium)) return;
+	if (!IsValid(Stadium) || !Stadium->GetWorld()) return;
 	UStaticMeshComponent* Sc = nullptr;
 	for (UActorComponent* C : Stadium->GetComponents())
 		if (C->ComponentHasTag(kBoardTag)) Sc = Cast<UStaticMeshComponent>(C);
@@ -495,49 +565,126 @@ void FootballLighting::UpdateBoards(AActor* Stadium, const FFootballHudState& H)
 	if (!Mid || !Mid->GetTextureParameterValue(FName(TEXT("Screen")), Tex)) return;
 	UTextureRenderTarget2D* RT = Cast<UTextureRenderTarget2D>(Tex);
 	if (!RT || !GEngine) return;
+	// -FootballBoardCard=<word>[,away|replay]: force a card, for review shots.
+	static FString Forced;
+	static const bool bForced = FParse::Value(FCommandLine::Get(), TEXT("FootballBoardCard="), Forced, false);
+	FFootballHudState Hf;
+	if (bForced)
+	{
+		Hf = H;
+		FString Word = Forced, How;
+		Forced.Split(TEXT(","), &Word, &How);
+		Word = Word.Replace(TEXT("_"), TEXT(" "));
+		if (How == TEXT("replay")) { Hf.bBoardReplay = true; Hf.BoardLine = Word; Hf.BoardTeam = 0; }
+		else { Hf.BoardMoment = Word; Hf.BoardTeam = How == TEXT("away") ? 1 : 0; }
+	}
+	return DrawBoards(Stadium, RT, bForced ? Hf : H);
+}
+
+static void DrawBoards(AActor* Stadium, UTextureRenderTarget2D* RT, const FFootballHudState& H)
+{
+	// What to show, and how long it has been up (the animations run from the moment's start).
+	const bool bScoreMoment = H.BoardMoment == TEXT("TOUCHDOWN") || H.BoardMoment == TEXT("FIELD GOAL") || H.BoardMoment == TEXT("EXTRA POINT");
+	const EScreen Mode = H.bBoardReplay ? EScreen::Replay
+		: H.BoardMoment.IsEmpty() ? EScreen::Score
+		: H.BoardTeam == 0 ? EScreen::Cheer
+		: (H.BoardTeam == 1 && bScoreMoment) ? EScreen::AwayCard : EScreen::Score;
+	const FString Moment = Mode == EScreen::Score ? FString() : FString::Printf(TEXT("%d|%s|%s|%d"), int32(Mode), *H.BoardMoment, *H.BoardLine, H.BoardTeam);
+	static TMap<TWeakObjectPtr<UTextureRenderTarget2D>, TPair<FString, double>> Began;
+	const double Now = Stadium->GetWorld()->GetRealTimeSeconds();
+	TPair<FString, double>& B = Began.FindOrAdd(RT);
+	if (B.Key != Moment) B = TPair<FString, double>(Moment, Now);
+	const float T = float(Now - B.Value);
+	const bool bAnimated = Mode == EScreen::Cheer || Mode == EScreen::Replay;
+	const int32 Frame = bAnimated ? FMath::FloorToInt(T * 15.f) : 0; // the animations at 15 frames a second
+
 	// Redraw only when it changes.
-	const FString Key = FString::Printf(TEXT("%s|%s|%d|%d|%s|%s|%s|%d"), *H.Abbrev[0], *H.Abbrev[1], H.Score[0], H.Score[1], *H.Period, *H.Clock, *H.Down, H.Possession);
+	const FString Key = FString::Printf(TEXT("%s|%s|%d|%d|%s|%s|%s|%s|%d|%s|%d"), *H.Abbrev[0], *H.Abbrev[1], H.Score[0], H.Score[1], *H.Period, *H.Clock,
+										*H.Down, *H.Spot, H.Possession, *Moment, Frame);
 	static TMap<TWeakObjectPtr<UTextureRenderTarget2D>, FString> Shown;
 	if (FString* Was = Shown.Find(RT); Was && *Was == Key) return;
 	Shown.Add(RT, Key);
 	for (UActorComponent* C : Stadium->GetComponents())
 		if (C->ComponentHasTag(kRibbonTag))
-			if (UTextureRenderTarget2D* Ribbon = ScreenOf(Cast<UPrimitiveComponent>(C))) DrawRibbon(Stadium, Ribbon, H);
+			if (UTextureRenderTarget2D* Ribbon = ScreenOf(Cast<UPrimitiveComponent>(C))) DrawRibbon(Stadium, Ribbon, H, Mode, T);
 
-	UCanvas* Canvas = nullptr;
-	FVector2D Size;
+	FScreenPainter P;
 	FDrawToRenderTargetContext Ctx;
-	UKismetRenderingLibrary::BeginDrawCanvasToRenderTarget(Stadium, RT, Canvas, Size, Ctx);
-	if (!Canvas) return;
-	auto Tile = [&](float X, float Y, float W, float Hh, const FLinearColor& C) {
-		FCanvasTileItem T(FVector2D(X, Y), GWhiteTexture, FVector2D(W, Hh), C);
-		T.BlendMode = SE_BLEND_Opaque;
-		Canvas->DrawItem(T);
+	UKismetRenderingLibrary::BeginDrawCanvasToRenderTarget(Stadium, RT, P.Canvas, P.Size, Ctx);
+	if (!P.Canvas) return;
+	P.Font = GEngine->GetLargeFont();
+	const float W = P.Size.X, Hh = P.Size.Y;
+	auto ScoreLine = [&](float Y, float Scale, const FLinearColor& Ink) {
+		P.Text(FString::Printf(TEXT("%s %d     %s %d"), *H.Abbrev[1], H.Score[1], *H.Abbrev[0], H.Score[0]), W * 0.5f, Y, Scale, Ink);
 	};
-	UFont* Font = GEngine->GetLargeFont();
-	auto Text = [&](const FString& S, float X, float Y, float Scale, const FLinearColor& C) {
-		FCanvasTextItem T(FVector2D(X, Y), FText::FromString(S), Font, C);
-		T.Scale = FVector2D(Scale, Scale);
-		T.bCentreX = true;
-		T.bCentreY = true;
-		Canvas->DrawItem(T);
-	};
-	Tile(0.f, 0.f, Size.X, Size.Y, FLinearColor(0.01f, 0.01f, 0.015f));
-	// Away on the left, home on the right (as the score bug reads).
-	const int32 Order[2] = {1, 0};
-	for (int32 i = 0; i < 2; ++i)
+	switch (Mode)
 	{
-		const int32 Side = Order[i];
-		const float X0 = 16.f + i * 504.f;
-		Tile(X0, 16.f, 488.f, 236.f, H.Colour[Side]);
-		const float Lum = H.Colour[Side].R * 0.3f + H.Colour[Side].G * 0.59f + H.Colour[Side].B * 0.11f;
-		const FLinearColor Ink = Lum > 0.45f ? FLinearColor(0.02f, 0.02f, 0.02f) : FLinearColor::White;
-		Text(H.Abbrev[Side], X0 + 140.f, 134.f, 5.f, Ink);
-		Text(FString::FromInt(H.Score[Side]), X0 + 370.f, 134.f, 8.f, Ink);
-		if (H.Possession == Side) Tile(X0 + 40.f, 222.f, 180.f, 14.f, FLinearColor(1.f, 0.85f, 0.1f));
+	case EScreen::Cheer:
+	{
+		const FLinearColor C = H.Colour[0], Ink = InkOn(C);
+		PaintCheer(P, C, T);
+		P.Text(H.Abbrev[0], W * 0.5f, Hh * 0.17f, 3.6f, Ink, true);
+		PaintWord(P, H.BoardMoment, Hh * 0.48f, H.BoardMoment.Len() > 10 ? 6.5f : 8.5f, Ink, T);
+		if (T > 0.6f) ScoreLine(Hh * 0.8f, 3.6f, Ink);
+		break;
 	}
-	Text(FString::Printf(TEXT("%s   %s"), *H.Period, *H.Clock), 270.f, 318.f, 4.f, FLinearColor(1.f, 0.85f, 0.1f));
-	Text(H.Down, 760.f, 318.f, 4.f, FLinearColor::White);
+	case EScreen::AwayCard:
+	{
+		const FLinearColor C = H.Colour[1];
+		P.Tile(0.f, 0.f, W, Hh, kBoardBlack);
+		P.Tile(0.f, 0.f, W, 14.f, C);
+		P.Tile(0.f, Hh - 14.f, W, 14.f, C);
+		P.Text(FString::Printf(TEXT("%s  %s"), *H.Abbrev[1], *H.BoardMoment), W * 0.5f, Hh * 0.4f, 5.6f, FLinearColor(0.85f, 0.85f, 0.85f));
+		ScoreLine(Hh * 0.74f, 3.8f, kBoardYellow);
+		break;
+	}
+	case EScreen::Replay:
+	{
+		const int32 Team = FMath::Clamp(H.BoardTeam, 0, 1);
+		P.Tile(0.f, 0.f, W, Hh, kBoardBlack);
+		P.Tile(0.f, 0.f, 28.f, Hh, H.Colour[Team]);
+		P.Tile(W - 28.f, 0.f, 28.f, Hh, H.Colour[Team]);
+		if (FMath::Fmod(T, 1.f) < 0.6f) P.Tile(80.f, 46.f, 34.f, 34.f, FLinearColor(0.9f, 0.08f, 0.05f)); // the red dot, blinking
+		P.Text(TEXT("INSTANT REPLAY"), W * 0.5f, Hh * 0.17f, 4.f, FLinearColor::White);
+		P.Text(H.BoardLine, W * 0.5f, Hh * 0.52f, H.BoardLine.Len() > 14 ? 5.6f : 7.f, kBoardYellow, true);
+		P.Tile(60.f, Hh - 52.f, W - 120.f, 12.f, FLinearColor(0.12f, 0.12f, 0.14f));
+		P.Tile(60.f, Hh - 52.f, (W - 120.f) * FMath::Fmod(T / 4.f, 1.f), 12.f, FLinearColor::White); // the tape running
+		break;
+	}
+	case EScreen::Score:
+	default:
+	{
+		P.Tile(0.f, 0.f, W, Hh, kBoardBlack);
+		// Away on the left, home on the right (as the score bug reads).
+		const int32 Order[2] = {1, 0};
+		for (int32 i = 0; i < 2; ++i)
+		{
+			const int32 Side = Order[i];
+			const float X0 = 16.f + i * 504.f;
+			P.Tile(X0, 16.f, 488.f, 236.f, H.Colour[Side]);
+			const FLinearColor Ink = InkOn(H.Colour[Side]);
+			P.Text(H.Abbrev[Side], X0 + 140.f, 134.f, 5.f, Ink);
+			P.Text(FString::FromInt(H.Score[Side]), X0 + 370.f, 134.f, 8.f, Ink);
+			for (int32 k = 0; k < 3; ++k) // the timeouts left
+				P.Tile(X0 + 60.f + k * 60.f, 222.f, 44.f, 10.f, k < H.Timeouts[Side] ? Ink : FLinearColor(Ink.R, Ink.G, Ink.B, 0.25f));
+			if (H.Possession == Side) P.Tile(X0 + 300.f, 218.f, 140.f, 18.f, kBoardYellow);
+		}
+		// The bottom band: the period and clock; between plays the down and distance (on a bar in the offense's colour)
+		// and where the ball is.
+		P.Text(FString::Printf(TEXT("%s   %s"), *H.Period, *H.Clock), 200.f, 318.f, 3.4f, kBoardYellow);
+		if (!H.Down.IsEmpty())
+		{
+			if (H.Possession >= 0) P.Tile(400.f, 276.f, 8.f, 84.f, H.Colour[H.Possession]);
+			P.Text(H.Down, 600.f, 318.f, 3.4f, FLinearColor::White);
+			if (!H.Spot.IsEmpty())
+			{
+				P.Text(TEXT("BALL ON"), 890.f, 296.f, 1.6f, FLinearColor(0.7f, 0.7f, 0.7f));
+				P.Text(H.Spot, 890.f, 336.f, 2.6f, FLinearColor::White);
+			}
+		}
+		break;
+	}
+	}
 	UKismetRenderingLibrary::EndDrawCanvasToRenderTarget(Stadium, Ctx);
 }
 
