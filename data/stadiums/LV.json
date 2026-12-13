@@ -3,6 +3,7 @@
   // (65,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // Black glass in the desert; plenty of visitors.
   "slot": "LV",
+  "climate": "dry",
   "decks": 3,
   "suites": true,
   "seats": "primary",

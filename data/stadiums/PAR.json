@@ -3,6 +3,7 @@
   // (64,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // Silver seats; the roof open.
   "slot": "PAR",
+  "climate": "wet",
   "decks": 3,
   "suites": true,
   "seats": "secondary",

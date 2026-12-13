@@ -2,6 +2,7 @@
 
 #include "FootballField.h"
 #include "FootballUI.h"
+#include "FootballWeather.h"
 
 #include "CanvasItem.h"
 #include "Components/DirectionalLightComponent.h"
@@ -90,12 +91,19 @@ FootballLighting::EPreset AskedPreset(bool* bAsked = nullptr)
 	if (bAsked) *bAsked = bGiven;
 	if (!bGiven) return E::Day;
 	if (S.Equals(TEXT("old"), ESearchCase::IgnoreCase)) return E::Old;
-	if (S.Equals(TEXT("dusk"), ESearchCase::IgnoreCase)) return E::Dusk;
+	if (S.Equals(TEXT("dusk"), ESearchCase::IgnoreCase) || S.Equals(TEXT("sunset"), ESearchCase::IgnoreCase)) return E::Dusk; // (sunset: built as dusk)
 	if (S.Equals(TEXT("night"), ESearchCase::IgnoreCase)) return E::Night;
 	if (S.Equals(TEXT("indoor"), ESearchCase::IgnoreCase)) return E::Indoor;
 	return E::Day;
 }
 } // namespace
+
+bool FootballLighting::Sunset()
+{
+	static FString S;
+	static const bool b = FParse::Value(FCommandLine::Get(), TEXT("FootballLight="), S) && S.Equals(TEXT("sunset"), ESearchCase::IgnoreCase);
+	return b && !GIndoor;
+}
 
 FootballLighting::EPreset FootballLighting::Preset()
 {
@@ -129,43 +137,138 @@ const TCHAR* FootballLighting::PresetName(EPreset P)
 	}
 }
 
+namespace
+{
+float GProgress = 0.f; // the game's progress, 0 kickoff .. 1 the final gun (SetGameProgress; the sunset preset)
+
+// The sunset preset's look at a point in the game: a late-afternoon sun at kickoff, dusk a quarter in, night by the middle of
+// the third quarter (a 4:25 kickoff in late autumn). The sun sets in the west, where dusk's is; under the horizon by night.
+FLook SunsetLook(float T)
+{
+	const FLook Late = {-16.f, 150.f, 6.f, 4300.f, 1.3f, 0.8f, 0.005f, 0.6f, 1.f, 10.f, 1.4f};
+	const FLook Dusk = LookFor(FootballLighting::EPreset::Dusk);
+	FLook Night = LookFor(FootballLighting::EPreset::Night);
+	Night.SunYaw = Dusk.SunYaw;
+	auto Mix = [](const FLook& A, const FLook& B, float W) {
+		auto L = [W](float X, float Y) { return FMath::Lerp(X, Y, W); };
+		return FLook{L(A.SunPitch, B.SunPitch), L(A.SunYaw, B.SunYaw), L(A.SunLux, B.SunLux), L(A.SunKelvin, B.SunKelvin), L(A.SunAngle, B.SunAngle),
+					 L(A.Sky, B.Sky), L(A.Fog, B.Fog), L(A.Bloom, B.Bloom), L(A.Banks, B.Banks), L(A.Glow, B.Glow), L(A.Board, B.Board)};
+	};
+	if (T < 0.25f) return Mix(Late, Dusk, FMath::SmoothStep(0.f, 1.f, T / 0.25f));
+	return Mix(Dusk, Night, FMath::SmoothStep(0.f, 1.f, FMath::Clamp((T - 0.25f) / 0.3f, 0.f, 1.f)));
+}
+
+// How lit the night glows are at a point in the sunset game: 0 late afternoon, 1 dusk, 2 night.
+float SunsetGlow(float T)
+{
+	return T < 0.25f ? T / 0.25f : 1.f + FMath::Clamp((T - 0.25f) / 0.3f, 0.f, 1.f);
+}
+
+struct FTrackedGlow
+{
+	TWeakObjectPtr<UMaterialInstanceDynamic> Mid;
+	FName Param;
+	float Dusk, Night;
+};
+TArray<FTrackedGlow> GGlows;
+
+void SetGlows()
+{
+	const float K = SunsetGlow(GProgress);
+	for (const FTrackedGlow& G : GGlows)
+		if (UMaterialInstanceDynamic* M = G.Mid.Get())
+			M->SetScalarParameterValue(G.Param, K < 1.f ? G.Dusk * (0.25f + 0.75f * K) : FMath::Lerp(G.Dusk, G.Night, K - 1.f));
+}
+
+// The look in the world: the sun, sky light, fog and bloom, with the weather's air over it (stadium v2 step 5) - cloud over
+// the sun, the fog thicker and greyer, and a haze the light banks shine through (volumetric fog) whenever they carry the
+// field outdoors (dusk, night) or the weather's in.
+void ApplyLook(UWorld* World, FLook L, FootballLighting::EPreset P)
+{
+	using W = FootballWeather::EWeather;
+	const W Weather = FootballWeather::Current();
+	float FogGrey = -1.f, Extinction = 1.f;
+	switch (Weather)
+	{
+	case W::Rain: L.SunLux *= 0.2f; L.Sky *= 0.7f; L.Fog = FMath::Max(L.Fog * 5.f, 0.03f); L.Bloom += 0.2f; FogGrey = 0.32f; Extinction = 2.f; break;
+	case W::Snow: L.SunLux *= 0.15f; L.Sky *= 0.85f; L.Fog = FMath::Max(L.Fog * 4.f, 0.03f); FogGrey = 0.55f; Extinction = 1.5f; break;
+	case W::Fog: L.SunLux *= 0.45f; L.Fog = 0.055f; FogGrey = 0.45f; Extinction = 3.f; break;
+	default: break;
+	}
+	const bool bHaze = P != FootballLighting::EPreset::Indoor && (L.Banks > 0.9f || Weather != W::Clear);
+	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+	{
+		It->SetActorRotation(FRotator(L.SunPitch, L.SunYaw, 0.f));
+		if (UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
+		{
+			C->SetIntensity(L.SunLux);
+			C->SetUseTemperature(true);
+			C->SetTemperature(L.SunKelvin);
+			C->SetLightColor(FLinearColor::White);
+			C->SetLightSourceAngle(Weather == W::Clear ? L.SunAngle : 10.f); // (under cloud: soft shadows)
+		}
+	}
+	for (TActorIterator<ASkyLight> It(World); It; ++It)
+		if (USkyLightComponent* C = It->GetLightComponent()) C->SetIntensity(L.Sky);
+	for (TActorIterator<AExponentialHeightFog> It(World); It; ++It)
+		if (UExponentialHeightFogComponent* C = It->GetComponent())
+		{
+			static TMap<TWeakObjectPtr<UExponentialHeightFogComponent>, FLinearColor> Original;
+			if (!Original.Contains(C)) Original.Add(C, C->FogInscatteringLuminance);
+			C->SetFogDensity(L.Fog);
+			const float Dark = FMath::Clamp(L.Sky, 0.2f, 1.f) * FMath::Clamp(L.SunLux / 9.f + 0.15f, 0.f, 1.f);
+			C->SetFogInscatteringColor(FogGrey < 0.f ? Original[C] : FLinearColor(FogGrey, FogGrey * 1.03f, FogGrey * 1.08f) * Dark);
+			C->SetVolumetricFog(bHaze);
+			if (bHaze)
+			{
+				C->SetVolumetricFogScatteringDistribution(0.55f); // forward: the beams show looking toward the banks
+				C->SetVolumetricFogExtinctionScale(Extinction);
+				C->SetVolumetricFogAlbedo(FColor(230, 232, 238));
+				C->SetVolumetricFogDistance(16000.f);
+			}
+		}
+	for (TActorIterator<APostProcessVolume> It(World); It; ++It)
+	{
+		FPostProcessSettings& S = It->Settings;
+		S.bOverride_BloomIntensity = true;
+		S.BloomIntensity = L.Bloom;
+	}
+}
+} // namespace
+
 void FootballLighting::ApplyToWorld(UWorld* World)
 {
 	if (!World) return;
 	const EPreset P = Preset();
-	UE_LOG(LogTemp, Display, TEXT("Football lighting: preset %s%s"), PresetName(P), MegaLights() ? TEXT(", MegaLights") : TEXT(""));
-	if (P == EPreset::Old && !MegaLights()) return;
-	const FLook L = LookFor(P);
-	if (P != EPreset::Old)
-	{
-		for (TActorIterator<ADirectionalLight> It(World); It; ++It)
-		{
-			It->SetActorRotation(FRotator(L.SunPitch, L.SunYaw, 0.f));
-			if (UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
-			{
-				C->SetIntensity(L.SunLux);
-				C->SetUseTemperature(true);
-				C->SetTemperature(L.SunKelvin);
-				C->SetLightColor(FLinearColor::White);
-				C->SetLightSourceAngle(L.SunAngle);
-			}
-		}
-		for (TActorIterator<ASkyLight> It(World); It; ++It)
-			if (USkyLightComponent* C = It->GetLightComponent()) C->SetIntensity(L.Sky);
-		for (TActorIterator<AExponentialHeightFog> It(World); It; ++It)
-			if (UExponentialHeightFogComponent* C = It->GetComponent()) C->SetFogDensity(L.Fog);
-	}
+	UE_LOG(LogTemp, Display, TEXT("Football lighting: preset %s%s%s, weather %s"), PresetName(P), Sunset() ? TEXT(" (sunset)") : TEXT(""),
+		   MegaLights() ? TEXT(", MegaLights") : TEXT(""), FootballWeather::Name(FootballWeather::Current()));
+	if (P != EPreset::Old) ApplyLook(World, Sunset() ? SunsetLook(GProgress) : LookFor(P), P);
 	for (TActorIterator<APostProcessVolume> It(World); It; ++It)
 	{
-		FPostProcessSettings& S = It->Settings;
-		if (P != EPreset::Old)
-		{
-			S.bOverride_BloomIntensity = true;
-			S.BloomIntensity = L.Bloom;
-		}
-		S.bOverride_bMegaLights = true;
-		S.bMegaLights = MegaLights();
+		It->Settings.bOverride_bMegaLights = true;
+		It->Settings.bMegaLights = MegaLights();
 	}
+}
+
+void FootballLighting::SetGameProgress(UWorld* World, float T)
+{
+	if (!World || !Sunset()) return;
+	static float Forced = -1.f;
+	static const bool bForced = FParse::Value(FCommandLine::Get(), TEXT("FootballSunsetAt="), Forced); // (review shots: hold the game at a point)
+	if (bForced) T = Forced;
+	T = FMath::Clamp(T, 0.f, 1.f);
+	if (FMath::Abs(T - GProgress) < 0.002f) return;
+	GProgress = T;
+	ApplyLook(World, SunsetLook(T), Preset());
+	SetGlows();
+}
+
+void FootballLighting::TrackGlow(UMaterialInstanceDynamic* Mid, FName Param, float Dusk, float Night)
+{
+	if (!Mid || !Sunset()) return;
+	GGlows.RemoveAll([](const FTrackedGlow& G) { return !G.Mid.IsValid(); });
+	GGlows.Add({Mid, Param, Dusk, Night});
+	SetGlows();
 }
 
 void FootballLighting::DressStadium(AActor* Stadium, const FStadiumRig& Rig)
@@ -291,6 +394,7 @@ void FootballLighting::DressStadium(AActor* Stadium, const FStadiumRig& Rig)
 	{
 		Glow->SetVectorParameterValue(TEXT("Colour"), kFixture);
 		Glow->SetScalarParameterValue(TEXT("Intensity"), L.Glow);
+		TrackGlow(Glow, TEXT("Intensity"), LookFor(EPreset::Dusk).Glow, LookFor(EPreset::Night).Glow);
 	}
 	UInstancedStaticMeshComponent* Fixtures = MakeIsm(Glow);
 	Fixtures->SetCastShadow(false);
@@ -435,6 +539,7 @@ UMaterialInterface* FootballLighting::WindowGlow(UObject* Outer, float Floor)
 	UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(GlowMat, Outer);
 	M->SetVectorParameterValue(TEXT("Colour"), FLinearColor(1.f, 0.82f, 0.58f));
 	M->SetScalarParameterValue(TEXT("Intensity"), FMath::Max(Floor, 0.6f + 0.06f * LookFor(P).Glow));
+	TrackGlow(M, TEXT("Intensity"), FMath::Max(Floor, 0.6f + 0.06f * LookFor(EPreset::Dusk).Glow), FMath::Max(Floor, 0.6f + 0.06f * LookFor(EPreset::Night).Glow));
 	return M;
 }
 

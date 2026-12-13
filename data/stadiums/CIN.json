@@ -3,6 +3,7 @@
   // (65,500) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // On the river; no suites.
   "slot": "CIN",
+  "climate": "cold",
   "decks": 2,
   "suites": false,
   "seats": "primary",

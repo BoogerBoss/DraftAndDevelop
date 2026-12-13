@@ -224,7 +224,13 @@ the same 14 stills and frame times again at the end as the after). Shader Model 
    home bench jumps). Each snap the chain crew on the visitors' sideline (the rear rod 10 yards short of the line to gain, the
    forward rod at it, the chain on the ground between, the down box at the ball with its number; goal to go: the box only) and
    two sideline camera operators either side of the ball (`FootballField::SpawnChains`).
-5. Weather and sky.
+5. **Weather and sky (done).** Each game at an open ground rolls its weather from the city's climate (`climate` in
+   data/stadiums, README there for the chances) on the game's seed; a shut roof: always clear. Rain and snow fall round the
+   camera (three shells of streaks or wobbling flakes, `M_Precip`); under them the sun goes behind cloud (soft shadows, the
+   fog thicker and grey). Fog: the far stands fade. Haze: volumetric fog whenever the banks carry the field outdoors (dusk,
+   night) or the weather's in, so the banks glow through it. `-FootballLight=sunset`: late-afternoon sun at kickoff, dusk a
+   quarter in, night by the third quarter, the city and bowl windows and the fixtures brightening as it falls. Presentation
+   only: the sim plays the same in any weather.
 6. Crowd v3 (no student section: this is the pros).
 7. Turf v2.
 8. Team identity.

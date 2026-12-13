@@ -3,6 +3,7 @@
   // (76,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // Gold seats; the Rockies to the west.
   "slot": "DEN",
+  "climate": "cold",
   "decks": 3,
   "suites": true,
   "seats": "primary",

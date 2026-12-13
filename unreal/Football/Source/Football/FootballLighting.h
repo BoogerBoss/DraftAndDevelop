@@ -11,7 +11,8 @@ struct FFootballHudState;
 // follow each snap (FootballField::PlaceStadium), so its lights, fixtures and boards ride along on it.
 //
 // Switches:
-//   -FootballLight=day|dusk|night|old   the preset (default day); old = the map's lighting as it was before step 3, no banks
+//   -FootballLight=day|dusk|night|sunset|old   the preset (default day; sunset: day into night over the game, v2 step 5); old = the
+//                                       map's lighting as it was before step 3, no banks
 //   -FootballMegaLights                 MegaLights on (Unreal's many-lights path; experimental, needs ray tracing data): each
 //                                       rim bank becomes 24 real spot lights instead of one big soft light
 //   -FootballFrameStats=<s>             log the average frame, game, render and GPU times over <s> seconds after a 5 s settle
@@ -26,6 +27,13 @@ enum class EPreset : uint8
 	Indoor // under a shut roof (step 6): the banks at full, no sun, little fog
 };
 EPreset Preset();
+// -FootballLight=sunset (stadium v2 step 5): the game starts in late-afternoon sun, is at dusk a quarter in and night by the
+// third quarter (Preset() says Dusk: everything is built as for dusk; the sun, sky, fog and night glows follow the game).
+bool Sunset();
+// The game's progress (0 kickoff .. 1 the end; the director, every frame): the sunset preset's look follows it.
+void SetGameProgress(UWorld* World, float T);
+// A glow that brightens from dusk to night (a material's scalar: its dusk and night values), for the sunset preset; else ignored.
+void TrackGlow(class UMaterialInstanceDynamic* Mid, FName Param, float Dusk, float Night);
 // A shut roof (a dome, a retractable shut): the indoor preset, unless -FootballLight= picked one; re-applies the world's
 // lighting when it changes (called by FootballField::SpawnStadium for each ground).
 void SetIndoor(UWorld* World, bool bIndoor);

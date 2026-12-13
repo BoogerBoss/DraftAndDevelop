@@ -3,6 +3,7 @@
   // (58,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // The roof shut against the rain; mountains over the harbour.
   "slot": "VAN",
+  "climate": "wet",
   "decks": 2,
   "suites": true,
   "seats": "mixed",

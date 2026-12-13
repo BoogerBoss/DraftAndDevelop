@@ -21,6 +21,7 @@ plays in the plain ground (the step 5 bowl). `//` comments are allowed.
 | `board.width` | metres, 20-70 | the end boards' width (a centre board's long faces are 0.6 of it) |
 | `lights` | `rim`, `towers`, `both` | the field lights on the stand rims (or under the roof's front edge), on four corner towers, or both (the plain ground) |
 | `around` | `city`, `trees`, `hills`, `mountains`, `water`, `desert`, `plain`, `none` | what's beyond the stadium (seen only from high, wide views) |
+| `climate` | cold, wet, mild, warm, dry | (stadium v2 step 5) the weather an open ground's games roll from, each game by its seed: cold - rain 12%, snow 10%, fog 4%; wet - rain 30%, fog 8%, snow 2%; mild - rain 14%, fog 5%, snow 1%; warm - rain 10%, fog 2%; dry - rain 3% (default mild; a shut roof: always clear; `-FootballWeather=` overrides) |
 | `skyline.tallest` | metres, 40-500 | (city and water grounds) the tallest tower downtown (default 220) |
 | `skyline.density` | 0.3-1.5 | how built-up the blocks are: more and taller low-rise buildings, fewer parks (default 1) |
 | `skyline.downtown` | degrees | downtown's bearing from midfield: 0 beyond the +X end, 90 off the +Y sideline (its mirror through midfield too: the stadium turns with the ball) (default 90) |

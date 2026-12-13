@@ -340,6 +340,7 @@ void BuildCity(AActor* Root, USceneComponent* Scene, const FFootballStadium& G, 
 	{
 		UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(BuildingMat, Root);
 		M->SetScalarParameterValue(TEXT("Glow"), bNight ? 2.2f : bDusk ? 0.9f : 0.f);
+		FootballLighting::TrackGlow(M, TEXT("Glow"), 0.9f, 2.2f); // (the sunset preset: brighter as night falls)
 		Blocks->SetMaterial(0, M);
 	}
 	const FLinearColor Walls[] = {{0.30f, 0.30f, 0.31f}, {0.42f, 0.38f, 0.32f}, {0.12f, 0.14f, 0.17f}, {0.22f, 0.12f, 0.09f},
@@ -1293,6 +1294,7 @@ AActor* FootballField::SpawnStadium(UWorld* World, const FLinearColor& HomeColou
 			const FootballLighting::EPreset Pre = FootballLighting::Preset();
 			UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(BuildingMat, Root);
 			M->SetScalarParameterValue(TEXT("Glow"), Pre == FootballLighting::EPreset::Night ? 1.1f : Pre == FootballLighting::EPreset::Dusk ? 0.5f : 0.f);
+			FootballLighting::TrackGlow(M, TEXT("Glow"), 0.5f, 1.1f);
 			Skin->SetMaterial(0, M);
 		}
 		auto SkinBox = [&](const FVector& At, float Yaw, const FVector& Size) {

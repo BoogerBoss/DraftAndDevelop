@@ -3,6 +3,7 @@
   // (82,500) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // The biggest bowl in the league; three decks, the skyline over the rim.
   "slot": "NY",
+  "climate": "cold",
   "decks": 3,
   "suites": true,
   "seats": "primary",

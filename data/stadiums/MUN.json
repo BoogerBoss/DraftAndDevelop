@@ -3,6 +3,7 @@
   // (66,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // Light panels, gold seats; both ends stand.
   "slot": "MUN",
+  "climate": "cold",
   "decks": 3,
   "suites": true,
   "seats": "secondary",

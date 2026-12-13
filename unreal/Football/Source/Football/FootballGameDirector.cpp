@@ -1,6 +1,7 @@
 #include "FootballGameDirector.h"
 #include "FootballCrowd.h"
 #include "FootballLighting.h"
+#include "FootballWeather.h"
 
 #include "Camera/CameraActor.h"
 #include "FootballAnimInstance.h"
@@ -553,6 +554,8 @@ void AFootballGameDirector::BuildFieldFor(int32 Offense, int32 Yardline, int32 T
 		Ground = FootballStadiums::For(TeamInfo[0]);
 		bGroundSet = true;
 		if (Ground.bSurfaceSet) FootballField::SetSurface(Ground.bArtificial);
+		FootballWeather::Choose(Ground, Seed); // (stadium v2 step 5) the game's weather from the ground's climate
+		FootballLighting::ApplyToWorld(GetWorld());
 	}
 	using FS = FFootballStadium;
 	// The end zones: each in its defending team's colour (the plain ground), or both in the ground's.
@@ -1504,6 +1507,13 @@ void AFootballGameDirector::ShowHud()
 	FFootballHudState H;
 	FillHud(H);
 	FootballLighting::UpdateBoards(Stadium, H); // the video boards show the score bug (redrawn when it changes)
+	{
+		// (stadium v2 step 5) the rain or snow round the camera; the sunset preset's light follows the game.
+		FootballWeather::Follow(GetWorld());
+		const fsim::GameState& Gs = Game->state();
+		const float Qs = FMath::Max(1.f, float(Game->rules().quarter_seconds));
+		FootballLighting::SetGameProgress(GetWorld(), (float(FMath::Min(Gs.quarter, 4) - 1) + 1.f - float(Gs.clock) / Qs) / 4.f);
+	}
 	R->Hud()->SetVisibility(ESlateVisibility::HitTestInvisible);
 	R->Hud()->Show(H);
 }

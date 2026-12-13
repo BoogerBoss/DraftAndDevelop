@@ -3,6 +3,7 @@
   // (62,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // A white modern bowl on the Thames; neutral fans, nobody stands.
   "slot": "LON",
+  "climate": "wet",
   "decks": 3,
   "suites": true,
   "seats": "primary",

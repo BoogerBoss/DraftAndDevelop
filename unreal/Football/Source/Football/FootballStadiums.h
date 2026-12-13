@@ -47,6 +47,7 @@ struct FFootballStadium
 	float SkyDensity = 1.f;          // 0.3 (spread out) .. 1.5 (packed)
 	float SkyBearing = 90.f;         // degrees
 	float SkyDistance = 120000.f;    // cm, midfield to downtown's middle
+	FString Climate = TEXT("mild");    // (v2 step 5) cold, wet, mild, warm, dry: the weather its games roll from (FootballWeather)
 	float AwayShare = 0.06f;         // the visitors' share of the lower seats
 	float Loud = 1.f;                // the crowd's sound, times
 	EStanding Standing = EStanding::HomeEnd;

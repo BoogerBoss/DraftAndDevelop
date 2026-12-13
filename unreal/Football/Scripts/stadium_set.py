@@ -33,6 +33,13 @@ SHOTS = [
     # (added in v2 step 2: not in the before set, the camera came with it)
     ("out_NY_day", 6, NY + ["-FootballCrowdCam=outside"]),
     ("out_BOS_night", 6, BOS + ["-FootballLight=night", "-FootballCrowdCam=outside"]),
+    # (added in v2 step 5: the weather and the sunset game; every other shot is held to clear weather)
+    ("rain_NY_day", 60, NY + ["-FootballWeather=rain"]),
+    ("rain_BOS_night", 8, BOS + ["-FootballWeather=rain", "-FootballLight=night", "-FootballStadiumCam"]),
+    ("snow_CHI_day", 25, CHI + ["-FootballWeather=snow"]),
+    ("fog_BOS_dusk", 8, BOS + ["-FootballWeather=fog", "-FootballLight=dusk", "-FootballStadiumCam"]),
+    ("sunset_NY_q1", 8, NY + ["-FootballLight=sunset", "-FootballSunsetAt=0.05", "-FootballStadiumCam"]),
+    ("sunset_NY_q2", 8, NY + ["-FootballLight=sunset", "-FootballSunsetAt=0.3", "-FootballStadiumCam"]),
 ]
 STATS = [
     ("plain_day", []),
@@ -56,6 +63,8 @@ def wait_quiet(busy=BUSY):
 def run(args, log, done, limit=240):
     if os.path.exists(log):
         os.remove(log)
+    if not any(x.startswith("-FootballWeather=") for x in args):
+        args = args + ["-FootballWeather=clear"]  # (v2 step 5: weather rolls per game; the set compares like with like)
     p = subprocess.Popen([UE, PROJ, "-game", "-windowed", "-nosound", "-unattended", f"-ABSLOG={log}", "-FootballWatch", "-FootballSeed=1"] + args)
     t0 = time.time()
     result = None

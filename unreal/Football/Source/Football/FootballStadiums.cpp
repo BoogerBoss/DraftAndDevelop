@@ -156,6 +156,10 @@ FFootballStadium FootballStadiums::For(const FFootballTeamInfo& Home)
 			if ((*Sky)->TryGetNumberField(TEXT("downtown"), V)) G.SkyBearing = float(V);
 			if ((*Sky)->TryGetNumberField(TEXT("distance"), V)) G.SkyDistance = FMath::Clamp(float(V), 500.f, 3000.f) * 100.f;
 		}
+		{
+			FString Cl;
+			if (F->TryGetStringField(TEXT("climate"), Cl)) G.Climate = Cl.ToLower();
+		}
 		const TSharedPtr<FJsonObject>* C = nullptr;
 		if (F->TryGetObjectField(TEXT("crowd"), C))
 		{

@@ -3,6 +3,7 @@
   // (80,000) are in data/league/teams.json; this file is how it looks (format: data/stadiums/README.md).
   // A huge open bowl in the valley; both ends stand.
   "slot": "MEX",
+  "climate": "dry",
   "decks": 3,
   "suites": true,
   "seats": "mixed",
