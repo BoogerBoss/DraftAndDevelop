@@ -1,0 +1,86 @@
+Names check: the game's own names against real ones (data/league/real-names.json).
+Each line: category | the game's name | where it is | what it matches. A review list: Rob decides on each.
+
+Checked: 108 team names (shipped, rebrand pool, spring), 42 stadium names, 128 college names, agencies, sponsor names, league names.
+Cities: 277 city and town names in the data are real places, on purpose; they stay.
+
+== a2 full name is a real team (4)
+a2 | Miami Sol | league/teams.json identity MIA | matches Miami Sol (WNBA former)
+a2 | New Orleans Brass | league/identity-pool.json pool NO | matches New Orleans Brass (ECHL and other minor hockey)
+a2 | Toronto Northmen | league/identity-pool.json pool TOR | matches Toronto Northmen (WFL)
+a2 | Washington Federals | league/identity-pool.json pool DC | matches Washington Federals (USFL (1983-85))
+
+== a3 nickname of a current pro team (3)
+a3 | Forge | league/teams.json identity PIT | matches Forge FC (Canadian Premier League)
+a3 | Summit | league/spring.json candidate SLC | matches Denver Summit (NWSL)
+a3 | Swans | league/teams.json identity LON | matches Sydney Swans (AFL (Australian football))
+
+== a4 nickname of a former or minor-league team (20)
+a4 | Blizzard | league/teams.json identity CHI | matches Toronto Blizzard (NASL (1968-84))
+a4 | Brass | league/identity-pool.json pool NO | matches New Orleans Brass (ECHL and other minor hockey)
+a4 | Breakers | league/identity-pool.json pool MIA | matches Boston Breakers (USFL (1983-85)); Boston Breakers (Women's soccer former (WUSA, WPS, NWSL)); New Orleans Breakers (USFL (1983-85)); New Orleans Breakers (USFL (2022-23)); Portland Breakers (USFL (1983-85))
+a4 | Comets | league/teams.json identity LA | matches Baltimore Comets (NASL (1968-84)); Houston Comets (WNBA former); Kansas City Comets (Indoor soccer (MISL, MASL)); Oklahoma City Comets (Minor League Baseball); Utica Comets (AHL)
+a4 | Federals | league/identity-pool.json pool DC | matches Washington Federals (USFL (1983-85))
+a4 | Firebirds | league/teams.json identity ATL | matches Albany Firebirds (Arena Football League); Coachella Valley Firebirds (AHL); Indiana Firebirds (Arena Football League)
+a4 | Fog | league/teams.json identity BAY | matches San Francisco Fog (Indoor soccer (MISL, MASL))
+a4 | Freedom | league/teams.json identity BOS | matches Philadelphia Freedoms (World TeamTennis); Washington Freedom (Women's soccer former (WUSA, WPS, NWSL))
+a4 | Iron | league/teams.json identity CLE | matches Birmingham Iron (AAF)
+a4 | Keystones | league/identity-pool.json pool PHI | matches Pittsburgh Keystones (Negro leagues)
+a4 | Loons | league/identity-pool.json pool MIN | matches Great Lakes Loons (Minor League Baseball)
+a4 | Monarchs | league/teams.json identity CIN | matches England Monarchs (WLAF / NFL Europe); Kansas City Monarchs (Negro leagues); London Monarchs (WLAF / NFL Europe); Sacramento Monarchs (WNBA former)
+a4 | Northmen | league/identity-pool.json pool TOR | matches Toronto Northmen (WFL)
+a4 | Oaks | league/spring.json candidate RAL | matches Oakland Oaks (ABA); Oakland Oaks (Minor League Baseball)
+a4 | Racers | league/spring.json candidate LOU | matches Indianapolis Racers (WHA)
+a4 | Rivermen | league/identity-pool.json pool PIT | matches Peoria Rivermen (AHL); Peoria Rivermen (ECHL and other minor hockey)
+a4 | Seals | league/identity-pool.json pool VAN | matches California Seals (NHL former); Oakland Seals (NHL former); San Francisco Seals (Minor League Baseball)
+a4 | Sol | league/teams.json identity MIA | matches Miami Sol (WNBA former)
+a4 | Tides | league/spring.json candidate ORL | matches Norfolk Tides (Minor League Baseball)
+a4 | Wranglers | league/teams.json identity DAL | matches Arizona Wranglers (USFL (1983-85)); Austin Wranglers (Arena Football League); Calgary Wranglers (AHL); Las Vegas Wranglers (ECHL and other minor hockey)
+
+== a5 near: same nickname but for the plural (1)
+a5 | Conquistadores | league/identity-pool.json pool MAD | matches San Diego Conquistadors (ABA)
+
+== a6 nickname of a college team (10)
+a6 | Beacons | league/identity-pool.json pool NY | matches Beacons
+a6 | Colonials | league/identity-pool.json pool BOS | matches Colonials
+a6 | Loggers | league/spring.json candidate POR | matches Loggers
+a6 | Lumberjacks | league/identity-pool.json pool MIN | matches Lumberjacks
+a6 | Matadors | league/identity-pool.json pool MAD | matches Matadors
+a6 | Monarchs | league/teams.json identity CIN | matches Monarchs
+a6 | Racers | league/spring.json candidate LOU | matches Racers
+a6 | Ramblers | league/identity-pool.json pool NSH | matches Ramblers
+a6 | Statesmen | league/teams.json identity DC | matches Statesmen
+a6 | Thoroughbreds | league/identity-pool.json pool CAR | matches Thoroughbreds
+
+== b2 near: same name but for Stadium/Field/Dome (3)
+b2 | Independence Field | league/teams.json identity PHI | matches Independence Stadium
+b2 | Lakeside Field | league/stadiums.json cities orlando | matches Lakeside Stadium
+b2 | The Crown | league/teams.json identity CIN | matches Crown Coliseum
+
+== c2 near: same name but for University/State/College (12)
+c2 | Adirondack University | players/names/colleges.json conference Atlantic Seaboard | matches SUNY Adirondack
+c2 | Blue Ridge University | players/names/colleges.json conference Piedmont Federation | matches Blue Ridge Community College
+c2 | Bluegrass State University | players/names/colleges.json conference Piedmont Federation | matches Bluegrass Community and Technical College
+c2 | Chattahoochee State | players/names/colleges.json conference Piedmont Federation | matches Chattahoochee Technical College
+c2 | Clearwater State | players/names/colleges.json small | matches Clearwater Christian College
+c2 | Flint Hills State | players/names/colleges.json conference Plainsland Athletic | matches Flint Hills Technical College
+c2 | Great Lakes University | players/names/colleges.json conference Ironbelt Conference | matches Great Lakes Christian College
+c2 | Hudson Valley State | players/names/colleges.json conference Atlantic Seaboard | matches Hudson Valley Community College
+c2 | Kankakee University | players/names/colleges.json conference Freshwater Athletic | matches Kankakee Community College
+c2 | Red Rock University | players/names/colleges.json conference Desert Union | matches Red Rocks Community College
+c2 | Sandhill State | players/names/colleges.json small | matches Sandhills Community College
+c2 | Tidewater State | players/names/colleges.json conference Piedmont Federation | matches Tidewater Community College
+
+== d3 sponsor name is a real company (8)
+d3 | Crescent Bank | business/sponsors.json names | matches Crescent Bank
+d3 | Evergreen Health | business/sponsors.json names | matches Evergreen Health
+d3 | Harbor Freight | business/sponsors.json names | matches Harbor Freight
+d3 | Keystone Foods | business/sponsors.json names | matches Keystone Foods
+d3 | Pioneer Bank | business/sponsors.json names | matches Pioneer Bank
+d3 | Pioneer Foods | business/sponsors.json names | matches Pioneer Foods
+d3 | Summit Bank | business/sponsors.json names | matches Summit Bank
+d3 | Summit Health | business/sponsors.json names | matches Summit Health
+
+== d4 stadium name has a real company's name in it (1)
+d4 | Quantix Field | league/teams.json identity BAY | matches Quantix
+
