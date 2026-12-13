@@ -10,6 +10,7 @@
 
 #include "footballmgmt/game_session.h"
 #include "footballmgmt/knowledge.h"
+#include "footballmgmt/practice.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/screen_pages.h"
 #include "footballmgmt/world.h"
@@ -224,4 +225,36 @@ TEST_CASE("The staff pop-up: a deadline - the head coach's rests the day before 
     }
     CHECK(calls > 0);
     CHECK(sat == 0);
+}
+
+TEST_CASE("The staff pop-up: a new wall - a week with no practice plan holds Continue until you set one or take the staff's [slow]")
+{
+    GameSession s(opts(4409));
+    const World& w = s.w();
+    const std::string me = s.team();
+    REQUIRE(w.year.weekGames.size() > 4);
+    const bool found = reach_until(s, w.year.weekGames[4], [&] { return popup(s, "practice") != nullptr; }, "practice");
+    REQUIRE(found);
+    const TodoItem* t = popup(s, "practice");
+    CHECK(t->wall);
+    int wk = 0;
+    for (std::size_t i = 0; i < w.year.weekGames.size(); ++i)
+        if (w.year.weekGames[i] == w.today + 1) wk = static_cast<int>(i) + 1;
+    REQUIRE(wk > 0);
+    // left to you: Continue holds on the same day, the wall raised again
+    const int day = w.today;
+    CHECK(s.staff_answer(t->id, "mine").empty());
+    answer(s, "practice");
+    CHECK(s.advance().kind == StopKind::StaffMove);
+    CHECK(w.today == day);
+    t = popup(s, "practice");
+    REQUIRE(t);
+    // the staff's plan this week: the wall is settled, and Continue goes on
+    CHECK(s.staff_answer(t->id, "fix").empty());
+    CHECK(w.teams.at(me).practiceWeeks.at(wk) == "staff");
+    PracticeWeek own;
+    CHECK_FALSE(own_practice_week(w, me, wk, own)); // ("staff" is the staff plan, not yours)
+    answer(s, "practice");
+    s.advance();
+    CHECK(w.today > day);
 }

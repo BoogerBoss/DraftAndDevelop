@@ -315,6 +315,13 @@ void sponsor_new_league_year(World& w)
     }
 }
 
+int sponsor_due_day(const World& w, const std::string& team)
+{
+    const SponsorState& s = w.teams.at(team).business.sponsor;
+    if (s.season != w.year.season || s.taken != -2 || s.offers.empty()) return -1;
+    return s.offerDay + S(w).value("answerDays", 7);
+}
+
 std::string sponsor_take(World& w, const std::string& team, int index, const std::string& area)
 {
     if (!w.teams.count(team)) return "no such team";
@@ -325,8 +332,10 @@ void sponsor_daily(World& w)
 {
     if (w.userTeam.empty() || !w.teams.count(w.userTeam)) return;
     SponsorState& s = w.teams.at(w.userTeam).business.sponsor;
-    if (s.season == w.year.season && s.taken == -2 && w.today >= s.offerDay + S(w).value("answerDays", 7))
-        take(w, w.userTeam, ai_pick(w, w.userTeam), "", "director");
+    if (s.season == w.year.season && s.taken == -2 && w.today >= s.offerDay + S(w).value("answerDays", 7)) {
+        if (staff_hold(w, w.userTeam, "sponsor")) take(w, w.userTeam, -1, "", "you"); // the staff pop-up (Rob 2026-12-12): left alone, none taken
+        else take(w, w.userTeam, ai_pick(w, w.userTeam), "", "director");
+    }
 }
 
 void sponsor_week(World& w, const std::string& team)

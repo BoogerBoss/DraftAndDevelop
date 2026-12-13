@@ -152,6 +152,11 @@ void locker_form(World& w, const std::string& team)
     // captains: the head coach names the highest-standing player on offence, defence and special teams
     const std::vector<std::string> before = L.captains;
     L.captains.clear();
+    if (staff_hold(w, team, "captains")) { // the staff pop-up (Rob 2026-12-12): yours: none named until you name them (yours stay while here)
+        for (const auto& id : before)
+            if (const Player* p = w.player(id); p && p->teamId == team && p->status == Status::Roster) L.captains.push_back(id);
+        return;
+    }
     for (int side = 0; side < 3 && static_cast<int>(L.captains.size()) < R(w).at("captains").value("count", 3); ++side)
         for (const auto& [sc, p] : ranked)
             if (side_of(*p) == side) {
@@ -160,6 +165,36 @@ void locker_form(World& w, const std::string& team)
                 if (std::find(before.begin(), before.end(), p->id) == before.end()) add_mood_reason(w, p->id, "captain", "named captain");
                 break;
             }
+    if (team == w.userTeam && L.captains != before) { // (the staff pop-up's preview reads it)
+        std::string names;
+        for (const auto& id : L.captains)
+            if (const Player* p = w.player(id)) names += (names.empty() ? "" : ", ") + p->position + " " + p->name();
+        w.log_tx(team, "captains", "", "captains named: " + (names.empty() ? std::string("none") : names));
+    }
+}
+
+std::string name_captains(World& w, const std::string& team, const std::vector<std::string>& ids)
+{
+    if (!w.teams.count(team)) return "no such team";
+    LockerRoom& L = w.teams.at(team).locker;
+    const int most = R(w).at("captains").value("count", 3);
+    if (static_cast<int>(ids.size()) > most) return "at most " + std::to_string(most) + " captains";
+    std::set<std::string> seen;
+    for (const auto& id : ids) {
+        const Player* p = w.player(id);
+        if (!p || p->teamId != team || p->status != Status::Roster) return id + " isn't on your 53";
+        if (!seen.insert(id).second) return p->name() + " is listed twice";
+    }
+    const std::vector<std::string> before = L.captains;
+    L.captains = ids;
+    std::string names;
+    for (const auto& id : ids) {
+        const Player* p = w.player(id);
+        names += (names.empty() ? "" : ", ") + p->position + " " + p->name();
+        if (std::find(before.begin(), before.end(), id) == before.end()) add_mood_reason(w, id, "captain", "named captain");
+    }
+    w.log_tx(team, "captains", "", "captains named: " + (names.empty() ? std::string("none") : names));
+    return "";
 }
 
 double player_opinion(const World& w, const std::string& team, const Player& p)

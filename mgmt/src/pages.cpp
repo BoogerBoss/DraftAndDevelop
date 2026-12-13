@@ -62,7 +62,7 @@ std::string staff_area_screen(const std::string& area)
     if (area == "scouting") return "go:Scouting/Board";
     if (area == "preseason") return "go:Home/Preseason plan";
     if (area == "owner_talk") return "go:Business/Owner";
-    if (area == "sponsor" || area == "business") return "go:Business/Finances";
+    if (area == "sponsor" || area == "business" || area == "community") return "go:Business/Finances";
     if (area == "agent_bundles") return "go:Transactions/Negotiation";
     if (area == "staff_requests") return "go:Staff/Hiring";
     return "go:Home/To-do";

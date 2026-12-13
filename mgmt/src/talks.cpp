@@ -289,6 +289,13 @@ void talks_week(World& w, const std::string& team)
             const double v = staff_read(w, team, id, it.key(), land) - 1.5 * back;
             if (v > bestV) { bestV = v; best = it.key(); }
         }
+        if (team == w.userTeam && staff_hold(w, team, "talks")) { // the staff pop-up (Rob 2026-12-12): left alone, the talk isn't held
+            for (auto& t : w.oneOnOnes)
+                if (t.open && t.team == team && t.playerId == id) { t.open = false; t.outcome = "not held"; }
+            const Player* p = w.player(id);
+            staff_ask(w, team, "talks", "the head coach talks to " + (p ? p->position + " " + p->name() : id) + " (" + sit + "): " + best, "talk|" + id + "|" + best + "|" + sit);
+            continue;
+        }
         talk(w, team, id, best, "coach");
     }
     // the talk log keeps two seasons
@@ -379,8 +386,12 @@ void meetings_week(World& w, const std::string& team)
         if (tone == "rally" && style > 10 && L.atmosphere != "Toxic" && tr.chance(sw)) tone = "demand";
         else if (tone == "demand" && style < 10 && tr.chance(sw)) tone = "rally";
         if (tone == "demand" && L.atmosphere == "Toxic") tone = "calm";
-        if (team == w.userTeam) w.log_tx(team, "meeting_offered", "", why + ": the head coach held it (" + tone + ")"); // (a stop for you; headless: the coach)
-        team_meeting(w, team, tone, why);
+        if (staff_hold(w, team, "meetings")) // the staff pop-up (Rob 2026-12-12): left alone, no meeting
+            staff_ask(w, team, "meetings", "a team meeting: " + tone + " (" + why + ")", "meeting|" + tone + "|" + why);
+        else {
+            if (team == w.userTeam) w.log_tx(team, "meeting_offered", "", why + ": the head coach held it (" + tone + ")");
+            team_meeting(w, team, tone, why);
+        }
     }
     // players-only meetings: a Tense or Toxic room's leader calls one now and then
     if (L.atmosphere == "Tense" || L.atmosphere == "Toxic") {

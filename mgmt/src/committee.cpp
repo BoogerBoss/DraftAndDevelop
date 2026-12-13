@@ -577,6 +577,7 @@ void committee_annual_meeting(World& w)
             bool yes;
             const double noise = r.gauss(0.0, V.value("noise", 0.45));
             if (t.id == w.userTeam && c.userVotes.count(p.id)) yes = c.userVotes.at(p.id);
+            else if (staff_hold(w, t.id, "committee")) continue; // the staff pop-up (Rob 2026-12-12): you didn't vote: you abstain
             else {
                 const Staff* hc = team_coach(w, t.id, "Head coach");
                 const double agg = hc ? coach_tendency(w, hc, "aggression") : 10.0;
@@ -594,6 +595,7 @@ void committee_annual_meeting(World& w)
             }
             p.votes[t.id] = yes;
             p.yes += yes;
+            if (t.id == w.userTeam && !c.userVotes.count(p.id)) w.log_tx(t.id, "committee_vote", "", std::string(yes ? "yes" : "no") + " on " + p.id + " (your staff's vote)");
         }
         p.need = need;
         p.voted = true;

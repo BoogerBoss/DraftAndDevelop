@@ -312,6 +312,7 @@ public:
     std::string meeting(const std::string& tone, const std::string& why);
     std::string promise(const std::string& playerId, const PromiseSpec& spec);
     std::string mentor(const std::string& menteeId, const std::string& mentorId);
+    std::string name_captains(const std::vector<std::string>& ids); // the staff pop-up: yours (the head coach names none)
     std::string owner_ok(const std::string& playerId, double guaranteedM, int years); // the pool (and other clubs' staff after the regular season, for a promotion)
     std::string ps_promote(const std::string& playerId);           // practice squad -> your 53
     std::string ps_protect(const std::string& playerId, int weeks); // weeks 0 = take the protection off

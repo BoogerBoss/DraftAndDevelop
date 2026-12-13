@@ -40,6 +40,7 @@
 #include "footballmgmt/trade3.h"
 #include "footballmgmt/franchise.h"
 #include "footballmgmt/plan_mode.h"
+#include "footballmgmt/locker.h"
 #include "footballmgmt/injured_list.h"
 #include "footballmgmt/seat.h"
 #include "footballmgmt/preseason.h"
@@ -381,10 +382,10 @@ Stop GameSession::stop_on(int day, bool lookahead) const
     if (has_event(W, day, "draft_day2")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, rounds 2-3 (major event)"};
     if (has_event(W, day, "draft_day3")) return {StopKind::Draft, day, true, day_name(day) + ": the draft, the last rounds (major event)"};
     if (has_event(W, day, "cutdown")) return {StopKind::Cutdown, day, true, day_name(day) + ": cut-down to 53 (major event)"};
-    // the staff pop-up (Rob 2026-12-12): after the major events (their stop shows the day's pop-ups too)
-    if (const Stop m = staff_stop(day); m.kind != StopKind::None) return m;
     if (day == W.year.tradeDeadline) return {StopKind::TradeDeadline, day, true, day_name(day) + ": trade deadline (major event)"};
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front()) return {StopKind::Playoffs, day, true, day_name(day) + ": the playoffs (major event)"};
+    // the staff pop-up (Rob 2026-12-12): after the major events (their stop shows the day's pop-ups too)
+    if (const Stop m = staff_stop(day); m.kind != StopKind::None) return m;
     if (!W.year.playoffRounds.empty() && day == W.year.playoffRounds.front() + 1) return {StopKind::SeasonOver, day, false, day_name(day) + ": season review"};
     // #124: the morning after the review is built (the day after the awards)
     if (has_event(W, day - 1, "season_review")) return {StopKind::SeasonReview, day, false, day_name(day) + ": the season in review"};
@@ -795,8 +796,8 @@ void GameSession::after_day()
         if (today == W.year.day_of("camp") && W.teams.at(team_).practicePlan.empty()) {
             TodoItem t;
             t.kind = "practice_plan";
-            t.text = "Your staff are planning each week's practice: set your standing week (Home: Practice)";
-            t.recommendation = "leave practice to your staff";
+            t.text = "Each week's practice waits on you: set your standing week (Home: Practice), or take the staff's plan each week";
+            t.recommendation = "hand practice to your staff";
             add_todo(t);
         }
         const auto seats = open_seats();
@@ -1494,7 +1495,7 @@ std::string GameSession::delegate_roster(const std::string& area, bool toStaff)
                                                 "hurt", "injured_list", "offer_sheets", "futures", "tryouts", "positions", "expiring", "tenders",
                                                 "captains", "mentoring", "meetings", "code", "training", "duties", "practice", "camp_theme",
                                                 "camp_programme", "offseason_plans", "scouting", "preseason", "talks", "committee", "owner_talk",
-                                                "sponsor", "business", "agent_bundles", "staff_requests"};
+                                                "sponsor", "business", "community", "agent_bundles", "staff_requests"};
     if (!areas.count(area)) return "no such area: " + area;
     journal({{"op", "delegate_roster"}, {"area", area}, {"toStaff", toStaff}});
     if (toStaff) delegated_.insert("roster_" + area);
@@ -1650,6 +1651,12 @@ std::string GameSession::mentor(const std::string& menteeId, const std::string& 
     return set_mentor(w(), team_, menteeId, mentorId);
 }
 
+std::string GameSession::name_captains(const std::vector<std::string>& ids)
+{
+    journal({{"op", "name_captains"}, {"ids", ids}});
+    return fmgmt::name_captains(w(), team_, ids);
+}
+
 std::string GameSession::owner_ok(const std::string& playerId, double guaranteedM, int years)
 {
     journal({{"op", "owner_ok"}, {"player", playerId}, {"guaranteed", guaranteedM}, {"years", years}});
@@ -1777,6 +1784,9 @@ std::string GameSession::scout_auto(bool on)
     journal({{"op", "scout_auto"}, {"on", on}});
     ScoutPlan plan = scout_plan(w(), team_);
     plan.on = on;
+    // Auto-assign is the scouting area handed to the director (the staff pop-up, Rob 2026-12-12)
+    if (on) delegated_.insert("roster_scouting");
+    else delegated_.erase("roster_scouting");
     return set_scout_plan(w(), team_, plan);
 }
 
@@ -3062,6 +3072,7 @@ static bool replay_m3_m5(GameSession& g, const std::string& op, const Json& e)
         g.promise(e.value("player", ""), sp);
     }
     else if (op == "mentor") g.mentor(e.value("mentee", ""), e.value("mentor", ""));
+    else if (op == "name_captains") g.name_captains(e.value("ids", std::vector<std::string>{}));
     else if (op == "owner_ok") g.owner_ok(e.value("player", ""), e.value("guaranteed", 0.0), e.value("years", 0));
     else if (op == "set_practice_week") g.set_practice_week(e.value("week", 0), e.value("preset", ""));
     else if (op == "set_rep_plan") g.set_rep_plan(e.value("plan", ""));

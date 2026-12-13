@@ -1670,7 +1670,8 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 prof::mark("camp_theme_camp_open"); camp_theme_camp_open(W);  // #127: every team's camp theme named; AI position battles
                 for (std::size_t i = 0; i < W.L.teams.size(); i += 8) plan_soak_probe(W, W.L.teams[i].id); // #54 soak, on copies
                 prof::mark("college_injuries_at_camp"); college_injuries_at_camp(W); // #33 9: rookies still hurt from college
-                for (const auto& t : W.L.teams) reports_ai_layout(W, t.id); // #28: the staff's duty layout for the season
+                for (const auto& t : W.L.teams) // #28: the staff's duty layout for the season (the staff pop-up: yours stand unless you let them)
+                    if (!staff_hold(W, t.id, "duties")) reports_ai_layout(W, t.id);
                 // (the Preseason plan books in the offseason programme; a league that began after it books here)
                 prof::mark("preseason_plan_book"); if (W.preseasonBookedSeason != W.year.season) preseason_plan_book(W);
                 prof::mark("ai_core_extensions"); ai_core_extensions(W);
@@ -1845,7 +1846,7 @@ void Franchise::advance_day_checked(const std::function<void(const World&)>& end
                 int g = 0, won = 0;
                 for (const auto& r : W.season.results)
                     if (r.home == t.id || r.away == t.id) { ++g; won += (r.home == t.id ? r.homeScore > r.awayScore : r.awayScore > r.homeScore); }
-                if (g >= 6 && won * 10 >= g * 6) owner_talk(W, t.id, "a deadline addition");
+                if (g >= 6 && won * 10 >= g * 6 && !staff_hold(W, t.id, "owner_talk")) owner_talk(W, t.id, "a deadline addition"); // (the staff pop-up: left alone, no talk)
             }
             W.afterTradeDeadline = true;
             W.log_tx("", "event", "", "Trade deadline");

@@ -421,14 +421,24 @@ void offseason_plans_daily(World& w)
         }
     // arrivals since the plan step (the draft, free agency): their coaches' suggestion, at phase 1
     if (phase1) {
-        for (const auto& t : w.L.teams)
+        for (const auto& t : w.L.teams) {
+            // the staff pop-up (Rob 2026-12-12): yours, the plans you didn't set don't run with the coaches (left alone)
+            const bool held = staff_hold(w, t.id, "offseason_plans");
             for (Player* p : w.on_team(t.id, Status::Roster)) {
                 PlayerFile& f = w.file(p->id);
+                if (held && f.planYear == year && !f.planByUser && !f.planOption.empty()) {
+                    f.planOption.clear();
+                    f.planGoalLb = 0;
+                    continue;
+                }
                 if (f.planYear == year) continue;
                 new_plan(f, year);
+                if (held) continue;
                 const PlanSuggestion s = plan_suggestion(w, t.id, *p);
                 if (!s.option.empty()) set_offseason_plan(w, t.id, p->id, s.option, s.goalLb, false);
             }
+            if (held) w.log_tx(t.id, "offseason_plans_held", "", "phase 1: only the offseason plans you set run with the coaches");
+        }
         checkin(w, year);
     }
     if (w.today == w.year.day_of("minicamp") - 1) plans_end(w, year); // the end of OTAs

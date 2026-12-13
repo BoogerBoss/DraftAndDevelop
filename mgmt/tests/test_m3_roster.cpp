@@ -28,6 +28,8 @@ void answer_todos(GameSession& s)
         else if (t.kind == "cover_ir") s.cover_answer(t.id, "keep");
         else if (t.kind == "cover_sign") s.cover_answer(t.id, "none");
         else if (t.kind == "actives") s.todo_accept(t.id);
+        // the staff pop-up's walls outside the roster (the camp programme, a week's practice): the staff's, this once
+        else if (t.kind == "staff_move" && t.wall && (t.area == "camp_programme" || t.area == "practice")) s.staff_answer(t.id, "fix");
     }
     for (const auto& o : std::vector<World::ThreeTeamOffer>(s.w().threeTeamOffers)) s.three_team_answer(o.id, false);
 }

@@ -52,6 +52,10 @@ double agency_offer_factor(const World& w, const std::string& team, const std::s
 std::vector<const BundleOffer*> bundles_for(const World& w, const std::string& team, bool openOnly);
 // Answer a package (accept or decline); "" or why not. A leverage package accepted signs the lesser client's offer.
 std::string answer_bundle(World& w, int bundleId, const std::string& team, bool accept);
+// The staff's answer to a package (an AI team's, and the staff pop-up's one-time fix on a package's last day: left
+// alone, yours are declined when the day passes)
+bool staff_takes_bundle(const World& w, const BundleOffer& b);
+void bundles_staff_answer(World& w, const std::string& team);
 
 // The daily pass (agents_daily calls it): notices that end, the first-of-the-month switching and poaching rolls, the
 // day's packages, deals' agents noted for track records.

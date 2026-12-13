@@ -136,9 +136,20 @@ void camp_opening_meetings(World& w)
         std::string tone = "earn_your_spot";
         if (ws >= M.value("contenderWinShare", 0.6) || ph.get("win_now") >= 15) tone = "championship_or_bust";
         else if (ws <= M.value("rebuildWinShare", 0.4) && ph.get("win_now") <= 9) tone = "development_year";
-        w.teams.at(t.id).campTone = tone;
-        w.log_tx(t.id, "meeting", "", "camp opening: \"" + M.at("camp").at(tone).value("label", tone) + "\"");
+        if (staff_hold(w, t.id, "meetings")) { // the staff pop-up (Rob 2026-12-12): left alone, no meeting (no tone for the season)
+            staff_ask(w, t.id, "meetings", "the camp-opening meeting: \"" + M.at("camp").at(tone).value("label", tone) + "\"", "camp_meeting|" + tone);
+            continue;
+        }
+        hold_camp_meeting(w, t.id, tone);
     }
+}
+
+void hold_camp_meeting(World& w, const std::string& team, const std::string& tone)
+{
+    const Json& M = C(w).at("meetings");
+    if (!M.at("camp").contains(tone)) return;
+    w.teams.at(team).campTone = tone;
+    w.log_tx(team, "meeting", "", "camp opening: \"" + M.at("camp").at(tone).value("label", tone) + "\"");
 }
 
 double tone_mult(const World& w, const std::string& team, bool win)
@@ -150,17 +161,33 @@ double tone_mult(const World& w, const std::string& team, bool win)
 
 void post_game_meeting(World& w, const std::string& team)
 {
-    const Json& M = C(w).at("meetings");
     const GameResult* last = nullptr;
     for (const auto& g : w.season.results)
         if (g.home == team || g.away == team) last = &g;
     if (!last) return;
+    if (staff_hold(w, team, "meetings")) { // the staff pop-up (Rob 2026-12-12): left alone, no meeting
+        const bool won = (last->home == team ? last->homeScore : last->awayScore) > (last->home == team ? last->awayScore : last->homeScore);
+        staff_ask(w, team, "meetings", std::string("the post-game meeting, week ") + std::to_string(last->week) + (won ? ": praise after the win" : ": call out the effort after the loss"),
+                  "post_game|" + last->gameId);
+        return;
+    }
+    hold_post_game_meeting(w, team, last->gameId);
+}
+
+std::string hold_post_game_meeting(World& w, const std::string& team, const std::string& gameId)
+{
+    const Json& M = C(w).at("meetings");
+    const GameResult* last = nullptr;
+    for (const auto& g : w.season.results)
+        if (g.home == team || g.away == team) last = &g;
+    if (!last || last->gameId != gameId) return "another game has been played since";
     const bool won = (last->home == team ? last->homeScore : last->awayScore) > (last->home == team ? last->awayScore : last->homeScore);
     for (Player* p : w.on_team(team, Status::Roster)) {
         if (won) add_mood_reason(w, p->id, "meeting", "praised after a win", M.value("praise", 0.6));
         else if (trait_of(w, *p, "ego") >= M.value("callOutEgo", 14)) add_mood_reason(w, p->id, "called_out", "effort called out after a loss", M.value("callOut", 0.8));
         else if (trait_of(w, *p, "professionalism") >= M.value("callOutProfessional", 14)) add_mood_reason(w, p->id, "meeting", "took the call-out well", M.value("callOut", 0.8) * 0.5);
     }
+    return "";
 }
 
 void exit_interviews(World& w)

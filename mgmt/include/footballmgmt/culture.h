@@ -18,6 +18,10 @@ void flagrant_fouls(World& w, const std::string& team); // post-game fines, doub
 // --- meetings
 void camp_opening_meetings(World& w);                     // the head coach's tone for the season
 void post_game_meeting(World& w, const std::string& team); // praise after a win, call out effort after a loss
+// The staff pop-up's one-time fixes for a held club (Rob 2026-12-12): the camp-opening meeting in this tone; the
+// post-game meeting after this game ("" or why not)
+void hold_camp_meeting(World& w, const std::string& team, const std::string& tone);
+std::string hold_post_game_meeting(World& w, const std::string& team, const std::string& gameId);
 void exit_interviews(World& w);                           // season end: captains and unhappy players
 double tone_mult(const World& w, const std::string& team, bool win); // how wins / losses land this season
 

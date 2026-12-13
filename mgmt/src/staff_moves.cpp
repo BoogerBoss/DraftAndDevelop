@@ -16,6 +16,24 @@
 
 #include "footballmgmt/contract_bets.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/agency.h"
+#include "footballmgmt/business.h"
+#include "footballmgmt/camp_theme.h"
+#include "footballmgmt/committee.h"
+#include "footballmgmt/culture.h"
+#include "footballmgmt/discipline.h"
+#include "footballmgmt/fan_voice.h"
+#include "footballmgmt/locker.h"
+#include "footballmgmt/mentoring.h"
+#include "footballmgmt/offseason_plan.h"
+#include "footballmgmt/owner.h"
+#include "footballmgmt/practice.h"
+#include "footballmgmt/preseason.h"
+#include "footballmgmt/reports.h"
+#include "footballmgmt/scoutjobs.h"
+#include "footballmgmt/season_tickets.h"
+#include "footballmgmt/sponsors.h"
+#include "footballmgmt/talks.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/draft.h"
 #include "footballmgmt/expiring.h"
@@ -107,6 +125,16 @@ std::string GameSession::staff_area_label(const std::string& area)
         {"offer_sheets", "matching offer sheets"},  {"futures", "futures deals"},
         {"tryouts", "weekly tryouts"},              {"positions", "position moves"},
         {"expiring", "expiring contracts"},         {"tenders", "restricted free-agent tenders"},
+        {"captains", "naming the captains"},        {"mentoring", "mentor pairings"},
+        {"meetings", "team meetings"},              {"code", "the code of conduct"},
+        {"training", "individual training"},        {"duties", "staff duties"},
+        {"practice", "the week's practice"},        {"camp_theme", "the camp theme"},
+        {"camp_programme", "the camp programme"},   {"offseason_plans", "offseason plans"},
+        {"scouting", "scouting assignments"},       {"preseason", "joint practices"},
+        {"talks", "one-on-one talks"},              {"committee", "the committee vote"},
+        {"owner_talk", "talks with the owner"},     {"sponsor", "the sponsor choice"},
+        {"business", "season ticket prices"},       {"community", "the community programme"},
+        {"agent_bundles", "agents' packages"},      {"staff_requests", "staff requests"},
     };
     const auto it = k.find(area);
     if (it != k.end()) return it->second;
@@ -246,6 +274,141 @@ std::vector<GameSession::StaffDeadline> GameSession::deadlines_on(int day) const
             StaffDeadline d{"tenders", buf, false, [me](World& c) { fa_tenders(c, me); }, nullptr};
             d.viaEngine = true;
             out.push_back(d);
+        }
+    }
+    // ---- coaching, the room, the front office (Group B)
+    const bool campDay = day == W.year.day_of("camp");
+    // Captains when the room re-forms at the cut-down (left alone, none named: yours stand)
+    if (event_on(W, day, "cutdown") && held("captains")) {
+        StaffDeadline d{"captains", "Captains are named today (left alone, none named: the ones you named stand)", false, [me](World& c) { locker_form(c, me); }, nullptr};
+        d.viaEngine = true;
+        out.push_back(d);
+    }
+    if (campDay) {
+        // The code of conduct as the head coach drafted it (left alone, announced as it stands, as yours)
+        const auto code = W.discipline.codes.find(me); // (read as code_for would write it: yours carries over, else the head coach drafts)
+        const bool coachDraft = code == W.discipline.codes.end() ||
+                                (code->second.season != W.year.season || code->second.rows.empty() ? !(code->second.author == "you" && !code->second.rows.empty())
+                                                                                                      : code->second.author == "head_coach");
+        if (held("code") && coachDraft) {
+            out.push_back({"code", "Camp opens: the code of conduct is announced (left alone, the head coach's draft is announced as yours)", false,
+                           [me](World& c) { c.log_tx(me, "code", "", "the code announced as the head coach drafted it"); }, nullptr});
+            out.back().viaEngine = true;
+        }
+        // The duty layout for the season (left alone, the duties stand as they are)
+        if (held("duties")) {
+            StaffDeadline d{"duties", "Camp opens: the staff lay out the season's duties (left alone, they stand as they are)", false, [me](World& c) { reports_ai_layout(c, me); }, nullptr};
+            d.viaEngine = true;
+            out.push_back(d);
+        }
+        // The camp theme (left alone, no theme)
+        const TeamFile& tf = W.teams.at(me);
+        if (held("camp_theme") && tf.campThemePickSeason != W.year.season) {
+            StaffDeadline d{"camp_theme", "Camp opens: the head coach names his camp theme (left alone, no theme)", false, [](World& c) { camp_theme_camp_open(c); }, nullptr};
+            d.viaEngine = true;
+            out.push_back(d);
+        }
+        // The camp programme (a wall: camp needs one)
+        if (held("camp_programme") && !tf.campProgrammeSet)
+            out.push_back({"camp_programme", "Camp opens: pick the camp programme (the staff's default: " + tf.campProgramme + ")", true,
+                           [me](World& c) {
+                               c.teams.at(me).campProgrammeSet = true;
+                               c.log_tx(me, "camp_programme", "", "camp programme: " + c.teams.at(me).campProgramme + " (the staff's default)");
+                           },
+                           [me](const World& c) { return !c.teams.at(me).campProgrammeSet; }});
+    }
+    // The offseason plans the coaches suggested, when phase 1 applies them (left alone, only yours run)
+    if (day == W.year.day_of("offseason_phase1") && held("offseason_plans")) {
+        int n = 0;
+        for (const Player* p : W.on_team(me, Status::Roster)) n += W.files.count(p->id) && !W.files.at(p->id).planByUser;
+        if (n) {
+            std::snprintf(buf, sizeof buf, "Offseason plans apply today: %d players on the coaches' suggestions (left alone, only the plans you set run)", n);
+            StaffDeadline d{"offseason_plans", buf, false, [](World& c) { offseason_plans_daily(c); }, nullptr};
+            d.viaEngine = true;
+            out.push_back(d);
+        }
+    }
+    // Joint practices when the Preseason plan closes (left alone, none booked for you)
+    if ((day == W.year.day_of("offseason_phase1") || campDay) && held("preseason") && W.teams.at(me).jointDelegated && W.preseasonBookedSeason != W.year.season) {
+        StaffDeadline d{"preseason", "The Preseason plan closes: the head coach books joint practices (left alone, none for you)", false, [](World& c) { preseason_plan_book(c); }, nullptr};
+        d.viaEngine = true;
+        out.push_back(d);
+    }
+    // The week's practice when you set none (a wall: practice needs a plan): the day before the game (the practice
+    // week runs at the game day's check-in), and the bye
+    for (std::size_t i = 0; i < W.year.weekGames.size(); ++i) {
+        if (W.year.weekGames[i] != day + 1 || !held("practice")) continue;
+        const int wk = static_cast<int>(i) + 1;
+        bool plays = false;
+        for (const auto& g : W.season.schedule.games) plays = plays || (g.week == wk && (g.home == me || g.away == me));
+        if (!plays && wk > W.season.schedule.weeks) break; // (out of the playoffs: no wall)
+        auto none = [me, wk](const World& c) {
+            PracticeWeek own;
+            const auto& pw = c.teams.at(me).practiceWeeks;
+            return !own_practice_week(c, me, wk, own) && !(pw.count(wk) && pw.at(wk) == "staff");
+        };
+        if (none(W)) {
+            std::snprintf(buf, sizeof buf, "Week %d's practice: you set none (the staff's plan, or yours on Home: Practice)", wk);
+            out.push_back({"practice", buf, true,
+                           [me, wk](World& c) {
+                               c.teams.at(me).practiceWeeks[wk] = "staff";
+                               c.log_tx(me, "practice_plan", "", "the staff plan week " + std::to_string(wk) + "'s practice");
+                           },
+                           none});
+        }
+        break;
+    }
+    // The committee vote when you haven't voted (left alone, you abstain)
+    if (event_on(W, day, "annual_meeting") && held("committee")) {
+        int n = 0;
+        for (const auto& p : W.committee.proposals) n += p.voteSeason == W.year.season && !p.voted && !W.committee.userVotes.count(p.id);
+        if (n) {
+            std::snprintf(buf, sizeof buf, "The owners vote today: %d proposal%s you haven't voted on (left alone, you abstain)", n, n == 1 ? "" : "s");
+            StaffDeadline d{"committee", buf, false, [](World& c) { committee_annual_meeting(c); }, nullptr};
+            d.viaEngine = true;
+            out.push_back(d);
+        }
+    }
+    // A talk with the owner about a deadline addition (left alone, no talk)
+    if (day == W.year.tradeDeadline && held("owner_talk")) {
+        int g = 0, won = 0;
+        for (const auto& r : W.season.results)
+            if (r.home == me || r.away == me) { ++g; won += (r.home == me ? r.homeScore > r.awayScore : r.awayScore > r.homeScore); }
+        if (g >= 6 && won * 10 >= g * 6) {
+            StaffDeadline d{"owner_talk", "Trade deadline: a talk with the owner about a deadline addition (left alone, no talk)", false,
+                            [me](World& c) { c.log_tx(me, "owner_talk", "", "the owner on a deadline addition: " + fmgmt::owner_talk(c, me, "a deadline addition")); }, nullptr};
+            d.viaEngine = true;
+            out.push_back(d);
+        }
+    }
+    // The sponsor choice past its answer days (left alone, none taken)
+    if (held("sponsor") && sponsor_due_day(W, me) == day) {
+        StaffDeadline d{"sponsor", "The sponsor offers close today (left alone, none taken)", false, [](World& c) { sponsor_daily(c); }, nullptr};
+        d.viaEngine = true;
+        out.push_back(d);
+    }
+    // Season ticket prices at the new league year, the business yours (left alone, last season's price stands)
+    if (day == W.year.nextStart && business_layer(W) == "full" && held("business") && !season_tickets_user_price(W, me, nullptr)) {
+        StaffDeadline d{"business", "The new league year: the president sets the season ticket price (left alone, last season's stands)", false,
+                        [me](World& c) { season_price_preview(c, me); }, nullptr};
+        d.viaEngine = true;
+        out.push_back(d);
+    }
+    // The community programme at the offseason programme's start (left alone, none)
+    if (day == W.year.start + W.practiceData.at("offseason").value("startDays", 35) && held("community") && community_programme_choice(W, me) == "staff" &&
+        staff_would_run_programme(W, me)) {
+        StaffDeadline d{"community", "The offseason programme starts: your business staff would run the community programme (left alone, none)", false,
+                        [me](World& c) { c.log_tx(me, "community_programme", "", "the community programme runs this offseason"); }, nullptr};
+        d.viaEngine = true;
+        out.push_back(d);
+    }
+    // Agents' packages on their last day (left alone, declined when the day passes)
+    if (held("agent_bundles")) {
+        int n = 0;
+        for (const auto& b : W.bundles) n += b.team == me && b.status == "open" && b.until == day;
+        if (n) {
+            std::snprintf(buf, sizeof buf, "Agents' packages: %d to answer today (left alone, declined)", n);
+            out.push_back({"agent_bundles", buf, false, [me](World& c) { bundles_staff_answer(c, me); }, nullptr});
         }
     }
     // Your picks on a draft day (a wall): the staff pick for you only when you let them
@@ -495,6 +658,29 @@ std::string run_staff_op(World& w, const std::string& team, const std::string& o
         }
         if (why.empty()) w.log_tx(team, "tryouts", "", "worked out the staff's picks");
         return why;
+    }
+    if (kind == "mentor") return set_mentor(w, team, arg(1), arg(2));
+    if (kind == "camp_meeting") { hold_camp_meeting(w, team, arg(1)); return ""; }
+    if (kind == "post_game") return hold_post_game_meeting(w, team, arg(1));
+    if (kind == "train") {
+        const Player* p = w.player(arg(1));
+        if (!p || p->teamId != team) return "he's gone";
+        if (arg(4) == "1") w.file(arg(1)).retrainProgress = 0; // (camp's reset)
+        return set_training(w, team, arg(1), arg(2), arg(3), false);
+    }
+    if (kind == "combine") { scouting_combine_team(w, team); return ""; }
+    if (kind == "visits") { scouting_visits_team(w, team); return ""; }
+    if (kind == "talk") {
+        const Player* p = w.player(arg(1));
+        if (!p || p->teamId != team) return "he's gone";
+        w.oneOnOnes.push_back({w.today, team, arg(1), arg(3), "", "", "", true}); // the lapsed talk, reopened for the head coach
+        talk(w, team, arg(1), arg(2), "coach");
+        return "";
+    }
+    if (kind == "meeting") {
+        w.log_tx(team, "meeting_offered", "", arg(2) + ": the head coach held it (" + arg(1) + ")");
+        team_meeting(w, team, arg(1), arg(2));
+        return "";
     }
     return "unknown staff move " + kind;
 }

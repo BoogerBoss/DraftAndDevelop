@@ -484,6 +484,9 @@ void roll_notes(World& w, const std::string& team, const Player& p, const ScoutS
 
 void ai_scouting(World& w, const std::string& team)
 {
+    // the staff pop-up (Rob 2026-12-12): the director's auto-assign runs for your club only once you hand scouting over
+    // (Auto-assign on does); left alone, your scouts work the jobs you give them
+    if (staff_hold(w, team, "scouting")) return;
     TeamFile& tf = w.teams.at(team);
     const int week = w.today / 7;
     // college scouts and the director: deep on the targets, fundamental and light further down, a sweep now and then
@@ -706,19 +709,28 @@ void lump(World& w, const std::string& team, const Player& p, const Json& g, con
 
 void scouting_combine(World& w)
 {
-    const int invitees = SRC(w).value("combineInvitees", 300), n = SRC(w).value("interviewsPerTeam", 45);
     for (const auto& t : w.L.teams) {
-        TeamFile& tf = w.teams.at(t.id);
-        int used = 0;
-        for (const Player* p : team_board_order(w, t.id)) {
-            if (used >= n - tf.interviewsUsed) break;
-            const int r = consensus_rank(w, p->id);
-            if (r <= 0 || r > invitees) continue;
-            lump(w, t.id, *p, SRC(w).at("interview"), "combine interview");
-            ++used;
+        if (staff_hold(w, t.id, "scouting")) { // the staff pop-up (Rob 2026-12-12): left alone, no interviews spent
+            staff_ask(w, t.id, "scouting", "combine interviews: the top of your board, as it stands", "combine");
+            continue;
         }
-        tf.interviewsUsed += used;
+        scouting_combine_team(w, t.id);
     }
+}
+
+void scouting_combine_team(World& w, const std::string& team)
+{
+    const int invitees = SRC(w).value("combineInvitees", 300), n = SRC(w).value("interviewsPerTeam", 45);
+    TeamFile& tf = w.teams.at(team);
+    int used = 0;
+    for (const Player* p : team_board_order(w, team)) {
+        if (used >= n - tf.interviewsUsed) break;
+        const int r = consensus_rank(w, p->id);
+        if (r <= 0 || r > invitees) continue;
+        lump(w, team, *p, SRC(w).at("interview"), "combine interview");
+        ++used;
+    }
+    tf.interviewsUsed += used;
 }
 
 void scouting_pro_days(World& w)
@@ -736,26 +748,35 @@ void scouting_pro_days(World& w)
 
 void scouting_visits(World& w)
 {
-    const int n = SRC(w).value("visitsPerTeam", 30);
     for (const auto& t : w.L.teams) {
-        TeamFile& tf = w.teams.at(t.id);
-        int used = 0;
-        const auto board = team_board_order(w, t.id);
-        // the top of the board whose character is still thin first
-        std::vector<std::pair<int, const Player*>> pick;
-        for (int r = 0; r < static_cast<int>(board.size()) && r < 90; ++r) {
-            const Player* p = board[static_cast<std::size_t>(r)];
-            pick.push_back({r + (known_pct(w, t.id, *p, TrCharacter) >= 60 ? 60 : 0), p});
+        if (staff_hold(w, t.id, "scouting")) { // the staff pop-up (Rob 2026-12-12): left alone, no visits spent
+            staff_ask(w, t.id, "scouting", "top-30 visits: the top of your board whose character is still thin", "visits");
+            continue;
         }
-        std::stable_sort(pick.begin(), pick.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-        for (const auto& [x, p] : pick) {
-            if (used >= n - tf.visitsUsed) break;
-            lump(w, t.id, *p, SRC(w).at("visit"), "visit");
-            known(w, t.id, p->id).physical = true; // your doctors examined him
-            ++used;
-        }
-        tf.visitsUsed += used;
+        scouting_visits_team(w, t.id);
     }
+}
+
+void scouting_visits_team(World& w, const std::string& team)
+{
+    const int n = SRC(w).value("visitsPerTeam", 30);
+    TeamFile& tf = w.teams.at(team);
+    int used = 0;
+    const auto board = team_board_order(w, team);
+    // the top of the board whose character is still thin first
+    std::vector<std::pair<int, const Player*>> pick;
+    for (int r = 0; r < static_cast<int>(board.size()) && r < 90; ++r) {
+        const Player* p = board[static_cast<std::size_t>(r)];
+        pick.push_back({r + (known_pct(w, team, *p, TrCharacter) >= 60 ? 60 : 0), p});
+    }
+    std::stable_sort(pick.begin(), pick.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+    for (const auto& [x, p] : pick) {
+        if (used >= n - tf.visitsUsed) break;
+        lump(w, team, *p, SRC(w).at("visit"), "visit");
+        known(w, team, p->id).physical = true; // your doctors examined him
+        ++used;
+    }
+    tf.visitsUsed += used;
 }
 
 void scouting_after_game(World& w, const std::string& home, const std::string& away)

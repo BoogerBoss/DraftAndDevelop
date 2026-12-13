@@ -400,19 +400,33 @@ double pr_incident_shield(const World& w, const std::string& team)
 
 // The season ticket price, set before the season: the price that would sell the priority's fill rate on
 // past form and today's fan confidence (the president's forecast has an error), never below the floor.
-static void set_season_price(World& w, const std::string& team)
+static void set_season_price(World& w, const std::string& team, int season = -1)
 {
     BusinessState& b = w.teams.at(team).business;
     const Json& T = B(w).at("tickets");
+    // the staff pop-up (Rob 2026-12-12): with the business yours (full layer) the president sets the price only when
+    // you let him; left alone, last season's price stands
+    if (business_layer(w) == "full" && b.seasonPrice > 0 && !season_tickets_user_price(w, team, nullptr) && staff_hold(w, team, "business")) {
+        b.ticketPrice = b.seasonPrice;
+        w.log_tx(team, "season_price", "", "season ticket price kept at last season's");
+        return;
+    }
     const double fill = B(w).at("priorities").at(b.priority).at("fill").get<double>();
     double price = std::pow(ticket_quote(w, team, "", 1.0).demand / fill, 1.0 / T.at("elasticity").get<double>());
     const bool forecaster = business_trait(w, team, "President of business operations") == "forecaster";
-    Rng r(w.seed ^ Rng::hash("season-price/" + team + "/" + std::to_string(w.year.season)), 37);
+    Rng r(w.seed ^ Rng::hash("season-price/" + team + "/" + std::to_string(season < 0 ? w.year.season : season)), 37);
     const double err = forecaster ? 0.0 : std::max(0.0, 0.03 - 0.003 * (fit_of(w, team, "President of business operations") - 10.0));
     price *= 1.0 + r.gauss(0.0, err);
     b.seasonPrice = b.ticketPrice = std::clamp(price, T.at("priceMin").get<double>(), T.at("priceMax").get<double>());
     if (double mine = 0; season_tickets_user_price(w, team, &mine)) b.seasonPrice = b.ticketPrice = mine; // #105: you took the prices over
+    else if (team == w.userTeam) { // (the staff pop-up's preview reads it)
+        char buf[96];
+        std::snprintf(buf, sizeof buf, "season ticket price set at %.2f of the reference", b.seasonPrice);
+        w.log_tx(team, "season_price", "", buf);
+    }
 }
+
+void season_price_preview(World& w, const std::string& team) { set_season_price(w, team, w.year.season + 1); } // (next season's draw: the forecast the new league year makes)
 
 void business_init(World& w)
 {

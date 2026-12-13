@@ -396,6 +396,14 @@ bool signed_elsewhere(const World& w, const std::string& pid, const std::string&
     return p && p->status != Status::FreeAgent && c != w.contracts.end() && c->second.teamId != team && c->second.signedDay >= since;
 }
 
+// AI teams (and your staff's one-time fix): take a fair discount; take a lesser client when there's a need and the room
+bool takes_bundle(const World& w, const BundleOffer& b)
+{
+    if (b.kind == "discount") return true;
+    const Player* o = w.player(b.other);
+    return o && need_level(w, b.team, o->group) > 0 && cap_room(w, b.team, cap_season(w)) >= b.combined;
+}
+
 void bundles_daily(World& w)
 {
     // packages standing: done when both signed with the team, broken when one went elsewhere; open ones past their day
@@ -469,9 +477,7 @@ void bundles_daily(World& w)
                 soak(w, kind == "discount" ? "bundlesDiscount" : "bundlesLeverage");
                 BundleOffer& nb = w.bundles.back();
                 if (team == w.userTeam) return; // yours: answered in talks (or declined when its day passes)
-                // AI teams: take a fair discount; take a lesser client when there's a need and the room
-                if (kind == "discount") accept_bundle(w, nb);
-                else if (o && need_level(w, team, o->group) > 0 && cap_room(w, team, s) >= nb.combined) accept_bundle(w, nb);
+                if (takes_bundle(w, nb)) accept_bundle(w, nb);
                 else decline_bundle(w, nb);
             };
             // a discount for doing both: two clients in this team's talks
@@ -666,6 +672,19 @@ std::vector<const BundleOffer*> bundles_for(const World& w, const std::string& t
     for (const auto& b : w.bundles)
         if (b.team == team && (!openOnly || b.status == "open")) v.push_back(&b);
     return v;
+}
+
+void bundles_staff_answer(World& w, const std::string& team)
+{
+    for (auto& b : w.bundles) {
+        if (b.team != team || b.status != "open" || w.today < b.until) continue;
+        const Agent* a = agent_by_id(w, b.agentId);
+        const Player* p = w.player(b.star);
+        const bool take = takes_bundle(w, b);
+        if (take) accept_bundle(w, b);
+        else decline_bundle(w, b);
+        w.log_tx(team, "agent_bundle", b.star, std::string(take ? "took " : "turned down ") + (a ? a->name() : b.agentId) + "'s " + b.kind + " package (" + (p ? p->name() : b.star) + ")");
+    }
 }
 
 std::string answer_bundle(World& w, int bundleId, const std::string& team, bool accept)

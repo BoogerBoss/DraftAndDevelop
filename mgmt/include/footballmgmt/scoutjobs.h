@@ -60,6 +60,9 @@ void roll_notes(World& w, const std::string& team, const Player& p, const ScoutS
 void scouting_combine(World& w);                     // medicals for every invitee; each team's 45 interviews
 void scouting_pro_days(World& w);                    // +5 football on the top of each team's board
 void scouting_visits(World& w);                      // each team's 30 visits
+// one club's (the staff pop-up's one-time fix: a held club's are asked, not spent)
+void scouting_combine_team(World& w, const std::string& team);
+void scouting_visits_team(World& w, const std::string& team);
 void scouting_all_star(World& w);                    // the week's boost for the attendees
 void scouting_after_game(World& w, const std::string& home, const std::string& away); // games against him
 void scouting_fa_talk(World& w, const std::string& team, const std::string& playerId); // free-agent talks
