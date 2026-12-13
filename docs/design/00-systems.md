@@ -854,6 +854,17 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   time). **The only way to change a locked setting is Commissioner mode**: a confirm prompt, then the save is a
   Commissioner save with a permanent badge, no different from starting in Commissioner mode (Rob 2026-11-18). **No rewind, no ironman; autosave after every major event**; one save per franchise;
   versioned saves that never break. Presets Hands-on / Balanced / President for delegation.
+- **Built in M7 (2026-12-13; not rulings, the bibles still settle them):** new-league setup (you, league, rules,
+  your experience, delegation, summary) whose choices lock in the save: seed, league preset (Classic 16 games and 4
+  preseason; Modern 17 and 3; the 32-team format only), rules preset, difficulty (one level, **Standard**, today's
+  game unchanged: data/difficulty/levels.json) and first-season guidance. Settings has League (read-only, locked),
+  Game (guidance on or off, shown again) and App (UI scale, Continue mode, units, kept in Documents/Football/settings.json).
+  First-season hints come once each at the first game day, free agency, the draft, cut-down and other first stops,
+  behind any staff pop-up and never a wall. The Handbook's six sections are generated from the save (the rulebook
+  from the active rules and the committee's changes); Why? (overall, morale, cap space) shows your staff's read only.
+  Saves can be renamed and deleted (after an are-you-sure). Team logos are drawn from data/league/logos.json in the
+  team's colors. Crash reports (a minidump and the log) stay in Documents/Football/Crashes and the next start says so;
+  nothing is sent.
 - **Speed (08 X7; 09):** a league season in about a minute; ~5 minutes of management a week when simming.
 - **Front Office Handbook (09 6f):** key dates, the rulebook generated from the active rules, concepts, ratings, a
   **Contract helper** (common contract methods and cap moves with worked examples, linked by ⓘ from every contract
