@@ -78,7 +78,47 @@ Unreal; Go to game day / Sim / Watch stop at pop-ups). These go through it now:
 - a discipline card holds game day;
 - depth holes get a one-time head-coach cover.
 
-The rest of the list below and the code sweep are in progress.
+**Done (ae9af93, 6fb483c, 7c44096):** every item below and in the code sweep now goes through the pop-up.
+
+- **New walls:**
+  - each week's practice, the day before the game or bye;
+  - the camp programme, while none is picked.
+- **Deadlines** (left alone = nothing done, unless noted):
+  - play-hurt calls: he plays if able;
+  - offer sheets: not matched;
+  - futures deals;
+  - expiring contracts: the undecided walk;
+  - restricted and exclusive-rights tenders: not tendered;
+  - captains: those already named stay;
+  - code of conduct: the head coach's draft is announced as yours;
+  - duties: stand as they are;
+  - camp theme;
+  - offseason plans: only the plans you set run;
+  - joint practices;
+  - committee vote: you abstain;
+  - owner talk at the trade deadline;
+  - sponsor;
+  - season ticket price: last season's stands;
+  - community programme;
+  - agent bundles: declined.
+- **Asks** (the staff ask before acting):
+  - injured-list moves;
+  - late free agents;
+  - stash returns;
+  - position moves;
+  - re-signs;
+  - tryouts;
+  - June 1 tenders;
+  - mentors;
+  - meetings;
+  - individual training;
+  - combine interviews and visits;
+  - one-on-ones past their window.
+- **Lapse:**
+  - poach keep-windows: the player may leave;
+  - staff requests: declined.
+- Your 48's elevations are only proposed until you set the 48.
+- Director auto-assign runs for your club only once scouting is handed over.
 
 Originally (before bb554d6) these acted for your club without a pop-up first. Each should go through it:
 - **Silent, a log line after:**
