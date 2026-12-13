@@ -1,4 +1,5 @@
 #include "FootballPlayerVisual.h"
+#include "FootballUniforms.h"
 
 #include "FootballAnimInstance.h"
 #include "FootballQbClips.h"
@@ -398,6 +399,54 @@ void AFootballPlayerVisual::SetUniform(const FLinearColor& Jersey, const FLinear
 		if (UniformMids[Slot]) UniformMids[Slot]->SetVectorParameterValue(TEXT("Paint Tint"), Slot == 0 ? Jersey : Trim);
 }
 
+void AFootballPlayerVisual::SetKit(const FUniformKit& Kit, int32 Logo)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	const bool bOn = Kit.bValid && !bOld && bFitOn;
+	Mid->SetScalarParameterValue(TEXT("KitOn"), bOn ? 1.f : 0.f);
+	if (!bOn) return;
+	auto Styled = [](const FLinearColor& C, float Style) { return FLinearColor(C.R, C.G, C.B, Style); };
+	Mid->SetVectorParameterValue(TEXT("KitPants"), Kit.Pants);
+	Mid->SetVectorParameterValue(TEXT("KitSocks"), Kit.Socks);
+	Mid->SetVectorParameterValue(TEXT("KitCollar"), Kit.Collar);
+	Mid->SetVectorParameterValue(TEXT("KitSleeve"), Styled(Kit.Sleeve, float(Kit.SleeveStyle)));
+	Mid->SetVectorParameterValue(TEXT("KitSleeve2"), Kit.Sleeve2);
+	Mid->SetVectorParameterValue(TEXT("KitPantsStripe"), Styled(Kit.PantsStripe, Kit.bPantsStripe ? 1.f : 0.f));
+	Mid->SetVectorParameterValue(TEXT("KitSockStripe"), Styled(Kit.SockStripe, Kit.bSockStripe ? 1.f : 0.f));
+	Mid->SetVectorParameterValue(TEXT("KitGlove"), Styled(Kit.Jersey, 1.f));
+	Mid->SetVectorParameterValue(TEXT("KitLeg"), KitLeg);
+	Mid->SetVectorParameterValue(TEXT("KitArm"), KitArm);
+	Mid->SetVectorParameterValue(TEXT("NumberInk"), Kit.Numbers);
+	// The helmet: the shell, the facemask, the stripe in its own colour and width, the logo, the shine.
+	ColourHelmet(Kit.Shell, Kit.Facemask, Kit.bLogo ? Logo : -1);
+	const int32 ShellSlot = Helmet->GetStaticMesh() ? Helmet->GetMaterialIndex(TEXT("M_Helmet_Shell")) : INDEX_NONE;
+	if (UMaterialInstanceDynamic* Shell = ShellSlot != INDEX_NONE ? Cast<UMaterialInstanceDynamic>(Helmet->GetMaterial(ShellSlot)) : nullptr)
+	{
+		static const float Half[4] = {0.f, 2.4f, 1.2f, 4.5f};   // none, single, double (thin for now), wide: cm either side
+		Shell->SetVectorParameterValue(TEXT("StripeColour"), Kit.HelmetStripe);
+		Shell->SetScalarParameterValue(TEXT("StripeHalf"), Half[FMath::Clamp(Kit.HelmetStripeStyle, 0, 3)]);
+		static const float Rough[3] = {0.22f, 0.62f, 0.08f};    // gloss, matte, chrome
+		Shell->SetScalarParameterValue(TEXT("Roughness"), Rough[FMath::Clamp(Kit.Finish, 0, 2)]);
+	}
+}
+
+bool AFootballPlayerVisual::PreviewTeamKit(const FString& TeamId, int32 Set, int32 Number, const FString& Name)
+{
+	for (const FFootballTeamInfo& T : FootballTeams::All())
+	{
+		if (T.Id != TeamId) continue;
+		const FUniformKit K = FootballUniforms::Set(T, Set);
+		if (!K.bValid) return false;
+		SetUniform(K.Jersey, K.Pants, Number, K.Shell, K.HelmetStripe, K.bLogo ? T.Logo : -1);
+		SetKit(K, T.Logo);
+		SetLettering(K.Font, K.Outline, K.Outline, K.bOutline ? 1 : 0, Name, FLinearColor(K.Nameplate.R, K.Nameplate.G, K.Nameplate.B, K.bNameplate ? 1.f : 0.f));
+		return true;
+	}
+	return false;
+}
+
 void AFootballPlayerVisual::SetLettering(int32 Font, FLinearColor Outline, FLinearColor Outline2, int32 Outlines, const FString& Name,
 										 FLinearColor Plate)
 {
@@ -552,6 +601,13 @@ void AFootballPlayerVisual::PlaceFit(int32 Slot, uint8 RoleIn, float HemIn)
 	FitShoulderL = FLinearColor(float(L.X), float(L.Y), float(L.Z), Pad);
 	FitShoulderR = FLinearColor(float(R.X), float(R.Y), float(R.Z), Pad);
 	FitBody = FLinearColor(float(Hip.Z) + HemIn * 2.54f, float(Chest.Z), float(Neck.Z), Cut);
+	// The kit's landmarks (step 4): the leg's line, the knee and ankle; the elbow and the sleeve's cuff (cm out along the arm).
+	FVector Knee, Ankle, Elbow;
+	if (At(TEXT("calf_l"), Knee) && At(TEXT("foot_l"), Ankle) && At(TEXT("lowerarm_l"), Elbow))
+	{
+		KitLeg = FLinearColor(FMath::Abs(float(Hip.X)), float(Hip.Y), float(Knee.Z), float(Ankle.Z));
+		KitArm = FLinearColor(float(Elbow.X), float(Elbow.Y), float(Elbow.Z), 0.45f * float(FVector::Dist(Elbow, L)));
+	}
 	bFitOn = true;
 }
 

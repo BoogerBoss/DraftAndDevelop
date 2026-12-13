@@ -120,6 +120,8 @@ for name, (x, yaw) in GROUPS.items():
             outline = s if whites else (WHITE if lum(jersey) < 0.35 else unreal.LinearColor(0.02, 0.02, 0.03, 1))
             a.set_lettering(int(os.environ.get("UNIFORM_FONT", "0")), outline, outline, 1, NAMES.get(num, ""),
                             unreal.LinearColor(0, 0, 0, 0))
+        if hasattr(a, "preview_team_kit") and "UNIFORM_V1" not in os.environ:   # (jersey v2 step 4) the team's set from data/uniforms
+            a.preview_team_kit(team["slot"], int(os.environ.get("UNIFORM_SET", "0")) if home else 1, num, NAMES.get(num, ""))
 
 # the facemask styles (make_facemasks.py) side by side in the home team's colours, three-quarter view: open (QB,
 # receivers, DBs), standard (backs, TEs, LBs), the lineman's cage

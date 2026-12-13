@@ -1,0 +1,45 @@
+{
+  // The CAR uniforms (jersey v2 step 4, invented): emerald and copper, a horseshoe-shaped collar band.
+  // Format: data/uniforms/README.md.
+  "slot": "CAR",
+  "font": "serif",
+  "home": {
+    "jersey": "primary",
+    "numbers": "white",
+    "outline": "secondary",
+    "pants": "white",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "double", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "double", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "secondary",
+    "numbers": "white",
+    "outline": "primary",
+    "pants": "white",
+    "pantsStripe": "none",
+    "socks": "secondary",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "primary", "colour2": "primary"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "primary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "matte"}
+  }
+}

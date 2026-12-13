@@ -2,6 +2,7 @@
 #include "FootballCrowd.h"
 #include "FootballLighting.h"
 #include "FootballWeather.h"
+#include "FootballUniforms.h"
 
 #include "Camera/CameraActor.h"
 #include "FootballAnimInstance.h"
@@ -2636,14 +2637,27 @@ void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Nu
 	// (pants, stripes, numbers), else its secondary. The helmet is the team's own either way: shell primary, facemask
 	// secondary, its logo on the sides.
 	const FFootballTeamInfo& T = TeamInfo[Side];
+	// Jersey v2 step 4: the team's set from data/uniforms when it has a file (FootballUniforms::Pick).
+	FUniformKit Kits[2];
+	FootballUniforms::Pick(TeamInfo[0], TeamInfo[1], Seed, Kits[0], Kits[1]);
+	const FUniformKit& K = Kits[Side];
+	const int32 Person = bKick ? -1 : PersonForBody(Body);
+	const FString Name = Person >= 0 ? PlayerName(Side, Person) : FString();
+	if (K.bValid && !FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1")))
+	{
+		V->SetUniform(K.Jersey, K.Pants, Number, K.Shell, K.HelmetStripe, K.bLogo ? T.Logo : -1);
+		V->SetKit(K, T.Logo);
+		V->SetLettering(K.Font, K.Outline, K.Outline, K.bOutline ? 1 : 0, Name, FLinearColor(K.Nameplate.R, K.Nameplate.G, K.Nameplate.B, K.bNameplate ? 1.f : 0.f));
+		return;
+	}
+	V->SetKit(FUniformKit(), -1);
 	const FLinearColor Jersey = FootballTeams::UniformJersey(T, TeamInfo[1 - Side], Side == 1);
 	const bool bWhites = !Jersey.Equals(T.Primary, 0.01f);
 	V->SetUniform(Jersey, bWhites ? T.Primary : T.Secondary, Number, T.Primary, T.Secondary, T.Logo);
 	// The lettering (step 3; step 4 reads each team's from data/uniforms): the numbers outlined in the other team colour
 	// on whites, else white on a dark jersey and near black on a light one; the player's name on his back.
-	const int32 Person = bKick ? -1 : PersonForBody(Body);
 	const FLinearColor Outline = bWhites ? T.Secondary : Jersey.GetLuminance() < 0.35f ? FootballTeams::RoadWhite : FLinearColor(0.02f, 0.02f, 0.03f);
-	V->SetLettering(0, Outline, Outline, 1, Person >= 0 ? PlayerName(Side, Person) : FString(), FLinearColor(0.f, 0.f, 0.f, 0.f));
+	V->SetLettering(0, Outline, Outline, 1, Name, FLinearColor(0.f, 0.f, 0.f, 0.f));
 }
 
 bool AFootballGameDirector::BigPlay() const

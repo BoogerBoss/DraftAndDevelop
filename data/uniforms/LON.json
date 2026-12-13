@@ -1,0 +1,45 @@
+{
+  // The LON uniforms (jersey v2 step 4, invented): royal blue and white, a thin red accent like a guardsman's.
+  // Format: data/uniforms/README.md.
+  "slot": "LON",
+  "font": "serif",
+  "home": {
+    "jersey": "primary",
+    "numbers": "white",
+    "outline": "#C8102E",
+    "pants": "white",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "white",
+    "sleeves": {"style": "triple", "colour": "white", "colour2": "#C8102E"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "white", "stripe": "double", "stripeColour": "white", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "#C8102E",
+    "pants": "primary",
+    "pantsStripe": "white",
+    "socks": "primary",
+    "sockStripe": "white",
+    "sleeves": {"style": "triple", "colour": "primary", "colour2": "#C8102E"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "white", "stripe": "double", "stripeColour": "white", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#0F1E4A",
+    "numbers": "white",
+    "outline": "primary",
+    "pants": "#0F1E4A",
+    "pantsStripe": "none",
+    "socks": "#0F1E4A",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "white", "colour2": "white"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "#0F1E4A", "facemask": "white", "stripe": "single", "stripeColour": "white", "logo": true, "finish": "gloss"}
+  }
+}

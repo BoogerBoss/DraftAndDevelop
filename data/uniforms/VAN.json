@@ -1,0 +1,45 @@
+{
+  // The VAN uniforms (jersey v2 step 4, invented): orca black and white, a white saddle patch on the shoulders.
+  // Format: data/uniforms/README.md.
+  "slot": "VAN",
+  "font": "condensed",
+  "home": {
+    "jersey": "primary",
+    "numbers": "white",
+    "outline": "#3F7C9B",
+    "pants": "white",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "white",
+    "sleeves": {"style": "tv", "colour": "white", "colour2": "white"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "white", "stripe": "single", "stripeColour": "white", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "black",
+    "outline": "#3F7C9B",
+    "pants": "black",
+    "pantsStripe": "white",
+    "socks": "black",
+    "sockStripe": "white",
+    "sleeves": {"style": "tv", "colour": "black", "colour2": "black"},
+    "collar": "black",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "white", "stripe": "single", "stripeColour": "white", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#3F7C9B",
+    "numbers": "white",
+    "outline": "black",
+    "pants": "black",
+    "pantsStripe": "none",
+    "socks": "#3F7C9B",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "white", "colour2": "white"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "white", "stripe": "none", "stripeColour": "white", "logo": true, "finish": "matte"}
+  }
+}

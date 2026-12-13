@@ -80,6 +80,13 @@ public:
 	// Jersey v2 step 3 (Scripts/add_jersey_lettering.py): the lettering after SetUniform - the team's font (0 block,
 	// 1 condensed, 2 serif, 3 modern), the numbers' outlines (Outlines 0-2; the second in Outline2), the name on the back
 	// (A-Z, ' . -; up to 12 letters, longer is cut) and a name plate behind it (a = 1 on).
+	// Jersey v2 step 4 (Scripts/add_jersey_kit.py): a team's uniform set from data/uniforms after SetUniform: pants, socks,
+	// collar, the sleeve, pants and sock stripes, the numbers' colour and the helmet (shell, facemask, stripe, logo, finish).
+	void SetKit(const struct FUniformKit& Kit, int32 Logo);
+	// For the lineup shots (Scripts/shot_uniforms.py), after PreviewUniform: team TeamId's set (0 home, 1 away, 2 alternate)
+	// from data/uniforms with the name on the back; false if the team has no file.
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	bool PreviewTeamKit(const FString& TeamId, int32 Set, int32 Number, const FString& Name);
 	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
 	void SetLettering(int32 Font, FLinearColor Outline, FLinearColor Outline2, int32 Outlines, const FString& Name, FLinearColor Plate);
 	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
@@ -291,6 +298,7 @@ private:
 	// body's landmarks in its reference pose (component space, cm) and this slot's position. Set on the material each SetUniform.
 	void PlaceFit(int32 Slot, uint8 RoleIn, float HemIn);
 	FLinearColor FitShoulderL = FLinearColor(0.f, 0.f, 0.f, 0.f), FitShoulderR = FLinearColor(0.f, 0.f, 0.f, 0.f), FitBody = FLinearColor(0.f, 0.f, 0.f, 0.f);
+	FLinearColor KitLeg = FLinearColor(10.f, 0.f, 50.f, 10.f), KitArm = FLinearColor(30.f, 0.f, 120.f, 14.f);
 	bool bFitOn = false;
 	// The Fab helmet on the head bone, for the bodies made bareheaded (Meshy's sizes; the first body has its own). Its
 	// place comes from art/player_meshy/fit_helmet.py (fbx/helmet_fit.json): scale, its spot and tilt in the mesh's
