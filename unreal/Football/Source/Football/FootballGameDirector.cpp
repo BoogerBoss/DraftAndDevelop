@@ -2638,6 +2638,10 @@ void AFootballGameDirector::Dress(AFootballPlayerVisual* V, int32 Side, int32 Nu
 	// secondary, its logo on the sides.
 	const FFootballTeamInfo& T = TeamInfo[Side];
 	// Jersey v2 step 4: the team's set from data/uniforms when it has a file (FootballUniforms::Pick).
+	// (jersey v2 step 6) His dirt stays with him (side and number) when the body is handed to someone else next snap.
+	if (V->DirtKey >= 0) DirtBy.Add(V->DirtKey, V->Dirt);
+	V->DirtKey = Side * 1000 + Number;
+	V->Dirt = DirtBy.FindRef(V->DirtKey);
 	FUniformKit Kits[2];
 	FootballUniforms::Pick(TeamInfo[0], TeamInfo[1], Seed, Kits[0], Kits[1]);
 	const FUniformKit& K = Kits[Side];

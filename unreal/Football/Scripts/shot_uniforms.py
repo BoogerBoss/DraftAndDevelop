@@ -144,6 +144,22 @@ for i, (slot, num, anim, frac, yaw) in enumerate([(10, 54, "/Game/Animation/Move
         sk.set_position(clip.get_play_length() * frac, False)
         POSED.append(a)
 
+# (jersey v2 step 6) wear and weather: the home LB clean, after a game of grass, and soaked with mud; the road WR muddy
+# from behind
+GROUPS["wear"] = (-30000, 0)
+for i, (home, slot, num, dirt, wet, grass, yaw) in enumerate([(True, 10, 54, (0, 0, 0, 0), 0.0, True, 15),
+                                                              (True, 10, 54, (0.8, 0.3, 0.9, 0.3), 0.0, True, 0),
+                                                              (True, 10, 54, (0.9, 0.6, 1.0, 0.5), 0.9, False, -15),
+                                                              (False, 1, 88, (0.2, 0.9, 0.8, 0.4), 0.6, False, 180)]):
+    team = HOME if home else AWAY
+    a = spawn(unreal.FootballPlayerVisual, (-30000, (i - 1.5) * 95, 0), (0, 0, yaw))
+    jersey, trim, p_, s_, logo = dress(team, home)
+    a.preview_uniform(slot, home, jersey, trim, num, p_, s_, logo)
+    if hasattr(a, "preview_team_kit"):
+        a.preview_team_kit(team["slot"], 0 if home else 1, num, NAMES.get(num, ""))
+    if hasattr(a, "preview_wear"):
+        a.preview_wear(unreal.LinearColor(*dirt), wet, grass)
+
 # the facemask styles (make_facemasks.py) side by side in the home team's colours, three-quarter view: open (QB,
 # receivers, DBs), standard (backs, TEs, LBs), the lineman's cage
 GROUPS["masks"] = (-9000, 0)
@@ -160,7 +176,7 @@ for i, name in enumerate(("SM_FootballHelmet_Open", "SM_FootballHelmet", "SM_Foo
 
 cams = {}
 for name, (x, _) in GROUPS.items():
-    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "ol": (360, 150, 34), "heads": (330, 172, 30), "detail": (110, 135, 30), "detail_back": (110, 140, 30), "poses": (520, 120, 36)}.get(name, (1100, 120, 50))
+    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "ol": (360, 150, 34), "heads": (330, 172, 30), "detail": (110, 135, 30), "detail_back": (110, 140, 30), "poses": (520, 120, 36), "wear": (560, 120, 36)}.get(name, (1100, 120, 50))
     cam = spawn(unreal.CameraActor, (x + dist, 4000 if name == "heads" else 0, z), (0, -4 if name not in ("side", "masks", "heads") else -2, 180))
     cam.camera_component.set_editor_property("field_of_view", fov)
     cams[name] = cam

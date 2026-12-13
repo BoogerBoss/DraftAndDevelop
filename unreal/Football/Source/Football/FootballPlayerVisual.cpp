@@ -1,5 +1,6 @@
 #include "FootballPlayerVisual.h"
 #include "FootballUniforms.h"
+#include "FootballField.h"
 
 #include "FootballAnimInstance.h"
 #include "FootballQbClips.h"
@@ -598,6 +599,7 @@ void AFootballPlayerVisual::PlaceFit(int32 Slot, uint8 RoleIn, float HemIn)
 	else if (Slot == 5) { Pad = 2.0f; Cut = -0.2f; }                               // the back
 	else if (Slot >= 10 && Slot <= 12) { Pad = 2.8f; Cut = 0.3f; }                 // linebackers: the biggest pads
 	else if (Slot >= 13) { Pad = 2.4f; Cut = 1.2f; }                               // the line, both sides: broad and loose
+	bLineman = Slot >= 13;
 	FitShoulderL = FLinearColor(float(L.X), float(L.Y), float(L.Z), Pad);
 	FitShoulderR = FLinearColor(float(R.X), float(R.Y), float(R.Z), Pad);
 	FitBody = FLinearColor(float(Hip.Z) + HemIn * 2.54f, float(Chest.Z), float(Neck.Z), Cut);
@@ -831,9 +833,52 @@ void AFootballPlayerVisual::UpdateWrinkles()
 	Mid->SetVectorParameterValue(TEXT("WrinkleB"), WrinkleB);
 }
 
+// Jersey v2 step 6: on the ground (fallen, or a rag doll) the side he lies on picks up grass or mud - face down his front,
+// on his back his back, either way his knees, a little all over; linemen's knees and everyone's whole kit dirty a little more
+// as the game goes on (in the shader, from the progress).
+void AFootballPlayerVisual::TickDirt(bool bDown, float DeltaSeconds)
+{
+	if (!bDown || !Mesh->GetSkeletalMeshAsset()) return;
+	const FVector Front = Mesh->GetBoneQuaternion(TEXT("spine_05")).RotateVector(ChestFrontLocal);
+	const float Down = float(-Front.Z);   // 1 face down, -1 on his back
+	const float Rate = 0.5f * DeltaSeconds;
+	Dirt.R = FMath::Min(1.f, Dirt.R + Rate * FMath::Clamp((Down + 0.2f) * 1.5f, 0.f, 1.f));
+	Dirt.G = FMath::Min(1.f, Dirt.G + Rate * FMath::Clamp((-Down + 0.2f) * 1.5f, 0.f, 1.f));
+	Dirt.B = FMath::Min(1.f, Dirt.B + Rate * 0.8f);
+	Dirt.A = FMath::Min(1.f, Dirt.A + Rate * 0.12f);
+}
+
+void AFootballPlayerVisual::PushWear(float Wet, bool bGrass, bool bArtificial)
+{
+	static const bool bOld = FParse::Param(FCommandLine::Get(), TEXT("FootballJerseyV1"));
+	UMaterialInstanceDynamic* Mid = MeshyLook() ? Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0)) : nullptr;
+	if (!Mid) return;
+	const bool bOn = bFitOn && !bOld;
+	Mid->SetScalarParameterValue(TEXT("WearOn"), bOn ? 1.f : 0.f);
+	if (!bOn) return;
+	// The soil: grass stains (green going brown), mud as the field soaks, the black crumb of artificial turf.
+	const FLinearColor Grass(0.055f, 0.085f, 0.022f), Mud(0.075f, 0.050f, 0.028f), Crumb(0.018f, 0.018f, 0.020f);
+	const FLinearColor Soil = bArtificial ? Crumb : bGrass ? FMath::Lerp(Grass, Mud, FMath::Clamp(Wet * 1.2f, 0.f, 1.f)) : Mud;
+	// The game's own share: everyone's kit a touch dirtier as it goes, linemen's knees and fronts most (they live down there).
+	const float T = FootballField::GameProgress();
+	FLinearColor D = Dirt;
+	D.A = FMath::Max(D.A, 0.18f * T);
+	if (bLineman) { D.B = FMath::Max(D.B, 0.6f * T); D.R = FMath::Max(D.R, 0.3f * T); }
+	Mid->SetVectorParameterValue(TEXT("WearDirt"), D);
+	Mid->SetVectorParameterValue(TEXT("WearSoil"), FLinearColor(Soil.R, Soil.G, Soil.B, Wet));
+}
+
+void AFootballPlayerVisual::PreviewWear(FLinearColor InDirt, float Wet, bool bGrass)
+{
+	Dirt = InDirt;
+	PushWear(Wet, bGrass, false);
+}
+
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
 	UpdateWrinkles();
+	TickDirt(Pose.Posture == PostureFallen || bRagdoll, DeltaSeconds);
+	PushWear(FootballField::PlayersWet(), !FootballField::Style().bArtificial, FootballField::Style().bArtificial);
 	PrevYaw = float(GetActorRotation().Yaw);
 	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
 	// A jump to a new spot (a new play) moves the physics bodies with him, and the simulated upper body comes off

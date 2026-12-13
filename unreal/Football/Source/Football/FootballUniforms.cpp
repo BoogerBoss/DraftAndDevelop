@@ -124,7 +124,9 @@ void FootballUniforms::Pick(const FFootballTeamInfo& Home, const FFootballTeamIn
 {
 	const FTeamSets& H = Load(Home);
 	const FTeamSets& A = Load(Away);
-	int32 HomeSet = (uint64(Seed) * 2654435761ull >> 7) % 8 == 3 ? 2 : 0;   // the alternate about one game in eight
+	// The alternate about one game in eight: from the seed and the home team, so one seed doesn't put every home side in it.
+	const uint64 Mix = (uint64(Seed) ^ (uint64(GetTypeHash(Home.Id)) << 17)) * 0x9E3779B97F4A7C15ull;
+	int32 HomeSet = (Mix >> 40) % 8 == 3 ? 2 : 0;
 	FString Force;
 	if (FParse::Value(FCommandLine::Get(), TEXT("FootballUniform="), Force))
 		HomeSet = FMath::Max(0, Index(Force, {TEXT("home"), TEXT("away"), TEXT("alternate")}, 0));

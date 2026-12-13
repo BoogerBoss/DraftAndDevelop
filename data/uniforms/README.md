@@ -6,7 +6,7 @@ the old look (its primary at home, white on the road, its colours as trim). `//`
 invented by `tools/uniforms/make_uniform_data.py` (Rob 2026-12-13: "invent uniforms"); edit the json from here on.
 
 **Which set is worn.** The home side wears `home` (the dark set); the road side wears `away` (usually white). The home side
-wears its `alternate` in about one game in eight, picked from the game's seed. If the two jerseys are too close to tell
+wears its `alternate` in about one game in eight, picked from the game's seed and the home team. If the two jerseys are too close to tell
 apart, the road side switches to whichever of its other sets differs most. `-FootballUniform=home|away|alternate` forces
 the home side's set (for review).
 

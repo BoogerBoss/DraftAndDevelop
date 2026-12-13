@@ -83,9 +83,20 @@ public:
 	// Jersey v2 step 4 (Scripts/add_jersey_kit.py): a team's uniform set from data/uniforms after SetUniform: pants, socks,
 	// collar, the sleeve, pants and sock stripes, the numbers' colour and the helmet (shell, facemask, stripe, logo, finish).
 	void SetKit(const struct FUniformKit& Kit, int32 Logo);
+	// Jersey v2 step 6 (Scripts/add_jersey_wear.py): the grass and mud he's picked up - x his front, y his back, z his knees,
+	// w all over, 0..1 - built while he's on the ground (TickDirt) and kept with him through the game by the director
+	// (DirtKey: his side and number); plus the rain on him (FootballField::PlayersWet).
+	FLinearColor Dirt = FLinearColor(0.f, 0.f, 0.f, 0.f);
+	int32 DirtKey = -1;
+	// For the lineup shots: his dirt and wetness set directly (bGrass false: mud).
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	void PreviewWear(FLinearColor InDirt, float Wet, bool bGrass);
 	// Jersey v2 step 5: the pose behind the wrinkles, from the skeleton (ApplyPose each frame; the lineup's posed shots).
 	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
 	void UpdateWrinkles();
+	void TickDirt(bool bDown, float DeltaSeconds);
+	void PushWear(float Wet, bool bGrass, bool bArtificial);
+	bool bLineman = false;
 	// For the lineup shots (Scripts/shot_uniforms.py), after PreviewUniform: team TeamId's set (0 home, 1 away, 2 alternate)
 	// from data/uniforms with the name on the back; false if the team has no file.
 	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
