@@ -11,8 +11,8 @@ import os
 import time
 import unreal
 
-REPO = "D:/football"
-SHOTS = REPO + "/art/player_meshy/shots/"
+REPO = os.environ.get("UNIFORM_REPO") or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")).replace("\\", "/")  # this checkout
+SHOTS = os.environ.get("UNIFORM_OUT", REPO + "/art/player_meshy/shots").rstrip("/") + "/"   # (jersey_set.py: its own folder)
 
 
 def strip_comments(text):
@@ -87,10 +87,11 @@ floor.static_mesh_component.set_static_mesh(unreal.load_asset("/Engine/BasicShap
 floor.set_actor_scale3d(unreal.Vector(200, 200, 1))
 floor.static_mesh_component.set_material(0, unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"))
 
+NAMES = {12: "Nordquist", 88: "Okafor", 22: "Bellamy", 54: "Castellanos", 72: "Van der Berg", 94: "Ruiz"}
 # (slot, number): the QB, a WR, the RB, an LB, a lineman, a defensive tackle (2026-12-08)
 ROSTER = [(0, 12), (1, 88), (5, 22), (10, 54), (13, 72), (18, 94)]
 GROUPS = {"front": (0, 0), "back": (-3000, 180), "side": (-6000, 90), "close": (-12000, 0), "heads": (-15000, 0),
-          "ol": (-18000, 0)}   # x of the row, actor yaw (an actor faces +X; the camera is at +X)
+          "ol": (-18000, 0), "detail": (-21000, 0), "detail_back": (-24000, 180)}   # x of the row, actor yaw (an actor faces +X; the camera is at +X)
 for name, (x, yaw) in GROUPS.items():
     lineup = [(HOME, True, s, n) for s, n in ROSTER] + [(AWAY, False, s, n) for s, n in ROSTER]
     if name == "side":
@@ -100,6 +101,8 @@ for name, (x, yaw) in GROUPS.items():
     if name == "ol":      # the lineman close up: at home from the front, on the road from behind
         cs, cn = (int(x) for x in os.environ.get("CLOSE_SLOT", "13,72").split(","))   # another body: CLOSE_SLOT=0,12
         lineup = [(HOME, True, cs, cn), (AWAY, False, cs, cn)]
+    if name in ("detail", "detail_back"):   # (jersey v2) the cloth up close: the home LB's chest and the road WR's back
+        lineup = [(HOME, True, 10, 54)] if name == "detail" else [(AWAY, False, 1, 88)]
     if name == "close":   # three-quarter close-ups: the home LB from the front, the road WR from behind
         lineup = [(HOME, True, 10, 54), (AWAY, False, 1, 88)]
     for i, (team, home, slot, num) in enumerate(lineup):
@@ -112,6 +115,50 @@ for name, (x, yaw) in GROUPS.items():
         a = spawn(unreal.FootballPlayerVisual, (x, y, 0), (0, 0, yaw))
         jersey, trim, p, s, logo = dress(team, home)
         a.preview_uniform(slot, home, jersey, trim, num, p, s, logo)
+        if hasattr(a, "set_lettering"):   # (jersey v2 step 3) the font, the numbers' outline and a name on the back
+            whites = jersey is not p
+            outline = s if whites else (WHITE if lum(jersey) < 0.35 else unreal.LinearColor(0.02, 0.02, 0.03, 1))
+            a.set_lettering(int(os.environ.get("UNIFORM_FONT", "0")), outline, outline, 1, NAMES.get(num, ""),
+                            unreal.LinearColor(0, 0, 0, 0))
+        if hasattr(a, "preview_team_kit") and "UNIFORM_V1" not in os.environ:   # (jersey v2 step 4) the team's set from data/uniforms
+            a.preview_team_kit(team["slot"], int(os.environ.get("UNIFORM_SET", "0")) if home else 1, num, NAMES.get(num, ""))
+
+# (jersey v2 step 5) the wrinkles: three home players held in a pose - a catch with the arms up, the throw, bent over in
+# a tackle - so the pose-driven folds and the pull over the pads show (AFootballPlayerVisual::UpdateWrinkles each tick)
+POSED = []
+GROUPS["poses"] = (-27000, 0)
+for i, (slot, num, anim, frac, yaw) in enumerate([(10, 54, "/Game/Animation/Moves/Move_Catch", 0.5, 20),
+                                                   (0, 12, "/Game/Animation/QB/QB_ThrowRokoko", 0.42, 0),
+                                                   (13, 72, "/Game/Animation/Moves/Move_DiveTackle", 0.22, -20)]):
+    a = spawn(unreal.FootballPlayerVisual, (-27000, (i - 1) * 110, 0), (0, 0, yaw))
+    jersey, trim, p_, s_, logo = dress(HOME, True)
+    a.preview_uniform(slot, True, jersey, trim, num, p_, s_, logo)
+    if hasattr(a, "preview_team_kit"):
+        a.preview_team_kit(HOME["slot"], 0, num, NAMES.get(num, ""))
+    sk = a.get_component_by_class(unreal.SkeletalMeshComponent)
+    clip = unreal.load_asset(anim)
+    if sk and clip:
+        sk.set_update_animation_in_editor(True)
+        sk.play_animation(clip, False)
+        sk.set_play_rate(0.0)
+        sk.set_position(clip.get_play_length() * frac, False)
+        POSED.append(a)
+
+# (jersey v2 step 6) wear and weather: the home LB clean, after a game of grass, and soaked with mud; the road WR muddy
+# from behind
+GROUPS["wear"] = (-30000, 0)
+for i, (home, slot, num, dirt, wet, grass, yaw) in enumerate([(True, 10, 54, (0, 0, 0, 0), 0.0, True, 15),
+                                                              (True, 10, 54, (0.8, 0.3, 0.9, 0.3), 0.0, True, 0),
+                                                              (True, 10, 54, (0.9, 0.6, 1.0, 0.5), 0.9, False, -15),
+                                                              (False, 1, 88, (0.2, 0.9, 0.8, 0.4), 0.6, False, 180)]):
+    team = HOME if home else AWAY
+    a = spawn(unreal.FootballPlayerVisual, (-30000, (i - 1.5) * 95, 0), (0, 0, yaw))
+    jersey, trim, p_, s_, logo = dress(team, home)
+    a.preview_uniform(slot, home, jersey, trim, num, p_, s_, logo)
+    if hasattr(a, "preview_team_kit"):
+        a.preview_team_kit(team["slot"], 0 if home else 1, num, NAMES.get(num, ""))
+    if hasattr(a, "preview_wear"):
+        a.preview_wear(unreal.LinearColor(*dirt), wet, grass)
 
 # the facemask styles (make_facemasks.py) side by side in the home team's colours, three-quarter view: open (QB,
 # receivers, DBs), standard (backs, TEs, LBs), the lineman's cage
@@ -129,7 +176,7 @@ for i, name in enumerate(("SM_FootballHelmet_Open", "SM_FootballHelmet", "SM_Foo
 
 cams = {}
 for name, (x, _) in GROUPS.items():
-    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "ol": (360, 150, 34), "heads": (330, 172, 30)}.get(name, (1100, 120, 50))
+    dist, z, fov = {"side": (300, 175, 30), "masks": (220, 150, 40), "close": (330, 150, 34), "ol": (360, 150, 34), "heads": (330, 172, 30), "detail": (110, 135, 30), "detail_back": (110, 140, 30), "poses": (520, 120, 36), "wear": (560, 120, 36)}.get(name, (1100, 120, 50))
     cam = spawn(unreal.CameraActor, (x + dist, 4000 if name == "heads" else 0, z), (0, -4 if name not in ("side", "masks", "heads") else -2, 180))
     cam.camera_component.set_editor_property("field_of_view", fov)
     cams[name] = cam
@@ -144,6 +191,9 @@ state = {"t": 0}
 
 def tick(dt):
     state["t"] += 1
+    for a in POSED:
+        if hasattr(a, "update_wrinkles"):
+            a.update_wrinkles()
     pending = [s for s in shots if not os.path.exists(s[0])]
     if state["t"] % 300 == 0 and pending:
         unreal.AutomationLibrary.take_high_res_screenshot(1920, 1080, pending[0][0], pending[0][1])

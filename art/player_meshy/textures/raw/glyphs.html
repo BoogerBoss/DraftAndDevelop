@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body>
+<canvas id="c" width="4096" height="2048"></canvas><script>
+const FONTS = ["900 220px 'Arial Black'", "400 220px Impact", "700 220px Georgia", "700 220px Bahnschrift"], INK = 0.740000, OUT = 0.055000;
+const W = 4096, H = 2048;
+const out = document.getElementById('c').getContext('2d');
+out.fillStyle = '#000'; out.fillRect(0, 0, W, H);
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ'.-";
+// One channel at a time on a scratch canvas: grow = 0 the glyph, 1 one outline, 2 two.
+function layer(grow) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff'; c.strokeStyle = '#fff'; c.lineJoin = 'round';
+  FONTS.forEach((font, f) => {
+    c.font = font; c.textBaseline = 'alphabetic';
+    const cells = [];
+    for (let d = 0; d < 10; ++d) cells.push({ch: String(d), x: d * 256, y: f * 512, w: 256, h: 256});
+    for (let i = 0; i < LETTERS.length; ++i) cells.push({ch: LETTERS[i], x: i * 128, y: f * 512 + 256, w: 128, h: 256});
+    // one scale per font: the tallest digit's ink INK of the cell (letters at the same scale, so a name's capitals line up)
+    let Hd = 0, Wd = 0;
+    for (let d = 0; d < 10; ++d) { const m = c.measureText(String(d)); Hd = Math.max(Hd, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent); Wd = Math.max(Wd, m.actualBoundingBoxLeft + m.actualBoundingBoxRight); }
+    for (const cell of cells) {
+      const m = c.measureText(cell.ch);
+      const s = cell.h * INK / Hd;
+      // a letter cell is half a digit cell's width: squeeze the letters a little more if the widest wouldn't fit
+      const sx = Math.min(s, (cell.w - 2 * OUT * cell.h * 2) / Math.max(1, Wd * (cell.w === 128 ? 0.9 : 1)));
+      c.save();
+      c.beginPath(); c.rect(cell.x, cell.y, cell.w, cell.h); c.clip();
+      c.translate(cell.x + cell.w / 2, cell.y + cell.h / 2);
+      c.scale(sx, s);
+      const x = -(m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      const y = (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      if (grow > 0) { c.lineWidth = 2 * grow * OUT * cell.h / s; c.strokeText(cell.ch, x, y); }
+      c.fillText(cell.ch, x, y);
+      c.restore();
+    }
+  });
+  return c.getImageData(0, 0, W, H).data;
+}
+const R = layer(0), G = layer(1), B = layer(2);
+const img = out.createImageData(W, H);
+for (let i = 0; i < W * H * 4; i += 4) { img.data[i] = R[i]; img.data[i + 1] = G[i]; img.data[i + 2] = B[i]; img.data[i + 3] = 255; }
+out.putImageData(img, 0, 0);
+</script></body></html>

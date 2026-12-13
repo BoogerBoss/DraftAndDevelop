@@ -1,0 +1,45 @@
+{
+  // The DC uniforms (jersey v2 step 4, invented): red, navy and white, stars on the shoulder.
+  // Format: data/uniforms/README.md.
+  "slot": "DC",
+  "font": "block",
+  "home": {
+    "jersey": "primary",
+    "numbers": "white",
+    "outline": "secondary",
+    "pants": "white",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "white",
+    "sleeves": {"style": "tv", "colour": "white", "colour2": "white"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "white", "facemask": "secondary", "stripe": "double", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "secondary",
+    "sockStripe": "primary",
+    "sleeves": {"style": "tv", "colour": "primary", "colour2": "primary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "white", "facemask": "secondary", "stripe": "double", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "secondary",
+    "numbers": "white",
+    "outline": "primary",
+    "pants": "secondary",
+    "pantsStripe": "none",
+    "socks": "secondary",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "primary", "colour2": "primary"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "primary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  }
+}

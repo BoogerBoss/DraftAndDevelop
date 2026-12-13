@@ -1,0 +1,45 @@
+{
+  // The CIN uniforms (jersey v2 step 4, invented): royal purple and gold, a crown at the collar.
+  // Format: data/uniforms/README.md.
+  "slot": "CIN",
+  "font": "serif",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "triple", "colour": "secondary", "colour2": "white"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "double", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "triple", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "double", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "black",
+    "numbers": "secondary",
+    "outline": "primary",
+    "pants": "black",
+    "pantsStripe": "none",
+    "socks": "black",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  }
+}

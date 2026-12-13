@@ -1,0 +1,45 @@
+{
+  // The BAL uniforms (jersey v2 step 4, invented): deep purple and brass, a sailor's double piping.
+  // Format: data/uniforms/README.md.
+  "slot": "BAL",
+  "font": "serif",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "white",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "double", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "double", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "secondary", "stripe": "single", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "black",
+    "numbers": "secondary",
+    "outline": "primary",
+    "pants": "black",
+    "pantsStripe": "none",
+    "socks": "black",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "none", "stripeColour": "secondary", "logo": true, "finish": "matte"}
+  }
+}

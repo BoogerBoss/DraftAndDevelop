@@ -1,0 +1,45 @@
+{
+  // The PAR uniforms (jersey v2 step 4, invented): violet and silver, a silver shimmer on the shoulders.
+  // Format: data/uniforms/README.md.
+  "slot": "PAR",
+  "font": "modern",
+  "home": {
+    "jersey": "primary",
+    "numbers": "secondary",
+    "outline": "white",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "tv", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "primary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "chrome"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "secondary",
+    "pantsStripe": "primary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "tv", "colour": "primary", "colour2": "primary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "primary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "chrome"}
+  },
+  "alternate": {
+    "jersey": "black",
+    "numbers": "secondary",
+    "outline": "primary",
+    "pants": "black",
+    "pantsStripe": "none",
+    "socks": "black",
+    "sockStripe": "none",
+    "sleeves": {"style": "none", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "none", "stripeColour": "secondary", "logo": true, "finish": "matte"}
+  }
+}

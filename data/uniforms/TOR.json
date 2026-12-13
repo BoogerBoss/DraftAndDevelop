@@ -1,0 +1,45 @@
+{
+  // The TOR uniforms (jersey v2 step 4, invented): forest green, the voyageurs' red sash across the sleeves.
+  // Format: data/uniforms/README.md.
+  "slot": "TOR",
+  "font": "block",
+  "home": {
+    "jersey": "primary",
+    "numbers": "white",
+    "outline": "secondary",
+    "pants": "white",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "sash", "colour": "secondary", "colour2": "secondary"},
+    "collar": "secondary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "white", "stripe": "wide", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "primary",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "sash", "colour": "secondary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "primary", "facemask": "white", "stripe": "wide", "stripeColour": "secondary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "secondary",
+    "numbers": "white",
+    "outline": "primary",
+    "pants": "white",
+    "pantsStripe": "none",
+    "socks": "secondary",
+    "sockStripe": "none",
+    "sleeves": {"style": "sash", "colour": "primary", "colour2": "primary"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "secondary", "facemask": "white", "stripe": "wide", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  }
+}

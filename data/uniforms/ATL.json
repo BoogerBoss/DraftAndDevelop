@@ -1,0 +1,45 @@
+{
+  // The ATL uniforms (jersey v2 step 4, invented): flame red with a copper fade on the sleeves.
+  // Format: data/uniforms/README.md.
+  "slot": "ATL",
+  "font": "modern",
+  "home": {
+    "jersey": "primary",
+    "numbers": "white",
+    "outline": "secondary",
+    "pants": "black",
+    "pantsStripe": "secondary",
+    "socks": "primary",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "fade", "colour": "secondary", "colour2": "black"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "black",
+    "pantsStripe": "primary",
+    "socks": "black",
+    "sockStripe": "secondary",
+    "sleeves": {"style": "fade", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "secondary", "stripe": "single", "stripeColour": "primary", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "black",
+    "numbers": "primary",
+    "outline": "secondary",
+    "pants": "black",
+    "pantsStripe": "none",
+    "socks": "black",
+    "sockStripe": "none",
+    "sleeves": {"style": "fade", "colour": "primary", "colour2": "secondary"},
+    "collar": "primary",
+    "nameplate": "none",
+    "helmet": {"shell": "black", "facemask": "primary", "stripe": "none", "stripeColour": "primary", "logo": true, "finish": "matte"}
+  }
+}

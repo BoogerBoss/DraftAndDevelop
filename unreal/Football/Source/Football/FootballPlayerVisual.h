@@ -77,6 +77,36 @@ public:
 	void SetBodyScale(float Scale);
 	// Close-up checks from editor scripts (Scripts/shot_uniforms.py): the body for a slot, dressed, standing in its
 	// reference pose (no game running). Home: the team disc's side.
+	// Jersey v2 step 3 (Scripts/add_jersey_lettering.py): the lettering after SetUniform - the team's font (0 block,
+	// 1 condensed, 2 serif, 3 modern), the numbers' outlines (Outlines 0-2; the second in Outline2), the name on the back
+	// (A-Z, ' . -; up to 12 letters, longer is cut) and a name plate behind it (a = 1 on).
+	// Jersey v2 step 4 (Scripts/add_jersey_kit.py): a team's uniform set from data/uniforms after SetUniform: pants, socks,
+	// collar, the sleeve, pants and sock stripes, the numbers' colour and the helmet (shell, facemask, stripe, logo, finish).
+	void SetKit(const struct FUniformKit& Kit, int32 Logo);
+	// Jersey v2 step 7 (Scripts/add_jersey_gear.py): his own gear, rolled from Key (side * 1000 + number) so it's the same
+	// all game and no two look alike - glove colour, arm sleeves (both, one, forearms), the cleats' colour, a towel at his
+	// waist, a smoked visor - weighted by position (the QB nearly always wears a towel, linemen seldom wear sleeves).
+	void SetGear(int32 Key, const struct FUniformKit& Kit);
+	// Jersey v2 step 6 (Scripts/add_jersey_wear.py): the grass and mud he's picked up - x his front, y his back, z his knees,
+	// w all over, 0..1 - built while he's on the ground (TickDirt) and kept with him through the game by the director
+	// (DirtKey: his side and number); plus the rain on him (FootballField::PlayersWet).
+	FLinearColor Dirt = FLinearColor(0.f, 0.f, 0.f, 0.f);
+	int32 DirtKey = -1;
+	// For the lineup shots: his dirt and wetness set directly (bGrass false: mud).
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	void PreviewWear(FLinearColor InDirt, float Wet, bool bGrass);
+	// Jersey v2 step 5: the pose behind the wrinkles, from the skeleton (ApplyPose each frame; the lineup's posed shots).
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	void UpdateWrinkles();
+	void TickDirt(bool bDown, float DeltaSeconds);
+	void PushWear(float Wet, bool bGrass, bool bArtificial);
+	bool bLineman = false;
+	// For the lineup shots (Scripts/shot_uniforms.py), after PreviewUniform: team TeamId's set (0 home, 1 away, 2 alternate)
+	// from data/uniforms with the name on the back; false if the team has no file.
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	bool PreviewTeamKit(const FString& TeamId, int32 Set, int32 Number, const FString& Name);
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	void SetLettering(int32 Font, FLinearColor Outline, FLinearColor Outline2, int32 Outlines, const FString& Name, FLinearColor Plate);
 	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
 	void PreviewUniform(int32 Slot, bool bHome, FLinearColor Jersey, FLinearColor Trim, int32 Number, FLinearColor HelmetShell,
 						FLinearColor HelmetTrim, int32 Logo);
@@ -282,12 +312,21 @@ private:
 	// (chest, back, left and right sleeve) its centre (cm, the mesh's own space) with its height in W, the way it faces
 	// with how deep it prints in W, and its up. Zero height: none. Set by PlaceNumbers, sent by SetUniform.
 	FLinearColor NumberAt[4], NumberFacing[4], NumberUp[4];
+	// Jersey v2 step 1 (Scripts/add_jersey_fit.py): the cut by position, the pads under the jersey and the tuck, from this
+	// body's landmarks in its reference pose (component space, cm) and this slot's position. Set on the material each SetUniform.
+	void PlaceFit(int32 Slot, uint8 RoleIn, float HemIn);
+	FLinearColor FitShoulderL = FLinearColor(0.f, 0.f, 0.f, 0.f), FitShoulderR = FLinearColor(0.f, 0.f, 0.f, 0.f), FitBody = FLinearColor(0.f, 0.f, 0.f, 0.f);
+	// Jersey v2 step 5: the pose behind the wrinkles (Scripts/add_jersey_wrinkles.py), measured from the skeleton each frame.
+	FLinearColor WrinkleA = FLinearColor(0.f, 0.f, 0.f, 0.f), WrinkleB = FLinearColor(0.f, 0.f, 0.f, 0.f);
+	FLinearColor KitLeg = FLinearColor(10.f, 0.f, 50.f, 10.f), KitArm = FLinearColor(30.f, 0.f, 120.f, 14.f);
+	bool bFitOn = false;
 	// The Fab helmet on the head bone, for the bodies made bareheaded (Meshy's sizes; the first body has its own). Its
 	// place comes from art/player_meshy/fit_helmet.py (fbx/helmet_fit.json): scale, its spot and tilt in the mesh's
 	// component space, measured against that body's skull.
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Helmet;
 	// The padding inside it, made for each body's head (art/player_meshy/make_helmet_liner.py): in the helmet's own frame.
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> HelmetLiner;
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> Visor;   // (jersey v2 step 7) SetGear
 	// Squash: the shell's height, as a share of its width's scale (fit_helmet.py: these heads are flatter on top).
 	void PlaceHelmet(float Scale, const FVector& LocationCm, float TiltDeg, float Squash = 1.f, const TCHAR* LinerPath = nullptr);
 	const TCHAR* FacemaskPath = TEXT("/Game/Art/Equipment/Helmet/SM_FootballHelmet.SM_FootballHelmet");   // by slot (SetBodyForSlot)

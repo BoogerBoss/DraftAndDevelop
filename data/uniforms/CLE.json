@@ -1,0 +1,45 @@
+{
+  // The CLE uniforms (jersey v2 step 4, invented): iron grey and white, an ore-red accent.
+  // Format: data/uniforms/README.md.
+  "slot": "CLE",
+  "font": "condensed",
+  "home": {
+    "jersey": "#3A3D40",
+    "numbers": "white",
+    "outline": "#8A2A1E",
+    "pants": "#3A3D40",
+    "pantsStripe": "white",
+    "socks": "#3A3D40",
+    "sockStripe": "white",
+    "sleeves": {"style": "double", "colour": "white", "colour2": "#8A2A1E"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "#53565A", "facemask": "white", "stripe": "double", "stripeColour": "white", "logo": true, "finish": "gloss"}
+  },
+  "away": {
+    "jersey": "white",
+    "numbers": "#3A3D40",
+    "outline": "#8A2A1E",
+    "pants": "#3A3D40",
+    "pantsStripe": "white",
+    "socks": "#3A3D40",
+    "sockStripe": "white",
+    "sleeves": {"style": "double", "colour": "#3A3D40", "colour2": "#8A2A1E"},
+    "collar": "#3A3D40",
+    "nameplate": "none",
+    "helmet": {"shell": "#53565A", "facemask": "white", "stripe": "double", "stripeColour": "white", "logo": true, "finish": "gloss"}
+  },
+  "alternate": {
+    "jersey": "#8A2A1E",
+    "numbers": "white",
+    "outline": "#3A3D40",
+    "pants": "white",
+    "pantsStripe": "none",
+    "socks": "#8A2A1E",
+    "sockStripe": "none",
+    "sleeves": {"style": "single", "colour": "white", "colour2": "white"},
+    "collar": "white",
+    "nameplate": "none",
+    "helmet": {"shell": "#53565A", "facemask": "#8A2A1E", "stripe": "single", "stripeColour": "#8A2A1E", "logo": true, "finish": "gloss"}
+  }
+}

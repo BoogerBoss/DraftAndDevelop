@@ -46,6 +46,10 @@ void SetSurface(bool bArtificial);
 // How far through the game (0 kickoff .. 1 the end; stadium v2 step 7): the turf built for each snap wears more as the game
 // goes (unless -FootballWear= fixed it), soaks up the rain and keeps its snow, by the game's weather (FootballWeather).
 void SetGameProgress(float T);
+// (jersey v2 step 6) How far through the game (as last set), and how wet the players are: out in the rain they soak faster
+// than the turf (0.45 at kickoff to 1 by the end), snow dampens them (0.25 to 0.5); -FootballWet= fixes it.
+float GameProgress();
+float PlayersWet();
 
 // The whole field for one snap of a game, drawn relative to the ball (the line of scrimmage at
 // X = 0, the offense going +X): end zones in the two teams' colours, goalposts (padded) on both end lines, the line of

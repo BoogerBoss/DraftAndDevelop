@@ -58,6 +58,21 @@ void FootballField::SetGameProgress(float T)
 	GProgress = FMath::Clamp(T, 0.f, 1.f);
 }
 
+float FootballField::GameProgress()
+{
+	return GProgress;
+}
+
+float FootballField::PlayersWet()
+{
+	const FFieldStyle& St = Style();
+	if (GWetAsked) return St.Wet;
+	const FootballWeather::EWeather Weather = FootballWeather::Current();
+	if (Weather == FootballWeather::EWeather::Rain) return 0.45f + 0.55f * GProgress;
+	if (Weather == FootballWeather::EWeather::Snow) return 0.25f + 0.25f * GProgress;
+	return 0.f;
+}
+
 void FootballField::SetSurface(bool bArtificial)
 {
 	FFieldStyle& S = MutableStyle();
