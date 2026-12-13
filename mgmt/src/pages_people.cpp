@@ -206,12 +206,12 @@ void finances_page(const GameSession& s, Page& p)
     p.blocks.push_back(t);
     // facilities
     const Json f = facilities_view(w, me);
-    Block fb = table_block("Facilities", {col("Facility", 180), col("Level", 70, true), col("Condition", 110), col("", 200)});
-    const Json& list = f.contains("facilities") ? f.at("facilities") : f;
-    if (list.is_array())
-        for (const auto& x : list) {
-            const std::string part = jstr(x, "type").empty() ? jstr(x, "id") : jstr(x, "type");
-            fb.rows.push_back({cell(jstr(x, "label").empty() ? part : jstr(x, "label")), cell(jstr(x, "level")), cell(jstr(x, "condition"), Tone::Muted),
+    Block fb = table_block("Facilities", {col("Facility", 180), col("Level", 90, true), col("Condition", 460), col("", 200)}); // (M8: the condition line was squeezed)
+    // M8 fix: facilities_view lists groups, each with its parts (it has no "facilities" list): one row a part
+    for (const auto& g : f.value("groups", Json::array()))
+        for (const auto& x : g.value("parts", Json::array())) {
+            const std::string part = jstr(x, "id");
+            fb.rows.push_back({cell(jstr(x, "label").empty() ? part : jstr(x, "label")), cell(jstr(x, "word")), cell(jstr(x, "why"), Tone::Muted),
                                btn_cell({{"Upgrade", act({"facility", "upgrade", part})}, {"Renovate", act({"facility", "renovate", part})}})});
         }
     fb.empty = "No facilities listed.";
@@ -219,8 +219,19 @@ void finances_page(const GameSession& s, Page& p)
     // season tickets
     const Json st = season_tickets_view(w, me);
     Block sb = text_block("Season tickets", {});
-    for (const auto& [k, x] : st.items())
-        if (x.is_string() || x.is_number()) sb.text.push_back(span(k + ": " + jstr(st, k.c_str()), Tone::Muted));
+    // M8 fix: plain lines, not the view's raw keys
+    auto num = [&](const char* k) { return st.value(k, 0LL); };
+    if (st.contains("note")) sb.text.push_back(span(jstr(st, "note"), Tone::Muted));
+    else {
+        sb.text.push_back(span(fmt("%lld holders for the %d season, %lld seats; %lld unsold, %lld on the waiting list", num("holders"), st.value("season", 0), num("seats"),
+                                   num("unsold"), num("waiting"))));
+        const double rr = st.value("renewalRate", -1.0);
+        sb.text.push_back(span((rr >= 0 ? fmt("%.1f%% renewed", rr) : std::string("No renewals yet")) +
+                                   fmt("; %lld lapsed, %lld from the waiting list, %lld new sales", num("lapsed"), num("fromList"), num("newSales")),
+                               Tone::Muted));
+        sb.text.push_back(span(fmt("Revenue $%.1fM; prices set by ", st.value("revenueM", 0.0)) + jstr(st, "setBy"), Tone::Muted));
+        if (!jstr(st, "risk").empty()) sb.text.push_back(span(jstr(st, "risk"), Tone::Warn));
+    }
     p.blocks.push_back(sb);
     p.blocks.push_back(buttons_block({{"Set the prices yourself", act({"tickets", "take", "1"})}, {"Business staff set them", act({"tickets", "take", "0"})},
                                       {"Standard price -5%", act({"tickets", "price", "standard", "0.95"})}, {"Standard price +5%", act({"tickets", "price", "standard", "1.05"})}}));

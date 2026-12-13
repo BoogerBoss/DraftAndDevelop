@@ -865,6 +865,20 @@ Full spec: **progression.md** (approved by Rob 2026-11-18; replaces the developm
   Saves can be renamed and deleted (after an are-you-sure). Team logos are drawn from data/league/logos.json in the
   team's colors. Crash reports (a minidump and the log) stay in Documents/Football/Crashes and the next start says so;
   nothing is sent.
+- **Built in M8 (2026-12-13; not rulings, the bibles still settle them):** development labels (Team: Development, the
+  player's Growth and Development tabs, the training drivers) read your staff's potential less their overall read,
+  never the true gap. Transactions > Free agency says who bids for you and hands free agency to your staff or takes
+  it back; the negotiating window and the new league year's first day (after a window) raise a staff pop-up (their
+  bids that day, all from then on, or only your offers). A trade request or demand from one of yours is an FYI
+  to-do (closed if he takes it back). Picking a new starter over a man promised a start warns you first, and the
+  move's note says so after. Business > Owner sets your direction (your staff's suggestion beside it); Business >
+  Finances sets the business priority and, yourself, the concession and merchandise prices (inside business.json's
+  ranges) and single-game tickets (a shift inside the in-season band); what you set stays yours at the new league
+  year, and "Staff set it" hands each back. The roadmap's booth check runs as a test: a whole managed game called
+  by the booth agrees with its box score (final score, leaders, every touchdown called, every spotted yardage). Home's starters list each man once, as the game picks them (a fix:
+  a man starting at one spot no longer shows as the backup in another). Facilities' ageing clocks start on the
+  league's first day, staggered (a fix: they were stamped decades back, so every part lost a step every league year).
+  Business > Finances lists each facility part and the season tickets in plain lines.
 - **Speed (08 X7; 09):** a league season in about a minute; ~5 minutes of management a week when simming.
 - **Front Office Handbook (09 6f):** key dates, the rulebook generated from the active rules, concepts, ratings, a
   **Contract helper** (common contract methods and cap moves with worked examples, linked by ⓘ from every contract

@@ -203,8 +203,9 @@ HomeWeek home_week(const GameSession& s)
         for (const auto& pk : team_packages(w, me))
             if (pk.side != "special" && (!base[pk.side].second || pk.share > base[pk.side].first)) base[pk.side] = {pk.share, &pk};
         const TeamDepth* td = w.teams.count(me) ? &w.teams.at(me).depth : nullptr;
+        std::set<std::string> used; // M8 fix: each man once, as the game's own pick does (sim_team.h Picker)
         auto plays_now = [&](const Player* p) {
-            if (!p || p->teamId != me || injured(w, *p)) return false;
+            if (!p || p->teamId != me || injured(w, *p) || used.count(p->id)) return false;
             return p->status == Status::Roster || (p->status == Status::PracticeSquad && w.files.count(p->id) && w.files.at(p->id).elevated);
         };
         auto spots = [&](const DepthPackage& pk, const std::set<std::string>& only) {
@@ -220,12 +221,14 @@ HomeWeek home_week(const GameSession& s)
                 st.side = pk.side;
                 const Player* first = order.empty() || order.front().empty() ? nullptr : w.player(order.front());
                 const Player* who = nullptr;
+                const bool firstTaken = first && used.count(first->id); // starting elsewhere, not out
                 for (const auto& id : order)
                     if (!id.empty() && plays_now(w.player(id))) { who = w.player(id); break; }
                 if (who) {
+                    used.insert(who->id);
                     st.plays = player_line(w, *who);
                     st.group = who->group;
-                    if (first && first != who && first->teamId == me) {
+                    if (first && first != who && first->teamId == me && !firstTaken) {
                         st.forHurt = first->last;
                         ++startersOut;
                     }

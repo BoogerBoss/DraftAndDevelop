@@ -783,6 +783,7 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     for (const auto& t : W.L.teams) reports_ai_layout(W, t.id);
     rivalry_init(W);        // MG29
     story_cast_refresh(W);  // MG30
+    const int facilitiesDay = W.today; // (the calendar isn't set yet: rebased below)
     init_facilities(W);     // MG26
     generate_philosophies(W); // #44: before the schemes (the GM's leans pick them)
     generate_agents(W);       // #42: the agents and every player's agent
@@ -797,6 +798,10 @@ Franchise::Franchise(const DataDir& d, const LeagueGenOptions& opt) : dir(d), pd
     init_scheme_knowledge(W); // #3: players' and coaches' starting scheme knowledge
     build_all_depth_charts(W); // Rob 2026-12-07: every club's chart exists from league creation (one continuous chart)
     begin_league_year(W, season);
+    // M8 fix: the parts' ageing clocks were stamped before the first day was set (decades back, so every part aged a
+    // step every league year); moved to the first day, staggered as init_facilities drew them
+    for (auto& [id, ts] : W.teams)
+        for (auto& [part, f] : ts.facilities) f.clockDay += W.today - facilitiesDay;
     generate_initial_contracts(W);
     ensure_picks(W);
     generate_classes(W);

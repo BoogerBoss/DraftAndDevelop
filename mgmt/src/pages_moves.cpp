@@ -290,7 +290,7 @@ void free_agency(const GameSession& s, Page& p, const PageArgs& a)
     }
 
     const std::size_t limit = static_cast<std::size_t>(std::max(60, arg_int(a, "limit", 60)));
-    Block t = table_block("Free agents", {col("Name"), col("Pos", 56), col("Age", 46, true), col("Last team", 80), col(filter.on() ? fmt("Filter (%d)", fSeason) : "Filter", 130),
+    Block t = table_block("Free agents", {col("Name"), col("Pos", 80), col("Age", 46, true), col("Last team", 80), col(filter.on() ? fmt("Filter (%d)", fSeason) : "Filter", 130),
                                           col("His ask (from you)", 150), col("Your offer", 130), col("", 90)});
     for (std::size_t i = 0; i < fas.size() && i < limit; ++i) {
         const Player* pl = fas[i];
@@ -384,7 +384,7 @@ void trades(const GameSession& s, Page& p, const PageArgs& a)
             });
             const bool director = director_quality(w, me) >= 0;
             Block ht = table_block(fmt("%zu player%s (%d's numbers)", hits.size(), hits.size() == 1 ? "" : "s", fSeason),
-                                   {col("Name"), col("Pos", 56), col("Age", 46, true), col("Team", 80), col("Filter", 140), col("Your director", 360)});
+                                   {col("Name"), col("Pos", 80), col("Age", 46, true), col("Team", 80), col("Filter", 140), col("Your director", 360)});
             ht.title = "";
             for (std::size_t i = 0; i < hits.size() && i < 40; ++i) {
                 const Player* pl = hits[i].pl;
@@ -506,7 +506,7 @@ void expiring(const GameSession& s, Page& p)
     for (const auto& e : list) open += e.decided.empty();
     p.blocks.push_back(buttons_block({{fmt("Take the staff's word on the %d open", open), act({"expiring", "staff"}), false, open > 0}}));
     p.face = {{"Staff's word on the open", act({"expiring", "staff"}), false, open > 0}};
-    Block t = table_block("Expiring contracts", {col("Player"), col("Pos", 56), col("Age", 46, true), col("Class", 60), col("His ask", 150), col("Staff say", 200), col("Decided", 100),
+    Block t = table_block("Expiring contracts", {col("Player"), col("Pos", 80), col("Age", 46, true), col("Class", 60), col("His ask", 150), col("Staff say", 200), col("Decided", 100),
                                                   col("", 330)});
     for (const auto& e : list) {
         const Player* pl = w.player(e.playerId);

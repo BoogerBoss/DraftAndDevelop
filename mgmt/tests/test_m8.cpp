@@ -5,6 +5,7 @@
 #include <doctest/doctest.h>
 
 #include <algorithm>
+#include <map>
 #include <cctype>
 #include <memory>
 #include <string>
@@ -26,6 +27,7 @@
 #include "footballmgmt/promises.h"
 #include "footballmgmt/roster.h"
 #include "footballmgmt/screen_pages.h"
+#include "footballmgmt/screen_views.h"
 #include "footballmgmt/sim_bridge.h"
 #include "footballmgmt/talks.h"
 #include "footballmgmt/world.h"
@@ -356,4 +358,44 @@ TEST_CASE("M8 the booth's done check: a whole managed game called by the booth a
             CHECK_MESSAGE(called, "touchdown on play ", i);
         }
     for (const auto& said : b.booth->spotted()) CHECK_MESSAGE(said.spoken.contains(said.truth), said.spoken.text, " for ", said.truth);
+}
+
+TEST_CASE("M8 Home's starters: each man once, as the game picks them (a man first at two spots starts at one)")
+{
+    GameSession s(m8_opts(8809));
+    World& w = s.w();
+    const std::string me = s.team();
+    auto& chart = w.teams.at(me).depth.chart;
+    REQUIRE(chart.count("base_off"));
+    auto& off = chart.at("base_off");
+    REQUIRE(off.count("C"));
+    REQUIRE(off.count("LG"));
+    REQUIRE(!off.at("C").empty());
+    const std::string twice = off.at("C").front();
+    off.at("LG").insert(off.at("LG").begin(), twice); // first at center and at left guard
+    const ui::HomeWeek v = ui::home_week(s);
+    std::map<std::string, int> seen;
+    int shown = 0;
+    for (const auto& st : v.starters)
+        if (!st.open && !st.plays.id.empty()) ++seen[st.plays.id], shown += st.plays.id == twice;
+    CHECK(shown == 1);
+    for (const auto& [id, n] : seen) CHECK_MESSAGE(n == 1, id << " shown " << n << " times");
+    for (const auto& st : v.starters) // the man behind him at guard starts there, and isn't marked as in for a hurt man
+        if (st.package == "base_off" && st.slot == "LG") CHECK(st.forHurt.empty());
+}
+
+TEST_CASE("M8 facilities: the parts' ageing clocks start on the first day, staggered, not decades back (a fix)")
+{
+    GameSession s(m8_opts(8810));
+    const World& w = s.w();
+    int parts = 0, sameDay = 0;
+    for (const auto& [id, ts] : w.teams)
+        for (const auto& [part, f] : ts.facilities) {
+            ++parts;
+            CHECK(f.clockDay <= w.today);
+            CHECK(w.today - f.clockDay < 365 * 5 + 2); // inside one ageing span (data/facilities/facilities.json ageYears 5)
+            sameDay += f.clockDay == w.today;
+        }
+    CHECK(parts > 0);
+    CHECK(sameDay < parts); // staggered
 }
