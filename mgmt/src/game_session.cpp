@@ -1296,6 +1296,7 @@ std::vector<std::string> GameSession::actives_proposal() const
             World c = plan_copy(W);
             cover_game_day(c, team_, wk, true);
             proposal_ = staff_game_day_actives(c, team_).actives;
+            plan_copy_done(c);
             proposalDay_ = W.today;
             proposalLog_ = W.log.size();
         }

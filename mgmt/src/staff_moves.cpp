@@ -453,6 +453,7 @@ std::vector<std::string> GameSession::staff_preview(const std::string& area, con
         if (t.teamId != team_ || t.kind == "event") continue;
         lines.push_back(move_line(c, t));
     }
+    plan_copy_done(c);
     if (lines.empty()) lines.push_back("nothing they can do from here");
     return lines;
 }

@@ -548,6 +548,8 @@ TEST_CASE("screen pages: the game-day 48 sits a man, sets the 48, clears the che
     g.fast_forward(wg[2] + 1); // past week 2's games: the next stop with a hold is week 3's morning
     for (int i = 0; i < 8 && g.stop().kind != StopKind::CheckIn; ++i) {
         if (g.stop().kind == StopKind::DepthChart) g.delegate_depth(true);
+        for (const auto& t : std::vector<TodoItem>(g.todos())) // the staff pop-up's walls (a week's practice): the staff's
+            if (t.open && t.kind == "staff_move" && t.wall) g.staff_answer(t.id, "fix");
         g.advance();
     }
     REQUIRE(g.stop().kind == StopKind::CheckIn);

@@ -30,6 +30,7 @@ struct RosterAudit {
 
 // The team's audit (its own view; cached per day).
 const RosterAudit& roster_audit(const World& w, const std::string& team);
+void roster_audit_forget(std::uint64_t serial); // a copy's audits dropped when it goes (as projection_forget)
 // #109 4: rebuilds the team's audit now (the draft refreshes its needs after every pick, on the same day).
 void roster_audit_refresh(const World& w, const std::string& team);
 // How much a group is needed: this season's urgency + the next seasons' at their weights.

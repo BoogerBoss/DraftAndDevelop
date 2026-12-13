@@ -21,6 +21,9 @@ namespace fmgmt {
 // A copy of the world for trying things: its own serial so no cache mixes it up with the real one. The copy reads the
 // original's league and rules (World holds references to them), so it must not outlive `w`.
 World plan_copy(const World& w);
+// A copy you're done with: its cached projections and audits go, so they can't push out the live World's (a session's
+// run would depend on the copies made before it)
+void plan_copy_done(const World& c);
 
 // The moves a plan line can hold (A3's toggle): your players keep | extend | rework | restructure | cut | june1_cut |
 // trade_away | let_walk | tag; others sign | trade_for | claim | draft.

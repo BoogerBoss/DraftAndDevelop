@@ -5,6 +5,8 @@
 
 #include "footballmgmt/contract_value.h"
 #include "footballmgmt/contracts.h"
+#include "footballmgmt/audit.h"
+#include "footballmgmt/projection.h"
 #include "footballmgmt/fa_engine.h"
 #include "footballmgmt/free_agency.h"
 #include "footballmgmt/knowledge.h"
@@ -78,6 +80,12 @@ World plan_copy(const World& w)
     World c = w;
     c.new_serial();
     return c;
+}
+
+void plan_copy_done(const World& c)
+{
+    projection_forget(c.serial);
+    roster_audit_forget(c.serial);
 }
 
 bool plan_move_known(const std::string& kind)
