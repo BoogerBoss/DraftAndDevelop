@@ -2,7 +2,9 @@
 
 #include "footballmgmt/brand.h"
 #include "footballmgmt/budget.h"
+#include "footballmgmt/business.h"
 #include "footballmgmt/committee.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/facilities.h"
 #include "footballmgmt/owner.h"
 #include "footballmgmt/season_tickets.h"
@@ -2219,6 +2221,24 @@ std::string GameSession::season_ticket_price(const std::string& tier, double ind
     return fmgmt::season_ticket_price(w(), team_, tier, index);
 }
 
+std::string GameSession::set_direction(const std::string& id)
+{
+    journal({{"op", "set_direction"}, {"id", id}});
+    return fmgmt::set_direction(w(), team_, id, "you");
+}
+
+std::string GameSession::set_business_priority(const std::string& priority, bool you)
+{
+    journal({{"op", "set_business_priority"}, {"priority", priority}, {"you", you}});
+    return fmgmt::business_set_priority(w(), team_, priority, you);
+}
+
+std::string GameSession::set_business_lever(const std::string& lever, double value, bool you)
+{
+    journal({{"op", "set_business_lever"}, {"lever", lever}, {"value", value}, {"you", you}});
+    return fmgmt::business_set_lever(w(), team_, lever, value, you);
+}
+
 std::string GameSession::commissioner_relocate(const std::string& team, const std::string& cityId)
 {
     journal({{"op", "commissioner_relocate"}, {"team", team}, {"city", cityId}});
@@ -3296,6 +3316,9 @@ std::unique_ptr<GameSession> GameSession::load(const std::string& path, std::str
             else if (op == "bundle_answer") s->bundle_answer(e.value("id", -1), e.value("accept", false));
             else if (op == "international_refuse") s->refuse_international(e.value("reason", ""));
             else if (op == "season_tickets_take_over") s->season_tickets_take_over(e.value("you", true));
+            else if (op == "set_direction") s->set_direction(e.value("id", ""));
+            else if (op == "set_business_priority") s->set_business_priority(e.value("priority", ""), e.value("you", true));
+            else if (op == "set_business_lever") s->set_business_lever(e.value("lever", ""), e.value("value", 0.0), e.value("you", true));
             else if (op == "season_ticket_price") s->season_ticket_price(e.value("tier", ""), e.value("index", 1.0));
             else if (op == "commissioner_relocate") s->commissioner_relocate(e.value("team", ""), e.value("city", ""));
             else if (op == "release") s->release(e.value("player", ""));

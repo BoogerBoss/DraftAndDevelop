@@ -417,6 +417,13 @@ public:
     // tier is the season price, set outside the regular season)
     std::string season_tickets_take_over(bool you);
     std::string season_ticket_price(const std::string& tier, double index);
+    // M8 the business controls (Business pages; journalled): your team's direction (#80, direction.h set_direction:
+    // win_now | contending | retool | rebuild | blow_it_up), the priority your business staff run the levers to
+    // (fill_seats | balanced | profit), and a lever set yourself (business.h business_set_lever: concessions | merch |
+    // game_ticket; `you` = false hands it back to the staff). "" or why not.
+    std::string set_direction(const std::string& id);
+    std::string set_business_priority(const std::string& priority, bool you = true);
+    std::string set_business_lever(const std::string& lever, double value, bool you = true);
     // #104 Commissioner mode: move any club (yours included) to a free city now (stadium.h relocation_cities); the save
     // becomes Commissioner mode
     std::string commissioner_relocate(const std::string& team, const std::string& cityId);

@@ -8,6 +8,8 @@
 #include <set>
 
 #include "footballmgmt/budget.h"
+#include "footballmgmt/business.h"
+#include "footballmgmt/direction.h"
 #include "footballmgmt/dates.h"
 #include "footballmgmt/locker.h"
 #include "footballmgmt/facilities.h"
@@ -159,6 +161,17 @@ void owner_page(const GameSession& s, Page& p)
     for (const auto& x : v.value("areas", Json::array()))
         ar.rows.push_back({cell(jstr(x, "name").empty() ? jstr(x, "area") : jstr(x, "name")), cell(jstr(x, "label")), cell(jstr(x, "trend"), Tone::Muted), cell(jstr(x, "why"), Tone::Muted)});
     p.blocks.push_back(ar);
+    // M8: your team's direction (#80): yours to set any time; your staff suggest one
+    {
+        const TeamFile& tf = w.teams.at(me);
+        const DirectionSuggestion sug = suggest_direction(w, me);
+        Block d = text_block("Your direction", {span(tf.direction.empty() ? "None declared" : direction_label(w, tf.direction), Tone::Plain, true),
+                                                span("Your staff suggest " + direction_label(w, sug.id) + ": " + sug.reason, Tone::Muted)});
+        p.blocks.push_back(d);
+        std::vector<Button> bs;
+        for (const auto& id : direction_ids()) bs.push_back({direction_label(w, id), act({"direction", id}), tf.direction == id});
+        p.blocks.push_back(buttons_block(bs));
+    }
     p.blocks.push_back(buttons_block({{"Ask for more money", act({"owner", "talk", "money"})}, {"Ask for patience", act({"owner", "talk", "patience"})},
                                       {"Ask about the facilities", act({"owner", "talk", "facilities"})}},
                                      "Talk to him"));
@@ -211,7 +224,32 @@ void finances_page(const GameSession& s, Page& p)
     p.blocks.push_back(sb);
     p.blocks.push_back(buttons_block({{"Set the prices yourself", act({"tickets", "take", "1"})}, {"Business staff set them", act({"tickets", "take", "0"})},
                                       {"Standard price -5%", act({"tickets", "price", "standard", "0.95"})}, {"Standard price +5%", act({"tickets", "price", "standard", "1.05"})}}));
-    p.blocks.push_back(why_block(w, me, {"budget_move", "budget_ask", "owner_budget", "owner_deal", "facility", "facility_project", "season_tickets", "budget_letter"}, "What the money did"));
+    // M8: the business priority and the levers (any layer but off; the ranges are business.json's)
+    if (business_layer(w) != "off") {
+        const BusinessState& b = w.teams.at(me).business;
+        Block pr = text_block("Running the business", {span("Your business staff run the levers to a priority" + std::string(b.priorityByUser ? " you set." : " (theirs, from the owner's motive)."), Tone::Muted)});
+        p.blocks.push_back(pr);
+        std::vector<Button> pb;
+        for (const auto& [id, label] : std::vector<std::pair<std::string, std::string>>{{"fill_seats", "Fill the seats"}, {"balanced", "Balanced"}, {"profit", "Profit"}})
+            pb.push_back({label, act({"biz", "priority", id}), b.priority == id});
+        if (b.priorityByUser) pb.push_back({"Staff pick it", act({"biz", "priority", "staff", "0"})});
+        p.blocks.push_back(buttons_block(pb));
+        Block lv = table_block("Prices", {col("Lever", 200), col("Now", 140), col("Set by", 110), col("", 360)});
+        auto row = [&](const std::string& id, const std::string& label, const std::string& now, bool mine, double value, double step) {
+            Cell c;
+            c.buttons.push_back({"-5%", act({"biz", "lever", id, fmt("%.4f", value - step)})});
+            c.buttons.push_back({"+5%", act({"biz", "lever", id, fmt("%.4f", value + step)})});
+            if (mine) c.buttons.push_back({"Staff set it", act({"biz", "lever", id, "0", "0"})});
+            lv.rows.push_back({cell(label), cell(now), cell(mine ? "you" : "your staff", Tone::Muted), c});
+        };
+        row("game_ticket", "Single-game tickets", fmt("%+.0f%% of the season price", b.gamePriceShift * 100), b.gamePriceByUser, b.gamePriceShift, 0.05);
+        row("concessions", "Concessions", fmt("%.2f of the reference", b.concessionPrice), b.concessionsByUser, b.concessionPrice, 0.05);
+        row("merch", "Merchandise", fmt("%.2f of the reference", b.merchPrice), b.merchByUser, b.merchPrice, 0.05);
+        p.blocks.push_back(lv);
+    }
+    p.blocks.push_back(why_block(w, me, {"budget_move", "budget_ask", "owner_budget", "owner_deal", "facility", "facility_project", "season_tickets", "budget_letter",
+                                         "business_priority", "business_lever", "direction"},
+                                 "What the money did"));
 }
 
 // ---- Business: the fans
@@ -291,6 +329,20 @@ bool people_act(GameSession& s, const std::string& screen, const std::vector<std
     if (f[0] == "facility" && f.size() >= 3) {
         const std::string err = f[1] == "upgrade" ? s.facility_upgrade(f[2]) : s.facility_renovate(f[2]);
         msg = err.empty() ? "Project started" : err;
+        return true;
+    }
+    if (f[0] == "direction" && f.size() >= 2) { // M8: "direction	<id>"
+        const std::string err = s.set_direction(f[1]);
+        msg = err.empty() ? "Direction: " + direction_label(w, f[1]) : err;
+        return true;
+    }
+    if (f[0] == "biz" && f.size() >= 3) { // M8: "biz	priority	<id>[	0]" | "biz	lever	<lever>	<value>[	0]"
+        const bool you = !(f.size() >= 5 && f[4] == "0") && !(f[1] == "priority" && f.size() >= 4 && f[3] == "0");
+        std::string err;
+        if (f[1] == "priority") err = s.set_business_priority(f[2], you);
+        else if (f[1] == "lever" && f.size() >= 4) err = s.set_business_lever(f[2], std::stod(f[3]), you);
+        else return false;
+        msg = err.empty() ? (you ? "Set" : "Back with your business staff") : err;
         return true;
     }
     if (f[0] == "tickets" && f.size() >= 3) {

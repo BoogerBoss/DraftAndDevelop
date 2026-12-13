@@ -296,6 +296,11 @@ struct SeasonTicketState {
 struct BusinessState {
     std::string priority = "balanced";                    // fill_seats | balanced | profit (the delegate layer)
     double ticketPrice = 1, concessionPrice = 1, merchPrice = 1, suiteShare = 0.04; // levers (ticketPrice: the last regular-season game's)
+    // M8: what you set yourself (business_set_priority / business_set_lever; the new league year keeps them): the
+    // priority, the concession and merchandise levers, and the single-game ticket price as a shift off the season
+    // price (inside tickets.inSeasonBand)
+    bool priorityByUser = false, concessionsByUser = false, merchByUser = false, gamePriceByUser = false;
+    double gamePriceShift = 0;
     double seasonPrice = 1;                               // the ticket price set before the season (season tickets); games move within a band of it
     double totalBudgetM = 0, ownerShare = 0.25;
     std::map<int, double> floorPaidM;                     // #17: a missed cash floor, paid by the owner (outside the budget), by league year

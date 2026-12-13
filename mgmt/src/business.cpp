@@ -214,10 +214,11 @@ void normalise(std::map<std::string, double>& mix, double minShare)
 void set_levers(World& w, const std::string& team)
 {
     BusinessState& b = w.teams.at(team).business;
-    b.priority = priority_for(w, team);
+    const bool mine = team == w.userTeam && business_layer(w) != "off"; // M8: what you set stays yours
+    if (!(mine && b.priorityByUser)) b.priority = priority_for(w, team);
     const Json& P = B(w).at("priorities").at(b.priority);
-    b.concessionPrice = P.at("concessions").get<double>();
-    b.merchPrice = P.at("merch").get<double>();
+    if (!(mine && b.concessionsByUser)) b.concessionPrice = P.at("concessions").get<double>();
+    if (!(mine && b.merchByUser)) b.merchPrice = P.at("merch").get<double>();
     b.suiteShare = std::clamp(P.at("suites").get<double>(), B(w).at("suites").at("shareMin").get<double>(), B(w).at("suites").at("shareMax").get<double>());
 }
 
@@ -458,6 +459,51 @@ void business_init(World& w)
     stadium_init(w); // #104: each stadium's age at the save's start
 }
 
+std::string business_set_priority(World& w, const std::string& team, const std::string& priority, bool you)
+{
+    if (!w.teams.count(team)) return "unknown team " + team;
+    if (business_layer(w) == "off") return "the business layer is off: your business staff run it";
+    BusinessState& b = w.teams.at(team).business;
+    if (!you) {
+        b.priorityByUser = false;
+        set_levers(w, team);
+        w.log_tx(team, "business_priority", "", "the business priority back with your staff: " + b.priority);
+        return "";
+    }
+    if (!B(w).at("priorities").contains(priority)) return "unknown priority '" + priority + "' (fill_seats, balanced, profit)";
+    b.priority = priority;
+    b.priorityByUser = true;
+    set_levers(w, team); // the staff's levers follow the new priority (yours stay)
+    w.log_tx(team, "business_priority", "", "business priority: " + priority);
+    return "";
+}
+
+std::string business_set_lever(World& w, const std::string& team, const std::string& lever, double value, bool you)
+{
+    if (!w.teams.count(team)) return "unknown team " + team;
+    if (business_layer(w) == "off") return "the business layer is off: your business staff run it";
+    BusinessState& b = w.teams.at(team).business;
+    char buf[128];
+    if (lever == "concessions" || lever == "merch") {
+        const Json& L = B(w).at(lever);
+        bool& by = lever == "concessions" ? b.concessionsByUser : b.merchByUser;
+        double& price = lever == "concessions" ? b.concessionPrice : b.merchPrice;
+        by = you;
+        if (!you) set_levers(w, team);
+        else price = std::clamp(value, L.at("priceMin").get<double>(), L.at("priceMax").get<double>());
+        std::snprintf(buf, sizeof buf, "%s price %.2f of the reference%s", lever == "concessions" ? "concession" : "merchandise", price, you ? "" : " (your staff's)");
+    } else if (lever == "game_ticket") {
+        const double band = B(w).at("tickets").value("inSeasonBand", 0.1);
+        b.gamePriceByUser = you;
+        b.gamePriceShift = you ? std::clamp(value, -band, band) : 0.0;
+        if (you) std::snprintf(buf, sizeof buf, "single-game tickets at %+.0f%% of the season price", b.gamePriceShift * 100);
+        else std::snprintf(buf, sizeof buf, "single-game ticket prices back with your staff");
+    } else
+        return "unknown lever '" + lever + "' (concessions, merch, game_ticket)";
+    w.log_tx(team, "business_lever", "", buf);
+    return "";
+}
+
 void business_new_league_year(World& w, int season)
 {
     const int s = season;
@@ -491,6 +537,8 @@ GateQuote home_game_quote(const World& w, const std::string& home, const std::st
     const double want = std::pow(at1.demand / fill, 1.0 / T.at("elasticity").get<double>());
     const double band = T.value("inSeasonBand", 0.1);
     double price = std::clamp(want, b.seasonPrice * (1.0 - band), b.seasonPrice * (1.0 + band));
+    if (b.gamePriceByUser && home == w.userTeam && business_layer(w) != "off") // M8: your single-game price, inside the band
+        price = b.seasonPrice * (1.0 + std::clamp(b.gamePriceShift, -band, band));
     if (playoff) price = b.seasonPrice * std::pow(T.value("playoffMultiplier", 1.6), 1.0 / T.at("elasticity").get<double>());
     price = std::clamp(price, T.at("priceMin").get<double>(), T.at("priceMax").get<double>());
     GateQuote q = ticket_quote(w, home, away, price);

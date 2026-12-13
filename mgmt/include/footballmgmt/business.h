@@ -15,6 +15,13 @@ std::string business_layer(const World& w); // off | delegate | full ("light" in
 // The staff pop-up's preview of the new league year's season ticket price for your club (on a copy)
 void season_price_preview(World& w, const std::string& team);
 
+// M8: your business controls (any layer but off, as season tickets): the priority your business staff run the levers
+// to ("fill_seats" | "balanced" | "profit"), and a lever set yourself - "concessions" and "merch" (a price index
+// inside business.json's priceMin..priceMax) or "game_ticket" (single games' price as a shift off the season price,
+// inside tickets.inSeasonBand). `you` = false hands it back to the staff. "" or why not.
+std::string business_set_priority(World& w, const std::string& team, const std::string& priority, bool you = true);
+std::string business_set_lever(World& w, const std::string& team, const std::string& lever, double value, bool you = true);
+
 // Set up fan bases, levers and the first budget (end of the Franchise constructor).
 void business_init(World& w);
 // A new league year: next budget from last season's revenue and the owner's share, AI levers by priority, and
