@@ -89,7 +89,7 @@ log("M_FieldLogo built; atlas", "found" if atlas else "MISSING")
 
 # The turf names (bowl extras): the atlas from art/stadium/make_field_names.py, imported as /Game/Art/Stadium/T_FieldNames
 # (a linear mask), and M_FieldName: lit, masked, the cell NameIndex (Cols across, each CellV of the texture's height),
-# the middle Used of its width across the plane's U, white cut to Colour; matt like paint on grass.
+# the middle Used of its width across the plane's U, white cut to Colour with an Outline round it (v2 step 7); matt like paint.
 import os
 
 png = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "art", "stadium", "turf", "T_FieldNames.png"))
@@ -107,6 +107,20 @@ if names:
     names.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT)
     eal.save_loaded_asset(names)
 
+NAME_CODE = """float2 cell = float2(fmod(Index, Cols), floor(Index / Cols));
+float2 lo = float2(cell.x / Cols, cell.y * CellV), hi = float2((cell.x + 1.0) / Cols, (cell.y + 1.0) * CellV);
+float2 uv = float2((cell.x + 0.5 + (0.5 - saturate(UV.y)) * Used) / Cols, (cell.y + saturate(UV.x)) * CellV); // (the plane's V along the reading, its U up the letters - v2 step 7 fix)
+float f = Texture2DSample(Names, NamesSampler, uv).r;
+float e = f;
+[unroll] for (int i = 0; i < 8; i++)
+{
+    float a = i * 0.7853982;
+    float2 d = float2(cos(a), sin(a)) * Width;
+    e = max(e, Texture2DSample(Names, NamesSampler, clamp(uv + d, lo, hi)).r);
+    e = max(e, Texture2DSample(Names, NamesSampler, clamp(uv + d * 0.5, lo, hi)).r);
+}
+Edge = e;
+return saturate(f * 2.0 - 0.4);"""
 path = f"{DIR}/M_FieldName"
 if eal.does_asset_exist(path):
     eal.delete_asset(path)
@@ -123,21 +137,30 @@ cols = param(n, unreal.MaterialExpressionScalarParameter, "Cols", 4.0, -1200, 34
 cellv = param(n, unreal.MaterialExpressionScalarParameter, "CellV", 120.0 / 4096.0, -1200, 420)
 used = param(n, unreal.MaterialExpressionScalarParameter, "Used", 1.0, -1200, 500)
 col = param(n, unreal.MaterialExpressionVectorParameter, "Colour", unreal.LinearColor(0.9, 0.9, 0.9, 1), -1200, 600)
-m2 = custom(n, """float2 cell = float2(fmod(Index, Cols), floor(Index / Cols));
-float u = (cell.x + 0.5 + (0.5 - saturate(UV.x)) * Used) / Cols; // (the plane's U runs against the reading)
-float v = (cell.y + saturate(UV.y)) * CellV;
-return Texture2DSample(Names, NamesSampler, float2(u, v)).r;""", ["UV", "Names", "Index", "Cols", "CellV", "Used"], -700, 300,
+outl = param(n, unreal.MaterialExpressionVectorParameter, "Outline", unreal.LinearColor(0.015, 0.015, 0.02, 1), -1200, 760)
+width = param(n, unreal.MaterialExpressionScalarParameter, "OutlineWidth", 6.0 / 4096.0, -1200, 900)
+# v2 step 7: the letters painted with an outline - the mask dilated by OutlineWidth (16 taps on two rings, clamped to the
+# name's own cell so a neighbour never bleeds in); fill where the mask is, Outline round it.
+m2 = custom(n, NAME_CODE, ["UV", "Names", "Index", "Cols", "CellV", "Used", "Width"], -700, 300,
             unreal.CustomMaterialOutputType.CMOT_FLOAT1)
-for src, pin in ((uv2, "UV"), (tex2, "Names"), (ni, "Index"), (cols, "Cols"), (cellv, "CellV"), (used, "Used")):
+outs = unreal.CustomOutput()
+outs.set_editor_property("output_name", "Edge")
+outs.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+m2.set_editor_property("additional_outputs", [outs])
+for src, pin in ((uv2, "UV"), (tex2, "Names"), (ni, "Index"), (cols, "Cols"), (cellv, "CellV"), (used, "Used"), (width, "Width")):
     mel.connect_material_expressions(src, "", m2, pin)
 dim2 = mel.create_material_expression(n, unreal.MaterialExpressionMultiply, -400, 0)
 mel.connect_material_expressions(col, "", dim2, "A")
 dim2.set_editor_property("const_b", 0.8)
+mix = mel.create_material_expression(n, unreal.MaterialExpressionLinearInterpolate, -200, 0)
+mel.connect_material_expressions(outl, "", mix, "A")
+mel.connect_material_expressions(dim2, "", mix, "B")
+mel.connect_material_expressions(m2, "", mix, "Alpha")
 rough2 = mel.create_material_expression(n, unreal.MaterialExpressionConstant, -400, 200)
 rough2.set_editor_property("r", 0.9)
-mel.connect_material_property(dim2, "", MP.MP_BASE_COLOR)
+mel.connect_material_property(mix, "", MP.MP_BASE_COLOR)
 mel.connect_material_property(rough2, "", MP.MP_ROUGHNESS)
-mel.connect_material_property(m2, "", MP.MP_OPACITY_MASK)
+mel.connect_material_property(m2, "Edge", MP.MP_OPACITY_MASK)
 mel.recompile_material(n)
 eal.save_loaded_asset(n)
 log("M_FieldName built; names atlas", "found" if names else "MISSING")

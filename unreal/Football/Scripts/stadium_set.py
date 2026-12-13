@@ -37,6 +37,7 @@ SHOTS = [
     ("rain_NY_day", 60, NY + ["-FootballWeather=rain"]),
     ("rain_BOS_night", 8, BOS + ["-FootballWeather=rain", "-FootballLight=night", "-FootballStadiumCam"]),
     ("snow_CHI_day", 25, CHI + ["-FootballWeather=snow"]),
+    ("names_CHI", 25, CHI + ["-FootballCrowdCam=endzone"]),
     ("fog_BOS_dusk", 8, BOS + ["-FootballWeather=fog", "-FootballLight=dusk", "-FootballStadiumCam"]),
     ("sunset_NY_q1", 8, NY + ["-FootballLight=sunset", "-FootballSunsetAt=0.05", "-FootballStadiumCam"]),
     ("sunset_NY_q2", 8, NY + ["-FootballLight=sunset", "-FootballSunsetAt=0.3", "-FootballStadiumCam"]),

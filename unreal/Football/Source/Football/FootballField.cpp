@@ -1,4 +1,5 @@
 #include "FootballField.h"
+#include "FootballWeather.h"
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -21,6 +22,8 @@
 namespace
 {
 bool GTurfAsked = false; // -FootballTurf= given: the ground's surface doesn't change it
+bool GWearAsked = false, GWetAsked = false; // (v2 step 7) -FootballWear= / -FootballWet= fix them for the whole game
+float GProgress = 0.f;
 
 FootballField::FFieldStyle& MutableStyle()
 {
@@ -33,8 +36,8 @@ FootballField::FFieldStyle& MutableStyle()
 		FString Turf;
 		GTurfAsked = FParse::Value(Cmd, TEXT("FootballTurf="), Turf);
 		if (GTurfAsked) St.bArtificial = Turf.Equals(TEXT("artificial"), ESearchCase::IgnoreCase);
-		FParse::Value(Cmd, TEXT("FootballWear="), St.Wear);
-		FParse::Value(Cmd, TEXT("FootballWet="), St.Wet);
+		GWearAsked = FParse::Value(Cmd, TEXT("FootballWear="), St.Wear);
+		GWetAsked = FParse::Value(Cmd, TEXT("FootballWet="), St.Wet);
 		FParse::Value(Cmd, TEXT("FootballStripes="), St.Stripes);
 		St.Wear = FMath::Clamp(St.Wear, 0.f, 1.5f);
 		St.Wet = FMath::Clamp(St.Wet, 0.f, 1.f);
@@ -48,6 +51,11 @@ FootballField::FFieldStyle& MutableStyle()
 const FootballField::FFieldStyle& FootballField::Style()
 {
 	return MutableStyle();
+}
+
+void FootballField::SetGameProgress(float T)
+{
+	GProgress = FMath::Clamp(T, 0.f, 1.f);
 }
 
 void FootballField::SetSurface(bool bArtificial)
@@ -114,8 +122,15 @@ TArray<AActor*> FootballField::SpawnGame(UWorld* World, int32 Yardline, int32 To
 		Mid->SetVectorParameterValue(TEXT("FieldCenter"), FLinearColor(X(50.f), 0.f, 0.f, 0.f));
 		Mid->SetVectorParameterValue(TEXT("OwnZone"), OwnEndZone);
 		Mid->SetVectorParameterValue(TEXT("TheirZone"), TheirEndZone);
-		Mid->SetScalarParameterValue(TEXT("Wear"), St.Wear);
-		Mid->SetScalarParameterValue(TEXT("Wet"), St.Wet);
+		// Turf v2 (stadium v2 step 7): the wear builds over the game (under half of it at kickoff, half as much again by the
+		// end), rain soaks in, snow lies on it - trampled through where it wears, swept off the lines (M_Turf's Snow).
+		const FootballWeather::EWeather Weather = FootballWeather::Current();
+		const float T = GProgress;
+		const float Wear = GWearAsked ? St.Wear : St.Wear * (0.45f + 1.1f * T);
+		const float Wet = GWetAsked ? St.Wet : Weather == FootballWeather::EWeather::Rain ? 0.35f + 0.5f * T : Weather == FootballWeather::EWeather::Snow ? 0.2f : St.Wet;
+		Mid->SetScalarParameterValue(TEXT("Wear"), Wear);
+		Mid->SetScalarParameterValue(TEXT("Wet"), Wet);
+		Mid->SetScalarParameterValue(TEXT("Snow"), Weather == FootballWeather::EWeather::Snow && !St.bArtificial ? 0.6f + 0.3f * T : Weather == FootballWeather::EWeather::Snow ? 0.35f : 0.f);
 		Mid->SetScalarParameterValue(TEXT("Stripes"), St.Stripes);
 		Mid->SetScalarParameterValue(TEXT("Artificial"), St.bArtificial ? 1.f : 0.f);
 		if (St.bArtificial) Mid->SetVectorParameterValue(TEXT("GrassTint"), FLinearColor(0.035f, 0.15f, 0.04f));
@@ -275,7 +290,8 @@ const FNameAtlas& NameAtlas()
 
 // A name painted flat on the turf from the atlas: its capitals CapHeight tall, its top toward Up, at most MaxWidth long
 // (shrunk to fit); nullptr when it isn't in the atlas (then it is text, as before).
-AStaticMeshActor* PaintName(UWorld* World, const FString& Text, const FVector& At, const FVector& Up, float CapHeight, float MaxWidth, const FLinearColor& Colour)
+AStaticMeshActor* PaintName(UWorld* World, const FString& Text, const FVector& At, const FVector& Up, float CapHeight, float MaxWidth, const FLinearColor& Colour,
+	const FLinearColor& Outline = FLinearColor(0.015f, 0.015f, 0.02f)) // (v2 step 7: the letters' outline)
 {
 	const FNameAtlas& A = NameAtlas();
 	const int32* Index = A.Cell.Find(Text.ToUpper());
@@ -298,6 +314,7 @@ AStaticMeshActor* PaintName(UWorld* World, const FString& Text, const FVector& A
 	M->SetScalarParameterValue(TEXT("CellV"), A.CellV);
 	M->SetScalarParameterValue(TEXT("Used"), A.Used[*Index]);
 	M->SetVectorParameterValue(TEXT("Colour"), Colour);
+	M->SetVectorParameterValue(TEXT("Outline"), Outline);
 	C->SetMaterial(0, M);
 	Actor->SetActorScale3D(FVector(H / 100.f, W / 100.f, 1.f));
 	return Actor;

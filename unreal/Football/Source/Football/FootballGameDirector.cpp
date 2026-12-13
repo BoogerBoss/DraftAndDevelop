@@ -1419,6 +1419,8 @@ void AFootballGameDirector::UpdateCamera(float DeltaSeconds)
 		if (CrowdCam == TEXT("skyend")) { From = FVector(-11000.f, 0.f, 9000.f); To = FVector(70000.f, 0.f, 1500.f); }
 		// outside: 300 m off the +Y side and 60 m up, looking back at the bowl (its outside wall, ramps, rim; v2 step 2).
 		if (CrowdCam == TEXT("outside")) { From = FVector(-9000.f, 30000.f, 6000.f); To = FVector(0.f, 0.f, 2200.f); }
+		// endzone: over the goal line, looking down into one end zone (its painted name; v2 step 7).
+		if (CrowdCam == TEXT("endzone")) { From = FVector(-2900.f, 0.f, 1700.f); To = FVector(-5000.f, 0.f, 0.f); }
 		const FVector Loc = T.TransformPosition(From);
 		Camera->SetActorLocationAndRotation(Loc, (T.TransformPosition(To) - Loc).Rotation());
 		return;
@@ -1513,6 +1515,7 @@ void AFootballGameDirector::ShowHud()
 		const fsim::GameState& Gs = Game->state();
 		const float Qs = FMath::Max(1.f, float(Game->rules().quarter_seconds));
 		FootballLighting::SetGameProgress(GetWorld(), (float(FMath::Min(Gs.quarter, 4) - 1) + 1.f - float(Gs.clock) / Qs) / 4.f);
+		FootballField::SetGameProgress((float(FMath::Min(Gs.quarter, 4) - 1) + 1.f - float(Gs.clock) / Qs) / 4.f); // (v2 step 7: the turf wears)
 	}
 	R->Hud()->SetVisibility(ESlateVisibility::HitTestInvisible);
 	R->Hud()->Show(H);

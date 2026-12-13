@@ -240,7 +240,14 @@ the same 14 stills and frame times again at the end as the after). Shader Model 
    blowout sends the losing side's fans home: from 17 points down, half of them gone at 31, a fifth of that through the third
    quarter, the rest across the fourth; visiting fans leave at 0.6 the rate; the sideline people stay. (Fixes: the fans now
    react with `-nosound`, and `-FootballCrowdMood=H,A` reads past its comma.)
-7. Turf v2.
+7. **Turf v2 (done).** The end zone and midfield names are painted with a dark outline round the letters (`M_FieldName`:
+   the mask widened by 6 texels of its atlas, kept inside the name's own cell). The turf wears as the game goes: under half
+   the wear at kickoff, half as much again as the old fixed amount by the final gun, between the hashes, in the goal mouths and
+   before the benches. Rain soaks in over the game (darker and shinier); snow lies white over the field and the end zones,
+   trampled through to the grass where it wears (so the middle of the field shows more as the game goes) and swept off the
+   lines so the yard lines and numbers still read. `-FootballWear=` / `-FootballWet=` still fix them for the whole game.
+   (Fix: the names were drawn with the texture across the plane the wrong way round, as streaks; they now read from the
+   field of play.) Not done: snow on the apron outside the turf box stays green.
 8. Team identity.
 
 ## Sources
