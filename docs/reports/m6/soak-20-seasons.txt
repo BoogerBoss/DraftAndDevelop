@@ -1,0 +1,168 @@
+season 2027: 256 games, 29.1 pts/team-game (sd 16.1), 6.88 TD/game, ties 0, broken 0, win% sd 0.247 (15-0 best/worst wins), home 0.480, 111.6 s (sim 8.7 s), champion ATL
+season 2028: 256 games, 29.3 pts/team-game (sd 14.7), 7.02 TD/game, ties 2, broken 0, win% sd 0.236 (15-0 best/worst wins), home 0.500, 153.4 s (sim 8.7 s), champion CIN
+season 2029: 256 games, 27.7 pts/team-game (sd 14.3), 6.48 TD/game, ties 2, broken 0, win% sd 0.213 (14-0 best/worst wins), home 0.524, 151.3 s (sim 8.1 s), champion DEN
+season 2030: 256 games, 28.5 pts/team-game (sd 14.2), 6.64 TD/game, ties 0, broken 0, win% sd 0.218 (14-1 best/worst wins), home 0.508, 180.5 s (sim 8.2 s), champion PIT
+season 2031: 256 games, 29.8 pts/team-game (sd 14.9), 7.14 TD/game, ties 1, broken 0, win% sd 0.242 (14-0 best/worst wins), home 0.486, 179.5 s (sim 8.5 s), champion BAY
+season 2032: 272 games, 31.0 pts/team-game (sd 14.4), 7.42 TD/game, ties 0, broken 0, win% sd 0.224 (16-0 best/worst wins), home 0.540, 180.9 s (sim 8.8 s), champion DC
+season 2033: 272 games, 30.1 pts/team-game (sd 14.6), 7.19 TD/game, ties 0, broken 0, win% sd 0.181 (14-1 best/worst wins), home 0.548, 181.8 s (sim 8.7 s), champion PHI
+season 2034: 272 games, 32.4 pts/team-game (sd 16.0), 7.87 TD/game, ties 0, broken 0, win% sd 0.236 (16-2 best/worst wins), home 0.518, 187.2 s (sim 8.3 s), champion DAL
+season 2035: 272 games, 33.7 pts/team-game (sd 15.0), 8.35 TD/game, ties 0, broken 0, win% sd 0.227 (15-1 best/worst wins), home 0.500, 192.1 s (sim 8.5 s), champion BAL
+season 2036: 272 games, 32.2 pts/team-game (sd 16.3), 7.82 TD/game, ties 0, broken 0, win% sd 0.212 (16-1 best/worst wins), home 0.522, 194.2 s (sim 9.1 s), champion NY
+season 2037: 272 games, 33.0 pts/team-game (sd 15.6), 8.03 TD/game, ties 0, broken 0, win% sd 0.197 (16-2 best/worst wins), home 0.540, 208.3 s (sim 9.5 s), champion STL
+season 2038: 272 games, 29.8 pts/team-game (sd 12.8), 7.15 TD/game, ties 0, broken 0, win% sd 0.175 (13-1 best/worst wins), home 0.522, 205.4 s (sim 9.0 s), champion KC
+season 2039: 272 games, 29.8 pts/team-game (sd 14.8), 7.21 TD/game, ties 0, broken 0, win% sd 0.238 (17-0 best/worst wins), home 0.493, 206.7 s (sim 9.0 s), champion KC
+season 2040: 288 games, 28.5 pts/team-game (sd 13.9), 6.82 TD/game, ties 1, broken 0, win% sd 0.248 (18-2 best/worst wins), home 0.519, 210.8 s (sim 9.4 s), champion MUN
+season 2041: 288 games, 29.8 pts/team-game (sd 14.0), 7.19 TD/game, ties 0, broken 0, win% sd 0.228 (16-2 best/worst wins), home 0.556, 215.7 s (sim 9.5 s), champion PHI
+season 2042: 288 games, 28.8 pts/team-game (sd 13.0), 6.88 TD/game, ties 2, broken 0, win% sd 0.217 (16-2 best/worst wins), home 0.510, 210.0 s (sim 9.4 s), champion PIT
+season 2043: 288 games, 29.1 pts/team-game (sd 14.0), 6.95 TD/game, ties 0, broken 0, win% sd 0.196 (16-3 best/worst wins), home 0.549, 216.4 s (sim 10.1 s), champion PHI
+season 2044: 288 games, 28.3 pts/team-game (sd 14.0), 6.63 TD/game, ties 1, broken 0, win% sd 0.196 (16-2 best/worst wins), home 0.523, 217.8 s (sim 9.7 s), champion BAL
+season 2045: 288 games, 28.6 pts/team-game (sd 13.7), 6.83 TD/game, ties 1, broken 0, win% sd 0.181 (16-2 best/worst wins), home 0.551, 211.3 s (sim 9.7 s), champion MIN
+season 2046: 304 games, 30.4 pts/team-game (sd 14.7), 7.37 TD/game, ties 0, broken 0, win% sd 0.214 (19-2 best/worst wins), home 0.503, 215.3 s (sim 10.0 s), champion MIN
+
+UI prototype soak: 20 seasons, default-32, seed 2027, games: the sim, fast mode
+  league setup 0.7 s; a season 191.5 s on average (games 9.0 s of it; 5742 sim games in all)
+  points per team-game 30.0 (sd 14.6; NFL ~22-23, sd ~10), TD per game 7.19 (NFL ~4.8), margin 17.2 (NFL ~11-12)
+  home win rate 0.520 (NFL ~0.53-0.56), ties 10, games the bridge settled (tied playoff games) 0
+  standings spread: win% sd 0.216 (NFL ~0.19-0.20), best 19 wins, worst 0 wins
+  roster-rule failures at season ends: 0; franchise sanity checks failing: 25 of 639
+  FAIL depth / Auto starter changes per team a season, incumbent healthy: 25.04 (target 0-3)
+  FAIL owner / Emergency meetings a season: 18.35 (target 4-10)
+  FAIL schedule / Rest differential spread across teams, days (max - min; placeholder band): 33.10 (target 0-14)
+  FAIL schedule / Teams flagged by the fairness report (a season; placeholder band): 17.30 (target 0-4)
+  FAIL trades / Lopsided settled trades, share (#86: a minority, under about 20 %; placeholder): 0.80 (target 0-0.2)
+  FAIL committee / League scoring, points a team-game: 29.99 (target 20-26)
+  FAIL committee / Seasons with league scoring outside 20-26 (%): 100.00 (target 0-20)
+  FAIL draft AI / First-round picks at a top-4 need (%; about 80-85): 54.22 (target 75-90)
+  FAIL draft AI / Teams doubling up a position in one draft (%; about 20-30): 51.72 (target 15-35)
+  FAIL draft AI / Mock picks exact, last mock (about 8-14): 1.67 (target 8-14)
+  FAIL cuts / #114 QBs on the 53 at the cut-down (league mean; about 2.4): 3.73 (target 2.2-2.6)
+  FAIL cuts / #114 Teams with 4+ QBs at the cut-down, a season (about 1): 15.60 (target 0-2)
+  FAIL cuts / #114 Teams with two healthy kickers at the cut-down, a season (none): 9.35 (target 0-0)
+  FAIL cuts / #114 Picks cut at the cut-down, round 6 (%; about 15): 49.56 (target 10-20)
+  FAIL cuts / #114 Picks cut at the cut-down, round 7 (%; about 25): 56.37 (target 18-32)
+  FAIL cuts / #114 Picks cut at the cut-down a season (15-25): 59.80 (target 15-25)
+  FAIL cuts / #114 Teams cutting none of their picks (%; over half): 20.22 (target 50-100)
+  FAIL cuts / #114 Recent round 1-3 picks (last two drafts) cut at the cut-down, a season (about 3-6): 19.85 (target 3-6)
+  FAIL cuts / #114 Claims at the cut-down, a season (25-35): 191.65 (target 25-35)
+  FAIL cuts / #114 Odd moves a season (short; every entry with its reason): 267.60 (target 0-15)
+  FAIL sense / #115 7 Team game days with a group below its minimum (%; almost never): 57.79 (target 0-1)
+  FAIL sense / #115 8 New head coaches who were a former head coach (%; about a third): 81.56 (target 20-45)
+  FAIL sense / #115 8 New head coaches who were a former offensive coordinator (%; about a third): 1.42 (target 20-45)
+  FAIL sense / #115 8 New head coaches who were a former defensive coordinator (%; about a third): 4.96 (target 20-45)
+  FAIL sense / #115 Odd moves a season, areas 1-8 (short; every entry with its reason): 319.50 (target 0-15)
+
+History checks:
+  ok    history / Seasons without a champion: 0.00 (target 0)
+  ok    history / Seasons without a season in review: 0.00 (target 0)
+  ok    history / Seasons without an All-League team: 0.00 (target 0)
+  ok    history / Distinct champions, share of seasons (placeholder: about 0.6-0.7 in a real league): 0.70 (target 0.45-0.9)
+  ok    history / Most titles by one club, share of seasons (placeholder: about 0.25 at most): 0.15 (target 0-0.3)
+  watch records / Season record, passing yards: 7819.00 (target 4500-6500)
+  FAIL  records / Season record, rushing yards: 5082.00 (target 1600-2500)
+  FAIL  records / Season record, receiving yards: 3680.00 (target 1500-2300)
+  FAIL  records / Season record, sacks: 74.00 (target 15-28)
+  watch records / Season record, interceptions: 7.00 (target 9-16)
+  watch records / Single-game record, passing yards: 700.00 (target 400-650)
+  FAIL  records / Single-game record, rushing yards: 800.00 (target 200-320)
+  FAIL  records / Single-game record, receiving yards: 533.00 (target 200-340)
+  FAIL  records / Season record, team points: 904.00 (target 480-650)
+  ok    hall / Player inductees with a real career (6+ seasons, 64+ starts, honours), share: 0.91 (target 0.9-1)
+History tabs (rows; rating pills):
+  Season by season    34 rows, 0 pills
+  Record book         14 rows, 0 pills
+  Hall of Fame        32 rows, 0 pills
+  Clubs               95 rows, 0 pills
+  Set history         92 rows, 0 pills
+Champions:
+  2046 MIN over PAR 54-53; best record CIN 19-0; All-League 19, Pro Bowl 70, hall class 4
+  2045 MIN over NY 44-23; best record NY 16-2; All-League 19, Pro Bowl 70, hall class 3
+  2044 BAL over LA 63-34; best record NY 16-2; All-League 19, Pro Bowl 70, hall class 1
+  2043 PHI over LA 45-3; best record BOS 16-2; All-League 19, Pro Bowl 70, hall class 4
+  2042 PIT over DAL 58-34; best record LA 16-2; All-League 19, Pro Bowl 70, hall class 1
+  2041 PHI over DEN 19-9; best record LA 16-2; All-League 19, Pro Bowl 70, hall class 2
+  2040 MUN over MIN 58-30; best record PHI 18-0; All-League 19, Pro Bowl 70, hall class 0
+  2039 KC over TOR 47-10; best record CHI 17-0; All-League 19, Pro Bowl 70, hall class 0
+  2038 KC over NY 63-48; best record TOR 13-4; All-League 19, Pro Bowl 70, hall class 0
+  2037 STL over CAR 54-49; best record DAL 16-1; All-League 19, Pro Bowl 70, hall class 0
+  2036 NY over DAL 23-13; best record DAL 16-1; All-League 19, Pro Bowl 70, hall class 1
+  2035 BAL over LV 43-38; best record LON 15-2; All-League 19, Pro Bowl 70, hall class 0
+  2034 DAL over NSH 42-27; best record BAL 16-1; All-League 19, Pro Bowl 70, hall class 0
+  2033 PHI over VAN 25-16; best record LON 14-3; All-League 19, Pro Bowl 70, hall class 0
+  2032 DC over HOU 47-44; best record MUN 16-1; All-League 19, Pro Bowl 70, hall class 0
+  2031 BAY over TOR 43-40; best record LV 14-2; All-League 19, Pro Bowl 70, hall class 0
+  2030 PIT over BAY 27-22; best record MEX 14-2; All-League 19, Pro Bowl 70, hall class 0
+  2029 DEN over CLE 48-17; best record BOS 14-2; All-League 19, Pro Bowl 70, hall class 0
+  2028 CIN over PIT 63-44; best record DAL 15-1; All-League 19, Pro Bowl 70, hall class 0
+  2027 ATL over MEX 53-16; best record CHI 15-1; All-League 19, Pro Bowl 70, hall class 0
+Record book (player, top 3 a stat):
+  game   Passing yards          | 700 Douglas Neely (VAN 2036) | 685 Martin Kingsridge (CLE 2035) | 661 Douglas Stark (CHI 2036)
+  game   Passing touchdowns     | 10 Douglas Neely (VAN 2036) | 9 Carlos Bishop (LV 2027) | 9 Martin Kingsridge (CLE 2035)
+  game   Completions            | 47 King Lockden (LON 2042) | 45 Martin Kingsridge (NY 2033) | 45 Zavier Thackburn (NY 2035)
+  game   Rushing yards          | 800 Nate Strong (LON 2036) | 788 Rasean Leaby (NO 2036) | 696 Dakota Curtis (LA 2038)
+  game   Rushing touchdowns     | 14 Rasean Leaby (NO 2036) | 13 Dakota Curtis (LA 2034) | 12 Nate Strong (LON 2036)
+  game   Receptions             | 23 Tyandre Chatman (DET 2028) | 20 Tyandre Chatman (DET 2029) | 20 Quinandre Chapman (LON 2031)
+  game   Receiving yards        | 533 Quinvin Gallagher (CLE 2035) | 419 Winston Knightdale (ATL 2045) | 416 Nash Leonard (CAR 2041)
+  game   Receiving touchdowns   | 9 Chukwuma Pickard (VAN 2036) | 8 Quinvin Gallagher (CLE 2035) | 7 Trevaun McIntyre (LV 2027)
+  game   Tackles                | 16 Terante Pike (PHI 2037) | 15 Treandre Graham (PHI 2030) | 15 Zeke Lealow (CHI 2030)
+  game   Sacks                  | 10 Bastian Dickson (MEX 2027) | 10 Ernest Rollins (SEA 2033) | 9 Bastian Dickson (MEX 2028)
+  game   Interceptions          | 3 Mike Combs (DC 2035) | 3 Ace Quinn (SEA 2038) | 3 Walsh Fenworth (PAR 2039)
+  game   Forced fumbles         | 3 Everett Hutchins (SEA 2031) | 3 Kareem Halell (BOS 2032) | 3 DeLen Hayhurst (DEN 2033)
+  game   Field goals made       | 7 Robert Parker (ATL 2028) | 7 Armand Garcia (LV 2039) | 7 Warren Thornberg (PIT 2044)
+  game   Return touchdowns      | 2 Benjamin Sims (ATL 2027) | 2 Laante Nelson (LV 2028) | 2 Boyd Johns (CLE 2029)
+  season Passing yards          | 7819 Noah Franklin (DEN 2041) | 7546 King Lockden (BAL 2035) | 7468 Drew Dalcott (ATL 2046)
+  season Passing touchdowns     | 80 Chauncey Eastburn (LV 2033) | 78 Drew Dalcott (ATL 2043) | 77 Chauncey Eastburn (LV 2035)
+  season Completions            | 555 Noah Franklin (DEN 2041) | 548 King Lockden (BAL 2044) | 542 Santiago Cárdenas (MIN 2046)
+  season Rushing yards          | 5082 Dakota Curtis (KC 2039) | 4977 Nate Strong (LON 2035) | 4734 Dakota Curtis (LA 2037)
+  season Rushing touchdowns     | 74 Nate Strong (STL 2037) | 69 Nate Strong (LON 2035) | 69 Dakota Curtis (KC 2039)
+  season Receptions             | 207 Tyandre Chatman (DET 2028) | 194 Tremarcus Obrien (MEX 2046) | 185 Trevaun McIntyre (LV 2027)
+  season Receiving yards        | 3680 Tyandre Chatman (DET 2028) | 3591 Tremarcus Obrien (MEX 2046) | 3416 Hector Greyell (DAL 2037)
+  season Receiving touchdowns   | 51 Hector Greyell (DAL 2037) | 47 Harry O'Sullivan (LV 2033) | 44 Harry O'Sullivan (LV 2035)
+  season Tackles                | 141 Termari Owens (SEA 2041) | 133 Royce Greywin (STL 2046) | 120 Bridger Gomez (ATL 2046)
+  season Sacks                  | 74 Bastian Dickson (MEX 2027) | 65 Kenrius Kerr (CAR 2034) | 61 Ernest Rollins (SEA 2035)
+  season Interceptions          | 7 Quade Darland (PIT 2028) | 7 Ronnie Hicks (DEN 2031) | 7 Jakob Arnold (PHI 2042)
+  season Forced fumbles         | 8 Shanvon Kingsdale (DAL 2030) | 8 Dearius Ayers (VAN 2035) | 8 Carlton Ogden (MEX 2036)
+  season Field goals made       | 45 Armand Garcia (MIN 2046) | 44 Uriah Millwin (PHI 2033) | 44 Demetrius Cummings (LA 2042)
+  season Return touchdowns      | 5 Dane Douglas (BAY 2030) | 3 Boyd Johns (LON 2027) | 3 Adrian Hooper (PAR 2030)
+  career Passing yards          | 73169 Floyd Watkins (MAD 2041, 15 seasons) | 68644 Gabe Decker (MUN 2043, 13 seasons) | 68632 Noah Franklin (MAD 2044, 15 seasons)
+  career Passing touchdowns     | 685 Floyd Watkins (MAD 2041, 15 seasons) | 635 Mack Coffey (PHI 2043, 14 seasons) | 615 Gabe Decker (MUN 2043, 13 seasons)
+  career Completions            | 5744 Noah Franklin (MAD 2044, 15 seasons) | 5517 Floyd Watkins (MAD 2041, 15 seasons) | 5502 Reece Leastone (DC 2042, 15 seasons)
+  career Rushing yards          | 25335 Dakota Curtis (MEX 2042, 9 seasons) | 22201 Nate Strong (STL 2039, 7 seasons) | 13933 Jett Crowder (NY 2037, 8 seasons)
+  career Rushing touchdowns     | 338 Dakota Curtis (STL 2041, 8 seasons) | 319 Nate Strong (STL 2039, 7 seasons) | 168 Israel Rogers (MAD 2046, 5 seasons)
+  career Receptions             | 1029 Tyandre Chatman (LON 2035, 9 seasons) | 1000 Harry O'Sullivan (NSH 2040, 11 seasons) | 983 Darrin Iverson (CAR 2037, 8 seasons)
+  career Receiving yards        | 18109 Hector Greyell (KC 2040, 9 seasons) | 18090 Harry O'Sullivan (NSH 2040, 11 seasons) | 17708 Darrin Iverson (CAR 2037, 8 seasons)
+  career Receiving touchdowns   | 239 Hector Greyell (KC 2040, 9 seasons) | 224 Harry O'Sullivan (DC 2038, 9 seasons) | 208 Darrin Iverson (CAR 2037, 8 seasons)
+  career Tackles                | 827 Ernest Rollins (MUN 2041, 14 seasons) | 651 Juan Clark (NY 2046, 9 seasons) | 627 Shaquille Claysley (DET 2044, 9 seasons)
+  career Sacks                  | 388 Ernest Rollins (MUN 2041, 14 seasons) | 344 Laquan Wilburn (BAL 2037, 11 seasons) | 268 Bishop Crossard (BAL 2036, 10 seasons)
+  career Interceptions          | 22 Ronnie Hicks (DEN 2033, 7 seasons) | 20 Kenrick Nwosu (PHI 2034, 7 seasons) | 20 Chester Jefferson (CHI 2044, 9 seasons)
+  career Forced fumbles         | 25 Kai Falham (NSH 2046, 9 seasons) | 24 Carlton Ogden (CIN 2041, 7 seasons) | 24 Kamari Gaskins (LA 2046, 9 seasons)
+  career Field goals made       | 465 Noah Vaifanua (CHI 2046, 17 seasons) | 408 Demetrius Cummings (CIN 2046, 14 seasons) | 350 Iosefa Marmore (PAR 2046, 12 seasons)
+  career Return touchdowns      | 11 Jabari Flynn (ATL 2035, 6 seasons) | 7 Hector Greyell (KC 2039, 5 seasons) | 7 Emilio Cervantes (LA 2044, 3 seasons)
+Record book (teams):
+  game   Most points in a game          122 NO 2036 v CLE
+  game   Widest winning margin          115 NO 2036 v CLE
+  game   Most points in a game, both teams 150 CLE 2035 v BAL
+  season Most wins in a season          19 CIN 2046 v 19-0
+  season Most points in a season        904 LON 2035 v 15-2
+  season Fewest points allowed in a season 217 DC 2027 v 12-4
+  season Best point difference in a season 464 KC 2039 v 15-2
+  all    Most titles                    3 PHI 2043
+  all    Most playoff trips             13 BOS 2046
+  all    Most wins                      213 BOS 2046
+Hall of Fame (elected in the save):
+  2037 player   Bastian Dickson          Edge   BAY  share 0.97 - 5 seasons, 71 starts, 5 Pro Bowls, 4 All-League
+  2042 player   Bishop Crossard          Edge   BAL  share 0.97 - 10 seasons, 132 starts, 7 Pro Bowls, 3 All-League
+  2042 contributor Gabe Shepard             General manager DC   share 0.95
+  2043 player   Benji Hickman            LB     DET  share 0.95 - 8 seasons, 86 starts, 4 Pro Bowls, 3 All-League
+  2044 player   Laquan Wilburn           Edge   CIN  share 1.00 - 12 seasons, 153 starts, 9 Pro Bowls, 3 All-League
+  2044 contributor Darren Lamlow            General manager BAY  share 1.00
+  2044 player   Raheem Mullins           WR     TOR  share 0.95 - 10 seasons, 118 starts, 6 Pro Bowls, 4 All-League
+  2044 player   Darrin Iverson           WR     MEX  share 0.95 - 8 seasons, 111 starts, 6 Pro Bowls, 4 All-League
+  2045 player   Nate Strong              RB     LON  share 0.95 - 7 seasons, 77 starts, 6 Pro Bowls, 2 All-League
+  2046 player   Vance Fulton             WR     DAL  share 1.00 - 13 seasons, 179 starts, 9 Pro Bowls, 6 All-League
+  2046 contributor Wayne Lyons              General manager KC   share 0.95
+  2046 player   Darmar Medson            TE     DAL  share 0.95 - 9 seasons, 101 starts, 5 Pro Bowls, 3 All-League
+  2047 player   Ernest Rollins           Edge   SEA  share 1.00 - 14 seasons, 178 starts, 9 Pro Bowls, 4 All-League
+  2047 player   Hector Greyell           WR     DAL  share 1.00 - 10 seasons, 134 starts, 6 Pro Bowls, 3 All-League
+  2047 coach    Edgar Waldale            Head coach DAL  share 0.97
+  2047 contributor Tyrone Durham            General manager DEN  share 0.95
+digest a15f4cf6a13ffb61
