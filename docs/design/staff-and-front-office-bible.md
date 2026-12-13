@@ -32,11 +32,15 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 - **To review (Rob 2026-12-11, open questions to settle in this bible):**
   - #154 reputation words as five even bands of 4: Tarnished 1-4, Unproven 5-8, Respected 9-12, Highly rated 13-16, Elite 17-20 (#16 recommends yes)?
   - #164 creating you, the GM: scope it now? Does your chosen background set only starting reputation and story, no ratings?
-  - Staff effect test (#20, 2026-12-11): position coaches move young growth +0.03 against +2 to +4; a tuning proposal to come.
+  - Staff effect test (#20, 2026-12-11): what staff add to growth and injuries is defined in the Development and
+    Health bible (Rob 2026-12-12; its Measures). The head coach's wins (-0.30 +/- 0.44 against +1 to +2),
+    coordinators' points and scouts' draft edge are defined here (Measures).
 
 ### Measures
 
-- None captured yet.
+- **What staff are worth on the field and in the draft** (Rob 2026-12-12) (#20's placeholders): head coach elite vs poor
+  about +1 to +2 wins a season (measured -0.30 +/- 0.44); coordinators about +1.5 to +3 points a game; special teams
+  coordinator about +0.5 a game; scouts a clear draft edge over 5 drafts (rookie potential measured +0.59 +/- 0.30).
 
 ## Tunables and calibration
 

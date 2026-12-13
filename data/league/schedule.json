@@ -53,7 +53,7 @@
     "saturdayPerWeek": 2,             // ...with this many Saturday games (not the last week's division finales: placeholder)
     "holiday": { "week": 12, "hosts": ["DET", "DAL"] }, // a fixed Thursday week for two traditional hosts (day games)
     "maxThursdayPerTeam": 1,          // the design: at most one Thursday game a team (holiday games count)
-    "primetimeCap": 5,                // Thursday night, Sunday night and Monday night games a team; the design: about 5-6
+    "primetimeCap": 6,                // Thursday night (holiday games count), Sunday night and Monday night games a team; Rob 2026-12-12: 6 for now, to be decided in the Calendar and Weekly Flow Bible
     "sundayLateShare": 0.35,          // of the Sunday afternoon games not placed by the rules below, the late window's share
     "europeanVenueSlot": "sunday_early", // games in Europe: Sunday early (a European evening); never primetime
     "lateEastHours": 2,               // a home team this many hours west of the visitor plays Sunday late
@@ -65,5 +65,5 @@
   // better Sunday afternoon game into Sunday night when its combined win share beats the current one by `margin`.
   "flex": { "fromWeeksLeft": 7, "noticeWeeks": 2, "margin": 0.15 },
   // #132 Q5 the fairness report: a team's draw is flagged when a measure is this far out of line (placeholders)
-  "fairness": { "restDiffFlagDays": 6, "shortWeeksFlag": 3, "primetimeFlagAbove": 5, "sosFlagSd": 2.0, "milesFlagSd": 2.0, "toughStretchGames": 4 }
+  "fairness": { "restDiffFlagDays": 6, "shortWeeksFlag": 3, "primetimeFlagAbove": 6, "sosFlagSd": 2.0, "milesFlagSd": 2.0, "toughStretchGames": 4 }
 }

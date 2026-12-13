@@ -326,6 +326,9 @@ bool roll_nagging(const World& w, const Player& p, const std::string& type, cons
 std::string playing_hurt_eligibility(const World& w, const PlayerFile& f)
 {
     if (f.injuryGames <= 0 || f.injuryTier.empty()) return "";
+    // fix 2026-12-12: a concussion is never played through (the game sends every concussion out; he plays again
+    // only once healed)
+    if (f.injuryType == "concussion" || f.injuryPart == "head") return "";
     if (f.injuryTier == "Minor") return "free";
     if (f.injuryTier == "Moderate" && f.injuryGames <= H(w).at("playingHurt").value("moderateClearedAt", 1)) return "cleared";
     return "";

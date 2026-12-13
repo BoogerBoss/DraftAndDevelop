@@ -26,7 +26,8 @@ DealGrade grade_offer(const World& w, const std::string& team, const std::string
 void record_deal(World& w, const std::string& team, const std::string& playerId, const std::string& kind);
 // Records a trade, graded for each side.
 void record_trade_grades(World& w, const std::string& from, const std::string& to, const std::vector<std::string>& fromPlayers,
-                         const std::vector<std::string>& toPlayers, double fromValueIn, double fromValueOut);
+                         const std::vector<std::string>& toPlayers, double fromValueIn, double fromValueOut,
+                         const std::vector<std::string>& fromPicks = {}, const std::vector<std::string>& toPicks = {});
 
 // Season end: each open deal's season grade and running whole-deal grade; deals that ended lock; GM bets pushes,
 // "deal turned" news, the underpaid mood. Runs before the GMs' drift.

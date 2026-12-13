@@ -34,7 +34,7 @@ Three lists (bibles-index.md): **Terms** (football words to define; each goes in
 - **To review (Rob 2026-12-11, open questions to settle in this bible):**
   - #152 commitments: is "start next season" kept if he starts on opening day? Is "start when X leaves" kept within a set time? Does every promise get a deadline?
   - #162 a "Starter" contract term: forced onto the chart, or a promise that hurts his mood if broken? One rule with #7/#40's Role promise? (also Roster Building)
-  - Owner-meeting incidents (see Owner, Business and Fans): which discipline cases count as a league incident?
+  - Owner-meeting incidents: **ruled (Rob 2026-12-12):** no team discipline case is an incident (rulebook 68).
 
 ### Measures
 

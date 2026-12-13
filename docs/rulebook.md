@@ -4717,6 +4717,9 @@ decides only the game: management (#33) still decides what it was and how long h
   pointer: speed, acceleration; ribs: strength. The old "contusion / minor knock" (no body part, 16 of the 101 shares)
   is split into a thigh bruise (7; speed, acceleration), a shoulder bruise (5; strength) and a forearm bruise (4;
   catching, ball security), so the sim's hits on those areas find them. Measured at batch end.
+- **No playing through a concussion** (fix 2026-12-12): between games a concussed player is never eligible to play
+  hurt, whatever its tier (a 1-game concussion is Minor, which other injuries play through freely). He plays again
+  once healed, as the game already sends every concussion out for the game.
 
 ## 43. Momentum (#90)
 
@@ -5777,7 +5780,8 @@ sets rest days and the short-week preset.
   club off a bye isn't paired with one on a short week where avoidable.
 - Sunday night: one game; Monday night: one (two in week 1); late-season Saturdays: 2 games in each of the last 3 weeks.
 - **Primetime** (Thursday, Sunday night, Monday night) by draw: market (1-5) + last season's finish (4 - place) +
-  2 for rivals + 1 for a division game + a 0-3 random draw; at most **5 a club** (the design: about 5-6). Games in
+  2 for rivals + 1 for a division game + a 0-3 random draw; at most **6 a club** (Rob 2026-12-12: 6 for now, to be
+  decided in the Calendar and Weekly Flow Bible; was 5). The holiday game counts as primetime (Rob 2026-12-11). Games in
   Europe are Sunday early, never primetime.
 - The rest: Sunday early, or late when the home club sits 2+ hours west of the visitor; otherwise 35 % late.
 - Rest days: Thursday -3, Saturday -1, Sunday 0, Monday +1 from the week's Sunday.
@@ -5803,7 +5807,7 @@ aren't (the UI shows the opponents only).
 `scheduleFairness`, the release news): per club the strength of schedule (opponents' win share last season), the rest
 differential (days of rest vs the opponent, summed), short weeks (5 days' rest or fewer), primetime and Thursday games,
 miles (every flight, out and home), trips abroad, the toughest 4-game stretch. Flags (placeholder): rest differential
-6+ days, 3+ short weeks, more than 5 primetime games, strength of schedule or miles 2 sd out of line.
+6+ days, 3+ short weeks, more than 6 primetime games, strength of schedule or miles 2 sd out of line.
 
 ## 65. Stadiums, relocation, season tickets and business news (#103-#106, built 2026-12-11)
 
@@ -6149,6 +6153,10 @@ substances, flagrant fouls and suspensions stay with the league office (section 
   (he's dressed but off the chart; his backup starts; the chart's usual fallback). **Quarter benchings are recorded
   and felt, but not yet served on the field** (the sim hook, #107 point 6, isn't built). A benching left at the
   season's end is dropped at the new league year. Benchings are public (the news feed); fines stay internal.
+- **Not an incident** (Rob 2026-12-12): a team discipline case (every infraction here, the camp conditioning test,
+  walking out, a practice fight, a post against the team) doesn't count as an incident. Only league incidents (rule
+  above: arrests and failed tests) count against the owner's Culture (-3 each), the media ("A player incident" -4),
+  the owner's Culture conditions and the clean-record goals. Before this, every team case counted too.
 - **Fog and history:** your players' cases are exact; his history follows him ("Fined 4 times; benched 1 game in 3
   seasons"), and another team sees only his benchings.
 - **Not built:** quarter benchings on the field (sim hook); the media panel's question about a benching (#55) and a
@@ -6362,7 +6370,9 @@ Settings: `data/league/transactions.json`.
   three signing grades (staff, media, fans) and the hindsight whole-deal grade (running until the deal is over: #72
   follows traded players for three seasons). The winner is picked out when the two sides' grades are more than 1 step
   apart (A+ = 0 .. F = 10); within 1 step it's even.
-- **Two clubs:** "6 trades: Harbor ahead in 3, Ridgeport in 2, 1 even. 4 trades with Dale Ruiz: he's won 3" (the record
+  **Picks count** (fix 2026-12-12): a traded pick counts in the hindsight grade as the player it is used on (his
+  seasons, at the club that drafted him); a pick not yet used counts nothing. Before, picks were left out, so a trade
+  with picks in it read as one side all gain and the other all loss (the soak's 80 % lopsided).- **Two clubs:** "6 trades: Harbor ahead in 3, Ridgeport in 2, 1 even. 4 trades with Dale Ruiz: he's won 3" (the record
   against the other club's current head of football), and on the trade screen one line under their name: "3 trades
   with this GM, you won 1, he won 2".
 - **It feeds the GMs' ties (#5 / #63), by odds,** once a trade is settled (both sides' grades final), judged once at
