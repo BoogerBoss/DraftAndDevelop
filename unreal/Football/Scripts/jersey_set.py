@@ -109,7 +109,7 @@ def main():
         env = dict(os.environ, UNIFORM_REPO=REPO.replace("\\", "/"), UNIFORM_OUT=out.replace("\\", "/"),
                    UNIFORM_HOME=os.environ.get("UNIFORM_HOME", "NY"), UNIFORM_AWAY=os.environ.get("UNIFORM_AWAY", "BOS"))
         script = os.path.join(HERE, "shot_uniforms.py").replace("\\", "/")
-        names = ["front", "back", "side", "close", "heads", "ol", "masks", "detail", "detail_back"]
+        names = ["front", "back", "side", "close", "heads", "ol", "masks", "detail", "detail_back", "poses"]
         pngs = [os.path.join(out, f"uniforms_{n}.png") for n in names]
         cmd = [UE, PROJ, f"-ExecCmds=py {script}", "-windowed", "-ResX=1280", "-ResY=720", "-unattended", "-nosound",
                "-ini:EditorSettings:[/Script/UnrealEd.EditorPerformanceSettings]:bThrottleCPUWhenNotForeground=False"]

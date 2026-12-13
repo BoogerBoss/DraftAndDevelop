@@ -792,8 +792,48 @@ void AFootballPlayerVisual::EnableUpperBodyPhysics()
 	Mesh->SetAllBodiesBelowPhysicsBlendWeight(UpperBodyRoot, UpperBodyPhysicsWeight, false, false);
 }
 
+// Jersey v2 step 5: how far each arm is raised, how far he's bent over and each knee bent (0..1), from the pose drawn
+// last frame, into WrinkleA / WrinkleB on the jersey's material. An arm hanging as in the rest pose reads 0, straight up 1;
+// the chest tipped 60 degrees off the pelvis's up reads 1; a knee bent 100 degrees reads 1.
+void AFootballPlayerVisual::UpdateWrinkles()
+{
+	if (!bFitOn || !MeshyLook() || !Mesh->GetSkeletalMeshAsset()) return;
+	UMaterialInstanceDynamic* Mid = Cast<UMaterialInstanceDynamic>(Mesh->GetMaterial(0));
+	if (!Mid) return;
+	auto Loc = [&](const TCHAR* Bone) { return Mesh->GetBoneLocation(Bone, EBoneSpaces::ComponentSpace); };
+	const FQuat Chest = Mesh->GetBoneQuaternion(TEXT("spine_05"), EBoneSpaces::ComponentSpace);
+	const FQuat Pelvis = Mesh->GetBoneQuaternion(TEXT("pelvis"), EBoneSpaces::ComponentSpace);
+	// "Up" for the chest: the component's up carried by the chest's turn from its rest pose (the rest chest is upright).
+	static const FName ChestName(TEXT("spine_05")), PelvisName(TEXT("pelvis"));
+	const FReferenceSkeleton& Ref = Mesh->GetSkeletalMeshAsset()->GetRefSkeleton();
+	auto RestQ = [&](FName Bone) {
+		FTransform Cs = FTransform::Identity;
+		for (int32 B = Ref.FindBoneIndex(Bone); B != INDEX_NONE; B = Ref.GetParentIndex(B)) Cs = Cs * Ref.GetRefBonePose()[B];
+		return Cs.GetRotation();
+	};
+	static TMap<const USkeletalMesh*, TPair<FQuat, FQuat>> RestCache;
+	const TPair<FQuat, FQuat>* Rest = RestCache.Find(Mesh->GetSkeletalMeshAsset());
+	if (!Rest) Rest = &RestCache.Add(Mesh->GetSkeletalMeshAsset(), TPair<FQuat, FQuat>(RestQ(ChestName), RestQ(PelvisName)));
+	const FVector ChestUp = (Chest * Rest->Key.Inverse()).RotateVector(FVector::UpVector);
+	const FVector PelvisUp = (Pelvis * Rest->Value.Inverse()).RotateVector(FVector::UpVector);
+	auto Raise = [&](const TCHAR* Upper, const TCHAR* Lower) {
+		const FVector Dir = (Loc(Lower) - Loc(Upper)).GetSafeNormal();
+		return FMath::Clamp((FVector::DotProduct(Dir, ChestUp) + 0.6f) / 1.5f, 0.f, 1.f);
+	};
+	auto Bend = [&](const TCHAR* A, const TCHAR* B, const TCHAR* C) {
+		const FVector U = (Loc(B) - Loc(A)).GetSafeNormal(), V = (Loc(C) - Loc(B)).GetSafeNormal();
+		return FMath::Clamp(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(U, V), -1.f, 1.f))) / 100.f, 0.f, 1.f);
+	};
+	const float Over = FMath::Clamp(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(ChestUp, PelvisUp), -1.f, 1.f))) / 60.f, 0.f, 1.f);
+	WrinkleA = FLinearColor(Raise(TEXT("upperarm_l"), TEXT("lowerarm_l")), Raise(TEXT("upperarm_r"), TEXT("lowerarm_r")), Over, 0.f);
+	WrinkleB = FLinearColor(Bend(TEXT("thigh_l"), TEXT("calf_l"), TEXT("foot_l")), Bend(TEXT("thigh_r"), TEXT("calf_r"), TEXT("foot_r")), 0.f, 0.f);
+	Mid->SetVectorParameterValue(TEXT("WrinkleA"), WrinkleA);
+	Mid->SetVectorParameterValue(TEXT("WrinkleB"), WrinkleB);
+}
+
 void AFootballPlayerVisual::ApplyPose(const FFootballBodyPose& Pose, float DeltaSeconds)
 {
+	UpdateWrinkles();
 	PrevYaw = float(GetActorRotation().Yaw);
 	const bool bTeleported = FVector::Dist(Pose.Location, LastLocation) > TeleportCm;
 	// A jump to a new spot (a new play) moves the physics bodies with him, and the simulated upper body comes off

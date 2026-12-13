@@ -60,7 +60,10 @@ float tent = inner * smoothstep(sh - 23.0, sh - 6.0, P.z) * (1 - smoothstep(neck
 off += jersey * pad * max(cap, 0.6 * tent);
 // the cut: the jersey below the pads
 float below = 1 - smoothstep(sh - 8.0, sh + 2.0, P.z);
-off += jersey * cut * below * (1 - cap);
+// an arm raised (WrinkleA, add_jersey_wrinkles.py) pulls that side tight over the pad: the cut there taken in
+float raise = P.x > 0 ? Pose.x : Pose.y;
+float taut = raise * smoothstep(chest - 24.0, sh - 4.0, P.z);
+off += jersey * cut * below * (1 - cap) * (1 - 0.9 * taut) - jersey * taut * 0.25 * (1 - cap);
 // the tuck
 float above = P.z - hem;
 float pinch = (1 - smoothstep(0.0, 6.35, above)) * smoothstep(-1.5, 0.0, above);
@@ -130,7 +133,7 @@ else:
     cn.set_editor_property("code", CODE)
     cn.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     ins = []
-    for i in ("Mask", "Pos", "Nrm", "ShL", "ShR", "Body", "On"):
+    for i in ("Mask", "Pos", "Nrm", "ShL", "ShR", "Body", "On", "Pose"):
         ci = unreal.CustomInput()
         ci.set_editor_property("input_name", i)
         ins.append(ci)
@@ -142,6 +145,8 @@ else:
     mel.connect_material_expressions(shr, "RGBA", cn, "ShR")
     mel.connect_material_expressions(body, "RGBA", cn, "Body")
     mel.connect_material_expressions(on, "", cn, "On")
+    pose = find(mat, unreal.MaterialExpressionVectorParameter, "WrinkleA") or vec("WrinkleA", (0, 0, 0, 0), X, Y + 900)
+    mel.connect_material_expressions(pose, "RGBA", cn, "Pose")
     xf = node(unreal.MaterialExpressionTransform, X + 650, Y + 300)
     xf.set_editor_property("transform_source_type", unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL)
     xf.set_editor_property("transform_type", unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)

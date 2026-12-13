@@ -83,6 +83,9 @@ public:
 	// Jersey v2 step 4 (Scripts/add_jersey_kit.py): a team's uniform set from data/uniforms after SetUniform: pants, socks,
 	// collar, the sleeve, pants and sock stripes, the numbers' colour and the helmet (shell, facemask, stripe, logo, finish).
 	void SetKit(const struct FUniformKit& Kit, int32 Logo);
+	// Jersey v2 step 5: the pose behind the wrinkles, from the skeleton (ApplyPose each frame; the lineup's posed shots).
+	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
+	void UpdateWrinkles();
 	// For the lineup shots (Scripts/shot_uniforms.py), after PreviewUniform: team TeamId's set (0 home, 1 away, 2 alternate)
 	// from data/uniforms with the name on the back; false if the team has no file.
 	UFUNCTION(BlueprintCallable, Category = "Football|Preview")
@@ -298,6 +301,8 @@ private:
 	// body's landmarks in its reference pose (component space, cm) and this slot's position. Set on the material each SetUniform.
 	void PlaceFit(int32 Slot, uint8 RoleIn, float HemIn);
 	FLinearColor FitShoulderL = FLinearColor(0.f, 0.f, 0.f, 0.f), FitShoulderR = FLinearColor(0.f, 0.f, 0.f, 0.f), FitBody = FLinearColor(0.f, 0.f, 0.f, 0.f);
+	// Jersey v2 step 5: the pose behind the wrinkles (Scripts/add_jersey_wrinkles.py), measured from the skeleton each frame.
+	FLinearColor WrinkleA = FLinearColor(0.f, 0.f, 0.f, 0.f), WrinkleB = FLinearColor(0.f, 0.f, 0.f, 0.f);
 	FLinearColor KitLeg = FLinearColor(10.f, 0.f, 50.f, 10.f), KitArm = FLinearColor(30.f, 0.f, 120.f, 14.f);
 	bool bFitOn = false;
 	// The Fab helmet on the head bone, for the bodies made bareheaded (Meshy's sizes; the first body has its own). Its
